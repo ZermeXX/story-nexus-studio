@@ -26,7 +26,13 @@ try {
           await button.click({timeout:10000});
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
           await page.screenshot({path:'screenshots/'+workspace+'-'+format+'-'+studio+'.png',fullPage:true});
-          results.push({name,studio,status:'captured'});
+          const layout=await page.evaluate(()=>{
+            const el=document.querySelector('.nexus-workspace-content > fieldset');
+            const rect=el?.getBoundingClientRect();
+            return {pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,studioTop:rect?Math.round(rect.top+scrollY):null,studioHeight:rect?Math.round(rect.height):null,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};
+          });
+          results.push({name,studio,status:'captured',layout});
+          console.log(JSON.stringify({name,studio,layout}));
         }catch(e){results.push({name,studio,status:'failed',error:String(e)});}
       }
     }catch(e){results.push({name,status:'failed',error:String(e)});}
