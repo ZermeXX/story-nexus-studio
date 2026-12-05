@@ -30,7 +30,10 @@ jobs:
           out=pathlib.Path('public/premium-neon'); out.mkdir(parents=True,exist_ok=True)
           for n,b in assets.items(): (out/n).write_bytes(b)
           editor=pathlib.Path(i.EDITOR)
-          patched,counts=i.patch(editor.read_text())
+          source=editor.read_text()
+          patched,counts=i.patch(source.replace("+'crown-favicon.png'", "+'favicon.svg'"))
+          import re
+          patched=re.sub(r"premium-neon/[^'\" ]*logo[^'\" ]*\.png", 'crown-favicon.png', patched, flags=re.I)
           editor.write_text(patched)
           editor.with_name('premium-neon.css').write_bytes((d/'premium-neon.css').read_bytes()+b'\n'+pathlib.Path('deployment/premium-neon-layout.css').read_bytes())
           print('System matches:',counts)
