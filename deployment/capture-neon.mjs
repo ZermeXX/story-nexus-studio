@@ -6,11 +6,11 @@ const page=await browser.newPage({viewport:{width:1600,height:1000}});
 const results=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
-  await page.goto('http://127.0.0.1:4173');
+  await page.goto('http://127.0.0.1:4173/story-nexus-studio/');
   await page.getByLabel('New project name',{exact:true}).waitFor();
   const icons=await page.evaluate(async()=>{
     return Promise.all(['help','export','storage','ai-models','settings'].map(async name=>{
-      const image=new Image(); const base=new URL(document.querySelector('link[rel="icon"]').href); image.src=new URL('premium-neon/'+name+'.png',base).href;
+      const image=new Image(); image.src=new URL('premium-neon/'+name+'.png',document.baseURI).href;
       try{await image.decode();return {name,loaded:true,width:image.naturalWidth,height:image.naturalHeight};}
       catch{return {name,loaded:false};}
     }));
