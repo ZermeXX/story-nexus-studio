@@ -17,6 +17,25 @@ try {
   });
   await writeFile('screenshots/icons.json',JSON.stringify(icons,null,2));
   if(icons.some(i=>!i.loaded))throw new Error('Original PNG decode failed');
+  const cssIcons=await page.evaluate(async()=>{
+    const rules=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}});
+    const results=[];
+    for(const name of ['help','export','storage','ai-models','settings']){
+      const rule=rules.filter(r=>r.style?.backgroundImage?.includes('/'+name+'.png')).at(-1);
+      if(!rule){results.push({name,loaded:false,reason:'CSS rule missing'});continue;}
+      const selector=rule.selectorText;
+      const pseudo=selector.match(/::(before|after)$/)?.[0];
+      const el=document.querySelector(selector.replace(/::(before|after)$/,''));
+      const background=el?getComputedStyle(el,pseudo||null).backgroundImage:rule.style.backgroundImage;
+      const url=background.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+      const image=new Image();
+      try{image.src=new URL(url,document.baseURI).href;await image.decode();results.push({name,selector,matched:!!el,background,url:image.src,loaded:true});}
+      catch{results.push({name,selector,matched:!!el,background,loaded:false});}
+    }
+    return results;
+  });
+  await writeFile('screenshots/css-icons.json',JSON.stringify(cssIcons,null,2));
+  if(cssIcons.some(i=>!i.loaded))throw new Error('CSS PNG decode failed');
   await page.screenshot({path:'screenshots/home.png',fullPage:true});
   for(const [workspace,format,name,modules] of [
     ['histoviva','video','HISTOVIVA CI Preview',studios],
