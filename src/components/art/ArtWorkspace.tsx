@@ -23,7 +23,7 @@ export function ArtWorkspace({children, language, onLanguageChange}: React.Props
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Tool>('import');
   const [help, setHelp] = useState(false);
-  const [compact, setCompact] = useState(true);
+  const [compact, setCompact] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   useLayoutEffect(() => {
     const el = root.current;
