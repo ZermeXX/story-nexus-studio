@@ -18,11 +18,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=Bodoni+Moda:wght@600;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=Cormorant+Infant:wght@600;700&family=Crimson+Pro:wght@600;700;800&family=EB+Garamond:wght@600;700;800&family=Exo+2:wght@700;800;900&family=Forum&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Marcellus&family=Montserrat:wght@700;800;900&family=Orbitron:wght@600;700;800;900&family=Oswald:wght@600;700&family=Philosopher:wght@700&family=Playfair+Display:wght@600;700;800;900&family=Righteous&family=Rubik:wght@700;800;900&family=Russo+One&family=Rye&family=Share+Tech+Mono&family=Space+Grotesk:wght@600;700&family=Special+Elite&family=Teko:wght@600;700&family=Uncial+Antiqua&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <style>
 #crown-splash{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 65%,#211047,#080c18 65%);color:#fff;font:16px system-ui;transition:opacity .35s}
-#crown-splash img{width:min(80vw,720px);max-height:65vh;object-fit:contain;animation:crown-glow 2s ease-in-out infinite alternate}
-#crown-splash progress{width:min(65vw,320px);height:8px;accent-color:#e9b54d;margin:18px auto}
+#crown-splash img{width:min(80vw,720px);max-height:65vh;object-fit:contain;mix-blend-mode:screen;animation:crown-glow 2s ease-in-out infinite alternate}
+#crown-splash progress{appearance:none;width:min(65vw,320px);height:8px;border:0;border-radius:99px;margin:18px auto;overflow:hidden;background:#211047;box-shadow:0 0 12px #7545ff} #crown-splash progress::-webkit-progress-bar{background:#211047;border-radius:99px} #crown-splash progress:indeterminate{background:linear-gradient(90deg,#211047 0%,#00d9ff 35%,#f8c65a 50%,#d946ef 65%,#211047 100%);background-size:200% 100%;animation:crown-track 1.4s linear infinite} #crown-splash progress:indeterminate::-webkit-progress-bar{background:transparent} @keyframes crown-track{to{background-position:200% 0}}
 #crown-splash[data-ready]{opacity:0;pointer-events:none}
 @keyframes crown-glow{to{filter:drop-shadow(0 0 18px #a855f7)}}
-@media(prefers-reduced-motion:reduce){#crown-splash,#crown-splash img{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){#crown-splash,#crown-splash img,#crown-splash progress{animation:none;transition:none}}
 </style>
 </head>
   <body class="bg-[#080c14] text-[#f8fafc] antialiased selection:bg-amber-500/30 overflow-x-hidden">
