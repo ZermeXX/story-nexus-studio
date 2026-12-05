@@ -96,3 +96,6 @@
 .nexus-preview [data-cover-badge-icon-editor] > .flex.flex-wrap{max-height:160px;overflow:auto;}
 .nexus-preview [data-cover-badges] [data-v10-badge-list]{max-height:340px;overflow:auto;overscroll-behavior:contain;}
 @media(min-width:1280px){.nexus-preview .nexus-workspace-layout,.nexus-preview .nexus-workspace-content,.nexus-preview .nexus-workspace-content > fieldset{overflow:visible;}.nexus-preview [data-cover-preview-panel]{top:160px!important;}}
+
+.nexus-preview .nexus-v10-tool-tabs > button{transition:none!important;background-image:none!important;animation:none!important;}
+@media(min-width:1280px){.nexus-preview :has([data-art-viewport]):not(html):not(body):not([data-art-viewport]),.nexus-preview :has([data-cover-preview-panel]):not(html):not(body):not([data-cover-preview-panel]),.nexus-preview :has([data-v10-montage-preview]):not(html):not(body):not([data-v10-montage-preview]){overflow:visible!important;}}
