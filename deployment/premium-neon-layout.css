@@ -85,3 +85,5 @@
 .nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="effects"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="effects"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="timeline"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="timeline"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="export"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="export"]){display:none!important;}
+
+@media(min-width:1280px){.nexus-preview [data-cover-preview-panel]{position:sticky;top:150px;align-self:start;max-height:calc(100dvh - 160px);overflow:auto;}.nexus-preview [data-v10-montage-preview]{position:sticky;top:155px;z-index:19;}}
