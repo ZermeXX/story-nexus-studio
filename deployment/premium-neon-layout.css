@@ -64,3 +64,24 @@
 .nexus-preview :is([data-studio="verbaflow"],[data-studio="voice"],[data-studio="seo"],[data-studio="loop"]) fieldset .p-6 {padding:16px;}
 .nexus-preview .nexus-workspace-content > details > summary {cursor:pointer;}
 @media(max-width:700px){.nexus-preview .nexus-workspace-content :is(input,select,textarea,canvas,video,audio){max-width:100%;}.nexus-preview .nexus-header-context,.nexus-preview .nexus-header-actions{min-width:0;flex-wrap:wrap;}}
+
+/* V10 tool groups: retain mounted controls; All restores the complete workspace. */
+.nexus-v10-tool-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#101522;border:1px solid #45405f;border-radius:12px;}
+.nexus-v10-tool-tabs button{min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #51466c;}
+.nexus-v10-tool-tabs button[aria-pressed="true"]{background:#35265b;color:#fff;border-color:#bda0ff;}
+@media(min-width:1100px){.nexus-preview .nexus-v10-tool-tabs{position:sticky;top:100px;z-index:20;}}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="source"]) [data-v10-panel]:not([data-v10-panel="source"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="text"]) [data-v10-panel]:not([data-v10-panel="text"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="export"]) [data-v10-panel]:not([data-v10-panel="export"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="gallery"]) [data-v10-panel]:not([data-v10-panel="gallery"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="media"]) [data-v10-panel]:not([data-v10-panel="media"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="audio"]) [data-v10-panel]:not([data-v10-panel="audio"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="subtitles"]) [data-v10-panel]:not([data-v10-panel="subtitles"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="style"]) [data-v10-panel]:not([data-v10-panel="style"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="timeline"]) [data-v10-panel]:not([data-v10-panel="timeline"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="render"]) [data-v10-panel]:not([data-v10-panel="render"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="mask"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="mask"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="geometry"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="geometry"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="effects"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="effects"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="timeline"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="timeline"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="export"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="export"]){display:none!important;}
