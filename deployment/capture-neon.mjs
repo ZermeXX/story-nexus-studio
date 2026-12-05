@@ -106,6 +106,8 @@ try {
             if(before!==JSON.stringify(await inputs()))throw new Error('Tool switch changed input state');
           }
           if(studio==='Art'){
+            const toggle=page.locator('[data-art-compact-toggle]');
+            if(await toggle.getAttribute('aria-pressed')!=='true')await toggle.click();
             const rail=page.locator('[data-art-nav]');
             for(let i=0;i<await rail.count();i++){
               await rail.nth(i).click();
