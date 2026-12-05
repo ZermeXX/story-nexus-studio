@@ -1273,6 +1273,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   onCombineDraftChange
 }) => {
   // Редактируемое имя проекта (по умолчанию: "Narrative Movie 4K")
+  const [v10Tool,setV10Tool]=useState('all');
   const [projectName, setProjectName] = useState<string>(
     () =>
       (typeof initialCombineDraft?.project_name === 'string' &&
@@ -4330,6 +4331,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         </div>
       </div>
 
+      <div className="nexus-v10-tool-tabs" data-v10-tabs="montage" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["media","Медиа"],["audio","Звук и видео"],["subtitles","Субтитры"],["style","Стиль"],["timeline","Таймлайн"],["render","Рендер"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
       {/* Синхронизированный сценарий из VerbaFlow (если перенесен) */}
       {transferredScript && (
         <div className="bg-indigo-500/5 border border-indigo-500/30 rounded-xl p-4 space-y-2">
@@ -4352,7 +4354,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       )}
 
       {/* 1. ПРЯМАЯ ЗАГРУЗКА ИСХОДНИКОВ В ТЕКУЩУЮ ПАПКУ GOOGLE DRIVE (DRAG-AND-DROP) */}
-      <GoogleDriveDirectUploader
+      <div data-v10-panel="media"><GoogleDriveDirectUploader
         targetFolderId={gdriveFolderId}
         onTargetFolderIdChange={onGdriveFolderIdChange}
         driveUser={driveUser}
@@ -4365,8 +4367,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         subtitle="Перетащите любое количество исходных видеоклипов (80, 120, 200+ файлов) — они выгружаются напрямую в target_folder_id (Resumable Upload), а их точные имена автоматически заполняют сцены таймлайна"
       />
 
+      </div>
       {/* 2. ДВУХСЛОЙНЫЙ АУДИО-МИКШЕР И СЕЛЕКТОР ВИДЕОКОДЕКА (H.264 vs H.265) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-v10-panel="audio" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Левая карточка: Двухслойный аудио-микшер */}
         <div className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -4847,7 +4850,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       {/* 3B. МАТРИЦА РАССИНХРОНА (AUDIO-TO-VIDEO DRIFT GUARD) & ГИБКАЯ СИСТЕМА СУБТИТРОВ + АВТО-НАРЕЗКА SHORTS (9:16) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-v10-panel="subtitles" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Матрица рассинхрона + Авто-нарезка вирусных Shorts (9:16) */}
         <div className="space-y-4">
           <div
@@ -5168,7 +5171,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       {/* 3.5. РИТМ-КАРТА МОНТАЖА (Style & Pacing DNA) + ПРЕСЕТЫ КИНЕМАТОГРАФИЧНЫХ ОВЕРЛЕЕВ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div data-v10-panel="style" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Левая колонка (7 cols): Ритм-карта монтажа и Генератор ритма по референсу */}
         <div className="lg:col-span-7 bg-[#0b0f19] border border-indigo-500/30 rounded-2xl p-5 space-y-4 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
@@ -5474,7 +5477,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       {/* 4. ВИРТУАЛИЗИРОВАННЫЙ ТАЙМЛАЙН СЦЕН (100–200+ СЦЕН БЕЗ ОГРАНИЧЕНИЙ) + ОЧЕРЕДЬ НА ПЕРЕСБОРКУ */}
-      <div className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div data-v10-panel="timeline" className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
         {/* Шапка таймлайна с обязательным автоматическим счетчиком */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div className="space-y-1">
@@ -5752,7 +5755,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       <RenderQCDashboard />
 
       {/* 5. БЛОК ЗАПУСКА ОБЛАЧНОГО МОНТАЖА И СТУДИЙНЫЙ ПСЕВДОТЕРМИНАЛ В РЕАЛЬНОМ ВРЕМЕНИ */}
-      <div className="bg-[#0b0f17] border border-indigo-500/30 rounded-2xl p-4 space-y-4">
+      <div data-v10-panel="render" className="bg-[#0b0f17] border border-indigo-500/30 rounded-2xl p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-800">
           <div className="space-y-1 text-xs">
             <span className="font-bold text-indigo-300 uppercase flex items-center gap-1.5">
