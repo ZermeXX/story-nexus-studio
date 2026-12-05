@@ -58,3 +58,9 @@
 .nexus-preview [data-studio="combine"] fieldset :is(.grid,.flex),.nexus-preview [data-studio="art"] fieldset :is(.grid,.flex){min-width:0;}
 .nexus-preview [data-studio="combine"] fieldset .gap-6,.nexus-preview [data-studio="art"] fieldset .gap-4 {gap:12px;}
 .nexus-preview [data-studio="combine"] fieldset .p-5,.nexus-preview [data-studio="art"] fieldset .p-6 {padding:12px;}
+
+/* V10 remaining studios: preserve all controls and reduce panel spacing. */
+.nexus-preview :is([data-studio="verbaflow"],[data-studio="voice"],[data-studio="seo"],[data-studio="loop"]) fieldset .gap-6 {gap:12px;}
+.nexus-preview :is([data-studio="verbaflow"],[data-studio="voice"],[data-studio="seo"],[data-studio="loop"]) fieldset .p-6 {padding:16px;}
+.nexus-preview .nexus-workspace-content > details > summary {cursor:pointer;}
+@media(max-width:700px){.nexus-preview .nexus-workspace-content :is(input,select,textarea,canvas,video,audio){max-width:100%;}.nexus-preview .nexus-header-context,.nexus-preview .nexus-header-actions{min-width:0;flex-wrap:wrap;}}
