@@ -19,3 +19,15 @@
 .nexus-preview [aria-label="Project permissions"] { border-color:#48618b; }
 .nexus-preview .nexus-workspace-content > details { border:1px solid #344867; border-radius:10px; padding:10px; }
 @media(max-width:800px){.nexus-preview .nexus-workspace-layout{grid-template-columns:minmax(0,1fr)}.nexus-preview .nexus-sidebar{position:static}}
+
+/* Active workspace first; library remains accessible through header shortcut. */
+.nexus-preview:has(.nexus-workspace-content > fieldset) { display:flex; flex-direction:column; gap:12px; }
+.nexus-preview:has(.nexus-workspace-content > fieldset) > .nexus-smart-header { order:-3; }
+.nexus-preview:has(.nexus-workspace-content > fieldset) > .nexus-workspace-layout { order:-2; margin-block:0; }
+.nexus-preview:has(.nexus-workspace-content > fieldset) > #nexus-project-library { order:2; }
+.nexus-preview .nexus-workspace-content > fieldset { order:-1; }
+.nexus-preview .nexus-workspace-content { display:flex; flex-direction:column; gap:12px; }
+.nexus-preview .nexus-help-trigger { font-size:0; }
+.nexus-preview .nexus-help-trigger::after { content:"ⓘ"; font-size:16px; }
+.nexus-preview .nexus-card-menu summary::before { content:"⋯"; margin-inline-end:6px; }
+.nexus-preview [aria-label="Persistent project images"] h3::before { content:"▣"; margin-inline-end:8px; }
