@@ -32,7 +32,7 @@ jobs:
           editor=pathlib.Path(i.EDITOR)
           patched,counts=i.patch(editor.read_text())
           editor.write_text(patched)
-          editor.with_name('premium-neon.css').write_bytes((d/'premium-neon.css').read_bytes())
+          editor.with_name('premium-neon.css').write_bytes((d/'premium-neon.css').read_bytes()+b'\n'+pathlib.Path('deployment/premium-neon-layout.css').read_bytes())
           print('System matches:',counts)
           print('Unmapped:',[n for n,k in counts.items() if not k])
           PY
