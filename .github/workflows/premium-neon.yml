@@ -31,7 +31,10 @@ jobs:
           for n,b in assets.items(): (out/n).write_bytes(b)
           editor=pathlib.Path(i.EDITOR)
           source=editor.read_text()
-          patched,counts=i.patch(source.replace("+'crown-favicon.png'", "+'favicon.svg'"))
+          anchor='<section className="nexus-workspace-content"'
+          patched,counts=i.patch(source.replace("+'crown-favicon.png'", "+'favicon.svg'").replace(anchor+' data-studio={nativeTab}>',anchor+'>'))
+          assert patched.count(anchor)==1, 'Workspace anchor lost'
+          patched=patched.replace(anchor,anchor+' data-studio={nativeTab}')
           import re
           patched=re.sub(r"premium-neon/[^'\" ]*logo[^'\" ]*\.png", 'crown-favicon.png', patched, flags=re.I)
           editor.write_text(patched)
