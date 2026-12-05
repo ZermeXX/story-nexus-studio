@@ -4,6 +4,7 @@ await mkdir('screenshots',{recursive:true});
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1600,height:1000}});
 const results=[];
+const responsive=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
@@ -81,12 +82,20 @@ try {
             const rect=el?.getBoundingClientRect();
             return {pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,studioTop:rect?Math.round(rect.top+scrollY):null,studioHeight:rect?Math.round(rect.height):null,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};
           });
-          results.push({name,studio,status:'captured',layout,keyboard:{tab:forward,shiftTab:returned,enter:true}});
+          const bindings=await page.evaluate(()=>['.nexus-help-trigger','.nexus-card-menu [data-nexus-export]','[aria-label="Persistent project images"] h3','[aria-label="Nexus Connection Hub"] h2','.nexus-workspace-content > details > summary'].map(selector=>{const el=document.querySelector(selector);return {selector,matched:!!el,visible:!!el?.getClientRects().length,before:el?getComputedStyle(el,'::before').backgroundImage:null,after:el?getComputedStyle(el,'::after').backgroundImage:null}}));
+          for(const width of [390,768,1024]){
+            await page.setViewportSize({width,height:844});
+            const metrics=await page.evaluate(()=>({width:innerWidth,pageWidth:document.documentElement.scrollWidth,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}));
+            responsive.push({name,studio,...metrics});
+            if(width===390&&name==='HISTOVIVA CI Preview')await page.screenshot({path:'screenshots/mobile-'+studio+'.png'});
+          }
+          await page.setViewportSize({width:1600,height:1000});
+          results.push({name,studio,status:'captured',layout,bindings,keyboard:{tab:forward,shiftTab:returned,enter:true}});
           console.log(JSON.stringify({name,studio,layout}));
         }catch(e){results.push({name,studio,status:'failed',error:String(e)});}
       }
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+finally{await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
 if(results.length!==13||results.some(r=>r.status==='failed'))process.exitCode=1;
