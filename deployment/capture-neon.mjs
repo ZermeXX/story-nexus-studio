@@ -5,6 +5,7 @@ const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1600,height:1000}});
 const results=[];
 const responsive=[];
+const compact=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
@@ -93,12 +94,24 @@ try {
           const tabs=page.locator('.nexus-v10-tool-tabs');
           if(await tabs.count()){
             const buttons=tabs.locator('button');
+            const inputs=()=>page.locator('.nexus-workspace-content > fieldset').evaluate(el=>Array.from(el.querySelectorAll('input:not([type=file]),textarea,select')).map(x=>[x.value,x.checked]));
+            const before=JSON.stringify(await inputs());
             for(let i=1;i<await buttons.count();i++){
               await buttons.nth(i).click();
               if(await buttons.nth(i).getAttribute('aria-pressed')!=='true')throw new Error('Tool switch failed');
+              compact.push({workspace,studio,tool:await buttons.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
               await page.screenshot({path:'screenshots/'+workspace+'-'+studio+'-tool-'+i+'.png'});
             }
             await buttons.first().click();
+            if(before!==JSON.stringify(await inputs()))throw new Error('Tool switch changed input state');
+          }
+          if(studio==='Art'){
+            const rail=page.locator('[data-art-nav]');
+            for(let i=0;i<await rail.count();i++){
+              await rail.nth(i).click();
+              compact.push({workspace,studio,tool:await rail.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
+            }
+            await rail.first().click();
           }
           const bindings=await page.evaluate(()=>['.nexus-help-trigger','.nexus-card-menu [data-nexus-export]','[aria-label="Persistent project images"] h3','[aria-label="Nexus Connection Hub"] h2','.nexus-workspace-content > details > summary'].map(selector=>{const el=document.querySelector(selector);return {selector,matched:!!el,visible:!!el?.getClientRects().length,before:el?getComputedStyle(el,'::before').backgroundImage:null,after:el?getComputedStyle(el,'::after').backgroundImage:null}}));
           for(const width of [390,768,1024]){
@@ -115,5 +128,5 @@ try {
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+finally{await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
 if(results.length!==13||results.some(r=>r.status==='failed')||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
