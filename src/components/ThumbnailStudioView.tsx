@@ -2967,7 +2967,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
           </div>
         </header>
       )}
-      <div className="nexus-v10-tool-tabs" data-v10-tabs="cover" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["source","Источники"],["text","Текст и эффекты"],["export","Экспорт"],["gallery","Галерея"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
+      <div className="nexus-v10-tool-tabs" data-v10-tabs="cover" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["source","Источники"],["text","Типографика"],["badges","Бейджи"],["effects","Эффекты"],["export","Экспорт"],["gallery","Галерея"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 aether-surface rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
@@ -3325,7 +3325,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
             </button>
           </div>
 
-          <div data-v10-panel="text" data-cover-typography className="aether-card rounded-2xl p-4 space-y-4 border border-cyan-400/20 bg-[#0b1220]">
+          <div data-v10-panel="text badges" data-cover-typography className="aether-card rounded-2xl p-4 space-y-4 border border-cyan-400/20 bg-[#0b1220]">
             {isolatedEditing && <div className="flex flex-wrap items-center justify-between gap-2">
               <div><h3 className="text-sm font-bold text-white">Типографика и заголовки</h3><p className="text-xs text-white/60">Две строки · цвет · масштаб · композиция</p></div>
               <span data-cover-typography-slot className="rounded-lg border border-cyan-400/25 px-3 py-1.5 text-xs text-cyan-200">Вариант {activeSlot}</span>
@@ -3794,7 +3794,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
               </div>
             </div>
 
-            <div data-cover-badges className="rounded-xl p-3.5 space-y-3 bg-[#111827]/80 border border-white/[0.08]">
+            <div data-v10-cover-sub="badges" data-cover-badges className="rounded-xl p-3.5 space-y-3 bg-[#111827]/80 border border-white/[0.08]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#f8fafc] flex items-center gap-1.5">
                   <Tag className="w-3.5 h-3.5 text-amber-400 shrink-0" />
@@ -4039,7 +4039,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
             </div>
           </div>
 
-          <div className="aether-card rounded-2xl p-4 space-y-3.5 border border-cyan-400/25 bg-[#0b0f19]/85">
+          <div data-v10-panel="effects" className="aether-card rounded-2xl p-4 space-y-3.5 border border-cyan-400/25 bg-[#0b0f19]/85">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-200 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
