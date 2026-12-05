@@ -6,7 +6,23 @@ const page=await browser.newPage({viewport:{width:1600,height:1000}});
 const results=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
+  await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
   await page.goto('http://127.0.0.1:4173/story-nexus-studio/');
+  const splash=page.locator('#crown-splash');
+  await splash.waitFor({state:'visible'});
+  const brand=await page.evaluate(async()=>{
+    const img=document.querySelector('#crown-splash img');
+    await img.decode();
+    const links=[...document.querySelectorAll('link[rel="icon"]')];
+    const icons=await Promise.all(links.map(async l=>{const response=await fetch(l.href);return {url:l.href,ok:response.ok,type:response.headers.get('content-type')};}));
+    return {logo:img.currentSrc,width:img.naturalWidth,height:img.naturalHeight,animation:getComputedStyle(img).animationName,icons};
+  });
+  await writeFile('screenshots/brand.json',JSON.stringify(brand,null,2));
+  if(!brand.logo.endsWith('/crown-studio-logo.png')||!brand.width||brand.animation==='none'||brand.icons.length!==2||brand.icons.some(i=>!i.ok||!i.type?.startsWith('image/')))throw new Error('Crown branding failed');
+  await page.screenshot({path:'screenshots/crown-splash.png'});
+  await page.unroute('**/assets/*.js');
+  await page.reload();
+  await splash.waitFor({state:'detached'});
   await page.getByLabel('New project name',{exact:true}).waitFor();
   const icons=await page.evaluate(async()=>{
     return Promise.all(['help','export','storage','ai-models','settings'].map(async name=>{
