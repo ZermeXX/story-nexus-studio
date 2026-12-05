@@ -22,10 +22,6 @@
 
 /* Active workspace first; library remains accessible through header shortcut. */
 .nexus-preview:has(.nexus-workspace-content > fieldset) { display:flex; flex-direction:column; gap:12px; }
-.nexus-preview:has(.nexus-workspace-content > fieldset) > .nexus-smart-header { order:-3; }
-.nexus-preview:has(.nexus-workspace-content > fieldset) > .nexus-workspace-layout { order:-2; margin-block:0; }
-.nexus-preview:has(.nexus-workspace-content > fieldset) > #nexus-project-library { order:2; }
-.nexus-preview .nexus-workspace-content > fieldset { order:-1; }
 .nexus-preview .nexus-workspace-content { display:flex; flex-direction:column; gap:12px; }
 .nexus-preview .nexus-help-trigger { font-size:0; }
 .nexus-preview .nexus-help-trigger::after { content:"ⓘ"; font-size:16px; }
@@ -39,3 +35,9 @@
 .nexus-preview [aria-label="Nexus Connection Hub"] article h3::before { content:""; display:inline-block; width:32px; height:32px; margin-inline-end:8px; background:url('/premium-neon/ai-models.png') center/contain no-repeat; vertical-align:middle; }
 .nexus-preview .nexus-workspace-content > details > summary::before { content:""; display:inline-block; width:24px; height:24px; margin-inline-end:8px; background:url('/premium-neon/settings.png') center/contain no-repeat; vertical-align:middle; }
 .nexus-preview :focus-visible { outline:2px solid #9de9ff; outline-offset:3px; }
+
+/* Compact supplementary editor controls without clipping content. */
+.nexus-preview .nexus-workspace-content > label textarea { min-height:96px; height:120px; resize:vertical; }
+.nexus-preview .nexus-workspace-content > details textarea { min-height:96px; resize:vertical; }
+.nexus-preview [aria-label="Persistent project images"] { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; }
+.nexus-preview [aria-label="Persistent project images"] > :is(h3,p) { grid-column:1/-1; }
