@@ -152,3 +152,17 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.26);
 }
+
+/* UI-V10: scoped visual foundation; existing module behavior remains unchanged. */
+.studio-v10 { background: #0b1019; }
+.studio-v10-sidebar { background: #101722; }
+.studio-v10-brand { display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--color-studio-border); }
+.studio-v10-mark { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:12px; color:var(--studio-channel-accent); background:color-mix(in srgb,var(--studio-channel-accent) 12%,#101722); border:1px solid color-mix(in srgb,var(--studio-channel-accent) 35%,#101722); }
+.studio-v10-nav { min-height:52px; transition:background-color var(--studio-motion-fast),border-color var(--studio-motion-fast); }
+.studio-v10-nav[aria-current="page"] { color:var(--studio-channel-accent); border-color:color-mix(in srgb,var(--studio-channel-accent) 35%,transparent); background:color-mix(in srgb,var(--studio-channel-accent) 9%,#101722); }
+.studio-v10-heading { max-width:1600px; margin-inline:auto; padding:24px 24px 16px; border-bottom:1px solid var(--color-studio-border); }
+.studio-v10-kicker { font-size:11px; font-weight:600; letter-spacing:.12em; color:var(--studio-channel-accent); margin-bottom:6px; }
+.studio-v10 .aether-surface,.studio-v10 .aether-card { background:#131c29; border-color:#29384a; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:0 8px 24px -18px #000; }
+.studio-v10 :is(button,input,select,textarea,a):focus-visible { outline:2px solid var(--studio-focus-ring); outline-offset:2px; }
+@media(max-width:1023px){.studio-v10-heading{padding:16px 12px 12px}.studio-v10-brand{padding-block:12px}}
+@media(prefers-reduced-motion:reduce){.studio-v10 button,.studio-v10 .scene-card-interactive{transition:none;transform:none}}
