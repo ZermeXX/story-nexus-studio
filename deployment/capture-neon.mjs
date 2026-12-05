@@ -23,7 +23,13 @@ try {
       for(const studio of modules){
         try {
           const button=page.locator('button[title="Nexus '+studio+'"]');
-          await button.click({timeout:10000});
+          await button.focus();
+          await page.keyboard.press('Tab');
+          const forward=await page.evaluate(()=>document.activeElement!==document.body);
+          await page.keyboard.press('Shift+Tab');
+          const returned=await button.evaluate(el=>el===document.activeElement);
+          if(!forward||!returned)throw new Error('Keyboard focus roundtrip failed: '+studio);
+          await page.keyboard.press('Enter');
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
           await page.screenshot({path:'screenshots/'+workspace+'-'+format+'-'+studio+'.png',fullPage:true});
           const layout=await page.evaluate(()=>{
@@ -31,7 +37,7 @@ try {
             const rect=el?.getBoundingClientRect();
             return {pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,studioTop:rect?Math.round(rect.top+scrollY):null,studioHeight:rect?Math.round(rect.height):null,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};
           });
-          results.push({name,studio,status:'captured',layout});
+          results.push({name,studio,status:'captured',layout,keyboard:{tab:forward,shiftTab:returned,enter:true}});
           console.log(JSON.stringify({name,studio,layout}));
         }catch(e){results.push({name,studio,status:'failed',error:String(e)});}
       }
