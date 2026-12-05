@@ -1,0 +1,66 @@
+name: V11 Preview
+on:
+  push:
+    branches: [feature/v11-production-intelligence]
+    paths: ['.github/workflows/premium-neon.yml', 'deployment/**', 'src/**', 'index.html', 'public/**', 'package.json', 'bun.lock']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/feature/v11-production-intelligence'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Apply installer locally
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, sys
+          p=pathlib.Path('deployment/premium_neon_installer_v1_2.zip')
+          d=pathlib.Path('/tmp/neon'); d.mkdir(exist_ok=True)
+          with zipfile.ZipFile(p) as z:
+              for n in ['install_premium_neon.py','premium-neon.css','story_nexus_premium_neon_v1.zip','story_nexus_v9_assets.zip']:
+                  (d/n).write_bytes(z.read(n))
+          sys.path.insert(0,str(d))
+          import install_premium_neon as i
+          assets=i.load_assets(d)
+          out=pathlib.Path('public/premium-neon'); out.mkdir(parents=True,exist_ok=True)
+          for n,b in assets.items(): (out/n).write_bytes(b)
+          editor=pathlib.Path(i.EDITOR)
+          source=editor.read_text()
+          anchor='<section className="nexus-workspace-content"'
+          patched,counts=i.patch(source.replace("+'crown-favicon.png'", "+'favicon.svg'").replace(anchor+' data-studio={nativeTab}>',anchor+'>'))
+          assert patched.count(anchor)==1, 'Workspace anchor lost'
+          patched=patched.replace(anchor,anchor+' data-studio={nativeTab}')
+          import re
+          patched=re.sub(r"premium-neon/[^'\" ]*logo[^'\" ]*\.png", 'crown-favicon.png', patched, flags=re.I)
+          editor.write_text(patched)
+          editor.with_name('premium-neon.css').write_bytes((d/'premium-neon.css').read_bytes()+b'\n'+pathlib.Path('deployment/premium-neon-layout.css').read_bytes())
+          print('System matches:',counts)
+          print('Unmapped:',[n for n,k in counts.items() if not k])
+          PY
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Install browser
+        run: |
+          npm install --prefix /tmp/neon-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/neon-playwright/node_modules/playwright node_modules/playwright
+          /tmp/neon-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Capture studio screens
+        run: |
+          bun run preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/neon-server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node deployment/capture-neon.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: premium-neon-preview
+          path: |
+            dist/
+            screenshots/
+            /tmp/neon-server.log
