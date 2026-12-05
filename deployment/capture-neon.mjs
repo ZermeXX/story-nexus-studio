@@ -4,19 +4,33 @@ await mkdir('screenshots',{recursive:true});
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1600,height:1000}});
 const results=[];
+const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
-  for(let i=0;i<30;i++){try{await page.goto('http://127.0.0.1:4173');break;}catch(e){if(i===29)throw e;await new Promise(r=>setTimeout(r,1000));}}
+  await page.goto('http://127.0.0.1:4173');
+  await page.getByLabel('New project name',{exact:true}).waitFor();
   await page.screenshot({path:'screenshots/home.png',fullPage:true});
-  // Requires a real active project; do not fabricate successful studio captures.
-  for(const name of ['Script','Voice','Art','Montage','Ambient','Cover','Growth']){
-    try{
-      const button=page.locator(`button[title="Nexus ${name}"]`);
-      await button.click({timeout:5000});
-      await page.waitForTimeout(500);
-      if(await button.getAttribute('aria-pressed')!=='true')throw Error('Studio not active');
-      await page.screenshot({path:`screenshots/${name}.png`,fullPage:true});
-      results.push({name,status:'captured'});
+  for(const [workspace,format,name,modules] of [
+    ['histoviva','video','HISTOVIVA CI Preview',studios],
+    ['the_whisker_trio','video','The Whisker Trio CI Preview',studios],
+    ['the_whisker_trio','ambient','The Whisker Trio Ambient CI Preview',['Ambient']]
+  ]){
+    try {
+      await page.getByLabel('Isolated workspace',{exact:true}).selectOption(workspace);
+      await page.getByLabel('Project format',{exact:true}).selectOption(format);
+      await page.getByLabel('New project name',{exact:true}).fill(name);
+      await page.getByRole('button',{name:/Create isolated project|Создать независимый проект/}).click();
+      await page.locator('.nexus-header-context strong').filter({hasText:name}).waitFor();
+      for(const studio of modules){
+        try {
+          const button=page.locator('button[title="Nexus '+studio+'"]');
+          await button.click({timeout:10000});
+          await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
+          await page.screenshot({path:'screenshots/'+workspace+'-'+format+'-'+studio+'.png',fullPage:true});
+          results.push({name,studio,status:'captured'});
+        }catch(e){results.push({name,studio,status:'failed',error:String(e)});}
+      }
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
-}finally{await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(results.some(r=>r.status==='failed'))process.exitCode=1;
+}catch(e){results.push({status:'failed',error:String(e)});}
+finally{await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(results.length!==13||results.some(r=>r.status==='failed'))process.exitCode=1;
