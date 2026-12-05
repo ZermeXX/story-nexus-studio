@@ -1,0 +1,63 @@
+name: V11 Foundation Baseline
+on:
+  push:
+    branches: [feature/v11-production-intelligence]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    if: github.ref == 'refs/heads/feature/v11-production-intelligence'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inventory and source backup
+        run: |
+          mkdir -p baseline
+          git ls-tree -rl HEAD > baseline/inventory.txt
+          git archive --format=zip HEAD > baseline/source.zip
+          git bundle create baseline/history.bundle HEAD
+          git bundle verify baseline/history.bundle
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python tests/v11/generate_fixtures.py
+      - run: cd v11-fixtures && sha256sum -c SHA256SUMS
+      - run: npm install --prefix /tmp/v11-browser --no-save playwright@1.56.1
+      - run: /tmp/v11-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser baseline
+        run: |
+          bun run preview --host 127.0.0.1 --port 4173 --strictPort >/tmp/v11-server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node --input-type=module <<'JS'
+          import {chromium} from '/tmp/v11-browser/node_modules/playwright/index.mjs';
+          import fs from 'node:fs';
+          const browser=await chromium.launch();
+          const samples=[];
+          for(let i=0;i<10;i++){
+            const page=await browser.newPage();
+            const cdp=await page.context().newCDPSession(page);
+            await cdp.send('Performance.enable');
+            const start=performance.now();
+            await page.goto('http://127.0.0.1:4173/story-nexus-studio/',{waitUntil:'load'});
+            await page.locator('#root').locator('>*').first().waitFor({state:'visible'});
+            const readyMs=performance.now()-start;
+            const metrics=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
+            samples.push({readyMs,jsHeapBytes:metrics.JSHeapUsedSize});
+            await page.close();
+          }
+          await browser.close();
+          fs.writeFileSync('baseline/performance.json',JSON.stringify({samples,scope:'native build cold page load; JS heap only'},null,2));
+          JS
+      - name: Checksums
+        run: cd baseline && sha256sum inventory.txt source.zip history.bundle performance.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v11-foundation-baseline
+          path: |
+            baseline/
+            v11-fixtures/
+          if-no-files-found: error
