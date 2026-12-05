@@ -8,6 +8,15 @@ const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.goto('http://127.0.0.1:4173');
   await page.getByLabel('New project name',{exact:true}).waitFor();
+  const icons=await page.evaluate(async()=>{
+    return Promise.all(['help','export','storage','ai-models','settings'].map(async name=>{
+      const image=new Image(); image.src='/premium-neon/'+name+'.png';
+      try{await image.decode();return {name,loaded:true,width:image.naturalWidth,height:image.naturalHeight};}
+      catch{return {name,loaded:false};}
+    }));
+  });
+  await writeFile('screenshots/icons.json',JSON.stringify(icons,null,2));
+  if(icons.some(i=>!i.loaded))throw new Error('Original PNG decode failed');
   await page.screenshot({path:'screenshots/home.png',fullPage:true});
   for(const [workspace,format,name,modules] of [
     ['histoviva','video','HISTOVIVA CI Preview',studios],
@@ -25,7 +34,7 @@ try {
           const button=page.locator('button[title="Nexus '+studio+'"]');
           await button.focus();
           await page.keyboard.press('Tab');
-          const forward=await page.evaluate(()=>document.activeElement!==document.body);
+          const forward=await button.evaluate(el=>document.activeElement!==document.body&&document.activeElement!==el);
           await page.keyboard.press('Shift+Tab');
           const returned=await button.evaluate(el=>el===document.activeElement);
           if(!forward||!returned)throw new Error('Keyboard focus roundtrip failed: '+studio);
