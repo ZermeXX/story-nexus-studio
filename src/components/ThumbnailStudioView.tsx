@@ -3913,7 +3913,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                       <div className="text-[10px] font-bold uppercase tracking-wider text-white/55">
                         База
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div data-v10-badge-list className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {baseGroupPresets.map(renderPresetCard)}
                       </div>
                     </div>
@@ -3924,7 +3924,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                       <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300/80">
                         Ambience · 3 часа
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div data-v10-badge-list className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {ambienceGroupPresets.map(renderPresetCard)}
                       </div>
                     </div>
