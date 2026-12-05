@@ -123,23 +123,23 @@ jobs:
           PY
 
       - name: Package isolated V9 preview
-        if: success() && ((github.event_name == 'pull_request' && github.head_ref == 'feature/v9-workspace-isolation') || ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine'))))
+        if: success() && ((github.event_name == 'pull_request' && github.head_ref == 'feature/v9-workspace-isolation') || ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine' || github.ref == 'refs/heads/feature/ui-v9-restore-preview'))))
         run: |
           mkdir -p preview/story-nexus-studio
           cp -r dist/. preview/story-nexus-studio/
           printf '%s\n' 'Run from the extracted preview directory:' 'python -m http.server 8765 --bind 127.0.0.1' 'Open http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1' 'Do not expose this server on a public network. Use only a test project. Stop server with Ctrl+C.' > preview/README.txt
       - name: Upload isolated V9 preview ZIP
-        if: success() && ((github.event_name == 'pull_request' && github.head_ref == 'feature/v9-workspace-isolation') || ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine'))))
+        if: success() && ((github.event_name == 'pull_request' && github.head_ref == 'feature/v9-workspace-isolation') || ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine' || github.ref == 'refs/heads/feature/ui-v9-restore-preview'))))
         uses: actions/upload-artifact@v4
         with:
-          name: studio-v9-isolated-preview
+          name: studio-v1-isolated-preview
           path: preview/
           retention-days: 7
           if-no-files-found: error
 
   edge:
     name: Live Edge Functional Acceptance
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine'))
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine' || github.ref == 'refs/heads/feature/ui-v9-restore-preview'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
