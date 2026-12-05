@@ -4332,6 +4332,11 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       <div className="nexus-v10-tool-tabs" data-v10-tabs="montage" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["media","Медиа"],["audio","Звук и видео"],["subtitles","Субтитры"],["style","Стиль"],["timeline","Таймлайн"],["render","Рендер"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
+      <section data-v10-montage-preview aria-label="Предпросмотр монтажа" className="rounded-xl border border-indigo-400/30 bg-slate-950 p-3 flex flex-wrap items-center gap-4">
+        <div className="min-w-0 flex-1"><strong className="text-sm text-indigo-200">Предпросмотр структуры монтажа</strong><p className="text-xs text-slate-300">{narrativeScenes.length} сцен · {calcTotalDuration(narrativeScenes)}</p><div className="flex gap-1 mt-2" aria-hidden="true">{narrativeScenes.slice(0,24).map((_,i)=><span key={i} className="h-3 flex-1 rounded-sm bg-indigo-500/60"/>)}</div></div>
+        <button type="button" onClick={()=>setV10Tool('render')} className="rounded-lg border border-indigo-400/40 px-3 py-2 text-xs">Fast Preview / Render</button>
+        <span className="text-xs text-slate-400">Схема, не видеоплеер</span>
+      </section>
       {/* Синхронизированный сценарий из VerbaFlow (если перенесен) */}
       {transferredScript && (
         <div className="bg-indigo-500/5 border border-indigo-500/30 rounded-xl p-4 space-y-2">
