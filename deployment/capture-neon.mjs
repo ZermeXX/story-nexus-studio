@@ -90,6 +90,16 @@ try {
             const rect=el?.getBoundingClientRect();
             return {pageHeight:document.documentElement.scrollHeight,viewportHeight:innerHeight,studioTop:rect?Math.round(rect.top+scrollY):null,studioHeight:rect?Math.round(rect.height):null,horizontalOverflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};
           });
+          const tabs=page.locator('.nexus-v10-tool-tabs');
+          if(await tabs.count()){
+            const buttons=tabs.locator('button');
+            for(let i=1;i<await buttons.count();i++){
+              await buttons.nth(i).click();
+              if(await buttons.nth(i).getAttribute('aria-pressed')!=='true')throw new Error('Tool switch failed');
+              await page.screenshot({path:'screenshots/'+workspace+'-'+studio+'-tool-'+i+'.png'});
+            }
+            await buttons.first().click();
+          }
           const bindings=await page.evaluate(()=>['.nexus-help-trigger','.nexus-card-menu [data-nexus-export]','[aria-label="Persistent project images"] h3','[aria-label="Nexus Connection Hub"] h2','.nexus-workspace-content > details > summary'].map(selector=>{const el=document.querySelector(selector);return {selector,matched:!!el,visible:!!el?.getClientRects().length,before:el?getComputedStyle(el,'::before').backgroundImage:null,after:el?getComputedStyle(el,'::after').backgroundImage:null}}));
           for(const width of [390,768,1024]){
             await page.setViewportSize({width,height:844});
