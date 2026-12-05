@@ -101,8 +101,9 @@ try {
             for(let i=1;i<await buttons.count();i++){
               await buttons.nth(i).click();
               if(await buttons.nth(i).getAttribute('aria-pressed')!=='true')throw new Error('Tool switch failed');
+              await page.waitForTimeout(250);
               const visual=await tabs.evaluate(el=>{const b=[...el.querySelectorAll('button')];const active=b.filter(x=>x.getAttribute('aria-pressed')==='true');return {count:active.length,distinct:active.length===1&&b.filter(x=>x!==active[0]).every(x=>getComputedStyle(x).backgroundColor!==getComputedStyle(active[0]).backgroundColor)}});
-              if(visual.count!==1||!visual.distinct)throw new Error('Active tab visual state failed');
+              if(visual.count!==1||!visual.distinct)throw new Error('Active tab visual state failed: '+JSON.stringify(await tabs.evaluate(el=>[...el.querySelectorAll('button')].map(b=>({label:b.textContent,pressed:b.getAttribute('aria-pressed'),background:getComputedStyle(b).backgroundColor})))));
               compact.push({workspace,studio,tool:await buttons.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
               await page.screenshot({path:'screenshots/'+workspace+'-'+studio+'-tool-'+i+'.png'});
             }
@@ -125,7 +126,7 @@ try {
             const preview=page.locator(previewSelector).first();
             await preview.waitFor({state:'visible'});
             await page.evaluate(()=>window.scrollTo(0,0));
-            const start=await preview.evaluate(el=>({top:el.getBoundingClientRect().top,sticky:getComputedStyle(el).position,offset:parseFloat(getComputedStyle(el).top)}));
+            const start=await preview.evaluate(el=>({top:el.getBoundingClientRect().top,ancestors:(()=>{const a=[];for(let p=el.parentElement;p;p=p.parentElement)a.push({tag:p.tagName,cls:p.className,overflow:getComputedStyle(p).overflow,height:p.clientHeight});return a})(),sticky:getComputedStyle(el).position,offset:parseFloat(getComputedStyle(el).top)}));
             const target=Math.max(0,start.top-start.offset)+180;
             await page.evaluate(y=>window.scrollTo(0,y),target);
             await page.waitForTimeout(200);
