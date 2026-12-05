@@ -2,7 +2,6 @@ name: V11 Preview
 on:
   push:
     branches: [feature/v11-production-intelligence]
-    paths: ['.github/workflows/premium-neon.yml', 'deployment/**', 'src/**', 'index.html', 'public/**', 'package.json', 'bun.lock']
   workflow_dispatch:
 permissions:
   contents: read
