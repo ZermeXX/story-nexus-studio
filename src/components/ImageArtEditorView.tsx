@@ -1244,7 +1244,6 @@ export const ImageArtEditorView: React.FC<ImageArtEditorViewProps> = ({
   onApplyToThumbnailCoverA,
   onNotify
 }) => {
-  const [v10Tool,setV10Tool]=useState('all');
   const [artLanguage, setArtLanguage] = useState<'ru' | 'en'>('ru');
   const tr = (ru: string, en: string) => artLanguage === 'en' ? en : ru;
   const presetLabel = (label: string) => artLanguage === 'en' ? ({"🖼️ Баннер канала (2560 × 1440 px)":"🖼️ Channel banner (2560 × 1440 px)","👤 Аватарка канала (800 × 800 px)":"👤 Channel avatar (800 × 800 px)","💧 Водяной знак видео / Логотип (150 × 150 px)":"💧 Video watermark / logo (150 × 150 px)","🎬 Превью видео 4K (3840 × 2160 px)":"🎬 4K video thumbnail (3840 × 2160 px)","📺 Превью FullHD (1920 × 1080 px)":"📺 FullHD thumbnail (1920 × 1080 px)","1000×1000 Аватар/Обложка":"1000×1000 Avatar/Cover","512×512 Стикер":"512×512 Sticker"} as Record<string,string>)[label] || label : label;
@@ -2346,7 +2345,6 @@ export const ImageArtEditorView: React.FC<ImageArtEditorViewProps> = ({
         </div>
       </div>
 
-      <div className="nexus-v10-tool-tabs" data-v10-tabs="art" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["mask","Маска"],["geometry","Геометрия"],["effects","Эффекты"],["timeline","Инфографика"],["export","Экспорт"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
       {/* Основная рабочая сетка 12 колонок */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start min-w-0">
         {/* ЛЕВАЯ КОЛОНКА (5/12): Инструменты фона, ресайз, фильтры и экспорт */}
