@@ -1,6 +1,6 @@
 {
-  "name": "Story Nexus Studio V9",
-  "description": "Студия видеопродакшна с ИИ для Histoviva и The Whisker Trio: сценарии, озвучка, визуальные ресурсы, обложки, монтаж, Ambient, SEO и Shorts. V9 находится в разработке.",
+  "name": "Story Nexus Studio v1.0",
+  "description": "Студия видеопродакшна с ИИ для Histoviva и The Whisker Trio: сценарии, озвучка, визуальные ресурсы, обложки, монтаж, Ambient, SEO и Shorts. Версия v1.0 — предварительная сборка.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
