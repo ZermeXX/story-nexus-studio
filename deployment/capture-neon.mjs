@@ -10,7 +10,7 @@ try {
   await page.getByLabel('New project name',{exact:true}).waitFor();
   const icons=await page.evaluate(async()=>{
     return Promise.all(['help','export','storage','ai-models','settings'].map(async name=>{
-      const image=new Image(); image.src='/premium-neon/'+name+'.png';
+      const image=new Image(); const base=new URL(document.querySelector('link[rel="icon"]').href); image.src=new URL('premium-neon/'+name+'.png',base).href;
       try{await image.decode();return {name,loaded:true,width:image.naturalWidth,height:image.naturalHeight};}
       catch{return {name,loaded:false};}
     }));
