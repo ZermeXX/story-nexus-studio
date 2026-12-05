@@ -1273,7 +1273,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   onCombineDraftChange
 }) => {
   // Редактируемое имя проекта (по умолчанию: "Narrative Movie 4K")
-  const [v10Tool,setV10Tool]=useState('all');
+  const [v10Tool,setV10Tool]=useState(()=>document.querySelector('.nexus-preview')?'media':'all');
   const [projectName, setProjectName] = useState<string>(
     () =>
       (typeof initialCombineDraft?.project_name === 'string' &&
