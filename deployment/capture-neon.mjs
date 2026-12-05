@@ -95,6 +95,7 @@ try {
           if(await tabs.count()){
             const buttons=tabs.locator('button');
             const inputs=()=>page.locator('.nexus-workspace-content > fieldset').evaluate(el=>Array.from(el.querySelectorAll('input:not([type=file]),textarea,select')).map(x=>[x.value,x.checked]));
+            await buttons.first().click();
             const before=JSON.stringify(await inputs());
             for(let i=1;i<await buttons.count();i++){
               await buttons.nth(i).click();
@@ -111,6 +112,7 @@ try {
             const rail=page.locator('[data-art-nav]');
             for(let i=0;i<await rail.count();i++){
               await rail.nth(i).click();
+              await page.screenshot({path:'screenshots/'+workspace+'-Art-tool-'+i+'.png'});
               compact.push({workspace,studio,tool:await rail.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
             }
             await rail.first().click();
