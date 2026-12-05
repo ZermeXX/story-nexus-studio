@@ -2,7 +2,8 @@ name: Premium Neon Preview
 on:
   push:
     branches: [feature/ui-v9-restore-preview]
-    paths: ['.github/workflows/premium-neon.yml', 'deployment/premium_neon_installer_v1_2.zip']
+    paths: ['.github/workflows/premium-neon.yml', 'deployment/**', 'src/**', 'package.json', 'bun.lock']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -35,15 +36,18 @@ jobs:
           print('System matches:',counts)
           print('Unmapped:',[n for n,k in counts.items() if not k])
           PY
-      - run: npm ci
-      - run: npm run build
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
       - name: Install browser
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
       - name: Capture studio screens
         run: |
-          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/neon-server.log 2>&1 &
+          bun run preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/neon-server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
           node deployment/capture-neon.mjs
       - uses: actions/upload-artifact@v4
         if: always()
