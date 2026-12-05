@@ -1180,7 +1180,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   manifestDurationBadge,
   onNotify
 }) => {
-  const [v10Tool,setV10Tool]=useState('all');
+  const [v10Tool,setV10Tool]=useState(()=>document.querySelector('.nexus-preview')?'source':'all');
   const [showEndScreenSafeZone, setShowEndScreenSafeZone] = useState<boolean>(true);
 
   useEffect(() => {
