@@ -87,3 +87,12 @@
 .nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="effects"]) [data-v10-panel]:not([data-v10-panel="effects"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="text"]) [data-v10-cover-sub="badges"]{display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="badges"]) [data-cover-typography] > :not([data-v10-cover-sub="badges"]){display:none!important;}
+
+/* Final polish: explicit selected state overrides installer button skins. */
+.nexus-preview .nexus-v10-tool-tabs > button[aria-pressed="false"]{background:#101522!important;color:#cbd5e1!important;border-color:#51466c!important;box-shadow:none!important;}
+.nexus-preview .nexus-v10-tool-tabs > button[aria-pressed="true"]{background:#35265b!important;color:#fff!important;border-color:#bda0ff!important;box-shadow:inset 0 -3px #bda0ff!important;}
+.nexus-preview [data-cover-badge-pro]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;}
+.nexus-preview [data-cover-badge-pro] > :first-child,.nexus-preview [data-cover-badge-pro] > :nth-child(2){grid-column:1/-1;}
+.nexus-preview [data-cover-badge-icon-editor] > .flex.flex-wrap{max-height:160px;overflow:auto;}
+.nexus-preview [data-cover-badges] [data-v10-badge-list]{max-height:340px;overflow:auto;overscroll-behavior:contain;}
+@media(min-width:1280px){.nexus-preview .nexus-workspace-layout,.nexus-preview .nexus-workspace-content,.nexus-preview .nexus-workspace-content > fieldset{overflow:visible;}.nexus-preview [data-cover-preview-panel]{top:160px!important;}}
