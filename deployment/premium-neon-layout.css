@@ -71,7 +71,7 @@
 .nexus-v10-tool-tabs button[aria-pressed="true"]{background:#35265b;color:#fff;border-color:#bda0ff;}
 @media(min-width:1100px){.nexus-preview .nexus-v10-tool-tabs{position:sticky;top:100px;z-index:20;}}
 .nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="source"]) [data-v10-panel]:not([data-v10-panel="source"]){display:none!important;}
-.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="text"]) [data-v10-panel]:not([data-v10-panel="text"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="text"]) [data-v10-panel]:not([data-v10-panel~="text"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="export"]) [data-v10-panel]:not([data-v10-panel="export"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="gallery"]) [data-v10-panel]:not([data-v10-panel="gallery"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="media"]) [data-v10-panel]:not([data-v10-panel="media"]){display:none!important;}
@@ -80,10 +80,10 @@
 .nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="style"]) [data-v10-panel]:not([data-v10-panel="style"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="timeline"]) [data-v10-panel]:not([data-v10-panel="timeline"]){display:none!important;}
 .nexus-preview fieldset:has([data-v10-tabs="montage"][data-selected="render"]) [data-v10-panel]:not([data-v10-panel="render"]){display:none!important;}
-.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="mask"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="mask"]){display:none!important;}
-.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="geometry"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="geometry"]){display:none!important;}
-.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="effects"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="effects"]){display:none!important;}
-.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="timeline"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="timeline"]){display:none!important;}
-.nexus-preview fieldset:has([data-v10-tabs="art"][data-selected="export"]) :is([data-art-tool="mask"],[data-art-tool="geometry"],[data-art-tool="effects"],[data-art-tool="timeline"],[data-art-tool="export"]):not([data-art-tool="export"]){display:none!important;}
 
 @media(min-width:1280px){.nexus-preview [data-cover-preview-panel]{position:sticky;top:150px;align-self:start;max-height:calc(100dvh - 160px);overflow:auto;}.nexus-preview [data-v10-montage-preview]{position:sticky;top:155px;z-index:19;}}
+
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="badges"]) [data-v10-panel]:not([data-v10-panel~="badges"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="effects"]) [data-v10-panel]:not([data-v10-panel="effects"]){display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="text"]) [data-v10-cover-sub="badges"]{display:none!important;}
+.nexus-preview fieldset:has([data-v10-tabs="cover"][data-selected="badges"]) [data-cover-typography] > :not([data-v10-cover-sub="badges"]){display:none!important;}
