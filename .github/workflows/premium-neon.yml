@@ -2,7 +2,7 @@ name: Premium Neon Preview
 on:
   push:
     branches: [feature/ui-v9-restore-preview]
-    paths: ['.github/workflows/premium-neon.yml', 'deployment/**', 'src/**', 'package.json', 'bun.lock']
+    paths: ['.github/workflows/premium-neon.yml', 'deployment/**', 'src/**', 'index.html', 'public/**', 'package.json', 'bun.lock']
   workflow_dispatch:
 permissions:
   contents: read
