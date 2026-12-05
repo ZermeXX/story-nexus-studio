@@ -54,6 +54,14 @@ try {
   await writeFile('screenshots/css-icons.json',JSON.stringify(cssIcons,null,2));
   if(cssIcons.some(i=>!i.loaded))throw new Error('CSS PNG decode failed');
   await page.screenshot({path:'screenshots/home.png',fullPage:true});
+  const hubButton=page.getByRole('button',{name:/^Connection Hub$|^Центр подключений$/});
+  await hubButton.click();
+  const hubHeading=page.locator('[aria-label="Nexus Connection Hub"] h2');
+  await hubHeading.waitFor({state:'visible'});
+  const hubIcon=await hubHeading.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+  await writeFile('screenshots/hub-icon.json',JSON.stringify({background:hubIcon},null,2));
+  if(!hubIcon.includes('/ai-models.png'))throw new Error('AI Models icon binding failed');
+  await hubButton.click();
   for(const [workspace,format,name,modules] of [
     ['histoviva','video','HISTOVIVA CI Preview',studios],
     ['the_whisker_trio','video','The Whisker Trio CI Preview',studios],
@@ -98,4 +106,4 @@ try {
   }
 }catch(e){results.push({status:'failed',error:String(e)});}
 finally{await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(results.length!==13||results.some(r=>r.status==='failed'))process.exitCode=1;
+if(results.length!==13||results.some(r=>r.status==='failed')||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
