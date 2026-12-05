@@ -1,0 +1,225 @@
+name: V11 Regression
+on:
+  push:
+    branches: [feature/v11-production-intelligence]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - name: CI321 static audit
+        run: python tests/ci321-audit.py
+      - run: |
+          set -o pipefail
+          bun test 2>&1 | tee /tmp/ci321-unit.log
+      - run: bun run build
+        env:
+          GITHUB_REPOSITORY: ZermeXX/story-nexus-studio
+      - name: Cache pinned FFmpeg archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/studio-ffmpeg-cache
+          key: studio-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/ci-ensure-ffmpeg.sh') }}
+      - name: Prepare FFmpeg once
+        timeout-minutes: 12
+        run: bash tests/ci-ensure-ffmpeg.sh
+      - name: Pinned Narrative FFmpeg integration
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          mkdir -p "$work/tests"
+          for file in assemble_scenes.py lower_third_overlay.py tests/narrative_integration.py; do
+            curl --fail --silent --show-error --location "https://raw.githubusercontent.com/ZermeXX/story-nexus-render/0b62c41f59d7dfc444bda606b567d5db4e9c4972/$file" -o "$work/$file"
+          done
+          python -m pip install pillow
+          python "$work/tests/narrative_integration.py" | tee /tmp/ci323-narrative.log
+      - name: Browser IndexedDB acceptance
+        run: |
+          set -o pipefail
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          mkdir -p /tmp/aether-browser-smoke
+          bun build tests/browser-storage-smoke.ts --target browser --outfile /tmp/aether-browser-smoke/smoke.js
+          printf '<html><body><script type="module" src="/smoke.js"></script></body></html>' > /tmp/aether-browser-smoke/index.html
+          python -m http.server 8765 --bind 127.0.0.1 --directory /tmp/aether-browser-smoke &
+          server_pid=$!
+          trap 'kill "$server_pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python tests/browser-storage-smoke.py | tee /tmp/ci321-storage.log
+          mkdir -p /tmp/aether-browser-smoke/story-nexus-studio
+          cp -r dist/. /tmp/aether-browser-smoke/story-nexus-studio/
+          python tests/browser-ui-isolation.py | tee /tmp/ci321-ui.log
+          python tests/ci321-audit.py /tmp/ci321-unit.log /tmp/ci321-storage.log /tmp/ci321-ui.log /tmp/ci323-narrative.log
+          python tests/browser-connection-hub.py
+      - name: Synthetic loop renderer integration
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          bun tests/export-loop-fixture.ts > "$work/manifest.json"
+          bun tests/export-loop-fixture.ts --advanced > "$work/advanced.json"
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/ZermeXX/story-nexus-render/5aa1f3dbfc4f3e22fcfa0a78a8515761bffdffb7/build_timeline.py -o "$work/build_timeline.py"
+          cd "$work"
+          mkdir input_clips
+          ffmpeg -v error -f lavfi -i color=c=blue:s=1280x720:r=24 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac input_clips/base.mp4
+          # Never permit cloud fallback in this local fixture.
+          mkdir blocked-bin
+          printf '#!/bin/sh\nexit 99\n' > blocked-bin/rclone
+          chmod +x blocked-bin/rclone
+          PATH="$PWD/blocked-bin:$PATH" python build_timeline.py 2>&1 | tee render.log
+          if grep -Ei "non.monotoni(c|cally)|queue input is backward in time" render.log; then exit 1; fi
+          python - <<'PY'
+          import json, subprocess
+          result=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json","output.mp4"]))
+          video=next(s for s in result["streams"] if s["codec_type"]=="video")
+          assert (video["width"],video["height"],video["r_frame_rate"])==(1280,720,"24/1")
+          assert any(s["codec_type"]=="audio" for s in result["streams"])
+          assert abs(float(result["format"]["duration"])-5)<0.25
+          assert json.load(open("qc_report.json"))["status"]=="PASS"
+          print("SYNTHETIC_LOOP_RENDER_PASS")
+          PY
+          cp advanced.json manifest.json
+          ffmpeg -v error -f lavfi -i color=c=green:s=1280x720:r=24 -f lavfi -i sine=frequency=660:sample_rate=48000 -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac input_clips/green.mp4
+          ffmpeg -v error -f lavfi -i color=c=red:s=1280x720:r=24 -f lavfi -i sine=frequency=880:sample_rate=48000 -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac input_clips/red.mp4
+          rm -f output.mp4 qc_report.json
+          PATH="$PWD/blocked-bin:$PATH" python build_timeline.py 2>&1 | tee render.log
+          if grep -Ei "non.monotoni(c|cally)|queue input is backward in time" render.log; then exit 1; fi
+          python - <<'PY'
+          import json, subprocess
+          m=json.load(open("manifest.json"))
+          assert m["timeline_slots"][1]["start_sec"]==7
+          assert m["timeline_slots"][1]["inserts"][0]["trigger_at_sec"]==10
+          result=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json","output.mp4"]))
+          video=next(s for s in result["streams"] if s["codec_type"]=="video")
+          assert (video["width"],video["height"],video["r_frame_rate"])==(1280,720,"24/1")
+          assert any(s["codec_type"]=="audio" for s in result["streams"])
+          duration=float(result["format"]["duration"])
+          print("ADVANCED_RENDER_DURATION",duration)
+          assert abs(duration-15)<0.5, duration
+          def rgb(t):
+              return tuple(subprocess.check_output(["ffmpeg","-v","error","-ss",str(t),"-i","output.mp4","-frames:v","1","-vf","scale=1:1","-pix_fmt","rgb24","-f","rawvideo","pipe:1"])[:3])
+          blue,green,red,after=map(rgb,[2,8.5,11,13.5])
+          print("ADVANCED_RENDER_RGB",blue,green,red,after)
+          assert blue[2]>blue[0]+40 and blue[2]>blue[1]+40
+          assert green[1]>green[0]+40 and green[1]>green[2]+40
+          assert red[0]>red[1]+40 and red[0]>red[2]+40
+          assert after[1]>after[0]+40 and after[1]>after[2]+40
+          assert json.load(open("qc_report.json"))["status"]=="PASS"
+          packets=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","a:0","-show_packets","-show_entries","packet=dts","-of","json","output.mp4"]))["packets"]
+          dts=[int(p["dts"]) for p in packets]
+          assert len(dts)>1 and all(a<b for a,b in zip(dts,dts[1:])), "Non-monotonic audio packet DTS"
+          print("ADVANCED_AUDIO_DTS_PASS",len(dts))
+          print("ADVANCED_LOOP_RENDER_PASS")
+          PY
+
+      - name: Package isolated V9 preview
+        if: success() && ((github.event_name == 'pull_request' && github.head_ref == 'feature/v9-workspace-isolation') || ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine' || github.ref == 'refs/heads/feature/v11-production-intelligence'))))
+        run: |
+          mkdir -p preview/story-nexus-studio
+          cp -r dist/. preview/story-nexus-studio/
+          printf '%s\n' 'Run from the extracted preview directory:' 'python -m http.server 8765 --bind 127.0.0.1' 'Open http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1' 'Do not expose this server on a public network. Use only a test project. Stop server with Ctrl+C.' > preview/README.txt
+      - name: Upload isolated V9 preview ZIP
+        if: success() && ((github.event_name == 'pull_request' && github.head_ref == 'feature/v9-workspace-isolation') || ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine' || github.ref == 'refs/heads/feature/v11-production-intelligence'))))
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-v9-isolated-preview
+          path: preview/
+          retention-days: 7
+          if-no-files-found: error
+
+  edge:
+    name: Live Edge Functional Acceptance
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/v9-workspace-isolation') || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/feature/ci323-phase1-subtitle-integrity' || github.ref == 'refs/heads/feature/ci323-phase2-storyboard-security' || github.ref == 'refs/heads/feature/ci323-phase3-render-engine' || github.ref == 'refs/heads/feature/v11-production-intelligence'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - name: Cache pinned FFmpeg archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/studio-ffmpeg-cache
+          key: studio-ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tests/ci-ensure-ffmpeg.sh') }}
+      - name: Prepare FFmpeg once
+        timeout-minutes: 12
+        run: bash tests/ci-ensure-ffmpeg.sh
+      - name: Live authenticated API acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ENABLE_EDGE_TTS=1 EDGE_TTS_ALLOWED_ORIGIN=http://127.0.0.1:3186
+          export EDGE_TTS_ACCESS_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$EDGE_TTS_ACCESS_TOKEN"
+          cat > ci286-server.ts <<'EOF'
+          import express from 'express';
+          import { registerEdgeTtsApi } from './src/lib/edge-tts-api.server';
+          const app = express();
+          app.use(express.json({limit:'32kb'}));
+          registerEdgeTtsApi(app);
+          app.use(express.static('/tmp/ci288-browser'));
+          app.listen(3186,'127.0.0.1');
+          EOF
+          mkdir -p /tmp/ci288-browser
+          bun build tests/browser-edge-functional.ts --target browser --outfile /tmp/ci288-browser/test.js
+          printf '<html><body><script type="module" src="/test.js"></script></body></html>' > /tmp/ci288-browser/index.html
+          bun build tests/browser-studio-functional.tsx --target browser --outfile /tmp/ci288-browser/studio.js
+          printf '<html><body><div id="root"></div><script type="module" src="/studio.js"></script></body></html>' > /tmp/ci288-browser/studio.html
+          bun ci286-server.ts > /tmp/ci286-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          base=http://127.0.0.1:3186/api/tts/edge
+          for i in {1..30}; do
+            if curl -s -o /dev/null "$base/voices"; then break; fi
+            sleep 1
+          done
+          auth="Authorization: Bearer $EDGE_TTS_ACCESS_TOKEN"
+          origin="Origin: $EDGE_TTS_ALLOWED_ORIGIN"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "$origin" "$base/voices")" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H "$auth" -H 'Origin: https://invalid.example' "$base/voices")" = 403
+          curl --fail --retry 3 --retry-delay 2 --retry-max-time 90 --max-time 60 -sS -H "$auth" -H 'Sec-Fetch-Site: same-origin' "$base/voices" > /tmp/ci286-voices.json
+          voice=$(node -e 'const v=require("/tmp/ci286-voices.json"); const x=v.find(x=>x.ShortName==="en-US-AriaNeural"); if(!x) process.exit(1); console.log(x.ShortName)')
+          mkdir -p /tmp/ci286-audio
+          for n in 1 2; do
+            curl --fail --retry 3 --retry-delay 2 --retry-max-time 120 --max-time 90 -sS -H "$auth" -H "$origin" -H 'Content-Type: application/json' --data "{\"text\":\"History holds remarkable discoveries. Segment $n.\",\"voiceId\":\"$voice\"}" "$base/synthesize" > "/tmp/ci286-audio/segment-$n.mp3"
+          done
+          for f in /tmp/ci286-audio/*.mp3; do
+            test -s "$f"
+            ffmpeg -v error -xerror -i "$f" -f null -
+            ffprobe -v error -show_entries stream=codec_name -of csv=p=0 "$f" | grep -x mp3
+          done
+          echo CI286_EDGE_LIVE_API_PASS
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python - <<'PY'
+          import os
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser=p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+              page=browser.new_page()
+              page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1:3186/") else route.abort())
+              page.goto("http://127.0.0.1:3186/")
+              page.wait_for_function("typeof window.runEdgeAcceptance === 'function'")
+              result=page.evaluate("(token) => window.runEdgeAcceptance(token)",os.environ["EDGE_TTS_ACCESS_TOKEN"])
+              with open("/tmp/ci286-audio/master_voiceover.mp3","wb") as f: f.write(bytes(result.pop("bytes")))
+              print("CI288_BROWSER_EDGE_PASS",result)
+              browser.close()
+          PY
+          python tests/browser-studio-functional.py
+          ffmpeg -v error -xerror -i /tmp/ci286-audio/master_voiceover.mp3 -f null -
+          ffprobe -v error -show_entries stream=codec_name -of csv=p=0 /tmp/ci286-audio/master_voiceover.mp3 | grep -x mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci286-edge-live-audio
+          path: /tmp/ci286-audio/*.mp3
+          if-no-files-found: error
+          retention-days: 7
