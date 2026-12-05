@@ -6,6 +6,7 @@ const page=await browser.newPage({viewport:{width:1600,height:1000}});
 const results=[];
 const responsive=[];
 const compact=[];
+const scrollChecks=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
@@ -100,6 +101,8 @@ try {
             for(let i=1;i<await buttons.count();i++){
               await buttons.nth(i).click();
               if(await buttons.nth(i).getAttribute('aria-pressed')!=='true')throw new Error('Tool switch failed');
+              const visual=await tabs.evaluate(el=>{const b=[...el.querySelectorAll('button')];const active=b.filter(x=>x.getAttribute('aria-pressed')==='true');return {count:active.length,distinct:active.length===1&&b.filter(x=>x!==active[0]).every(x=>getComputedStyle(x).backgroundColor!==getComputedStyle(active[0]).backgroundColor)}});
+              if(visual.count!==1||!visual.distinct)throw new Error('Active tab visual state failed');
               compact.push({workspace,studio,tool:await buttons.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
               await page.screenshot({path:'screenshots/'+workspace+'-'+studio+'-tool-'+i+'.png'});
             }
@@ -117,6 +120,21 @@ try {
             }
             await rail.first().click();
           }
+          const previewSelector={Cover:'[data-cover-preview-panel]',Montage:'[data-v10-montage-preview]',Art:'[data-art-viewport]'}[studio];
+          if(previewSelector){
+            const preview=page.locator(previewSelector).first();
+            await preview.waitFor({state:'visible'});
+            await page.evaluate(()=>window.scrollTo(0,0));
+            const start=await preview.evaluate(el=>({top:el.getBoundingClientRect().top,sticky:getComputedStyle(el).position,offset:parseFloat(getComputedStyle(el).top)}));
+            const target=Math.max(0,start.top-start.offset)+180;
+            await page.evaluate(y=>window.scrollTo(0,y),target);
+            await page.waitForTimeout(200);
+            const end=await preview.evaluate(el=>({top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,scrollY:window.scrollY,viewport:innerHeight}));
+            const passed=start.sticky==='sticky'&&end.scrollY>=target-5&&Math.abs(end.top-start.offset)<=8&&end.bottom>0&&end.top<end.viewport;
+            scrollChecks.push({workspace,studio,start,end,target,passed});
+            await page.screenshot({path:'screenshots/'+workspace+'-'+studio+'-scroll.png'});
+            await page.evaluate(()=>window.scrollTo(0,0));
+          }
           const bindings=await page.evaluate(()=>['.nexus-help-trigger','.nexus-card-menu [data-nexus-export]','[aria-label="Persistent project images"] h3','[aria-label="Nexus Connection Hub"] h2','.nexus-workspace-content > details > summary'].map(selector=>{const el=document.querySelector(selector);return {selector,matched:!!el,visible:!!el?.getClientRects().length,before:el?getComputedStyle(el,'::before').backgroundImage:null,after:el?getComputedStyle(el,'::after').backgroundImage:null}}));
           for(const width of [390,768,1024]){
             await page.setViewportSize({width,height:844});
@@ -132,5 +150,5 @@ try {
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(results.length!==13||results.some(r=>r.status==='failed')||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+finally{await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
