@@ -1180,6 +1180,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   manifestDurationBadge,
   onNotify
 }) => {
+  const [v10Tool,setV10Tool]=useState('all');
   const [showEndScreenSafeZone, setShowEndScreenSafeZone] = useState<boolean>(true);
 
   useEffect(() => {
@@ -2966,6 +2967,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
           </div>
         </header>
       )}
+      <div className="nexus-v10-tool-tabs" data-v10-tabs="cover" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["source","Источники"],["text","Текст и эффекты"],["export","Экспорт"],["gallery","Галерея"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 aether-surface rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
@@ -3095,7 +3097,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
           </div>
 
           {isolatedEditing ? (
-            <section data-cover-local-tools className="rounded-2xl border border-cyan-400/20 bg-[#0b1220] p-4 space-y-3">
+            <section data-v10-panel="source" data-cover-local-tools className="rounded-2xl border border-cyan-400/20 bg-[#0b1220] p-4 space-y-3">
               <div className="flex items-start gap-3"><ImageIcon aria-hidden="true" className="w-5 h-5 text-cyan-300 shrink-0"/><div><h3 className="font-bold text-sm text-white">Источники обложки</h3><p className="text-xs text-white/60 mt-1">Локальные изображения и кадры видео. Внешняя AI-генерация недоступна в изолированном проекте.</p></div></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button type="button" onClick={()=>localMediaInputRef.current?.click()} disabled={isSlicingLocalMedia} className="min-h-[44px] rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50"><Upload aria-hidden="true" className="w-4 h-4 shrink-0"/>Кадр из видео / арта</button>
@@ -3323,7 +3325,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
             </button>
           </div>
 
-          <div data-cover-typography className="aether-card rounded-2xl p-4 space-y-4 border border-cyan-400/20 bg-[#0b1220]">
+          <div data-v10-panel="text" data-cover-typography className="aether-card rounded-2xl p-4 space-y-4 border border-cyan-400/20 bg-[#0b1220]">
             {isolatedEditing && <div className="flex flex-wrap items-center justify-between gap-2">
               <div><h3 className="text-sm font-bold text-white">Типографика и заголовки</h3><p className="text-xs text-white/60">Две строки · цвет · масштаб · композиция</p></div>
               <span data-cover-typography-slot className="rounded-lg border border-cyan-400/25 px-3 py-1.5 text-xs text-cyan-200">Вариант {activeSlot}</span>
@@ -4222,7 +4224,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
             </div>
           </div>
 
-          <div data-cover-export-panel aria-label="Экспорт обложки" className="aether-card rounded-2xl p-4 space-y-3 border border-cyan-400/20 bg-[#0b1220]">
+          <div data-v10-panel="export" data-cover-export-panel aria-label="Экспорт обложки" className="aether-card rounded-2xl p-4 space-y-3 border border-cyan-400/20 bg-[#0b1220]">
             {isolatedEditing && <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div className="flex items-center gap-2 min-w-0"><Download aria-hidden="true" className="w-5 h-5 text-cyan-300 shrink-0"/><div><h3 className="text-sm font-bold text-white">Экспорт и публикация</h3><p className="text-[11px] text-white/55">PNG / JPEG · 4K / HD</p></div></div>
               <span data-cover-export-state role="status" className="text-[11px] font-mono text-cyan-200">{isExportingFormat ? 'Экспорт…' : 'Готово'}</span>
@@ -4734,7 +4736,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
         </div>
       </div>
 
-      <div data-cover-gallery className="aether-surface rounded-2xl p-5 sm:p-6 space-y-4">
+      <div data-v10-panel="gallery" data-cover-gallery className="aether-surface rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-3.5">
           <div className="flex items-center gap-2.5">
             <Grid className="w-5 h-5 text-cyan-400 shrink-0" />
@@ -4993,7 +4995,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
         <div><h3 className="text-base font-bold text-white">Инструменты композиции</h3><p className="text-xs text-white/60">Стоп-кадры и визуальная концепция обложки</p></div>
         <span className="rounded-lg border border-cyan-400/25 px-3 py-1.5 text-xs text-cyan-200">Вариант {activeSlot}</span>
       </div>}
-      <div data-cover-advanced-tools className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div data-v10-panel="gallery" data-cover-advanced-tools className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <div className="aether-surface rounded-2xl overflow-hidden min-w-0">
           <button
             type="button"
