@@ -99,3 +99,6 @@
 
 .nexus-preview .nexus-v10-tool-tabs > button{transition:none!important;background-image:none!important;animation:none!important;}
 @media(min-width:1280px){.nexus-preview :has([data-art-viewport]):not(html):not(body):not([data-art-viewport]),.nexus-preview :has([data-cover-preview-panel]):not(html):not(body):not([data-cover-preview-panel]),.nexus-preview :has([data-v10-montage-preview]):not(html):not(body):not([data-v10-montage-preview]){overflow:visible!important;}}
+
+/* Root overflow must not establish a non-scrolling sticky containing block. */
+@media(min-width:1280px){html:has(.nexus-preview),body:has(.nexus-preview){overflow-x:clip!important;overflow-y:visible!important;}}
