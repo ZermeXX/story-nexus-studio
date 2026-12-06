@@ -347,7 +347,7 @@ export class ProjectStorage {
   const content=payload===undefined?undefined:projectPayload(payload);
   if(media.length>100||media.reduce((n,a)=>n+a.blob.size,0)>96*1024*1024)throw new Error('Production media limit exceeded');
   const names=new Set<string>();
-  const additions=[];
+  const additions: (ProjectAsset & {projectId:string;sha256:string})[]=[];
   for(const a of media){
    if(typeof a.name!=='string'||!a.name.trim()||a.name.length>255||a.name==='.'||a.name==='..'||/[\\/\x00-\x1f]/.test(a.name)||!(a.blob instanceof Blob)||!a.blob.size||names.has(a.name))throw new Error('Invalid or duplicate production media');
    names.add(a.name);
