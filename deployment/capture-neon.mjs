@@ -96,7 +96,7 @@ try {
       await page.getByLabel('New project name',{exact:true}).fill(name);
       await page.getByRole('button',{name:/Create isolated project|Создать независимый проект/}).click();
       await page.locator('.nexus-header-context strong').filter({hasText:name}).waitFor();
-      await page.locator('[data-project-state="active"] .nexus-module-nav').waitFor({state:'visible'});
+      await page.locator('.neon-dashboard-nav').waitFor({state:'visible'});
       await page.screenshot({path:'screenshots/active-'+workspace+'-'+format+'.png',fullPage:true});
       for(const studio of modules){
         try {
@@ -109,6 +109,7 @@ try {
           if(!forward||!returned)throw new Error('Keyboard focus roundtrip failed: '+studio);
           await page.keyboard.press('Enter');
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
+          await page.locator('.neon-dashboard-main .nexus-workspace-content > fieldset').waitFor({state:'visible'});
           await page.screenshot({path:'screenshots/'+workspace+'-'+format+'-'+studio+'.png',fullPage:true});
           const layout=await page.evaluate(()=>{
             const el=document.querySelector('.nexus-workspace-content > fieldset');
