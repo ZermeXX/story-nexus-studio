@@ -291,3 +291,18 @@
  .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-status{grid-column:1/-1;}
  .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-actions>button{height:auto;min-height:44px;overflow-wrap:normal;word-break:normal;}
 }
+
+/* The header is navigation, not an editable text surface. Retain keyboard focus. */
+.nexus-preview>header.nexus-smart-header,
+.nexus-preview>header.nexus-smart-header *{
+ -webkit-user-select:none;user-select:none;caret-color:transparent;
+}
+.nexus-preview>header.nexus-smart-header{cursor:default;}
+.nexus-preview>header.nexus-smart-header a.nexus-header-identity,
+.nexus-preview>header.nexus-smart-header a.nexus-header-identity *,
+.nexus-preview>header.nexus-smart-header button:not(:disabled),
+.nexus-preview>header.nexus-smart-header button:not(:disabled) *{cursor:pointer;}
+.nexus-preview>header.nexus-smart-header button:disabled{cursor:not-allowed;}
+.nexus-preview>header.nexus-smart-header a.nexus-header-identity{color:inherit;text-decoration:none;border-radius:12px;max-width:100%;}
+.nexus-preview>header.nexus-smart-header a.nexus-header-identity:hover>img{box-shadow:0 0 14px #b86aff99;}
+.nexus-preview>header.nexus-smart-header a.nexus-header-identity:focus-visible{outline:2px solid #75dfff;outline-offset:4px;}
