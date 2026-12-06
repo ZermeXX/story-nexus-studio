@@ -628,6 +628,7 @@ export interface NarrativeMontageManifest {
 
 interface MontageCombineViewProps {
   isolatedEditing?: boolean;
+  requireExplicitDriveFolder?: boolean;
   projectScope?: ProjectScope;
   projectRevision?: string;
   projectStorage?: ProjectStorage;
@@ -1225,6 +1226,7 @@ const DraggableSceneRow: React.FC<DraggableSceneRowProps> = ({
 
 export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   isolatedEditing = false,
+  requireExplicitDriveFolder = false,
   projectScope,
   projectRevision,
   projectStorage,
@@ -4360,6 +4362,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
       {/* 1. ПРЯМАЯ ЗАГРУЗКА ИСХОДНИКОВ В ТЕКУЩУЮ ПАПКУ GOOGLE DRIVE (DRAG-AND-DROP) */}
       <div data-v10-panel="media"><GoogleDriveDirectUploader
+        requireExplicitFolder={requireExplicitDriveFolder}
         targetFolderId={gdriveFolderId}
         onTargetFolderIdChange={onGdriveFolderIdChange}
         driveUser={driveUser}
