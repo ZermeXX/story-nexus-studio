@@ -377,3 +377,28 @@ test('production media snapshot verifies checksums and project ownership',async(
   expect(await assets[0].blob.text()).toBe('fixture clip');
  }finally{store.close();}
 });
+
+test('return media and project revision commit atomically and keep original files',async()=>{
+ const db=await openProjectDatabase(new IDBFactory()),store=new ProjectStorage(db);
+ const {WorkspaceProjectContext}=await import('../src/utils/workspaceProjectContext');
+ const ctx=new WorkspaceProjectContext(store);
+ try{
+  const preview=previewLegacyDraft(JSON.stringify(draft),'histoviva');
+  const p=preview.project,scope={workspaceId:p.workspaceId,projectId:p.projectId};
+  await store.createProject(p,preview.payload);
+  await store.putAsset(p.workspaceId,p.projectId,{assetId:'original-audio',name:'voice.mp3',blob:new Blob(['original'],{type:'audio/mpeg'})});
+  const incoming=[{name:'voice.mp3',blob:new Blob(['new voice'],{type:'audio/mpeg'})}];
+  const after=await ctx.save(scope,p.revision,{...preview.payload,script:'Revised with media'},incoming);
+  expect(after.project.revision).toBe(p.revision+1);
+  const assets=await store.readProductionAssets(p.workspaceId,p.projectId,after.project.revision);
+  expect(assets.length).toBe(2);
+  expect(await assets.find(a=>a.assetId==='original-audio')!.blob.text()).toBe('original');
+  expect(await assets.find(a=>a.assetId.startsWith('production-file:'))!.blob.text()).toBe('new voice');
+  await expect(ctx.save(scope,p.revision,preview.payload,incoming)).rejects.toThrow();
+  await expect(ctx.save(scope,after.project.revision,preview.payload,[...incoming,...incoming])).rejects.toThrow();
+  await expect(ctx.save(scope,after.project.revision,preview.payload,[{name:'../unsafe.mp4',blob:new Blob(['x'])}])).rejects.toThrow();
+  expect((await ctx.read(scope)).project.revision).toBe(after.project.revision);
+  expect((await store.listAssets(p.workspaceId,p.projectId)).length).toBe(2);
+  expect(await store.listAssets('the_whisker_trio',p.projectId)).toEqual([]);
+ }finally{store.close();}
+});
