@@ -23,6 +23,8 @@ jobs:
       - run: |
           set -o pipefail
           bun test 2>&1 | tee /tmp/ci321-unit.log
+      - name: Prepare approved Premium Neon resources
+        run: python deployment/prepare-premium-neon.py
       - run: bun run build
         env:
           GITHUB_REPOSITORY: ZermeXX/story-nexus-studio

@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright, expect
+from premium_neon_browser import open_library
 import subprocess
 import json
 with sync_playwright() as p:
@@ -8,9 +9,18 @@ with sync_playwright() as p:
     page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     page.add_init_script("""const NativeAudio=window.Audio; window.Audio=function(...args){const audio=new NativeAudio(...args);window.__ci302Preview=audio;return audio;};window.Audio.prototype=NativeAudio.prototype;""")
     page.goto(base+"?v9-project-preview=1")
-    page.get_by_role("button",name="Open isolated project editor",exact=True).click()
-    toggle=page.get_by_role("button",name="Connection Hub",exact=True).or_(page.get_by_role("button",name="Центр подключений",exact=True))
-    toggle.click()
+    open_library(page)
+    dialog=page.get_by_role("dialog",name="Connection Hub")
+    toggle=page.get_by_role("button",name="Разрешения и доступ проекта",exact=True)
+    def open_hub():
+        if not dialog.is_visible():
+            open_library(page)
+            toggle.click()
+        expect(dialog).to_be_visible()
+    def close_hub():
+        dialog.get_by_role("button",name="Закрыть",exact=True).click()
+        expect(dialog).to_have_count(0)
+    open_hub()
     panel=page.get_by_role("region",name="Nexus Connection Hub")
     key=panel.get_by_label("Connection credential")
     expect(key).to_have_attribute("type","password")
@@ -24,16 +34,19 @@ with sync_playwright() as p:
     assert sentinel not in page.content()
     assert sentinel not in page.evaluate("JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)])")
     assert not any(sentinel in r for r in requests)
-    toggle.click()
-    toggle.click()
+    close_hub()
+    open_hub()
     expect(panel.get_by_role("button",name="Revoke account 1")).to_be_visible()
     grant=panel.get_by_role("button",name="Grant project account 1")
     deny=panel.get_by_role("button",name="Deny project account 1")
     expect(grant).to_be_disabled()
     def create(name):
+        close_hub()
+        open_library(page)
         page.get_by_label("New project name").fill(name)
-        page.get_by_role("button",name="Create isolated project").click()
+        page.get_by_role("button",name="Создать независимый проект").click()
         expect(page.locator(".nexus-project-card").filter(has_text=name).locator(":scope > button")).to_have_attribute("aria-pressed","true")
+        open_hub()
     create("Permission A")
     check=panel.get_by_role("button",name="Test connection 1")
     expect(check).to_be_disabled()
@@ -137,7 +150,7 @@ with sync_playwright() as p:
     card=page.locator(".nexus-project-card").filter(has_text="Permission A")
     card.locator("summary").click()
     with page.expect_download() as download:
-        card.get_by_role("button",name="Export project",exact=True).click()
+        card.get_by_role("button",name="Экспорт проекта",exact=True).click()
     backup=json.loads(download.value.path().read_text())
     assert sentinel not in json.dumps(backup)
     assert "master_voiceover.mp3" in json.dumps(backup)
@@ -151,7 +164,7 @@ with sync_playwright() as p:
     assert sentinel not in page.evaluate("JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)])")
     assert not any(sentinel in r for r in requests)
     page.reload()
-    page.get_by_role("button",name="Open isolated project editor",exact=True).click()
+    open_library(page)
     toggle.click()
     expect(panel.get_by_role("button",name="Revoke account 1")).to_have_count(0)
     page.get_by_label("Isolated workspace").select_option("histoviva")
