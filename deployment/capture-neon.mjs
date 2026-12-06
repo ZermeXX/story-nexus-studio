@@ -26,6 +26,8 @@ try {
   await page.unroute('**/assets/*.js');
   await page.reload();
   await splash.waitFor({state:'detached'});
+  await page.locator('.neon-dashboard').waitFor();
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   await page.getByLabel('New project name',{exact:true}).waitFor();
   const icons=await page.evaluate(async()=>{
     return Promise.all(['help','export','storage','ai-models','settings'].map(async name=>{
@@ -57,12 +59,12 @@ try {
   if(cssIcons.some(i=>!i.loaded))throw new Error('CSS PNG decode failed');
   for(const workspace of ['histoviva','the_whisker_trio']){
     await page.getByLabel('Isolated workspace',{exact:true}).selectOption(workspace);
-    await page.locator('[data-project-state="empty"]').waitFor();
-    await page.getByRole('region',{name:'Empty workspace'}).waitFor();
+    await page.locator('[data-project-state="empty"]').waitFor({state:'attached'});
+    await page.locator('.neon-dashboard-nav').waitFor();
     for(const width of [390,768,1024,1600]){
       await page.setViewportSize({width,height:1000});
-      const layout=await page.locator('[data-project-state="empty"]').evaluate(el=>({width:el.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth,fields:el.querySelectorAll('textarea').length,emptyWidth:el.querySelector('.nexus-empty-state').getBoundingClientRect().width}));
-      if(layout.overflow>0||layout.fields||layout.emptyWidth<layout.width*.8)throw new Error('Empty workspace layout: '+JSON.stringify(layout));
+      const layout=await page.locator('.neon-dashboard').evaluate(el=>({width:el.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth,fields:el.querySelectorAll('textarea').length,emptyWidth:el.querySelector('.neon-dashboard-main').getBoundingClientRect().width,nav:el.querySelectorAll('.neon-dashboard-nav button').length}));
+      if(layout.overflow>0||layout.fields||layout.emptyWidth<layout.width*.5||layout.nav!==7)throw new Error('Empty workspace layout: '+JSON.stringify(layout));
       await page.screenshot({path:'screenshots/empty-'+workspace+'-'+width+'.png',fullPage:true});
     }
   }
@@ -75,7 +77,7 @@ try {
   const hubIcon=await hubHeading.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   await writeFile('screenshots/hub-icon.json',JSON.stringify({background:hubIcon},null,2));
   if(!hubIcon.includes('/ai-models.png'))throw new Error('AI Models icon binding failed');
-  await hubButton.click();
+  await page.locator('.neon-hub-overlay > section > button').click();
   for(const [workspace,format,name,modules] of [
     ['histoviva','video','HISTOVIVA CI Preview',studios],
     ['the_whisker_trio','video','The Whisker Trio CI Preview',studios],
