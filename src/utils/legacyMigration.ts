@@ -1,6 +1,7 @@
 import {collectAssetNames} from './migrationAssets';
-import {createProject,projectMetadata,type ProjectRecord} from '../design-system/projectRegistry';
+import {createProject,projectFormat,projectMetadata,type ProjectRecord} from '../design-system/projectRegistry';
 import {projectPayload,type ProjectPayload} from './projectPayload';
+import type {AetherWorkspaceDraft} from './aetherPersistence';
 import {isWorkspaceId,type WorkspaceId} from '../design-system/workspaces';
 
 export const LEGACY_DRAFT_KEY='aether_workspace_draft';
@@ -177,4 +178,46 @@ export async function rollbackLegacyImport(db:IDBDatabase,workspaceId:WorkspaceI
    meta.put({key:'project-identity:'+projectId,deleted:true});projects.delete(projectId);meta.put({...marker,status:'rolled_back'});
   }catch(e){fail(e);}};
  });
+}
+
+/** Validated project -> production boot seed. Missing settings use production defaults,
+ * never the previous project's values. No browser storage or network access here. */
+export type ProductionDraftSeed=Omit<AetherWorkspaceDraft,'project'|'render_settings'>&{
+ project:Partial<AetherWorkspaceDraft['project']>;
+ render_settings:Partial<AetherWorkspaceDraft['render_settings']>;
+};
+export function previewProjectProduction(projectInput:ProjectRecord,payloadInput:ProjectPayload):{draft:ProductionDraftSeed;omitted:string[]}{
+ const project=projectMetadata(projectInput),payload=projectPayload(payloadInput);
+ if(project.archived)throw new Error('Archived project cannot enter production');
+ const scan=(x:unknown):void=>{if(typeof x==='string')string(x);else if(x&&typeof x==='object')Object.values(x).forEach(scan);};
+ scan(project.name);scan(payload);
+ const extra=payload.legacyExtras,prod=payload.production,render=prod?.render;
+ const format=projectFormat(project);
+ const exp=extra?.combine?.export_settings as Record<string,unknown>|undefined;
+ const branding=extra?.branding;
+ const combine=extra?.combine||prod?.narrative_scenes||branding?{
+  ...extra?.combine,
+  project_name:project.name,
+  ...(prod?.narrative_scenes===undefined?{}:{narrative_scenes:prod.narrative_scenes}),
+  ...(exp||branding?{export_settings:{...exp,...(branding?.brand_identity===undefined?{}:{brand_identity:branding.brand_identity}),...(branding?.lower_third_config===undefined?{}:{lower_third_config:{...branding.lower_third_config,...(branding.brand_identity===undefined?{}:{brand_identity:branding.brand_identity})}})}}:{})
+ }:undefined;
+ const draft:ProductionDraftSeed={
+  version:1,updated_at:project.updatedAt,
+  project:{...extra?.project,name:project.name,active_format_preset:format==='ambient'?'ambient_loop_3h':'histoviva_doc',ambient_loop_enabled:format==='ambient',thumb_title:payload.thumbnailTitle,thumb_badge:payload.thumbnailBadge,seo_script_text:payload.seoScript,verbaflow_chapters_txt:payload.chapters},
+  verbaflow:{source_text:payload.script},
+  ...(combine===undefined?{}:{combine}),
+  render_settings:{
+   ...extra?.render,shorts_factory_enabled:format==='shorts',
+   ...(prod?{video_fps:prod.fps,video_codec:prod.codec,loop_resolution:prod.resolution,loop_hours:prod.loopHours}:{}),
+   ...(prod?.timeline_slots===undefined?{}:{timeline_slots:prod.timeline_slots}),
+   ...(prod?.audio_mastering===undefined?{}:{audio_mastering:{...prod.audio_mastering}}),
+   ...(render?{video_crf:render.crf,audio_bitrate_kbps:render.audioBitrate,act_crossfade_sec:render.actCrossfadeSec,internal_loop_crossfade_sec:render.internalCrossfadeSec,final_black_screen_enabled:render.finalBlackEnabled,final_black_screen_sec:render.finalBlackSec,bitrate_preset:render.bitratePreset,seamless_transition_mode:render.transitionMode,use_embedded_audio:render.useEmbeddedAudio}:{})
+  }
+ };
+ const omitted=['binary assets and external file availability not migrated'];
+ if(extra?.seo)omitted.push('standalone SEO state not included');
+ if(extra?.voice)omitted.push('voice preferences not included');
+ if(extra?.thumbnails)omitted.push('thumbnail slots not included');
+ if(prod?.scenes.length)omitted.push('production scene summaries not included');
+ return {draft,omitted};
 }
