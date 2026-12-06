@@ -327,11 +327,12 @@ try {
   await coverPanel.locator('[data-cover-preview-panel]').waitFor({state:'visible'});
   await page.screenshot({path:'screenshots/production-art-to-cover.png'});
   await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true,artToCover:true,localVoiceToMontage:true,audioBytes:wav.length,audioDurationSec:1},null,2));
+  {
   // Separate browser context prevents test credentials/preferences touching other checks.
   const voiceTest=await browser.newPage({viewport:{width:1600,height:1000}});
   const queries=[];
   let paidRequests=0,usedCredits=100,balanceRequests=0;
-  const mp3Fixture=Buffer.from('//MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVV//MYxBcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxC4AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxEUAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxFwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxHMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxIoAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxKEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxLgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV','base64');
+  const mp3Fixture=Buffer.from('SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/81jAAAAAAAAAAAAASW5mbwAAAA8AAAAHAAADqABOTk5OTk5OTk5OTk5OTmxsbGxsbGxsbGxsbGxsiYmJiYmJiYmJiYmJiYmnp6enp6enp6enp6enp6fExMTExMTExMTExMTExOLi4uLi4uLi4uLi4uLi//////////////////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAQgAAAAAAAAA6jG75MyAAAAAAAAAAAAAAD/8zjEABO4Zow/TxgAC9bbtwr1er1er1ezv36sTiGKhrLeJuJuOMhBoGghisZHgIA+D4Pn8o7Ln+UdOdPnOX85y/u6fdlATB8+sPggGJQBg++TBA5l393Lg+D4PoARFIwGBAIBAIAAAA0pYb//8zjEEBkpjq2/maAC/99pT936VI01DBQw+nWRB6YEQoXMiFQMUxBQWTgGIiBb0aizhQQoIhv+OaOaTRFiLf+TI5o5pNEWIt/+Yl0mTIvF4x//y6XUjIyRBVn+WCoKiIKgrf//7JFjIJnjX4b/8zjEChdQehwB30AAANgERgHIEUYFiATGBYAiZg8gnCZiUH7Gn/imhhyYeMYTUDvmDMBfpgBoKeYE8AbmANABZKAAIVO83ECRqu6FZS5H+f38mr/T9u3+m1P/V70L12rVIAX///k/qgxZkyH/8zjECxXIdhwSz/hkEyYjO/MAfAcjARgO8wMcLWMS6dIjKKQ7wwKIDNMpiI41cTNp/MuhAFCkv0yWBpy5VPbV2Ln0z/rtKfrf2ff/T/tKXI67du7c3qs+5CoBk5RG5f2pSUlSUMMSLZe4RgL/8zjEEhZAdlgXXRgAAYYCAUYZBQaE84avEAAg4KwBMCAUAoBNbp43T09sQiwfB8HDgnPlwQ4kOcMco7hjlHcEOUdwxyjuGOUdwxymqGOJHWWco6oCTDCCCQEQUiJw1Q/5jgQ8hZlDX+bE4a7/8zjEGBrpnnxTmpAA/08t/wD+AtANixZpECnw0MLMA3jFjJk0OmPhjAMTjNidBKbLRr+OeMwLnJscwc9f/zMmCbMy4Xzv/+YF86YGZ0wMzv/ULiosJRU7/9QlFQkVYEitTEFNRTMuMTAwVVX/8zjECwAAA0gBwAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=','base64');
   const fixture=[
     {voice_id:'ci-en-m',name:'English Male',labels:{language:'en',gender:'male'}},
     {voice_id:'ci-us-m',name:'American Male',labels:{language:'en',accent:'american',gender:'male'}},
@@ -404,6 +405,11 @@ try {
     await paid.getByLabel('Paid voice character count',{exact:true}).filter({hasText:'Символов: 12'}).waitFor();
     await paid.getByRole('button',{name:'Сгенерировать озвучку (платно)',exact:true}).click();
     await paid.getByLabel('Paid ElevenLabs audio',{exact:true}).waitFor({state:'visible'});
+    const player=paid.getByLabel('Paid ElevenLabs audio',{exact:true});
+    await player.evaluate(el=>new Promise((resolve,reject)=>{if(el.readyState>=1)return resolve();el.addEventListener('loadedmetadata',resolve,{once:true});el.addEventListener('error',reject,{once:true});}));
+    if(!(await player.evaluate(el=>Number.isFinite(el.duration)&&el.duration>0)))throw Error('Paid MP3 not playable');
+    await player.evaluate(async el=>{el.currentTime=0;await el.play();});
+    await voiceTest.waitForFunction(()=>document.querySelector('[aria-label="Paid ElevenLabs audio"]').currentTime>0);
     await paid.getByRole('button',{name:'Сгенерировать озвучку (платно)',exact:true}).waitFor();
     const numbers=await paid.getByLabel('ElevenLabs credit balance',{exact:true}).locator('strong').allTextContents();
     if(numbers.map(x=>x.replace(/\s/g,'')).join(',')!=='1000,900,7,893'||paidRequests!==1||balanceRequests<2)throw Error('Paid credit receipt mismatch '+JSON.stringify(numbers));
@@ -413,6 +419,7 @@ try {
     await voiceTest.screenshot({path:'screenshots/voice-paid-workspace.png'});
     await writeFile('screenshots/voice-paid-checks.json',JSON.stringify({passed:true,fixtureOnly:true,paidRequests,balanceRequests,creditsBefore:900,cost:7,creditsAfter:893},null,2));
   }finally{await voiceTest.close();}
+  }
 
 
 
