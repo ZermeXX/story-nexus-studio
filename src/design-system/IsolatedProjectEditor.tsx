@@ -1,3 +1,5 @@
+import {DraftJournal} from '../core/project/DraftJournal';
+import {RecoveryDialog} from '../components/project/RecoveryDialog';
 import {ProjectStateManager,autosaveWait} from '../core/project/ProjectStateManager';
 import {ConnectionHub} from '../lib/connection-hub';
 import {ConnectionHubPanel} from './ConnectionHubPanel';
@@ -41,6 +43,12 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const context=useRef<WorkspaceProjectContext|null>(null);
  const stateManager=useRef<ProjectStateManager|null>(null);
  const locked=useRef(false);
+ const [recoveryOpen,setRecoveryOpen]=useState(false);
+ const [recoveryWarning,setRecoveryWarning]=useState('');
+ const session=useRef(crypto.randomUUID());
+ const journalQueue=useRef<Promise<unknown>>(Promise.resolve());
+ const journalLast=useRef<{projectId:string;sha:string}|null>(null);
+
  const [language,setLanguage]=useState<HelpLanguage>(readUiLanguage);
  useEffect(()=>{saveUiLanguage(language);},[language]);
  const t=(en:string,ru:string)=>uiText(language,en,ru);
@@ -154,8 +162,30 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   const generation=editGeneration.current;
   const next=await (stateManager.current??new ProjectStateManager(c)).save(scope,active.project.revision,validated);
   if(generation!==editGeneration.current){setActive(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));if(automatic)return;throw new Error('New edits arrived during save; retry before switching');}
+  const journal=journalLast.current;
+  if(journal?.projectId===scope.projectId&&storage.current){
+   const db=storage.current;
+   await journalQueue.current.catch(()=>undefined);
+   if(generation===editGeneration.current&&journalLast.current===journal){
+    await new DraftJournal(db).clear(scope,session.current,journal.sha).catch(()=>setRecoveryWarning('Draft cleanup failed; recovery copy retained.'));
+    journalLast.current=null;
+   }
+  }
+  if(generation!==editGeneration.current){setActive(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));if(automatic)return;throw new Error('New edits arrived during save');}
   if(automatic){setActive(next);setDirty(false);}else hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
  }
+ useEffect(()=>{
+  if(!dirty||!active?.payload||!storage.current||combineInvalid.current)return;
+  const db=storage.current,scope={workspaceId:active.project.workspaceId,projectId:active.project.projectId},revision=active.project.revision;
+  const timer=window.setTimeout(()=>{
+   let payload:ProjectPayload;try{payload=currentDraft();}catch{return;}
+   journalQueue.current=journalQueue.current.catch(()=>undefined).then(async()=>{
+    const record=await new DraftJournal(db).write(scope,session.current,revision,payload);
+    journalLast.current={projectId:scope.projectId,sha:record.sha256};
+   }).catch(()=>setRecoveryWarning('Recovery journal write failed; normal save remains available.'));
+  },500);
+  return()=>window.clearTimeout(timer);
+ },[dirty,script,chapters,seo,title,badge,production,extras,active?.project.projectId,active?.project.revision]);
  const firstDirty=useRef<number|null>(null);
  const lastEdit=useRef(0);
  const autoAction=useRef<()=>void>(()=>{});
@@ -387,6 +417,12 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  </div>
  <button type="button" onClick={()=>setNativeTab('none')} disabled={assetBusy||busy||nativeTab==='none'||combineInvalid.current}>{t("Close native module","Закрыть модуль")}</button>
  </nav></aside>}
+ {active&&storage.current&&<><button type="button" disabled={dirty||busy||assetBusy} onClick={()=>setRecoveryOpen(true)}>Project recovery</button>{recoveryWarning&&<p role="alert">{recoveryWarning}</p>}{recoveryOpen&&<RecoveryDialog key={active.project.projectId} storage={storage.current} scope={active.project} saved={active} onClose={()=>setRecoveryOpen(false)} onRestore={async(payload,source,sha)=>{
+  if(dirty||locked.current||imageWrite.current||!context.current||!storage.current)throw new Error('Editor busy');
+  locked.current=true;setBusy(true);hub.deactivate();
+  try{const scope={workspaceId:active.project.workspaceId,projectId:active.project.projectId};const next=await context.current.save(scope,active.project.revision,payload);hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));if(source&&sha)await new DraftJournal(storage.current).clear(scope,source,sha);}
+  finally{locked.current=false;setBusy(false);}
+ }}/>}</>}
  <section className="nexus-workspace-content" data-studio={nativeTab}>
  {notice&&<NexusToast kind={notification.kind} title={notification.kind==='success'?t("Success","Успешно"):notification.kind==='warning'?t("Warning","Внимание"):notification.kind==='error'?t("Error","Ошибка"):t("Notification","Уведомление")} message={notice} durationMs={notification.kind==='success'?6000:undefined} dismissLabel={t("Dismiss notification","Закрыть уведомление")} onDismiss={()=>setNotice('')}/>}
  {nativeDraft&&nativeTab==='verbaflow'&&<fieldset disabled={busy} key={active?.project.projectId+':verbaflow'} aria-label="Native VerbaFlow">
