@@ -82,7 +82,9 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const [imageUrls,setImageUrls]=useState<ProjectImageUrls>({});
  const [artInput,setArtInput]=useState<{dataUrl:string;label:string;nonce:number}|null>(null);
  const combineInvalid=useRef(false);
- const [dirty,setDirty]=useState(false);
+ const [dirty,setDirtyState]=useState(false);
+ const editGeneration=useRef(0);
+ const setDirty=(value:boolean)=>{if(value)editGeneration.current++;setDirtyState(value);};
  const [busy,setBusy]=useState(false);
  useEffect(()=>{if(!busy&&hubScope)hub.activate(hubScope);else hub.deactivate();},[hub,hubScope,busy]);
  const [assetBusy,setAssetBusy]=useState(false);
@@ -137,7 +139,9 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   if(!equal(input,validated))throw new Error('Unsupported production fields');
   const screen=(v:unknown):void=>{if(typeof v==='string'&&/-----BEGIN [^-]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9_]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bya29\.[A-Za-z0-9_-]+/i.test(v))throw new Error('Possible credential');if(v&&typeof v==='object')Object.values(v).forEach(screen);};
   screen(validated);
+  const generation=editGeneration.current;
   const next=await (stateManager.current??new ProjectStateManager(c)).save(scope,active.project.revision,validated);
+  if(generation!==editGeneration.current){setActive(next);throw new Error('New edits arrived during save; retry before switching');}
   if(automatic){setActive(next);setDirty(false);}else hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
  }
  const firstDirty=useRef<number|null>(null);
