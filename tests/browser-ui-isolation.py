@@ -122,6 +122,30 @@ with sync_playwright() as p:
     expect(status).to_have_attribute("data-state","saved",timeout=5000)
     open_auto(auto)
     expect(draft).to_have_value("Automatic persistence")
+    # Keep a real readwrite transaction alive with chained IndexedDB requests.
+    auto.evaluate("""() => {
+      const original=IDBDatabase.prototype.transaction;
+      window.__v11Held=false;
+      IDBDatabase.prototype.transaction=function(...args){
+        const tx=original.apply(this,args);
+        if(args[1]==='readwrite'&&!window.__v11Held){
+          window.__v11Held=true;
+          const store=tx.objectStore(tx.objectStoreNames[0]);
+          const until=performance.now()+1500;
+          const keep=()=>{if(performance.now()<until){const req=store.count();req.onsuccess=keep;}};
+          keep();
+        }
+        return tx;
+      };
+    }""")
+    draft.fill("First pending revision")
+    auto.wait_for_function("window.__v11Held")
+    expect(status).to_have_attribute("data-state","busy")
+    draft.fill("New edit during transaction")
+    expect(status).to_have_attribute("data-state","saved",timeout=8000)
+    open_auto(auto)
+    expect(draft).to_have_value("New edit during transaction")
+    print("V11_AUTOSAVE_INFLIGHT_EDIT_PASS")
     # Continuous edits below debounce interval must still commit by the maximum deadline.
     import time
     start=time.monotonic()
