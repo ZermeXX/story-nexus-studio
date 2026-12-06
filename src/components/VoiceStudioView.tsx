@@ -2028,7 +2028,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           </div>
 
           <div style={{display:voicePanel==="generation"?undefined:"none"}} id="nexus-voice-generation" tabIndex={-1} role="region" aria-label="Voice generation and audio output" className="scroll-mt-4 space-y-2.5 pt-2 border-t border-slate-800">
-            {!isolatedEditing&&provider==='elevenlabs'&&<PaidVoicePanel key={activeKeySlot+':'+activeElevenLabsKey} apiKey={activeElevenLabsKey} account={activeKeySlot} voiceId={catalogVerified?controlVoice?.id??'':''} voiceName={catalogVerified?controlVoice?.name??'':''} language={selectedLanguage} disabled={isGeneratingMaster||importingAudio} onBusy={setPaidBusy}/>}
+            {!isolatedEditing&&provider==='elevenlabs'&&<PaidVoicePanel key={activeKeySlot+':'+activeElevenLabsKey} apiKey={activeElevenLabsKey} account={activeKeySlot} active={voicePanel==="generation"} voiceId={catalogVerified?controlVoice?.id??'':''} voiceName={catalogVerified?controlVoice?.name??'':''} language={selectedLanguage} disabled={isGeneratingMaster||importingAudio} onBusy={setPaidBusy}/>}
             <div role="group" aria-label="Long script generation plan" className="rounded-xl border border-slate-700 p-3 text-xs text-slate-300 space-y-1">
               {!isGeneratingMaster && <button type="button" onClick={() => { if (segmentRun.current && window.confirm('Удалить незавершённую сессию? Уже выполненные запросы не возвращаются.')) { segmentRun.current = null; setSegmentProgress({done:0,total:0}); } }}>Сбросить незавершённую сессию</button>}
               {isGeneratingMaster && <button type="button" onClick={() => generationAbort.current?.abort()}>Остановить генерацию</button>}
