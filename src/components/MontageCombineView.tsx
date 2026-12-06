@@ -1,3 +1,4 @@
+import {cloudDispatchInputs,DEFAULT_CLOUD_OUTPUT,CLOUD_NAMES,type CloudOutput} from '../lib/cloudOutput';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -629,6 +630,7 @@ export interface NarrativeMontageManifest {
 interface MontageCombineViewProps {
   isolatedEditing?: boolean;
   requireExplicitDriveFolder?: boolean;
+  cloudOutput?: CloudOutput;
   projectScope?: ProjectScope;
   projectRevision?: string;
   projectStorage?: ProjectStorage;
@@ -1227,6 +1229,7 @@ const DraggableSceneRow: React.FC<DraggableSceneRowProps> = ({
 export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   isolatedEditing = false,
   requireExplicitDriveFolder = false,
+  cloudOutput = DEFAULT_CLOUD_OUTPUT,
   projectScope,
   projectRevision,
   projectStorage,
@@ -4113,6 +4116,8 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       return;
     }
 
+    let cloudInputs:Record<string,string>;
+    try{cloudInputs=cloudDispatchInputs(cloudOutput,'ZermeXX/story-nexus-render','main');}catch(err){onNotify(err instanceof Error?err.message:String(err),'error');return;}
     let fullManifestToDispatch: NarrativeMontageManifest;
     try { fullManifestToDispatch = prepareValidatedManifestForOutput(); }
     catch (err) { onNotify(err instanceof Error ? err.message : String(err), 'error'); return; }
@@ -4167,7 +4172,8 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
             inputs: {
               manifest_payload: serialized.payload,
               render_mode: renderMode,
-              preflight_only: 'false'
+              preflight_only: 'false',
+              ...cloudInputs
             }
           })
         }
@@ -4177,7 +4183,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       if (response.status === 204) {
         onStartRenderStatus(
           `${renderMode === 'preview' ? 'Fast Preview 720p' : 'Master Render'} принят GitHub API; конкретный run ещё не подтверждён.`,
-          `Режим: ${renderMode} | Workflow: render_scenes.yml (${fullManifestToDispatch.total_scenes} сцен • ${calcTotalDuration(narrativeScenes)} • ${serialized.finalLength} байт • local request ${request.requestId}) | Папка GDrive: ${gdriveFolderId || 'не указана'}`,
+          `Режим: ${renderMode} | Workflow: render_scenes.yml (${fullManifestToDispatch.total_scenes} сцен • ${calcTotalDuration(narrativeScenes)} • ${serialized.finalLength} байт • local request ${request.requestId}) | Источник GDrive: ${gdriveFolderId || 'не указана'} | Выгрузка: ${CLOUD_NAMES[cloudOutput.provider]}`,
           'ZermeXX/story-nexus-render',
           dispatchTime,
           {
