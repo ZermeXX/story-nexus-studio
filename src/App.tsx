@@ -8,6 +8,8 @@ import type {ProjectAsset} from './utils/projectStorage';
 */
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {createPortal} from 'react-dom';
+import {CloudOutputSettings} from './components/CloudOutputSettings';
+import {CLOUD_NAMES,DEFAULT_CLOUD_OUTPUT,cloudDispatchInputs,normalizeRunnerRepo,type CloudOutput} from './lib/cloudOutput';
 import { motion, AnimatePresence } from 'motion/react';
 import type {NeonStudio} from './design-system/NeonDashboard';
 import {VoiceStudioView} from './components/VoiceStudioView';
@@ -526,6 +528,10 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
 
   const activeTab:TabId=studio==='art'?'editor':studio;
   const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
+  const outputScope=productionCopy?.key??'draft:'+workspace;
+  const [cloudOutputs,setCloudOutputs]=useState<Record<string,CloudOutput>>({});
+  const cloudOutput=cloudOutputs[outputScope]??DEFAULT_CLOUD_OUTPUT;
+  const [modalCloudOutput,setModalCloudOutput]=useState<CloudOutput>(DEFAULT_CLOUD_OUTPUT);
   useEffect(()=>{onWorkspaceChange?.(workspace);},[workspace,onWorkspaceChange]);
   const handleWorkspaceChange = (next:WorkspaceId) => {
     if(productionCopy)return;
@@ -917,7 +923,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
 
   const [ghToken, setGhToken] = useState<string>(() => bootSnapshot.googleAuth.github_token || '');
   const [ghRepo, setGhRepo] = useState<string>(
-    () => bootSnapshot.targets?.repo ?? (bootSnapshot.googleAuth.repo || 'ZermeXX/story-nexus-render')
+    () => normalizeRunnerRepo(bootSnapshot.targets?.repo ?? (bootSnapshot.googleAuth.repo || 'ZermeXX/story-nexus-render'))
   );
   const [ghBranch, setGhBranch] = useState<string>(() => bootSnapshot.targets?.branch ?? (bootSnapshot.googleAuth.branch || 'main'));
   const [gdriveFolderId, setGdriveFolderId] = useState<string>(
@@ -1854,6 +1860,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   const openConfigModal = () => {
     setModalToken(ghToken);
     setModalRepo(ghRepo);
+    setModalCloudOutput(cloudOutput);
     setModalBranch(ghBranch || 'main');
     setModalGdriveFolderId(gdriveFolderId);
     setModalTelegramBotToken(telegramBotToken);
@@ -1867,11 +1874,13 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
 
   const saveGitHubConfig = () => {
     const trimmedToken = modalToken.trim();
-    const trimmedRepo = modalRepo.trim();
+    const trimmedRepo = normalizeRunnerRepo(modalRepo);
     const trimmedBranch = modalBranch.trim() || 'main';
     const trimmedFolder = modalGdriveFolderId.trim();
     const trimmedTgToken = modalTelegramBotToken.trim();
     const trimmedTgChat = modalTelegramChatId.trim();
+    try{cloudDispatchInputs(modalCloudOutput,trimmedRepo,trimmedBranch);if(modalCloudOutput.provider!=='drive'&&batchQueue.length)throw Error('Сначала завершите или очистите очередь Ambient: альтернативное облако пока доступно только одиночным рендерам.');}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+    setCloudOutputs(prev=>({...prev,[outputScope]:{...modalCloudOutput}}));
 
     setGhToken(trimmedToken);
     setGhRepo(trimmedRepo);
@@ -3813,8 +3822,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
       return;
     }
 
-    const targetRepo = (ghRepo || 'ZermeXX/story-nexus-render').trim();
+    const targetRepo = normalizeRunnerRepo(ghRepo || 'ZermeXX/story-nexus-render');
     const targetBranch = (ghBranch || 'main').trim();
+    let cloudInputs:Record<string,string>;try{cloudInputs=cloudDispatchInputs(cloudOutput,targetRepo,targetBranch);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const startTime = Date.now();
     const scaleFlag = getScaleFilter(manifestToSend.resolution);
     const crfVal = manifestToSend.crf;
@@ -3919,7 +3929,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             ref: targetBranch,
             inputs: {
               manifest_payload: manifestPayloadJson,
-              preflight_only: preflightOnly ? 'true' : 'false'
+              preflight_only: preflightOnly ? 'true' : 'false',
+              ...cloudInputs
             }
           })
         }
@@ -4267,7 +4278,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
                     isGdriveConfigured ? 'text-emerald-400' : 'text-emerald-400/75'
                   }`}
                 />
-                <span>{isGdriveConfigured ? "Google Drive настроен" : "Google Drive не настроен"}</span>
+                <span>{isGdriveConfigured ? "Google Drive: исходники" : "Google Drive не настроен"} · результат: {CLOUD_NAMES[cloudOutput.provider]}</span>
               </span>
             </button>}
           </div>
@@ -4290,6 +4301,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             ghToken={ghToken}
             ghRepo={ghRepo}
             ghBranch={ghBranch}
+            cloudOutput={cloudOutput}
             gdriveFolderId={gdriveFolderId}
             onGdriveFolderIdChange={newFolder => {
               setGdriveFolderId(newFolder);
@@ -6876,7 +6888,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 id="gh-modal-title" className="min-w-0 text-base font-bold text-slate-100 flex items-center gap-2">
                 <Github className="shrink-0 text-amber-500 w-5 h-5" /> Подключение GitHub Раннера &amp;
-                выгрузка в Google Drive
+                облачное хранение
               </h3>
               <button
                 type="button"
@@ -6937,11 +6949,11 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
 
               <div className="space-y-3 bg-[#0b0f17] p-4 rounded-xl border border-slate-800">
                 <div className="text-xs font-bold text-emerald-400 uppercase flex items-center gap-1.5">
-                  <HardDrive className="w-4 h-4" /> 2. Выгрузка в Google Drive (Rclone)
+                  <HardDrive className="w-4 h-4" /> 2. Источник медиа: Google Drive
                 </div>
                 <div>
                   <label className="text-xs text-slate-400 block mb-1">
-                    GDRIVE_FOLDER_ID (ID целевой папки на Google Диске):
+                    GDRIVE_FOLDER_ID (папка исходников и стандартной выгрузки):
                   </label>
                   <input
                     type="text"
@@ -6958,11 +6970,12 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 text-[11px] text-emerald-200 leading-relaxed">
                   🔐 Ключ Service Account / rclone.conf хранится <b>только в GitHub Secrets</b>{' '}
                   раннера (<code className="font-mono">RCLONE_CONFIG</code>). В браузер он не
-                  попадает. Загрузка файлов идёт через ваш OAuth-вход Google.
+                  попадает. Загрузка исходников идёт через ваш OAuth-вход Google.
                 </div>
               </div>
             </div>
 
+            <CloudOutputSettings value={modalCloudOutput} onChange={setModalCloudOutput} token={modalToken} repo={modalRepo} branch={modalBranch}/>
             <div className="bg-[#0b0f17] p-4 rounded-xl border border-sky-500/30 space-y-3">
               <div className="text-xs font-bold text-sky-400 uppercase flex items-center gap-1.5">
                 <Send className="w-4 h-4" /> 3. Уведомления в Telegram (Bot API)
