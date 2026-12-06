@@ -126,7 +126,50 @@ try {
       const after=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
       if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Growth tabs changed input state');
     }
+    if(key==='art'){
+      const canvas=panel.locator('[data-art-viewport]');
+      await canvas.waitFor({state:'visible'});
+      for(const id of ['mask','geometry','transform','effects','timeline','export','import']){
+        const tab=panel.locator('[data-art-nav="'+id+'"]');
+        await tab.click();
+        if(await tab.getAttribute('aria-pressed')!=='true')throw Error('Art tab selection failed: '+id);
+        await canvas.waitFor({state:'visible'});
+        const tool=id==='transform'?'geometry':id;
+        if(id!=='import'&&id!=='export'){
+          await panel.locator('[data-art-inspector] > [data-art-tool="'+tool+'"]').waitFor({state:'visible'});
+          if(await panel.locator('[data-art-inspector] > [data-art-tool]:visible').count()!==1)throw Error('Art tools overlap: '+id);
+        }
+        await page.screenshot({path:'screenshots/production-art-tab-'+id+'.png'});
+      }
+    }
+    if(key==='thumb'){
+      const tabs=panel.locator('[data-v10-tabs="cover"] button');
+      const preview=panel.locator('[data-cover-preview-panel]');
+      for(let i=0;i<await tabs.count();i++){
+        await tabs.nth(i).click();
+        if(await tabs.nth(i).getAttribute('aria-pressed')!=='true')throw Error('Cover tab selection failed');
+        await preview.waitFor({state:'visible'});
+        await page.screenshot({path:'screenshots/production-cover-tab-'+i+'.png'});
+      }
+      await tabs.nth(1).click();
+    }
     if(key==='loop'){
+      const tabs=panel.locator('[data-ambient-tab]');
+      const ids=['manifest','acts','audio','transitions','render'];
+      const before=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
+      for(const id of ids){
+        const tab=tabs.filter({hasText:({manifest:'Манифест',acts:'Акты',audio:'Аудио',transitions:'Переходы',render:'Рендер'})[id]});
+        await tab.click();
+        if(await tab.getAttribute('aria-pressed')!=='true')throw Error('Ambient tab selection failed: '+id);
+        const shown=await panel.locator('[data-ambient-panel]:visible').evaluateAll(els=>els.map(el=>el.dataset.ambientPanel));
+        if(!shown.length||shown.some(x=>x!==id))throw Error('Ambient panels overlap: '+JSON.stringify(shown));
+        await page.screenshot({path:'screenshots/production-ambient-tab-'+id+'.png'});
+      }
+      await panel.locator('[data-ambient-tab="all"]').click();
+      if(await panel.locator('[data-ambient-panel]:visible').count()!==9)throw Error('Ambient all mode incomplete');
+      await panel.locator('[data-ambient-tab="manifest"]').click();
+      const after=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
+      if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Ambient tabs changed input state');
       await panel.getByRole('button',{name:/Импортировать JSON-манифест/}).waitFor({state:'visible'});
       await panel.getByRole('button',{name:/Экспорт JSON/}).waitFor({state:'visible'});
     }
@@ -154,6 +197,7 @@ try {
   await page.locator('button[title="Nexus Ambient"]').click();
   const loop=fullStudio.locator('#view-loop');
   await loop.waitFor({state:'visible'});
+  await loop.locator('[data-ambient-tab="manifest"]').click();
   const exportButton=loop.getByRole('button',{name:/Экспорт JSON/});
   const readManifest=async()=>{
     const [download]=await Promise.all([page.waitForEvent('download'),exportButton.click()]);
