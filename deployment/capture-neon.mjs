@@ -117,7 +117,39 @@ try {
     const names=await page.locator('.neon-dashboard-nav > button').evaluateAll(els=>els.map(el=>el.title));
     if(names.length!==7||new Set(names).size!==7)throw Error('Duplicate or missing studio menu item: '+JSON.stringify(names));
     if(!shell.navVisible||!shell.heroVisible||shell.toolbar.y-shell.hero.bottom>80||shell.toolbar.y<shell.hero.bottom-2)throw Error('Production shell visually obstructed: '+JSON.stringify(shell));
+    const caretReport=await panel.evaluate(el=>{
+      const editable='input:not([type]),input[type=text],input[type=password],input[type=search],input[type=email],input[type=url],input[type=tel],input[type=number],textarea,[contenteditable=true],[contenteditable=plaintext-only]';
+      const visible=x=>x.getClientRects().length>0;
+      const nonEditors=[...el.querySelectorAll('button,button *,summary,a[href],h2,h3,p,dt,dd,label,span')].filter(x=>visible(x)&&!x.closest(editable));
+      const failures=nonEditors.filter(x=>getComputedStyle(x).caretColor!=='rgba(0, 0, 0, 0)').map(x=>({tag:x.tagName,text:x.textContent?.slice(0,50),caret:getComputedStyle(x).caretColor}));
+      const editors=[...el.querySelectorAll(editable)].filter(x=>visible(x)&&!x.matches(':disabled,[readonly]'));
+      return {nonEditors:nonEditors.length,editors:editors.length,failures,editorFailures:editors.filter(x=>getComputedStyle(x).caretColor==='rgba(0, 0, 0, 0)').map(x=>x.getAttribute('aria-label')||x.tagName)};
+    });
+    if(!caretReport.nonEditors||caretReport.failures.length||caretReport.editorFailures.length)throw Error('Caret policy failed in '+name+': '+JSON.stringify(caretReport));
+    await writeFile('screenshots/caret-policy-'+key+'.json',JSON.stringify(caretReport,null,2));
     if(key==='voice'){
+      await panel.getByRole('button',{name:/Microsoft Edge TTS \(Neural\)/}).click();
+      const edge=panel.locator('[data-edge-connection]');
+      const token=edge.getByLabel('Edge TTS access token',{exact:true});
+      const connect=edge.getByRole('button',{name:'Подключить Edge',exact:true});
+      const disconnect=edge.getByRole('button',{name:'Отключить Edge',exact:true});
+      await edge.waitFor({state:'visible'});
+      if(!await connect.isDisabled()||!await disconnect.isDisabled())throw Error('Empty Edge credentials allow connection');
+      await token.fill('ci-style-only-token');
+      if(!await connect.isEnabled())throw Error('Edge connect does not enable after token entry');
+      await token.fill('');
+      for(const width of [390,768,1600]){
+        await page.setViewportSize({width,height:1000});
+        const layout=await edge.evaluate(el=>{
+          const fields=[...el.querySelectorAll('input,button')].map(x=>{const r=x.getBoundingClientRect(),c=getComputedStyle(x);return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height,width:r.width,border:parseFloat(c.borderTopWidth),radius:parseFloat(c.borderTopLeftRadius),caret:c.caretColor};});
+          const parent=el.getBoundingClientRect();
+          return {fields,viewport:innerWidth,parentLeft:parent.left,parentRight:parent.right};
+        });
+        if(layout.fields.length!==3||layout.fields.some(f=>f.height<43||f.width<=0||f.border<1||f.radius<6||f.left<layout.parentLeft-1||f.right>layout.parentRight+1||f.right>layout.viewport+1))throw Error('Edge controls layout: '+JSON.stringify(layout));
+        if(layout.fields[0].caret==='rgba(0, 0, 0, 0)'||layout.fields.slice(1).some(f=>f.caret!=='rgba(0, 0, 0, 0)'))throw Error('Edge caret policy mismatch');
+        await edge.screenshot({path:'screenshots/edge-connection-'+width+'.png'});
+      }
+      await page.setViewportSize({width:1600,height:1000});
       const tabs=panel.getByRole('navigation',{name:'Nexus Voice navigation'});
       const regions=['Nexus Voice Control Center','Voice accounts','Voice library','Voice script','Voice generation and audio output'];
       for(let i=0;i<regions.length;i++){
