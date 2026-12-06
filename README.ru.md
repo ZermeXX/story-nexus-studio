@@ -6,14 +6,14 @@
 
 <div align="center">
 
-# STORY NEXUS STUDIO V9
-### V9.0 · Production Workspace
+# STORY NEXUS STUDIO V1.0
+### V1.0 · Production Workspace
 
 **Облачная студия 4K-продакшна для YouTube — от сценария до готового мастера на Google Drive**
 
-Студия видеопродакшна с ИИ для Histoviva и The Whisker Trio: сценарии, озвучка, визуальные ресурсы, обложки, монтаж, Ambient, SEO и Shorts. V9 находится в разработке.
+Студия видеопродакшна с ИИ для Histoviva и The Whisker Trio: сценарии, озвучка, визуальные ресурсы, обложки, монтаж, Ambient, SEO и Shorts. V1.0 опубликована и прошла автоматизированную релизную приёмку.
 
-[![Version](https://img.shields.io/badge/Development-V9.0-9747FF?style=for-the-badge)](#)
+[![Version](https://img.shields.io/badge/Release-V1.0-2ea44f?style=for-the-badge)](docs/RELEASE_V1.0.md)
 [![Deploy](https://github.com/ZermeXX/story-nexus-studio/actions/workflows/deploy.yml/badge.svg)](https://github.com/ZermeXX/story-nexus-studio/actions/workflows/deploy.yml)
 [![Live](https://img.shields.io/badge/Live-GitHub%20Pages-2ea44f?logo=githubpages&logoColor=white)](https://zermexx.github.io/story-nexus-studio/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-96%25-3178C6?logo=typescript&logoColor=white)](#)
@@ -27,7 +27,11 @@
 
 ---
 
-## V8.1 · Production Control Center
+## Статус V1.0
+
+Релиз от 6 декабря 2026 года: `f60fe91944ea9b1801b49e205bfaa8c6edc13600`, ветка `hotfix/pages-production`. [Релизный CI — success](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47640471730). [Отчёт о релизе и ограничения](docs/RELEASE_V1.0.md) · [Предлагаемый план V1.1](docs/ROADMAP_V1.1.md).
+
+## V8.1 · Production Control Center (контракт раннера)
 
 | Модуль | Возможности |
 |---|---|
@@ -126,7 +130,7 @@ flowchart LR
 ## 🚀 Быстрый старт
 
 ```bash
-git clone https://github.com/ZermeXX/story-nexus-studio.git
+git clone --branch hotfix/pages-production https://github.com/ZermeXX/story-nexus-studio.git
 cd story-nexus-studio
 
 bun install          # или npm install
@@ -229,7 +233,7 @@ story-nexus-studio/
 
 | Workflow | Триггер | Что делает |
 |---|---|---|
-| **Deploy** | push в `main` | `bun install` → typecheck → manifest tests → build → публикация на GitHub Pages |
+| **Deploy** | push в `hotfix/pages-production` или ручной запуск; публикация только из этой ветки | `bun install` → typecheck → manifest tests → build → полная регрессия → браузерная проверка → публикация и проверка GitHub Pages |
 | **AI Fix Web** | ручной `workflow_dispatch` | Gemini CLI читает `tasks/*.md`, правит код, гоняет typecheck + build, открывает PR |
 
 Запуск агента: **Actions → AI Fix Web (Gemini) → Run workflow →** `task_file = tasks/fix-counters.md`
@@ -247,6 +251,8 @@ story-nexus-studio/
 ---
 
 ## 🗺️ Roadmap
+
+Актуальный предложенный план — [V1.1](docs/ROADMAP_V1.1.md). Ниже сохранён исторический список задач предыдущих версий.
 
 - [x] **P0** — бесшовный loop-baker, честные кроссфейды актов, stream-upload, санитайз секретов, preflight-гейт, 20 бейджей, End Screen от реальной длительности
 - [ ] **P1** — единый store манифеста, waveform мастер-аудио, ассет-браузер Drive, дальнейшая оптимизация больших таймлайнов
