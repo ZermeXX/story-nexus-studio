@@ -322,3 +322,24 @@ test('SEO production state is seeded independently and explicitly returned',()=>
  expect(returned.payload.legacyExtras?.seo?.description).toBe('Revised description');
  expect(storage.getItem('ac_youtube_seo_state_v1')).toBe('shared SEO');
 });
+
+test('voice and thumbnail settings round-trip without overwriting shared preferences',()=>{
+ const preview=previewLegacyDraft(JSON.stringify(draft),'histoviva');
+ const voice={activeAccount:'4',activeEngine:'edgetts',selectedLang:'English US',selectedGender:'all',selectedVoiceId:'Original voice',favorites:['Original voice']};
+ const thumbnails={A:{topText:'Original title',bottomText:'Original subtitle'}};
+ const original={...preview.payload,legacyExtras:{...preview.payload.legacyExtras,voice,thumbnails}};
+ const values=new Map<string,string>([[LEGACY_DRAFT_KEY,JSON.stringify(draft)],['aether_voice_settings','shared voice'],['aether_thumb_abc_slots_v2','shared thumbnails']]);
+ const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}} as unknown as Storage;
+ const copy=openProjectProductionCopy(storage,preview.project,original);
+ expect(JSON.parse(storage.getItem(copy.key+':voice')!)).toEqual(voice);
+ expect(JSON.parse(storage.getItem(copy.key+':thumbnails')!)).toEqual(thumbnails);
+ const editedVoice=JSON.stringify({...voice,selectedVoiceId:'Revised voice'});
+ const editedThumbs=JSON.stringify({A:{...thumbnails.A,topText:'Revised title'}});
+ storage.setItem(copy.key+':voice',editedVoice);storage.setItem(copy.key+':thumbnails',editedThumbs);
+ expect(openProjectProductionCopy(storage,preview.project,original).resumed).toBe(true);
+ const returned=previewProductionReturn(storage.getItem(copy.key)!,preview.project,original,null,editedVoice,editedThumbs);
+ expect(returned.payload.legacyExtras?.voice?.selectedVoiceId).toBe('Revised voice');
+ expect(returned.payload.legacyExtras?.thumbnails?.A?.topText).toBe('Revised title');
+ expect(storage.getItem('aether_voice_settings')).toBe('shared voice');
+ expect(storage.getItem('aether_thumb_abc_slots_v2')).toBe('shared thumbnails');
+});
