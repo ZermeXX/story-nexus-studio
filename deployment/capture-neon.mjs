@@ -172,6 +172,11 @@ try {
         await tabs.nth(i).click();
         if(await tabs.nth(i).getAttribute('aria-pressed')!=='true')throw Error('Cover tab selection failed');
         await preview.waitFor({state:'visible'});
+        const selected=['all','source','text','badges','effects','export','gallery'][i];
+        const shown=await panel.locator('[data-v10-panel]:visible').evaluateAll(els=>els.map(el=>el.dataset.v10Panel));
+        if(!shown.length||(selected!=='all'&&shown.some(x=>!x.split(' ').includes(selected))))throw Error('Cover panels overlap: '+JSON.stringify(shown));
+        if(selected==='text'&&await panel.locator('[data-cover-badges]').isVisible())throw Error('Badge tools overlap typography');
+        if(selected==='badges'&&await panel.locator('[data-cover-text-controls]').isVisible())throw Error('Typography overlaps badge tools');
         await page.screenshot({path:'screenshots/production-cover-tab-'+i+'.png'});
       }
       await tabs.nth(1).click();
@@ -197,6 +202,16 @@ try {
       await panel.getByRole('button',{name:/Экспорт JSON/}).waitFor({state:'visible'});
     }
     if(key==='combine'){
+      const tabs=panel.locator('[data-v10-tabs="montage"] button');
+      const ids=['all','media','audio','subtitles','style','timeline','render'];
+      for(let i=0;i<ids.length;i++){
+        await tabs.nth(i).click();
+        const visible=await panel.locator('[data-v10-panel]:visible').evaluateAll(els=>els.map(el=>el.dataset.v10Panel));
+        if(!visible.length||(i>0&&visible.some(x=>x!==ids[i])))throw Error('Montage panels overlap: '+JSON.stringify(visible));
+        await panel.locator('[data-v10-montage-preview]').waitFor({state:'visible'});
+        await page.screenshot({path:'screenshots/production-montage-tab-'+ids[i]+'.png'});
+      }
+      await tabs.nth(1).click();
       await workbench.locator('#gh-status-text').click();
       await workbench.locator('#gh-modal #gh-token').waitFor({state:'visible'});
       await workbench.locator('#gh-modal #gdrive-folder-id').waitFor({state:'visible'});
@@ -273,7 +288,20 @@ try {
   const transferred=await voicePanel.getByLabel('Nexus Voice narration script',{exact:true}).inputValue();
   if(!transferred.includes('ancient archive'))throw Error('Script-to-Voice handoff lost text');
   await page.screenshot({path:'screenshots/production-script-to-voice.png'});
-  await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true},null,2));
+  await page.locator('button[title="Nexus Art"]').click();
+  const artPanel=fullStudio.locator('#view-editor');
+  const previousImage=await page.evaluate(()=>window.selectedMasterThumbnail??null);
+  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d');x.fillStyle='#26a7ca';x.fillRect(0,0,320,180);return c.toDataURL('image/png').split(',')[1];});
+  await artPanel.locator('[data-art-nav="import"]').click();
+  await artPanel.locator('[data-art-tool="import"] input[type=file]').setInputFiles({name:'ci-art-transfer.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await artPanel.locator('[data-art-viewport]').getByText('ci-art-transfer.png',{exact:true}).waitFor();
+  await artPanel.getByRole('button',{name:/Применить к Обложке A|Apply to Cover A/}).click();
+  const coverPanel=fullStudio.locator('#view-thumb');
+  await coverPanel.waitFor({state:'visible'});
+  await page.waitForFunction(old=>typeof window.selectedMasterThumbnail==='string'&&window.selectedMasterThumbnail.startsWith('data:image/png')&&window.selectedMasterThumbnail!==old,previousImage);
+  await coverPanel.locator('[data-cover-preview-panel]').waitFor({state:'visible'});
+  await page.screenshot({path:'screenshots/production-art-to-cover.png'});
+  await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true,artToCover:true},null,2));
 
 
   await homeLink.click();
