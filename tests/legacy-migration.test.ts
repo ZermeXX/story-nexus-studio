@@ -359,3 +359,21 @@ test('production routing targets never inherit the shared Drive folder or persis
  expect(values.get('ac_gdrive_folder_id')).toBe('shared-folder');
  expect(values.get('ac_gh_repo')).toBe('shared-repo');
 });
+
+test('production media snapshot verifies checksums and project ownership',async()=>{
+ const db=await openProjectDatabase(new IDBFactory()),store=new ProjectStorage(db);
+ try{
+  const preview=previewLegacyDraft(JSON.stringify(draft),'histoviva');
+  await store.createProject(preview.project,preview.payload);
+  const p=preview.project;
+  await store.putAsset(p.workspaceId,p.projectId,{assetId:'fixture-media',name:'clip.mp4',blob:new Blob(['fixture clip'],{type:'video/mp4'})});
+  const assets=await store.readProductionAssets(p.workspaceId,p.projectId,p.revision);
+  expect(assets.length).toBe(1);
+  expect(await assets[0].blob.text()).toBe('fixture clip');
+  await expect(store.readProductionAssets('the_whisker_trio',p.projectId,p.revision)).rejects.toThrow('Production asset scope conflict');
+  await expect(store.readProductionAssets(p.workspaceId,p.projectId,p.revision+1)).rejects.toThrow('Production asset scope conflict');
+  await new Promise<void>((resolve,reject)=>{const tx=db.transaction('project_assets','readwrite'),os=tx.objectStore('project_assets'),req=os.get([p.projectId,'fixture-media']);req.onsuccess=()=>os.put({...req.result,blob:new Blob(['modified'])});tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);});
+  await expect(store.readProductionAssets(p.workspaceId,p.projectId,p.revision)).rejects.toThrow('Asset checksum mismatch');
+  expect(await assets[0].blob.text()).toBe('fixture clip');
+ }finally{store.close();}
+});
