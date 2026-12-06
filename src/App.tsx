@@ -4131,7 +4131,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               <option value="histoviva">HISTOVIVA</option><option value="the_whisker_trio">The Whisker Trio</option>
             </select>
           </label>
-          <div className="order-3 w-full xl:order-none xl:w-auto flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#090d16]/90 border border-white/[0.08] rounded-2xl p-1.5 shadow-inner">
+          <details className="order-3 w-full rounded-xl border border-white/[0.08] bg-[#090d16]/90 p-2"><summary className="cursor-pointer text-xs font-semibold text-slate-300">Настройки проекта и пресеты</summary><div className="mt-2 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => applyStudioFormatPreset('histoviva_doc')}
@@ -4156,7 +4156,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
             >
               <span>🌙 Атмосферное видео • 3 часа</span>
             </button>
-            <div className="hidden xl:flex items-center gap-1.5 pl-2 border-l border-white/[0.08]">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="text"
                 value={loopProjectName}
@@ -4174,16 +4174,17 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
                 className="bg-slate-950/90 border border-slate-800 focus:border-amber-400 rounded-lg px-2.5 py-1 text-[11px] font-mono text-amber-300 outline-none w-36 2xl:w-40"
               />
             </div>
-          </div>
+          </div></details>
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button type="button" onClick={()=>manifestInputRef.current?.click()} className="min-h-[44px] rounded-xl border border-violet-400/50 bg-violet-950/40 px-3 py-2 text-xs font-bold text-violet-100 hover:border-violet-300 flex items-center gap-2">
               <FolderUp className="w-4 h-4" /> Импорт JSON
             </button>
             {importedManifestName&&<span id="production-import-status" role="status" className="max-w-full break-all rounded-lg border border-violet-400/30 bg-violet-950/30 px-2 py-1 text-xs text-violet-200">Манифест: {importedManifestName}</span>}
-            <button type="button" onClick={()=>{onSelect('loop');requestAnimationFrame(()=>document.getElementById('production-drive-upload')?.scrollIntoView({block:'start'}));}} className="min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-100 hover:border-emerald-300 flex items-center gap-2">
+            {activeTab==='loop'&&<button type="button" onClick={()=>document.getElementById('production-drive-upload')?.scrollIntoView({block:'start'})} className="min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-100 hover:border-emerald-300 flex items-center gap-2">
               <HardDrive className="w-4 h-4" /> Google Drive: вход и файлы
-            </button>
+            </button>}
+            <details className="rounded-xl border border-white/[0.08] p-2"><summary className="cursor-pointer text-xs text-slate-300">Дополнительно</summary><div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={toggleAmbientShaderMode}
@@ -4222,7 +4223,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               <RotateCcw className="w-3.5 h-3.5 text-rose-400 shrink-0" />
               <span className="whitespace-nowrap hidden sm:inline">Сбросить проект</span>
             </button>
-            <button
+            </div></details>
+            {(activeTab==='loop'||activeTab==='combine')&&<button
               type="button"
               onClick={openConfigModal}
               className="min-h-[40px] sm:min-h-[44px] flex shrink-0 items-center gap-2 sm:gap-3 rounded-xl border border-white/[0.08] bg-[#0f1623]/85 hover:bg-[#0f1623] hover:border-amber-400/40 px-2.5 sm:px-4 py-2 text-xs cursor-pointer shadow-inner"
@@ -4252,7 +4254,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
                 />
                 <span>{isGdriveConfigured ? "Google Drive настроен" : "Google Drive не настроен"}</span>
               </span>
-            </button>
+            </button>}
           </div>
         </div>
 
