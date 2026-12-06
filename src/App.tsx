@@ -4174,7 +4174,13 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button type="button" onClick={()=>manifestInputRef.current?.click()} className="min-h-[44px] rounded-xl border border-violet-400/50 bg-violet-950/40 px-3 py-2 text-xs font-bold text-violet-100 hover:border-violet-300 flex items-center gap-2">
+              <FolderUp className="w-4 h-4" /> Импорт JSON
+            </button>
+            <button type="button" onClick={()=>{onSelect('loop');requestAnimationFrame(()=>document.getElementById('production-drive-upload')?.scrollIntoView({block:'start'}));}} className="min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-100 hover:border-emerald-300 flex items-center gap-2">
+              <HardDrive className="w-4 h-4" /> Google Drive: вход и файлы
+            </button>
             <button
               type="button"
               onClick={toggleAmbientShaderMode}
@@ -4218,6 +4224,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               onClick={openConfigModal}
               className="min-h-[40px] sm:min-h-[44px] flex shrink-0 items-center gap-2 sm:gap-3 rounded-xl border border-white/[0.08] bg-[#0f1623]/85 hover:bg-[#0f1623] hover:border-amber-400/40 px-2.5 sm:px-4 py-2 text-xs cursor-pointer shadow-inner"
             >
+              <Github className="w-4 h-4 shrink-0" />
+              <span>GitHub / Drive</span>
               <span
                 id="gh-status-indicator"
                 className={`w-2 h-2 rounded-full shrink-0 ${
@@ -4449,6 +4457,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               )}
             </div>
 
+            <div id="production-drive-upload" className="scroll-mt-6">
             <GoogleDriveDirectUploader
               requireExplicitFolder={!!productionCopy}
               targetFolderId={gdriveFolderId}
@@ -4468,6 +4477,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               title="Перетащите исходные видеоклипы сюда или выберите файлы (Прямая выгрузка в Google Drive)"
               subtitle="Верхняя дропзона — единственное место загрузки файлов на Google Диск. Имена файлов сразу заполняют слоты таймлайна."
             />
+            </div>
 
             <div className="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-2.5">
