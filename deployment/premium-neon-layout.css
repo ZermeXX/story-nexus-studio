@@ -265,3 +265,29 @@
 .neon-studio-start>h3{font-size:14px;font-weight:600;margin:12px 0 6px;}
 @media(max-width:1050px){.nexus-preview>.nexus-smart-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"identity" "context" "actions";position:static;}.nexus-preview .nexus-header-identity{justify-content:flex-start;}}
 @media(max-width:600px){.nexus-preview>.nexus-smart-header{padding:10px;gap:8px;}.nexus-preview .nexus-smart-header .nexus-header-context{grid-template-columns:repeat(2,minmax(0,1fr));}.nexus-preview .nexus-smart-header .nexus-header-status{grid-column:1/-1;}.nexus-preview .nexus-smart-header .nexus-header-actions{grid-template-columns:repeat(2,minmax(0,1fr));}.neon-start-steps{grid-template-columns:minmax(0,1fr);}.neon-hub-overlay{padding:8px;}.neon-hub-overlay>section{padding:0 12px 12px;}.neon-hub-topbar small{max-width:32ch;}}
+
+/* Override the older three-column mobile header, which assigned explicit grid
+   coordinates to children before the identity wrapper was introduced. */
+@media(max-width:1050px){
+ .nexus-preview>header.nexus-brand.nexus-smart-header{
+  display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;
+  width:100%;min-width:0;position:static;gap:8px;
+ }
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-identity,
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-context,
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-actions{
+  flex:0 0 auto;width:100%;min-width:0;max-width:100%;order:0;
+  grid-area:auto;align-self:stretch;
+ }
+ .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-brand{flex:1 1 auto;min-width:0;}
+ .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-identity h1{overflow-wrap:normal;word-break:normal;}
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+ .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-status{grid-column:auto;}
+}
+@media(max-width:600px){
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-context,
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-status{grid-column:1/-1;}
+ .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-actions>button{height:auto;min-height:44px;overflow-wrap:normal;word-break:normal;}
+}
