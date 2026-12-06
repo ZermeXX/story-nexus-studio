@@ -2125,15 +2125,6 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={saveVoiceStudioSettings}
-              className="w-full bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition"
-            >
-              <Save className="w-4 h-4" />
-              <span>💾 Сохранить настройки диктора (aether_voice_settings)</span>
-            </button>
-
             <h3 className="text-xs font-semibold text-indigo-300">Результат / Audio Output</h3>
             {!generatedAudioUrl && <p className="rounded-lg border border-dashed border-slate-700 p-3 text-xs text-slate-400">Аудио ещё не создано / No audio generated yet.</p>}
             {generatedAudioUrl && (
