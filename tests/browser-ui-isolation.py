@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright, expect
-from premium_neon_browser import library_button, open_library, assert_isolated_preferences
+from premium_neon_browser import library_button, open_library, assert_isolated_preferences, open_studio, studio_button, script_field
 with sync_playwright() as p:
     browser = p.chromium.launch()
     main_context = browser.new_context()
@@ -37,14 +37,14 @@ with sync_playwright() as p:
         if tab==first:
             tab.get_by_label("New project name").fill("Conflict fixture")
             tab.get_by_role("button",name="Создать независимый проект").click()
-            expect(tab.get_by_label("Сценарий VerbaFlow")).to_be_enabled()
         else:
             tab.locator(".nexus-project-card").filter(has_text="Conflict fixture").locator(":scope > button").click()
-        expect(tab.get_by_label("Сценарий VerbaFlow")).to_have_value("")
-    first.get_by_label("Сценарий VerbaFlow").fill("Committed first tab")
+        open_studio(tab, "VerbaFlow")
+        expect(script_field(tab)).to_have_value("")
+    script_field(first).fill("Committed first tab")
     first.get_by_role("button",name="Сохранить проект").click()
     expect(first.locator(".nexus-header-status")).to_have_attribute("data-state","saved")
-    second.get_by_label("Сценарий VerbaFlow").fill("Unsaved second tab")
+    script_field(second).fill("Unsaved second tab")
     second.get_by_role("button",name="Сохранить проект").click()
     expect(second.get_by_role("alert")).to_contain_text("Операция не выполнена. Текущие изменения сохранены в редакторе.")
     second.wait_for_timeout(6200)
@@ -52,10 +52,12 @@ with sync_playwright() as p:
     # Storage conflicts use a persistent inline alert, not a dismissible toast.
     expect(second.get_by_role("alert")).to_be_visible()
     print("NEXUS_INLINE_ERROR_PERSISTENCE_PASS")
-    expect(second.get_by_label("Сценарий VerbaFlow")).to_have_value("Unsaved second tab")
+    expect(script_field(second)).to_have_value("Unsaved second tab")
     first.reload()
     open_library(first)
-    expect(first.get_by_label("Сценарий VerbaFlow")).to_have_value("Committed first tab")
+    first.locator(".nexus-project-card").filter(has_text="Conflict fixture").locator(":scope > button").click()
+    open_studio(first, "VerbaFlow")
+    expect(script_field(first)).to_have_value("Committed first tab")
     conflict_context.close()
     print("NEXUS_PROJECT_MULTITAB_CONFLICT_PASS")
     # Active archive must never discard an unsaved draft or leave modules bound to an archived project.
@@ -67,14 +69,13 @@ with sync_playwright() as p:
     ap.get_by_role("button",name="Создать независимый проект").click()
     ac=ap.locator(".nexus-project-card").filter(has_text="Active archive fixture")
     expect(ac.locator(":scope > button")).to_have_attribute("aria-pressed","true")
-    draft=ap.get_by_label("Сценарий VerbaFlow")
+    open_studio(ap, "VerbaFlow")
+    draft=script_field(ap)
     draft.fill("Preserve active draft")
+    open_library(ap)
     ac.locator(".nexus-card-menu summary").click()
     archive_action=ac.get_by_role("button",name="Архивировать проект")
-    if archive_action.is_enabled():
-        archive_action.click()
-        ap.get_by_role("dialog",name="Архивировать проект?").get_by_role("button",name="Архивировать",exact=True).click()
-        expect(ap.get_by_role("alert")).to_contain_text("Текущие изменения сохранены в редакторе")
+    expect(archive_action).to_be_disabled()
     expect(draft).to_have_value("Preserve active draft")
     expect(ac).to_have_count(1)
     ap.get_by_role("button",name="Сохранить проект").click()
@@ -101,6 +102,7 @@ with sync_playwright() as p:
     ar.get_by_role("button",name="Восстановить проект").click()
     expect(ac).to_have_count(1)
     ac.locator(":scope > button").click()
+    open_studio(ap, "VerbaFlow")
     expect(draft).to_have_value("Preserve active draft")
     ap.close()
     print("NEXUS_ACTIVE_ARCHIVE_PASS")
@@ -202,7 +204,7 @@ with sync_playwright() as p:
             print("NEXUS_MODULE_GEOMETRY",module,width,geometry,flush=True)
             assert geometry["left"]>=-1 and geometry["right"]<=width+1 and geometry["scroll"]<=geometry["client"]+1, f"Module overflow: {module} {width} {geometry}"
         responsive.set_viewport_size({"width":1280,"height":800})
-        responsive.get_by_role("button",name="Close native module").click()
+        open_library(responsive)
     print("NEXUS_ADAPTIVE_MODULE_MATRIX_PASS")
     # Shell integration: distinct project payloads survive module navigation and reload.
     workspace=responsive.get_by_label("Isolated workspace")
@@ -220,7 +222,7 @@ with sync_playwright() as p:
         responsive.get_by_role("button",name="Open "+module[0].lower()+module[1:]).click()
         expect(responsive.locator('fieldset[aria-label="'+module+'"]')).to_be_visible()
         expect(responsive.get_by_role("button",name="Open scoped Loop settings")).to_have_count(0)
-        responsive.get_by_role("button",name="Close native module").click()
+        open_library(responsive)
     expect(script_field).to_have_value("History shell integration fixture")
     workspace.select_option("the_whisker_trio")
     responsive.locator(".nexus-project-card").filter(has_text="Adaptive module fixture").locator(":scope > button").click()
@@ -505,7 +507,7 @@ with sync_playwright() as p:
     assert page.evaluate("() => {window.__auditEnabled=false;try{return localStorage.getItem('aether_workspace_draft')}finally{window.__auditEnabled=true}}")=="legacy-fixture"
     assert page.evaluate("() => {window.__auditEnabled=false;try{return localStorage.getItem('ac_youtube_seo_state_v1')}finally{window.__auditEnabled=true}}")=="seo-fixture"
     production.fill('{"fps":24,"codec":"libx264","resolution":"4k","loopHours":6,"scenes":[]}')
-    page.get_by_role("button",name="Open native VerbaFlow").click()
+    open_studio(page, "VerbaFlow")
     native=page.get_by_role("group",name="Native VerbaFlow")
     expect(native).to_be_visible()
     expect(native.get_by_role("heading",name="Nexus Script",exact=True)).to_be_visible()
@@ -564,7 +566,7 @@ with sync_playwright() as p:
     print("NEXUS_SCRIPT_ADVANCED_EDITOR_PASS")
 
     source.fill("Native history narration")
-    page.get_by_role("button",name="Open native YouTube SEO").click()
+    open_studio(page, "YouTube SEO")
     expect(page.get_by_role("group",name="Native YouTube SEO")).to_be_visible()
     ws.select_option("the_whisker_trio")
     expect(script).to_have_value("Ambient narration")
@@ -574,7 +576,7 @@ with sync_playwright() as p:
     assert page.evaluate("() => {window.__auditEnabled=false;try{return localStorage.getItem('ac_youtube_seo_state_v1')}finally{window.__auditEnabled=true}}")=="seo-fixture"
     ws.select_option("the_whisker_trio")
     production.fill('{"fps":24,"codec":"libx264","resolution":"4k","loopHours":6,"scenes":[]}')
-    page.get_by_role("button",name="Open scoped Loop settings").click()
+    open_studio(page, "Loop settings")
     expect(page.get_by_label("Loop loopHours")).to_have_value("6")
     page.get_by_role("button",name="Loop preset 10 hours").click()
     page.get_by_label("Render crf").fill("20")
@@ -583,7 +585,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Open scoped Loop settings")).to_have_count(0)
     ws.select_option("the_whisker_trio")
     expect(script).to_have_value("Ambient narration")
-    page.get_by_role("button",name="Open scoped Loop settings").click()
+    open_studio(page, "Loop settings")
     expect(page.get_by_label("Loop loopHours")).to_have_value("10")
     expect(page.get_by_label("Loop project name")).to_have_value("Ambient UI")
     expect(page.get_by_label("Render crf")).to_have_value("20")
@@ -622,7 +624,7 @@ with sync_playwright() as p:
     print("NEXUS_TOAST_WARNING_PERSISTENCE_PASS")
     page.get_by_label("integrated_lufs").fill("-14.5")
     page.get_by_role("button",name="Сохранить проект").click()
-    page.get_by_role("button",name="Open scoped Loop settings").click()
+    open_studio(page, "Loop settings")
     expect(page.get_by_label("Slot title 1")).to_have_value("Ambient slot")
     expect(page.get_by_label("Slot source duration 1")).to_have_value("12")
     expect(page.get_by_label("Slot loop seam 1")).to_have_value("2")
@@ -637,9 +639,9 @@ with sync_playwright() as p:
     export_fixture=json.loads(original)
     export_fixture.pop("audio_mastering",None)
     export_fixture["render"].update({"finalBlackEnabled":False,"transitionMode":"crossfade","useEmbeddedAudio":True,"bitratePreset":"standard"})
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     production.fill(json.dumps(export_fixture))
-    page.get_by_role("button",name="Open scoped Loop settings").click()
+    open_studio(page, "Loop settings")
     page.get_by_label("Export Drive folder ID").fill("synthetic-folder")
     with page.expect_download() as download_info:
         page.get_by_role("button",name="Download loop manifest JSON").click()
@@ -730,9 +732,9 @@ with sync_playwright() as p:
     expect(lookup).to_be_disabled()
     page.unroute("https://api.github.com/**",github_fixture)
     print("NATIVE_AUTH_PREFLIGHT_BROWSER_PASS")
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     production.fill(original)
-    page.get_by_role("button",name="Open scoped Loop settings").click()
+    open_studio(page, "Loop settings")
 
     page.get_by_label("Attach referenced file").set_input_files({"name":"scene.mp4","mimeType":"video/mp4","buffer":b"fixture media"})
     expect(page.get_by_text("Asset attached and verified",exact=True)).to_be_visible()
@@ -740,7 +742,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Open scoped Loop settings")).to_have_count(0)
     expect(page.get_by_label("Slot title 1")).to_have_count(0)
     ws.select_option("the_whisker_trio")
-    page.get_by_role("button",name="Open scoped Loop settings").click()
+    open_studio(page, "Loop settings")
     expect(page.get_by_label("integrated_lufs")).to_have_value("-14.5")
     expect(page.get_by_text("scene.mp4: Attached (local)",exact=True)).to_be_visible()
     ws.select_option("histoviva")
@@ -751,7 +753,7 @@ with sync_playwright() as p:
     fixture=json.loads(production.input_value())
     fixture["narrative_scenes"]=[{"scene_id":"native-scene-1","scene_index":1,"file_name":"scene.mp4","text_overlay":"History","duration":8,"start_time":0,"transition":{"type":"fade","duration_sec":0.5},"brand_identity_visible":True,"cta_config":{"enabled":True,"style":"subscribe_bell","show_sec":[1,7],"click_sec":2,"bell_sec":4,"sfx_enabled":True,"sfx_volume":1}}]
     production.fill(json.dumps(fixture))
-    page.get_by_role("button",name="Open native Montage Combine").click()
+    open_studio(page, "Montage Combine")
     montage=page.get_by_role("group",name="Native Montage Combine")
     expect(montage).to_be_visible()
     montage.get_by_text("Настройки сцены V8.1 · Video / Audio / Branding / CTA",exact=True).click()
@@ -762,14 +764,14 @@ with sync_playwright() as p:
     expect(montage).to_have_count(0)
     ws.select_option("the_whisker_trio")
     ws.select_option("histoviva")
-    page.get_by_role("button",name="Open native Montage Combine").click()
+    open_studio(page, "Montage Combine")
     expect(montage).to_be_visible()
     montage.get_by_text("Настройки сцены V8.1 · Video / Audio / Branding / CTA",exact=True).click()
     expect(montage.get_by_label("CTA SFX volume")).to_have_value("0.75")
     expect(montage.get_by_label("Видимость бренда")).to_have_value("hide")
     assert page.evaluate("() => {window.__auditEnabled=false;try{return localStorage.getItem('aether_workspace_draft')}finally{window.__auditEnabled=true}}")=="legacy-fixture"
     import base64
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     # Generate a valid PNG using Chromium's own encoder rather than a hardcoded fixture.
     png=base64.b64decode(page.evaluate("""() => {const c=document.createElement('canvas');c.width=16;c.height=16;const ctx=c.getContext('2d');ctx.fillStyle='#d4a64e';ctx.fillRect(0,0,16,16);return c.toDataURL('image/png').split(',')[1];}"""))
     expect(page.get_by_label("Project image A",exact=True)).to_be_enabled()
@@ -805,7 +807,7 @@ with sync_playwright() as p:
     expect(page.get_by_alt_text("Stored project image A")).to_have_count(0)
     ws.select_option("histoviva")
     expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
-    page.get_by_role("button",name="Open native Thumbnail Studio").click()
+    open_studio(page, "Thumbnail Studio")
     expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_be_visible()
     page.get_by_label("Native thumbnail background").set_input_files({"name":"native.png","mimeType":"image/png","buffer":png})
     expect(page.get_by_text("Native image saved: A",exact=True)).to_be_visible()
@@ -1012,9 +1014,9 @@ with sync_playwright() as p:
         page.wait_for_function("window.ci322PendingExports.length===1")
         expect(cover.locator("[data-cover-export-state]")).to_have_text("Экспорт…")
         expect(cover.get_by_role("button",name="720p JPEG (1280×720)",exact=True)).to_be_disabled()
-        page.get_by_role("button",name="Close native module").click()
+        open_library(page)
         expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_have_count(0)
-        page.get_by_role("button",name="Open native Thumbnail Studio").click()
+        open_studio(page, "Thumbnail Studio")
         expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_be_visible()
         page.evaluate("""async () => {
             window.ci322PendingExports.shift()();
@@ -1328,7 +1330,7 @@ with sync_playwright() as p:
     page.get_by_label("Project image art",exact=True).set_input_files({"name":"art.png","mimeType":"image/png","buffer":png})
     expect(page.get_by_text("Project image saved: art",exact=True)).to_be_visible()
     page.evaluate("""() => {window.__auditEnabled=false;localStorage.setItem('aether_voice_settings','voice-fixture');localStorage.setItem('favorite_voices','favorites-fixture');localStorage.setItem('aether_thumb_abc_slots_v2','thumb-fixture');window.__auditEnabled=true;}""")
-    page.get_by_role("button",name="Open native Voice Studio").click()
+    open_studio(page, "Voice Studio")
     expect(page.get_by_role("group",name="Native Voice Studio")).to_be_visible()
     # Premium Voice UI: exercise navigation, live statistics and isolated generation.
     voice=page.get_by_role("group",name="Native Voice Studio")
@@ -1434,7 +1436,7 @@ with sync_playwright() as p:
     assert_isolated_preferences(page.evaluate('window.__storageAudit'))
     open_library(page)
     expect(page.get_by_label("Сценарий VerbaFlow")).to_have_value("Native history narration")
-    page.get_by_role("button",name="Open native Thumbnail Studio").click()
+    open_studio(page, "Thumbnail Studio")
     expect(cover).to_be_visible()
     for slot,profile in cover_profiles.items():
         check_cover_profile(slot,profile)
@@ -1450,10 +1452,10 @@ with sync_playwright() as p:
 
 
     print("CI322_COVER_TYPOGRAPHY_RELOAD_PASS")
-    page.get_by_role("button",name="Open native Voice Studio").click()
+    open_studio(page, "Voice Studio")
     expect(page.locator("#voice_lang_select")).to_have_value("English UK")
     expect(page.locator("#voice_gender_select")).to_have_value("female")
-    page.get_by_role("button",name="Open native Image Art Editor").click()
+    open_studio(page, "Image Art Editor")
     expect(page.get_by_role("group",name="Native Image Art Editor")).to_be_visible()
     assert page.evaluate("() => {window.__auditEnabled=false;try{return localStorage.getItem('aether_workspace_draft')}finally{window.__auditEnabled=true}}")=="legacy-fixture"
     expect(page.get_by_alt_text("Stored project image C")).to_have_count(0)
@@ -1481,7 +1483,7 @@ with sync_playwright() as p:
     page.mouse.move(0,0)
     expect(toast).to_be_hidden(timeout=8500)
     # Applying art switches to the cover module; reopen art before a second application.
-    page.get_by_role("button",name="Open native Image Art Editor").click()
+    open_studio(page, "Image Art Editor")
     expect(page.get_by_role("group",name="Native Image Art Editor")).to_be_visible()
     page.get_by_role("button",name="Применить к Обложке A").click()
     expect(toast).to_be_visible()
@@ -1489,7 +1491,7 @@ with sync_playwright() as p:
     expect(toast).to_have_count(0)
     print("NEXUS_TOAST_SUCCESS_TIMER_LAYOUT_PASS")
     # Invalid file type exercises the actual Art validation and error toast.
-    page.get_by_role("button",name="Open native Image Art Editor").click()
+    open_studio(page, "Image Art Editor")
     art=page.get_by_role("group",name="Native Image Art Editor")
     art.locator('input[type="file"][accept="image/*"]').set_input_files({"name":"invalid.txt","mimeType":"text/plain","buffer":b"not an image"})
     error_toast=page.get_by_role("region",name="Error",exact=True)
@@ -1791,8 +1793,8 @@ with sync_playwright() as p:
     expect(library.locator("[data-art-library-open]")).to_have_count(2)
     selector.select_option(label="History UI")
     expect(library.locator("[data-art-library-open]")).to_have_count(1)
-    page.get_by_role("button",name="Close native module").click()
-    page.get_by_role("button",name="Open native Image Art Editor").click()
+    open_library(page)
+    open_studio(page, "Image Art Editor")
     library=page.locator("[data-art-library]")
     library.locator(":scope > summary").click()
     library.get_by_role("button",name="Загрузить каталоги проектов").click()
@@ -1803,11 +1805,11 @@ with sync_playwright() as p:
     library.get_by_role("button",name="Удалить",exact=True).click()
     expect(library.locator("[data-art-library-open]")).to_have_count(0)
     print("CI319_ART_PERSISTENCE_BROWSER_PASS")
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     # Reload the actual origin and verify committed deletion, then isolate two real projects.
     page.reload()
     open_library(page)
-    page.get_by_role("button",name="Open native Image Art Editor").click()
+    open_studio(page, "Image Art Editor")
     library=page.locator("[data-art-library]")
     library.locator(":scope > summary").click()
     library.get_by_role("button",name="Загрузить каталоги проектов").click()
@@ -1819,7 +1821,7 @@ with sync_playwright() as p:
     expect(library.locator("[data-art-library-open]")).to_have_count(1)
     page.reload()
     open_library(page)
-    page.get_by_role("button",name="Open native Image Art Editor").click()
+    open_studio(page, "Image Art Editor")
     library=page.locator("[data-art-library]")
     library.locator(":scope > summary").click()
     library.get_by_role("button",name="Загрузить каталоги проектов").click()
@@ -1829,7 +1831,7 @@ with sync_playwright() as p:
     expect(library.get_by_text("ci319-reload.png",exact=False)).to_be_visible()
     library.get_by_role("button",name="Удалить",exact=True).click()
     expect(library.locator("[data-art-library-open]")).to_have_count(0)
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     print("CI319_ART_RELOAD_BROWSER_PASS")
 
     # Exercise real project catalogs through the native editor, not mocked storage.
@@ -1838,7 +1840,7 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Создать независимый проект").click()
     expect(page.locator(".nexus-project-card").filter(has_text="CI319 second catalog")).to_have_count(1)
     def open_catalog(label):
-        page.get_by_role("button",name="Open native Image Art Editor").click()
+        open_studio(page, "Image Art Editor")
         lib=page.locator("[data-art-library]")
         lib.locator(":scope > summary").click()
         lib.get_by_role("button",name="Загрузить каталоги проектов").click()
@@ -1867,7 +1869,7 @@ with sync_playwright() as p:
     saved_derived=next(a for a in after if a["kind"]=="derivative")
     assert saved_original==before and before["hash"]==before["actual"]
     assert saved_derived["hash"]==saved_derived["actual"] and saved_derived["pixels"]!=before["pixels"]
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     page.reload()
     open_library(page)
     library,selector=open_catalog("History UI")
@@ -1889,7 +1891,7 @@ with sync_playwright() as p:
     expect(inspector.locator("[data-art-provenance-save]")).to_be_enabled()
     inspector.get_by_role("button",name="Проверить SHA-256").click()
     expect(inspector.locator("[data-art-integrity]")).to_have_text("Целостность подтверждена")
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     page.reload()
     open_library(page)
     library,selector=open_catalog("History UI")
@@ -1960,7 +1962,7 @@ with sync_playwright() as p:
         assert peer_page.context == page.context
         assert peer_page != page
         open_library(peer_page)
-        peer_page.get_by_role("button",name="Open native Image Art Editor").click()
+        open_studio(peer_page, "Image Art Editor")
         peer_lib=peer_page.locator("[data-art-library]")
         peer_lib.locator(":scope > summary").click()
         peer_lib.get_by_role("button",name="Загрузить каталоги проектов").click()
@@ -2011,13 +2013,13 @@ with sync_playwright() as p:
     selector.select_option(label="History UI")
     expect(library.get_by_text("history-only.png",exact=False)).to_be_visible()
     expect(library.get_by_text("second-only.png",exact=False)).to_have_count(0)
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     ws.select_option("the_whisker_trio")
     library,selector=open_catalog("Ambient UI")
     expect(selector.locator("option",has_text="History UI")).to_have_count(0)
     expect(selector.locator("option",has_text="CI319 second catalog")).to_have_count(0)
     expect(library.locator("[data-art-library-open]")).to_have_count(0)
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     ws.select_option("histoviva")
     library,selector=open_catalog("CI319 second catalog")
     expect(library.get_by_text("second-only.png",exact=False)).to_be_visible()
@@ -2028,7 +2030,7 @@ with sync_playwright() as p:
     expect(library.get_by_text("history-only.png",exact=False)).to_be_visible()
     library.get_by_role("button",name="Удалить",exact=True).click()
     expect(library.locator("[data-art-library-open]")).to_have_count(0)
-    page.get_by_role("button",name="Close native module").click()
+    open_library(page)
     print("CI319_ART_CATALOG_ISOLATION_BROWSER_PASS")
 
 
@@ -2088,7 +2090,7 @@ with sync_playwright() as p:
         sub.get_by_role("button",name="Создать независимый проект").click()
         expect(sub.locator(".nexus-project-card").filter(has_text=title).locator(":scope > button")).to_have_attribute("aria-pressed","true")
     def open_subtitle_editor():
-        sub.get_by_role("button",name="Open native Montage Combine").click()
+        open_studio(sub, "Montage Combine")
         view=sub.get_by_role("group",name="Native Montage Combine")
         expect(view).to_be_visible()
         return view,view.locator('textarea[placeholder="Содержимое .SRT файла титров..."]'),view.locator('input[type=file][accept=".srt"]'),view.locator('select').filter(has=sub.locator('option[value="original"]'))
@@ -2164,7 +2166,7 @@ with sync_playwright() as p:
         expect(editor).to_have_value(raw.decode("utf-8").replace("\r\n","\n"))
         expect(language).to_have_value(lang)
         verify_subtitle_export(view,raw,filename)
-        sub.get_by_role("button",name="Close native module").click()
+        open_library(sub)
     print("CI323_SRT_BROWSER_RELOAD_ISOLATION_PASS")
     sub_context.close()
     # CI323 Phase 2: actual exported document, same-origin storage, no external network.
@@ -2187,7 +2189,7 @@ with sync_playwright() as p:
         expect(sec.locator(".nexus-header-status")).to_have_attribute("data-state","saved")
         expect(sec.locator(".nexus-project-card").filter(has_text=title).locator(":scope > button")).to_have_attribute("aria-pressed","true")
     def open_security_montage():
-        sec.get_by_role("button",name="Open native Montage Combine").click()
+        open_studio(sec, "Montage Combine")
         v=sec.get_by_role("group",name="Native Montage Combine")
         expect(v).to_be_visible()
         return v
@@ -2278,7 +2280,7 @@ with sync_playwright() as p:
     expect(checkbox("beta")).not_to_be_checked()
     # Duplicate was only read/exported; no draft mutation, so Save is correctly disabled.
     expect(sec.get_by_role("button",name="Сохранить проект",exact=True)).to_be_disabled()
-    sec.get_by_role("button",name="Close native module").click()
+    open_library(sec)
     expect(sec.get_by_role("group",name="Native Montage Combine")).to_have_count(0)
     original_card=sec.locator(".nexus-project-card").filter(has_text=shared)
     original_card.locator(":scope > button").click()
@@ -2380,7 +2382,7 @@ with sync_playwright() as p:
         cloud.get_by_label("Project format").select_option("shorts")
         cloud.get_by_role("button",name="Создать независимый проект").click()
         expect(cloud.locator(".nexus-project-card").filter(has_text=name).locator(":scope > button")).to_have_attribute("aria-pressed","true")
-        cloud.get_by_role("button",name="Open native Montage Combine").click()
+        open_studio(cloud, "Montage Combine")
         view=cloud.get_by_role("group",name="Native Montage Combine")
         expect(view).to_be_visible()
         view.locator('input[type=file][accept=".json,application/json"]:not([aria-label])').set_input_files({"name":"cloud.json","mimeType":"application/json","buffer":json.dumps({"project_name":"CloudFixture","scenes":[{"scene_id":"one","file_name":"one.mp4","text_overlay":"Fixture","duration":8,"start_time":0,"transition":{"type":"cut","duration_sec":0}}]}).encode()})
@@ -2388,7 +2390,7 @@ with sync_playwright() as p:
         # Persist the imported draft before dispatch: opening a module saves dirty drafts and advances revision.
         cloud.get_by_role("button",name="Сохранить проект",exact=True).click()
         expect(view).to_have_count(0)
-        cloud.get_by_role("button",name="Open native Montage Combine").click()
+        open_studio(cloud, "Montage Combine")
         expect(view.locator('input[type="text"][placeholder="Narrative Movie 4K"]')).to_have_value("CloudFixture")
         return view.get_by_role("region",name="Nexus Cloud preflight")
     calls=[]
@@ -2450,7 +2452,7 @@ with sync_playwright() as p:
     cloud.reload()
     open_library(cloud)
     expect(cloud.locator(".nexus-project-card").filter(has_text="Cloud A").locator(":scope > button")).to_have_attribute("aria-pressed","true")
-    cloud.get_by_role("button",name="Open native Montage Combine").click()
+    open_studio(cloud, "Montage Combine")
     panel=cloud.get_by_role("region",name="Nexus Cloud preflight")
     expect(panel.get_by_label("Narrative request ID")).to_have_text(rid)
     expect(panel.get_by_label("Narrative task state")).to_have_text("Reauthorize to recover exact run")
@@ -2467,24 +2469,24 @@ with sync_playwright() as p:
     assert not any("/999/cancel" in url for _,url in calls)
     assert "ci323-fixture-token" not in cloud.evaluate("JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)])")
     print("CI323_CLOUD_EXACT_CANCEL_BROWSER_PASS")
-    cloud.get_by_role("button",name="Close native module").click()
+    open_library(cloud)
     expect(cloud.get_by_role("group",name="Native Montage Combine")).to_have_count(0)
     panel=cloud_project("Cloud B")
     expect(panel.get_by_label("Narrative task")).to_have_count(0)
     submit(panel)
     expect(panel.get_by_role("link",name="Run 102")).to_be_visible()
     assert len(set(ids))==2
-    cloud.get_by_role("button",name="Close native module").click()
+    open_library(cloud)
     expect(cloud.get_by_role("group",name="Native Montage Combine")).to_have_count(0)
     cloud.locator(".nexus-project-card").filter(has_text="Cloud A").locator(":scope > button").click()
-    cloud.get_by_role("button",name="Open native Montage Combine").click()
+    open_studio(cloud, "Montage Combine")
     panel=cloud.get_by_role("region",name="Nexus Cloud preflight")
     expect(panel.get_by_label("Narrative request ID")).to_have_text(ids[0])
     expect(panel.get_by_label("Narrative task state")).to_have_text("Reauthorize to recover exact run")
     expect(panel.get_by_label("Narrative session token")).to_have_value("")
     expect(panel.get_by_role("button",name="Cancel exact run")).to_be_disabled()
     print("CI323_CLOUD_PROJECT_SCOPE_BROWSER_PASS")
-    cloud.get_by_role("button",name="Close native module").click()
+    open_library(cloud)
     panel=cloud_project("Cloud Security")
     # Negative Drive fixtures: independent metadata, not derived from submitted values.
     def fill_credentials(panel):
@@ -2560,9 +2562,9 @@ with sync_playwright() as p:
     }""")
     panel.get_by_role("button",name="Refresh exact run").click()
     cloud.wait_for_function("typeof window.__cloudHeld.poll==='function'")
-    cloud.get_by_role("button",name="Close native module").click()
+    open_library(cloud)
     cloud.locator(".nexus-project-card").filter(has_text="Cloud A").locator(":scope > button").click()
-    cloud.get_by_role("button",name="Open native Montage Combine").click()
+    open_studio(cloud, "Montage Combine")
     panel=cloud.get_by_role("region",name="Nexus Cloud preflight")
     expect(panel.get_by_label("Narrative request ID")).to_have_text(ids[0])
     cloud.evaluate("(body)=>window.__cloudHeld.poll(body)",{"workflow_runs":[{"id":103,"display_title":"Nexus narrative "+current_id,"head_sha":sha,"head_branch":branch,"event":"workflow_dispatch","status":"completed","conclusion":"success"}]})
