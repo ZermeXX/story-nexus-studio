@@ -253,14 +253,14 @@ export function loadStoredYoutubeSeoState(key: string = YOUTUBE_SEO_STORAGE_KEY)
     if (
       parsed &&
       Array.isArray(parsed.titles) &&
-      parsed.titles.length === 3 &&
+      (parsed.titles.length === 3 || (key !== YOUTUBE_SEO_STORAGE_KEY && parsed.titles.length <= 3)) &&
       typeof parsed.description === 'string' &&
       typeof parsed.tagsString === 'string'
     ) {
       return {
         tone: parsed.tone || 'Dark Mystery',
         selectedTitleId: parsed.selectedTitleId || 'A',
-        titles: parsed.titles,
+        titles: key===YOUTUBE_SEO_STORAGE_KEY?parsed.titles:fallback.titles.map(t=>parsed.titles!.find(saved=>saved.id===t.id)??t),
         description: parsed.description,
         tagsString: parsed.tagsString
       };
