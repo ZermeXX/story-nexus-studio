@@ -375,17 +375,24 @@ try {
   await page.screenshot({path:'screenshots/production-return-saved.png',fullPage:true});
   await page.locator('button[title="Nexus Voice"]').click();
   await page.locator('fieldset[aria-label="Native Voice Studio"]').waitFor({state:'visible'});
+  // Home deliberately saves pending edits, including Voice preferences initialized on mount.
+  // Exercise a real unsaved edit rather than demanding that the revision stay unchanged.
+  const editedScript=afterReturn.script+'\nПроверка сохранения при возврате на главную.';
+  await page.getByLabel('Nexus Voice narration script',{exact:true}).fill(editedScript);
+  await page.waitForFunction(()=>document.querySelector('.nexus-header-status')?.getAttribute('data-state')==='dirty');
   await homeLink.click();
   await page.locator('.neon-hero[data-studio="verbaflow"]').waitFor({state:'visible'});
   await page.locator('.neon-library').waitFor({state:'hidden'});
+  await page.waitForFunction(()=>document.querySelector('.nexus-header-status')?.getAttribute('data-state')==='saved');
   const afterHome=await readProject();
-  if(afterHome.revision!==afterReturn.revision||afterHome.script!==afterReturn.script||afterHome.assets.length!==afterReturn.assets.length)throw Error('Home link changed saved project');
+  if(afterHome.revision!==afterReturn.revision+1||afterHome.script!==editedScript||JSON.stringify(afterHome.assets)!==JSON.stringify(afterReturn.assets))throw Error('Home link failed to save pending project edits or preserve assets');
+  await writeFile('screenshots/header-home-active-checks.json',JSON.stringify({passed:true,previousRevision:afterReturn.revision,savedRevision:afterHome.revision,editedScriptSaved:true,assetsPreserved:true},null,2));
   await page.locator('.nexus-header-context strong').filter({hasText:fixture.project.name}).waitFor();
   await page.screenshot({path:'screenshots/header-home-active-project.png',fullPage:true});
 
 
 
 
-}catch(e){results.push({status:'failed',error:String(e)});}
+}catch(e){console.error('Browser acceptance failed:',e);results.push({status:'failed',error:String(e)});}
 finally{await writeFile('screenshots/migration-checks.json',JSON.stringify(migrationChecks,null,2));await writeFile('screenshots/production-checks.json',JSON.stringify(productionChecks,null,2));await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
 if(migrationChecks.length!==1||migrationChecks.some(r=>!r.passed||!r.reverseTransferPassed||!r.mediaReturnPassed)||productionChecks.length!==7||productionChecks.some(r=>!r.passed)||selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
