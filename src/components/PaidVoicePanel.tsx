@@ -11,7 +11,7 @@ async function readBalance(key:string,signal:AbortSignal):Promise<Balance>{
 }
 const remaining=(b:Balance)=>Math.max(0,b.limit-b.used);
 const fmt=(n:number|null)=>n===null?'—':n.toLocaleString('ru-RU');
-export function PaidVoicePanel({apiKey,voiceId,voiceName,language,account,disabled,onBusy}:{apiKey:string;voiceId:string;voiceName:string;language:string;account:number;disabled:boolean;onBusy:(v:boolean)=>void}){
+export function PaidVoicePanel({apiKey,voiceId,voiceName,language,account,active,disabled,onBusy}:{apiKey:string;voiceId:string;voiceName:string;language:string;account:number;active:boolean;disabled:boolean;onBusy:(v:boolean)=>void}){
  const [text,setText]=useState('');
  const [name,setName]=useState('voiceover');
  const [balance,setBalance]=useState<Balance|null>(null);
@@ -30,9 +30,11 @@ export function PaidVoicePanel({apiKey,voiceId,voiceName,language,account,disabl
   lock.current=true;setBusy(true);onBusy(true);setMessage('');
   const c=new AbortController();abort.current=c;
   try{setBalance(await readBalance(apiKey,c.signal));}
-  catch(e){if(!c.signal.aborted)setMessage(String(e));}
+  catch(e){if(!c.signal.aborted){setBalance(null);setMessage(String(e));}}
   finally{lock.current=false;if(!c.signal.aborted){setBusy(false);onBusy(false);}}
  };
+ const refreshRef=useRef(refresh);refreshRef.current=refresh;
+ useEffect(()=>{if(!active||!apiKey||disabled)return;void refreshRef.current();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void refreshRef.current();},30000);return()=>window.clearInterval(timer);},[active,apiKey,disabled]);
  const generate=async()=>{
   if(disabled||lock.current||!apiKey||!voiceId||!text.trim()||text.length>10000)return;
   lock.current=true;setBusy(true);onBusy(true);setMessage('');setReceipt(null);
@@ -80,6 +82,6 @@ export function PaidVoicePanel({apiKey,voiceId,voiceName,language,account,disabl
  <button type="button" disabled={busy||disabled||!apiKey||!voiceId||!text.trim()} onClick={()=>void generate()} className="min-h-[44px] w-full rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 px-3 py-2 font-bold text-slate-950 disabled:opacity-50">{busy?'Обработка…':'Сгенерировать озвучку (платно)'}</button>
  {message&&<p role="status" className="text-xs text-amber-300 break-words">{message}</p>}
  {result&&<div className="rounded-xl border border-emerald-400/40 p-3 space-y-2"><p className="text-xs text-emerald-200">{result.voice} · {result.duration.toFixed(2)} с</p><audio ref={player} aria-label="Paid ElevenLabs audio" controls src={result.url} className="w-full"/><label className="block text-xs text-slate-300">Название файла<input aria-label="Paid audio filename" value={name} onChange={e=>setName(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 p-2"/></label><a download={filename} href={result.url} className="block rounded-lg bg-emerald-400 p-2 text-center font-bold text-slate-950">Сохранить / скачать MP3</a></div>}
- <p className="text-xs text-slate-400">Баланс обновляется при запросе и до/после генерации. Прослушивание и скачивание готового файла не запускают новую генерацию.</p>
+ <p className="text-xs text-slate-400">Баланс обновляется при открытии, каждые 30 секунд в активном окне и до/после генерации. Прослушивание и скачивание готового файла не запускают новую генерацию.</p>
  </section>;
 }
