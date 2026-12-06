@@ -974,9 +974,14 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   }, [activeElevenLabsKey, activeKeySlot, isolatedEditing,projectIdentity,projectExecute,selectedLanguage,genderFilter]);
 
   useEffect(() => {
-    if (provider === 'elevenlabs') {
-      void fetchElevenLabsVoicesCatalog();
-    }
+    // Never keep voices from a different filter or credential in the picker.
+    // Loading is explicit so typing a key does not send partial credentials.
+    ++catalogRequestVersion.current;
+    catalogAbort.current?.abort();
+    setCatalogOwner(null);
+    setElevenLabsVoices([]);
+    setLoadingVoices(false);
+    setVoicesFetchError(null);
     return () => { ++catalogRequestVersion.current;catalogAbort.current?.abort(); };
   }, [provider, isolatedEditing, fetchElevenLabsVoicesCatalog]);
 
@@ -998,6 +1003,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   const visiblePrimary = visibleCatalog ? renderedPrimaryVoices.filter(v=>v.provider===provider&&matchesStrictVoice(v,selectedLanguage,genderFilter)&&matchesVoiceSearch(v)) : [];
   const visibleUniversal = visibleCatalog ? renderedUniversalVoices.filter(v=>v.provider===provider&&matchesStrictVoice(v,selectedLanguage,genderFilter)&&matchesVoiceSearch(v)) : [];
   const visibleCount = new Set([...visiblePrimary, ...visibleUniversal].map(v => v.id)).size;
+  const filterLabel=(selectedLanguage==='English'?'Английский':selectedLanguage==='all'?'Все языки':selectedLanguage)+' · '+(genderFilter==='male'?'Мужской':genderFilter==='female'?'Женский':'Любой пол');
   const controlVoice = allSelectableVoices.find(v => v.id === selectedVoiceId && v.provider === provider);
   const controlText = prepareVoiceScript(scriptText);
   React.useLayoutEffect(() => {
@@ -1786,7 +1792,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           <div className="flex flex-wrap gap-2 items-center">
             <input aria-label="Search voices" placeholder="Поиск голосов..." value={voiceSearch} onChange={e => setVoiceSearch(e.target.value)} className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 flex-1" />
             <label className="text-xs text-slate-300"><input type="checkbox" checked={favoritesOnly} onChange={e => setFavoritesOnly(e.target.checked)} /> Только избранное</label>
-            <span className="text-xs text-slate-400">{isolatedEditing ? 'Студийные пресеты' : provider === 'edgetts' ? 'Microsoft Neural API' : catalogVerified ? `API · Account #${activeKeySlot}` : 'Каталог не подтверждён'}</span>
+            <span className="text-xs text-slate-400">{provider === 'edgetts' ? 'Microsoft Neural API' : catalogVerified ? (isolatedEditing?'API · аккаунт проекта':`API · Account #${activeKeySlot}`) : 'Каталог не загружен'}</span>
           </div>
           {loadingVoices && (
             <div className="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3.5 flex items-center gap-3 text-xs text-amber-300">
@@ -1816,8 +1822,9 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
               </div>
             </section>
           )}
+          <div className="rounded-lg border border-cyan-400/25 bg-cyan-950/20 px-3 py-2 text-xs text-cyan-100" data-voice-filter-summary>{filterLabel}</div>
           <div role="status" aria-label="Matching voice count" className="text-xs text-slate-300">Подходящих голосов: {visibleCount}</div>
-          {!loadingVoices && visibleCount === 0 && <div className="rounded-xl border border-slate-700 p-4 text-sm text-slate-400" role="status">{visibleCatalog ? 'Подходящих голосов нет. Измените фильтры или поисковый запрос.' : 'Каталог активного аккаунта не подтверждён. Подключите аккаунт или обновите каталог.'}</div>}
+          {!loadingVoices && visibleCount === 0 && <div className="rounded-xl border border-slate-700 p-4 text-sm text-slate-400" role="status">{visibleCatalog ? 'Подходящих голосов нет. Измените фильтры или поисковый запрос.' : 'Выберите язык и пол, подключите аккаунт и нажмите «Загрузить голоса».'}</div>}
           {/* Основной список отфильтрованных голосов по языку и полу */}
           <div className="space-y-3 max-h-80 overflow-y-auto custom-scroll pr-1">
             {visiblePrimary.length > 0 && (
