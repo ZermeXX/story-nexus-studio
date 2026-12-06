@@ -32,6 +32,7 @@ declare global {
 
 interface ThumbnailStudioViewProps {
   isolatedEditing?: boolean;
+  productionStorageKey?: string;
   onProjectReleaseThumbnail?: (blob:Blob)=>void;
   onProjectImageRemove?: (slot:ThumbnailSlotId)=>void;
   onProjectImageData?: (slot:ThumbnailSlotId,dataUrl:string)=>void;
@@ -1155,6 +1156,7 @@ const computeEndScreenWindow = (durationSec: number): string => {
 
 export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   isolatedEditing = false,
+  productionStorageKey,
   onProjectImageRemove,
   onProjectReleaseThumbnail,
   projectImageUrls,
@@ -1243,10 +1245,10 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   const [slotConfigs, setSlotConfigs] = useState<Record<ThumbnailSlotId, ThumbnailSlotConfig>>(() => {
     let parsed: Partial<Record<ThumbnailSlotId, PersistedSlotState>> | null = initialSlots ?? null;
     if (!isolatedEditing) try {
-      const rawV2 = localStorage.getItem(THUMB_ABC_SLOTS_STORAGE_KEY);
+      const rawV2 = localStorage.getItem(productionStorageKey?productionStorageKey+':thumbnails':THUMB_ABC_SLOTS_STORAGE_KEY);
       if (rawV2) {
         parsed = JSON.parse(rawV2) as Partial<Record<ThumbnailSlotId, PersistedSlotState>>;
-      } else {
+      } else if (!productionStorageKey) {
         const rawV1 = localStorage.getItem(THUMB_ABC_SLOTS_LEGACY_KEY);
         if (rawV1) {
           parsed = JSON.parse(rawV1) as Partial<Record<ThumbnailSlotId, PersistedSlotState>>;
@@ -1291,11 +1293,11 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   useEffect(() => {
     if (isolatedEditing) { onSlotsChange?.(slotConfigs); return; }
     try {
-      localStorage.setItem(THUMB_ABC_SLOTS_STORAGE_KEY, JSON.stringify(slotConfigs));
+      localStorage.setItem(productionStorageKey?productionStorageKey+':thumbnails':THUMB_ABC_SLOTS_STORAGE_KEY, JSON.stringify(slotConfigs));
     } catch {
       /* quota */
     }
-  }, [slotConfigs, isolatedEditing, onSlotsChange]);
+  }, [slotConfigs, isolatedEditing, productionStorageKey, onSlotsChange]);
 
   const updateSlotConfig = useCallback(
     (slot: ThumbnailSlotId, updater: (prev: ThumbnailSlotConfig) => ThumbnailSlotConfig) => {
@@ -2102,7 +2104,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   };
 
   const handleAttachToYoutubeRelease = (idx: number) => {
-    if (isolatedEditing) { onNotify('Global release attachment disabled in isolated preview', 'info'); return; }
+    if (isolatedEditing) { onNotify('Глобальное вложение релиза недоступно в изолированном проекте', 'info'); return; }
     const url = batchVariants[idx];
     if (!url) return;
     setSelectedMasterVariantIdx(idx);
@@ -2110,7 +2112,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     if (!isolatedEditing) window.selectedMasterThumbnail = url;
     try {
       localStorage.setItem(
-        'youtube_release_thumbnail',
+        productionStorageKey?productionStorageKey+':release-thumbnail':'youtube_release_thumbnail',
         JSON.stringify({
           variantIndex: idx + 1,
           titleHook: [slotConfigs.A.topText, slotConfigs.A.bottomText]
@@ -2335,7 +2337,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   };
 
   const handleGenerateFluxCover = async (targetSlot: ThumbnailSlotId = activeSlot) => {
-    if (isolatedEditing) { onNotify('External generation disabled in isolated preview', 'info'); return; }
+    if (isolatedEditing) { onNotify('Внешняя генерация недоступна в изолированном проекте', 'info'); return; }
     generationAbortRef.current?.abort();
     const controller = new AbortController();
     generationAbortRef.current = controller;
