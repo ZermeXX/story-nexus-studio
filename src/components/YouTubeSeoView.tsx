@@ -902,8 +902,10 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
     ].join('\n');
   }, [activeReleaseTitle, description, releaseCardTimestamps, tagsString]);
 
+  const [growthTab,setGrowthTab]=useState("titles");
+  const visible=(...ids:string[])=>growthTab==="all"||ids.includes(growthTab);
   return (
-    <div className="bg-[#111622] border border-slate-800 rounded-2xl p-3.5 sm:p-6 space-y-5 sm:space-y-6">
+    <div className="bg-[#111622] border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 min-w-0">
       {/* ШАПКА ВКЛАДКИ «📦 YOUTUBE SEO & УПАКОВКА» */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div className="space-y-1">
@@ -998,8 +1000,11 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
         </div>
       </div>
 
+      <nav aria-label="Nexus Growth tools" className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 rounded-xl border border-emerald-400/25 bg-[#0b0f17] p-2">
+        {[["titles","Заголовки A/B/C"],["description","Описание"],["chapters","Главы"],["tags","Теги"],["release","Карточка релиза"],["export","Экспорт"],["shorts","Shorts"],["all","Все инструменты"]].map(([id,label])=><button type="button" key={id} aria-pressed={growthTab===id} onClick={()=>setGrowthTab(id)} className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold ${growthTab===id?"border-emerald-400 bg-emerald-950/70 text-emerald-100":"border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400"}`}>{label}</button>)}
+      </nav>
       {/* а) ОСНОВНОЙ ЗАГОЛОВОК ВИДЕО (video_title ИЗ МАНИФЕСТА) + A/B ВАРИАНТЫ */}
-      <div className="bg-[#0b0f17] border border-amber-500/30 rounded-2xl p-5 space-y-4">
+      <div data-growth-panel="titles" style={{display:visible("titles")?undefined:"none"}} className="bg-[#0b0f17] border border-amber-500/30 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
@@ -1151,9 +1156,9 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       </div>
 
       {/* б) SEO-ОПИСАНИЕ (150-200 СЛОВ) И в) КЛИКАБЕЛЬНЫЕ ГЛАВЫ (TIMESTAMPS / CHAPTERS) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div style={{display:visible("description","chapters")?undefined:"none"}} className={growthTab==="all"?"grid grid-cols-1 lg:grid-cols-2 gap-4":"grid grid-cols-1 gap-4"}>
         {/* б) SEO-описание (Description) */}
-        <div className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+        <div data-growth-panel="description" style={{display:visible("description")?undefined:"none"}} className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
@@ -1196,7 +1201,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
         </div>
 
         {/* в) Кликабельные главы (Timestamps / Chapters) */}
-        <div className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+        <div data-growth-panel="chapters" style={{display:visible("chapters")?undefined:"none"}} className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
@@ -1258,7 +1263,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       </div>
 
       {/* г) ТЕГИ YOUTUBE (30 РЕЛЕВАНТНЫХ ТЕГОВ ЕДИНОЙ СТРОКОЙ ЧЕРЕЗ ЗАПЯТУЮ ДО 500 СИМВОЛОВ) */}
-      <div className="bg-[#0b0f17] border border-emerald-500/30 rounded-2xl p-5 space-y-3">
+      <div data-growth-panel="tags" style={{display:visible("tags")?undefined:"none"}} className="bg-[#0b0f17] border border-emerald-500/30 rounded-2xl p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Tag className="w-4 h-4 text-emerald-400" />
@@ -1315,7 +1320,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       </div>
 
       {/* д) ЕДИНАЯ КАРТОЧКА РЕЛИЗА (ЗАГОЛОВОК + ОПИСАНИЕ + АКТУАЛЬНЫЕ ТАЙМКОДЫ СЛОТОВ + ТЕГИ) */}
-      <div className="bg-[#0b0f17] border border-sky-500/40 rounded-2xl p-5 space-y-4">
+      <div data-growth-panel="release" style={{display:visible("release")?undefined:"none"}} className="bg-[#0b0f17] border border-sky-500/40 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div className="space-y-0.5">
             <h3 className="text-xs font-bold text-sky-300 uppercase tracking-wider flex items-center gap-2">
@@ -1374,9 +1379,9 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       </div>
 
       {/* е) БЛОК «📦 ЭКСПОРТ ПАКЕТА РЕЛИЗА (ENGLISH)» (RELEASE_CARD.md + output_chapters.txt) И АВТО-SHORTS (9:16) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div style={{display:visible("export","shorts")?undefined:"none"}} className={growthTab==="all"?"grid grid-cols-1 lg:grid-cols-12 gap-4":"grid grid-cols-1 gap-4"}>
         {/* Левая карточка (6 cols): 📦 Экспорт пакета релиза (English) */}
-        <div className="lg:col-span-6 bg-[#0b0f19] border border-emerald-500/40 rounded-2xl p-5 space-y-4 shadow-lg">
+        <div data-growth-panel="export" style={{display:visible("export")?undefined:"none",gridColumn:growthTab==="all"?undefined:"1 / -1"}} className="lg:col-span-6 bg-[#0b0f19] border border-emerald-500/40 rounded-2xl p-5 space-y-4 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <h3 className="text-xs font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-2">
@@ -1499,7 +1504,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
         </div>
 
         {/* Правая карточка (6 cols): 3. НАСТРОЙКИ АВТО-SHORTS (9:16 + Динамические субтитры) */}
-        <div className="lg:col-span-6 bg-[#0b0f19] border border-amber-500/40 rounded-2xl p-5 space-y-4 shadow-lg">
+        <div data-growth-panel="shorts" style={{display:visible("shorts")?undefined:"none",gridColumn:growthTab==="all"?undefined:"1 / -1"}} className="lg:col-span-6 bg-[#0b0f19] border border-amber-500/40 rounded-2xl p-5 space-y-4 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <h3 className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
