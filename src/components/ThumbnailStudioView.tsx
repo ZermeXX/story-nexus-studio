@@ -3879,7 +3879,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                     <div className="rounded-lg p-3 bg-[#182333]"><span style={{backgroundColor:activeConfig.badgeFillColor+Math.round(activeConfig.badgeFillOpacityPct*2.55).toString(16).padStart(2,'0'),color:activeConfig.badgeTextColor}} className="inline-flex items-center gap-1.5 border border-[#F59E0B] rounded-md px-3 py-1 text-xs font-extrabold tracking-wider"><BadgeIcon id="history"/>HISTORY</span></div>
                   </div>
                   <section data-cover-individual-badge className="rounded-xl border border-cyan-400/25 bg-[#090D16] p-3 space-y-3">
-                    <h4 className="text-sm font-bold text-white">Badge Studio Pro</h4>
+                    <h4 className="text-sm font-bold text-white">Редактор бейджей</h4>
                     <p className="text-xs text-white/60">Неизменённые параметры наследуют общий стиль варианта.</p>
                     <label className="block text-xs text-white/80">Бейдж<select aria-label="Бейдж для оформления" value={selectedBadgeId} onChange={e=>setAppearanceBadgeId(e.target.value)} className="block w-full min-w-0 rounded-lg bg-[#111827] border border-white/10 p-2 text-white">{BADGE_PRESETS_CONFIG.map(p=><option key={p.id} value={p.id}>{p.text}</option>)}<option value="custom">Свой бейдж</option>{extraBadges.map(b=><option key={b.id} value={b.id}>{resolveBadgeAppearance(activeConfig,b.id).label||"NEW BADGE"}</option>)}</select></label>
                     <div data-cover-extra-badges className="space-y-2"><button type="button" disabled={extraBadges.length>=12} onClick={addExtraBadge} className="min-h-[36px] text-xs text-cyan-200">+ Добавить бейдж ({extraBadges.length}/12)</button>{extraBadges.map(b=><div key={b.id} data-cover-extra-badge={b.id} className="flex flex-wrap items-center gap-2 border border-white/10 rounded-lg p-2"><button type="button" onClick={()=>setAppearanceBadgeId(b.id)} className="text-xs text-white">{resolveBadgeAppearance(activeConfig,b.id).label||"NEW BADGE"}</button><label className="text-xs"><input type="checkbox" aria-label="Показывать дополнительный бейдж" checked={b.enabled} onChange={e=>updateSlotConfig(activeSlot,prev=>({...prev,extraBadges:prev.extraBadges.map(x=>x.id===b.id?{...x,enabled:e.target.checked}:x)}))}/> Вкл</label><select aria-label="Позиция дополнительного бейджа" value={b.position} onChange={e=>updateSlotConfig(activeSlot,prev=>({...prev,extraBadges:prev.extraBadges.map(x=>x.id===b.id?{...x,position:e.target.value as BadgePosition}:x)}))}><option value="left">Слева</option><option value="right">Справа</option></select><button type="button" aria-label="Удалить дополнительный бейдж" onClick={()=>removeExtraBadge(b.id)} className="text-xs text-red-300">Удалить</button></div>)}</div>
@@ -4541,7 +4541,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                     <span className="font-bold uppercase tracking-wider text-white/80">
                       🖥️ Десктопная лента YouTube (16:9)
                     </span>
-                    <span className="font-mono text-[10px]">Desktop Home Feed Grid</span>
+                    <span className="font-mono text-[10px]">Главная страница YouTube на компьютере</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                     {(
