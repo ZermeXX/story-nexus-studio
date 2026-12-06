@@ -1612,12 +1612,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         ...prev,
         file_name: externalMasterAudioFile.fileName
       }));
-      if (externalMasterAudioFile.file) {
-        setMasterAudioFile(externalMasterAudioFile.file);
-      }
-      if (externalMasterAudioFile.durationSec && externalMasterAudioFile.durationSec > 0) {
-        setMasterAudioDurationSec(externalMasterAudioFile.durationSec);
-      }
+      setMasterAudioFile(externalMasterAudioFile.file ?? null);
+      setMasterAudioUploadProgress({uploading:false,progress:0,uploaded:false});
+      setMasterAudioDurationSec(externalMasterAudioFile.durationSec && externalMasterAudioFile.durationSec > 0 ? externalMasterAudioFile.durationSec : 0);
       onConsumeExternalMasterAudio?.();
     }
   }, [externalMasterAudioFile, onConsumeExternalMasterAudio]);
