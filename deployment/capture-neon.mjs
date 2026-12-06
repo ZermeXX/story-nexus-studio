@@ -292,8 +292,44 @@ try {
   if(repeated!==after.length)throw Error('Repeated migration duplicated project');
   migrationChecks.push({passed:true,originalPreserved,existingPreserved,repeatedImportPreserved:true});
   await page.screenshot({path:'screenshots/migration-v1.png',fullPage:true});
+  // Test the new reverse transfer with a real browser File and IndexedDB transaction.
+  const readProject=async()=>page.evaluate(async id=>{
+    const db=await new Promise((resolve,reject)=>{const q=indexedDB.open('aether_studio_v9');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+    try{
+      const tx=db.transaction(['projects','project_assets'],'readonly');
+      const read=q=>new Promise((resolve,reject)=>{q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+      const [project,assets]=await Promise.all([read(tx.objectStore('projects').get(id)),read(tx.objectStore('project_assets').index('projectId').getAll(id))]);
+      return {revision:project.revision,script:project.payload.script,assets:await Promise.all(assets.map(async a=>({id:a.assetId,name:a.name,sha256:a.sha256,text:await a.blob.text()})))};
+    }finally{db.close();}
+  },imported);
+  const beforeReturn=await readProject();
+  await page.getByLabel('Isolated project',{exact:true}).selectOption(imported);
+  await page.locator('.nexus-header-context strong').filter({hasText:fixture.project.name}).waitFor();
+  await page.getByRole('button',{name:'Открыть производственную копию проекта',exact:true}).click();
+  await page.getByRole('dialog',{name:'Открыть производственную копию?'}).getByRole('button',{name:'Открыть копию',exact:true}).click();
+  await production.waitFor({state:'visible'});
+  const copyKey='nexus-production-copy:histoviva:'+imported+':'+beforeReturn.revision;
+  await page.waitForFunction(key=>{const value=localStorage.getItem(key);return !!value&&JSON.parse(value).updated_at>0&&localStorage.getItem(key+':seo')!==null&&localStorage.getItem(key+':voice')!==null&&localStorage.getItem(key+':thumbnails')!==null;},copyKey);
+  await production.getByText('Локальные медиафайлы проекта',{exact:false}).first().click();
+  const fileText='1\n00:00:00,000 --> 00:00:01,000\nCI media\n';
+  await production.getByLabel('Выбрать медиафайлы (до 96 МБ суммарно)').setInputFiles({name:'ci-return.srt',mimeType:'application/x-subrip',buffer:Buffer.from(fileText)});
+  await production.getByText('К возврату: 1 файлов',{exact:false}).waitFor();
+  await production.getByRole('button',{name:'Вернуть изменения в библиотеку',exact:true}).click();
+  const returnDialog=page.getByRole('dialog',{name:'Вернуть изменения в библиотеку?'});
+  await returnDialog.waitFor({state:'visible'});
+  if(!(await returnDialog.innerText()).includes('Новых вложений: 1'))throw Error('Return attachment confirmation missing');
+  await page.screenshot({path:'screenshots/production-return-confirmation.png'});
+  await returnDialog.getByRole('button',{name:'Сохранить новую ревизию',exact:true}).click();
+  await production.waitFor({state:'detached'});
+  const afterReturn=await readProject();
+  const originalStillPreserved=await page.evaluate(raw=>localStorage.getItem('aether_workspace_draft')===raw,raw);
+  const returnedAsset=afterReturn.assets.find(a=>a.name==='ci-return.srt'&&a.id.startsWith('production-file:'));
+  if(afterReturn.revision!==beforeReturn.revision+1||afterReturn.script!==beforeReturn.script||!returnedAsset||returnedAsset.text!==fileText||!returnedAsset.sha256||!originalStillPreserved||beforeReturn.assets.some(a=>!afterReturn.assets.some(b=>a.id===b.id&&a.sha256===b.sha256)))throw Error('Production return did not preserve revision, source or media');
+  Object.assign(migrationChecks[0],{reverseTransferPassed:true,mediaReturnPassed:true,originalStillPreserved,revision:afterReturn.revision});
+  await page.screenshot({path:'screenshots/production-return-saved.png',fullPage:true});
+
 
 
 }catch(e){results.push({status:'failed',error:String(e)});}
 finally{await writeFile('screenshots/migration-checks.json',JSON.stringify(migrationChecks,null,2));await writeFile('screenshots/production-checks.json',JSON.stringify(productionChecks,null,2));await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(migrationChecks.length!==1||migrationChecks.some(r=>!r.passed)||productionChecks.length!==7||productionChecks.some(r=>!r.passed)||selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+if(migrationChecks.length!==1||migrationChecks.some(r=>!r.passed||!r.reverseTransferPassed||!r.mediaReturnPassed)||productionChecks.length!==7||productionChecks.some(r=>!r.passed)||selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
