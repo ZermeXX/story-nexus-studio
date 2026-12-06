@@ -1,6 +1,7 @@
 import {LoopDurationControls} from './components/LoopDurationControls';
 import {LoopBuilderHeader} from './components/LoopBuilderHeader';
 import {IsolatedProjectEditor} from './design-system/IsolatedProjectEditor';
+import type {ProjectAsset} from './utils/projectStorage';
 /**
  @license
  SPDX-License-Identifier: Apache-2.0
@@ -488,7 +489,7 @@ export default function App(){
 }
 // Existing production engine, mounted inside the single Premium Neon shell.
 // Its shared draft remains separate from the scoped project database.
-function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId};onReturnCopy?:(raw:string)=>void}) {
+function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId;assets?:readonly ProjectAsset[]};onReturnCopy?:(raw:string)=>void}) {
   const [bootSnapshot] = useState(() => {
     migrateLegacySecrets();
     const googleAuth = loadGoogleAuthRecord();
@@ -4096,6 +4097,15 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
           onReturnCopy(raw);
         }catch{showToast('Не удалось сохранить производственную копию. Проект в библиотеке не изменён.','error');}
       }}>Вернуть изменения в библиотеку</button>}
+      {productionCopy&&<details className="rounded-xl border border-slate-700 p-3">
+        <summary>Локальные медиафайлы проекта ({productionCopy.assets?.length??0})</summary>
+        <p className="text-xs text-slate-300">Проверенные вложения исходной ревизии. Файлы остаются в библиотеке; загрузка в Google Drive выполняется отдельно.</p>
+        {(productionCopy.assets??[]).map(asset=><div key={asset.assetId} className="flex flex-wrap items-center gap-2 py-2">
+          <span>{asset.name} · {(asset.blob.size/1048576).toFixed(2)} МБ</span>
+          <button type="button" onClick={()=>{const url=URL.createObjectURL(asset.blob);const link=document.createElement('a');link.href=url;link.download=asset.name;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),30000);}}>Скачать</button>
+          {asset.assetId==='master-voiceover'&&asset.voice&&<button type="button" onClick={()=>{setExternalMasterAudioFile({fileName:asset.name,file:new File([asset.blob],asset.name,{type:asset.blob.type}),durationSec:asset.voice!.duration});onSelect('combine');}}>Передать озвучку в монтаж</button>}
+        </div>)}
+      </details>}
       <div className="nexus-production-toolbar">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-2.5">
           <label className="grid gap-1 text-xs">Канал производственного черновика
