@@ -122,6 +122,14 @@ try {
       await page.setViewportSize({width,height:1000});
       const layout=await page.locator('.neon-dashboard').evaluate(el=>({width:el.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth,fields:el.querySelectorAll('textarea').length,emptyWidth:el.querySelector('.neon-dashboard-main').getBoundingClientRect().width,nav:el.querySelectorAll('.neon-dashboard-nav button').length}));
       if(layout.overflow>0||layout.fields||layout.emptyWidth<layout.width*.5||layout.nav!==7)throw new Error('Empty workspace layout: '+JSON.stringify(layout));
+      const headerMetrics=await page.locator('.nexus-smart-header').evaluate(header=>{
+        const h=header.getBoundingClientRect(),context=header.querySelector('.nexus-header-context').getBoundingClientRect(),actions=header.querySelector('.nexus-header-actions').getBoundingClientRect();
+        const buttons=[...header.querySelectorAll('.nexus-header-actions>button')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,top:r.top,left:r.left,right:r.right};});
+        return {width:h.width,height:h.height,contextWidth:context.width,actionsWidth:actions.width,buttons};
+      });
+      const minWidth=width<=600?100:width<=1050?115:150;
+      if(headerMetrics.buttons.length!==4||headerMetrics.buttons.some(b=>b.width<minWidth||b.height<44||b.height>100)||headerMetrics.actionsWidth<headerMetrics.width*(width<=1050?.8:.55)||headerMetrics.height>(width<=600?320:240))throw Error('Header controls collapsed at '+width+': '+JSON.stringify(headerMetrics));
+      await writeFile('screenshots/header-'+workspace+'-'+width+'.json',JSON.stringify(headerMetrics,null,2));
       await page.screenshot({path:'screenshots/empty-'+workspace+'-'+width+'.png',fullPage:true});
     }
   }
