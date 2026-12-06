@@ -146,6 +146,12 @@ try {
   });
   await writeFile('screenshots/css-icons.json',JSON.stringify(cssIcons,null,2));
   if(cssIcons.some(i=>!i.loaded))throw new Error('CSS PNG decode failed');
+  // Use a fresh page lifecycle for isolated-library acceptance: the full workbench
+  // intentionally remains mounted while hidden, to preserve its unsaved media.
+  await page.reload();
+  await page.locator('.neon-dashboard-nav').waitFor({state:'visible'});
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
+  await page.getByLabel('Isolated workspace',{exact:true}).waitFor({state:'visible'});
   for(const workspace of ['histoviva','the_whisker_trio']){
     await page.getByLabel('Isolated workspace',{exact:true}).selectOption(workspace);
     await page.locator('[data-project-state="empty"]').waitFor({state:'attached'});
