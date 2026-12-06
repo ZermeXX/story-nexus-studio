@@ -4,7 +4,7 @@ export type CloudOutput={provider:OutputProvider;path:string;requiredBytes:numbe
 export const DEFAULT_CLOUD_OUTPUT:CloudOutput={provider:'drive',path:'',requiredBytes:0};
 export const RUNNER_REPO='ZermeXX/story-nexus-render';
 export const normalizeRunnerRepo=(repo:string)=>repo.trim().toLowerCase()==='zermexx/aetherflow-render'?RUNNER_REPO:repo.trim();
-export const CLOUD_NAMES:Record<OutputProvider,string>={drive:'Google Drive',mega:'MEGA',koofr:'Koofr',blomp:'Blomp',webdav:'WebDAV'};
+export const CLOUD_NAMES:Record<OutputProvider,string>={drive:'Google Drive',mega:'MEGA',koofr:'Koofr',blomp:'Blomp S3',webdav:'WebDAV'};
 export function validateCloudOutput(o:CloudOutput){
  if(!OUTPUT_PROVIDERS.includes(o.provider))throw Error('Неизвестное хранилище');
  if(o.provider==='drive')return;

@@ -3824,7 +3824,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
 
     const targetRepo = normalizeRunnerRepo(ghRepo || 'ZermeXX/story-nexus-render');
     const targetBranch = (ghBranch || 'main').trim();
-    let cloudInputs:Record<string,string>;try{cloudInputs=cloudDispatchInputs(cloudOutput,targetRepo,targetBranch);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+    let cloudInputs:Record<string,string>;try{cloudInputs=cloudDispatchInputs(preflightOnly || overrideManifest ? DEFAULT_CLOUD_OUTPUT : cloudOutput,targetRepo,targetBranch);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const startTime = Date.now();
     const scaleFlag = getScaleFilter(manifestToSend.resolution);
     const crfVal = manifestToSend.crf;

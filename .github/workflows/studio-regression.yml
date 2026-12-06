@@ -1,7 +1,7 @@
 name: Studio Regression
 on:
   push:
-    branches: [main, feature/ci323-phase1-subtitle-integrity, feature/ci323-phase2-storyboard-security, feature/ci323-phase3-render-engine, feature/ui-v9-restore-preview]
+    branches: [main, hotfix/pages-production, feature/ci323-phase1-subtitle-integrity, feature/ci323-phase2-storyboard-security, feature/ci323-phase3-render-engine, feature/ui-v9-restore-preview]
   pull_request:
     branches: [main]
   workflow_dispatch:
