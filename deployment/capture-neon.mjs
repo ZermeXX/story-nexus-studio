@@ -281,7 +281,7 @@ try {
         if(url.pathname.endsWith('/cloud_check.yml/runs')){
           return route.fulfill({headers:cors,json:{workflow_runs:[{id:777,display_title:'Cloud check wrong-id',status:'completed',conclusion:'success'},{id:778,display_title:'Cloud check '+cloudRequest.inputs.request_id,status:'completed',conclusion:cloudRequest.inputs.output_provider==='webdav'?'failure':'success'}]}});
         }
-        if(url.pathname.endsWith('/runs/778/jobs'))return route.fulfill({headers:cors,json:{jobs:[{steps:[{name:'Cloud free bytes: '+(cloudRequest.inputs.output_provider==='r2'?'unknown':'12000000000'),conclusion:'success'}]}]}});
+        if(url.pathname.endsWith('/runs/778/jobs'))return route.fulfill({headers:cors,json:{jobs:[{steps:[{name:'Cloud free bytes: '+(cloudRequest.inputs.output_provider==='blomp'?'unknown':'12000000000'),conclusion:'success'}]}]}});
         return route.fulfill({status:400,headers:cors});
       });
       try{
@@ -294,16 +294,21 @@ try {
         const provider=cloud.getByLabel('Output cloud provider');
         const initial=await provider.inputValue();
         if(initial!=='drive')throw Error('Google Drive not default');
-        for(const id of ['mega','koofr','r2','webdav']){
+        const options=await provider.locator('option').evaluateAll(els=>els.map(el=>el.value));
+        if(JSON.stringify(options)!==JSON.stringify(['drive','mega','koofr','blomp','webdav']))throw Error('Cloud provider list mismatch');
+        const deepcloud=cloud.locator('[data-deepcloud-manual]');
+        if(await deepcloud.getByRole('link',{name:'Открыть DeepCloud',exact:true}).getAttribute('href')!=='https://deepcloud.space/')throw Error('DeepCloud manual route invalid');
+        await deepcloud.screenshot({path:'screenshots/cloud-output-deepcloud-manual.png'});
+        for(const id of ['mega','koofr','blomp','webdav']){
           await provider.selectOption(id);
-          const path=id==='r2'?'ci-bucket/Exports':'Histoviva/Exports';
+          const path=id==='blomp'?'ci+alias@example.com/Exports':'Histoviva/Exports';
           await cloud.getByLabel('Output cloud path').fill(path);
           await cloud.getByLabel('Output required GB').fill('10');
           await cloud.getByRole('button',{name:'Проверить подключение и место',exact:true}).click();
           await cloud.getByRole('button',{name:'Обновить результат',exact:true}).waitFor();
           if(cloudRequest.ref!=='main'||cloudRequest.inputs.output_provider!==id||cloudRequest.inputs.output_path!==path||cloudRequest.inputs.output_required_bytes!=='10000000000'||!cloudRequest.inputs.request_id)throw Error('Cloud input contract mismatch');
           await cloud.getByRole('button',{name:'Обновить результат',exact:true}).click();
-          const expected=id==='webdav'?'Проверка не пройдена':id==='r2'?'Остаток места не предоставлен':'Свободно: 12 ГБ';
+          const expected=id==='webdav'?'Проверка не пройдена':id==='blomp'?'Остаток места не предоставлен':'Свободно: 12 ГБ';
           await cloud.getByRole('status').filter({hasText:expected}).waitFor();
           await cloud.screenshot({path:'screenshots/cloud-output-'+id+'.png'});
           cloudChecks.push({provider:id,passed:true,fixtureOnly:true,expected});
