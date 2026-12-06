@@ -489,7 +489,7 @@ export default function App(){
 }
 // Existing production engine, mounted inside the single Premium Neon shell.
 // Its shared draft remains separate from the scoped project database.
-function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId;assets?:readonly ProjectAsset[]};onReturnCopy?:(raw:string)=>void}) {
+function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId;assets?:readonly ProjectAsset[]};onReturnCopy?:(raw:string,media:readonly File[])=>void}) {
   const [bootSnapshot] = useState(() => {
     migrateLegacySecrets();
     const googleAuth = loadGoogleAuthRecord();
@@ -655,6 +655,13 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   const [loopMedia, setLoopMedia] = useState<File | null>(null);
   const [loopAudio, setLoopAudio] = useState<File | null>(null);
   const [uploadedLoopAssets, setUploadedLoopAssets] = useState<Record<string, File>>({});
+  const [returnMedia,setReturnMedia]=useState<File[]>([]);
+  const [generatedReturnVoice,setGeneratedReturnVoice]=useState<File|null>(null);
+  const stageReturnMedia=(files:readonly File[])=>{
+    const next=[...returnMedia,...files];
+    if(next.length>100||next.reduce((n,f)=>n+f.size,0)>96*1024*1024||next.some(f=>!f.size)||new Set(next.map(f=>f.name)).size!==next.length){showToast('Выберите непустые файлы с уникальными именами: не более 100 файлов и 96 МБ суммарно.','error');return;}
+    setReturnMedia(next);
+  };
 
   const [timelineSlots, setTimelineSlots] = useState<TimelineSlot[]>(() =>
     Array.isArray(bootDraft?.render_settings?.timeline_slots) &&
@@ -4094,12 +4101,20 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
           const raw=JSON.stringify(buildDraftPayload());
           localStorage.setItem(productionCopy.key,raw);
           if(localStorage.getItem(productionCopy.key)!==raw)throw new Error('Copy not saved');
-          onReturnCopy(raw);
+          onReturnCopy(raw,returnMedia.slice());
         }catch{showToast('Не удалось сохранить производственную копию. Проект в библиотеке не изменён.','error');}
       }}>Вернуть изменения в библиотеку</button>}
       {productionCopy&&<details className="rounded-xl border border-slate-700 p-3">
         <summary>Локальные медиафайлы проекта ({productionCopy.assets?.length??0})</summary>
         <p className="text-xs text-slate-300">Проверенные вложения исходной ревизии. Файлы остаются в библиотеке; загрузка в Google Drive выполняется отдельно.</p>
+        <div className="my-3 space-y-2 rounded-lg border border-slate-600 p-3">
+          <strong>Новые вложения для возврата в библиотеку</strong>
+          <p className="text-xs text-slate-300">Выберите файлы, которые нужно сохранить вместе с новой ревизией. Исходные вложения не заменяются. До подтверждения файлы находятся в памяти вкладки; не закрывайте и не перезагружайте страницу.</p>
+          <label className="block">Выбрать медиафайлы (до 96 МБ суммарно)<input type="file" multiple accept="video/*,audio/*,image/*,.srt,.vtt" onChange={e=>{const files=Array.from(e.currentTarget.files??[]);e.currentTarget.value='';stageReturnMedia(files);}}/></label>
+          {generatedReturnVoice&&<button type="button" disabled={returnMedia.some(f=>f.name===generatedReturnVoice.name)} onClick={()=>stageReturnMedia([generatedReturnVoice])}>Добавить новую озвучку к возврату</button>}
+          {returnMedia.map((file,i)=><div key={file.name} className="flex items-center gap-2"><span>{file.name} · {(file.size/1048576).toFixed(2)} МБ</span><button type="button" onClick={()=>setReturnMedia(prev=>prev.filter((_,j)=>j!==i))}>Убрать</button></div>)}
+          <p>К возврату: {returnMedia.length} файлов · {(returnMedia.reduce((n,f)=>n+f.size,0)/1048576).toFixed(2)} МБ</p>
+        </div>
         {(productionCopy.assets??[]).map(asset=><div key={asset.assetId} className="flex flex-wrap items-center gap-2 py-2">
           <span>{asset.name} · {(asset.blob.size/1048576).toFixed(2)} МБ</span>
           <button type="button" onClick={()=>{const url=URL.createObjectURL(asset.blob);const link=document.createElement('a');link.href=url;link.download=asset.name;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),30000);}}>Скачать</button>
@@ -6600,6 +6615,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
           <VoiceStudioView productionStorageKey={productionCopy?.key} scriptText={voiceText} onScriptTextChange={setVoiceText}
             onMasterVoiceoverReady={(fileName,file,durationSec)=>{
               setExternalMasterAudioFile({fileName,file,durationSec});
+              if(productionCopy&&file)setGeneratedReturnVoice(file);
               showToast('Озвучка передана в видеомонтаж.','success');
             }}
             onNotify={showToast}/>
