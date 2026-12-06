@@ -154,3 +154,20 @@ jobs:
                   finally: page.close()
               browser.close()
           PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture actual public studio
+        run: |
+          npm install --prefix /tmp/neon-playwright --no-save --package-lock=false playwright@1.56.1
+          mkdir -p node_modules
+          ln -s /tmp/neon-playwright/node_modules/playwright node_modules/playwright
+          /tmp/neon-playwright/node_modules/.bin/playwright install --with-deps chromium
+          sed 's#http://127.0.0.1:4173/story-nexus-studio/#https://zermexx.github.io/story-nexus-studio/#g' deployment/capture-neon.mjs > deployment/capture-public.mjs
+          node deployment/capture-public.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: premium-neon-public-review
+          path: screenshots/
