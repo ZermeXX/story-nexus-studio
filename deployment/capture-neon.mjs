@@ -482,8 +482,21 @@ try {
       await cloud.getByLabel('Cloud audio filename').fill('ci-cloud-voice');
       const [download]=await Promise.all([voiceTest.waitForEvent('download'),cloud.getByRole('link',{name:'Скачать MP3',exact:true}).click()]);
       if(download.suggestedFilename()!=='ci-cloud-voice.mp3'||!Buffer.from(await readFile(await download.path())).equals(mp3Fixture))throw Error(provider+' MP3 mismatch');
-      await cloud.screenshot({path:'screenshots/cloud-voice-'+(provider==='Azure Speech'?'azure':'google')+'.png'});
-      cloudChecks.push({provider,passed:true,fixtureOnly:true,filters:true,playback:true,download:true});
+      const engineId=provider==='Azure Speech'?'azure':'google';
+      await voiceTest.evaluate(()=>window.scrollTo(0,0));
+      await voiceTest.screenshot({path:'screenshots/cloud-voice-'+engineId+'.png',fullPage:true});
+      const sentName='ci-'+engineId+'-handoff.mp3';
+      await cloud.getByLabel('Cloud audio filename').fill(sentName);
+      await cloud.getByRole('button',{name:'Передать в Montage',exact:true}).click();
+      await voiceTest.locator('button[title="Nexus Montage"]').click();
+      const cloudMontage=voiceTest.locator('#view-combine');
+      await cloudMontage.locator('[data-v10-tabs="montage"] button').filter({hasText:'Звук и видео'}).click();
+      await cloudMontage.locator('[data-master-audio-name]').filter({hasText:sentName}).waitFor({state:'visible'});
+      const metadata=await cloudMontage.locator('[data-master-audio-metadata]').innerText();
+      if(!metadata.includes(mp3Fixture.length+' байт'))throw Error(provider+' handoff lost original MP3 size: '+metadata);
+      await voiceTest.screenshot({path:'screenshots/cloud-voice-'+engineId+'-montage.png'});
+      await voiceTest.locator('button[title="Nexus Voice"]').click();
+      cloudChecks.push({provider,passed:true,fixtureOnly:true,filters:true,playback:true,download:true,montage:true});
     }
     if(azureRequests!==1||googleRequests!==1)throw Error('Cloud duplicate synthesis');
     await writeFile('screenshots/cloud-voice-checks.json',JSON.stringify(cloudChecks,null,2));
