@@ -481,3 +481,20 @@ export function saveActiveRenderJob(job: AetherActiveRenderJob, key: string = AE
 export function clearActiveRenderJob(key: string = AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY): void {
   removeKey(localStorage, key);
 }
+
+/** Only public routing settings belong to a production copy. Credentials remain session-wide. */
+export type ProductionConnectionTargets={repo:string;branch:string;driveFolderId:string};
+export function loadProductionConnectionTargets(storage:Pick<Storage,'getItem'>,copyKey:string,defaults:Pick<ProductionConnectionTargets,'repo'|'branch'>):ProductionConnectionTargets{
+ const fallback={repo:defaults.repo,branch:defaults.branch,driveFolderId:''};
+ try{
+  const raw=storage.getItem(copyKey+':targets');
+  if(raw===null)return fallback;
+  const value=JSON.parse(raw);
+  if(!value||typeof value.repo!=='string'||typeof value.branch!=='string'||typeof value.driveFolderId!=='string')return fallback;
+  return {repo:value.repo,branch:value.branch,driveFolderId:value.driveFolderId};
+ }catch{return fallback;}
+}
+export function saveProductionConnectionTargets(storage:Pick<Storage,'setItem'>,copyKey:string,value:ProductionConnectionTargets):void{
+ const {repo,branch,driveFolderId}=value;
+ storage.setItem(copyKey+':targets',JSON.stringify({repo,branch,driveFolderId}));
+}
