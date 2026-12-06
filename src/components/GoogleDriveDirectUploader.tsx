@@ -35,6 +35,7 @@ export interface DriveUploadQueueItem {
 
 interface GoogleDriveDirectUploaderProps {
   targetFolderId: string;
+  requireExplicitFolder?: boolean;
   onTargetFolderIdChange: (newFolderId: string) => void;
   driveUser: User | null;
   driveToken: string | null;
@@ -48,6 +49,7 @@ interface GoogleDriveDirectUploaderProps {
 
 export const GoogleDriveDirectUploader: React.FC<GoogleDriveDirectUploaderProps> = ({
   targetFolderId,
+  requireExplicitFolder = false,
   onTargetFolderIdChange,
   driveUser,
   driveToken,
@@ -94,6 +96,9 @@ export const GoogleDriveDirectUploader: React.FC<GoogleDriveDirectUploaderProps>
   const uploadBatchItems = async (itemsToUpload: DriveUploadQueueItem[], explicitToken?: string | null) => {
     if (!itemsToUpload.length) return;
 
+    if(requireExplicitFolder&&!targetFolderId.trim()){
+      onNotify('Укажите папку Google Drive для этой производственной копии.','error');return;
+    }
     const cleanFolder = targetFolderId.trim() || DEFAULT_DRIVE_FOLDER_ID;
     if (!targetFolderId.trim()) {
       onTargetFolderIdChange(DEFAULT_DRIVE_FOLDER_ID);
