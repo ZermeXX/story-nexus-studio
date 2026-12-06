@@ -128,7 +128,7 @@ with sync_playwright() as p:
       window.__v11Held=false;
       IDBDatabase.prototype.transaction=function(...args){
         const tx=original.apply(this,args);
-        if(args[1]==='readwrite'&&!window.__v11Held){
+        if(args[1]==='readwrite'&&Array.from(typeof args[0]==='string'?[args[0]]:args[0]).includes('project_revisions')&&!window.__v11Held){
           window.__v11Held=true;
           const store=tx.objectStore(tx.objectStoreNames[0]);
           const until=performance.now()+1500;
