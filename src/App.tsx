@@ -4180,6 +4180,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
             <button type="button" onClick={()=>manifestInputRef.current?.click()} className="min-h-[44px] rounded-xl border border-violet-400/50 bg-violet-950/40 px-3 py-2 text-xs font-bold text-violet-100 hover:border-violet-300 flex items-center gap-2">
               <FolderUp className="w-4 h-4" /> Импорт JSON
             </button>
+            {importedManifestName&&<span id="production-import-status" role="status" className="max-w-full break-all rounded-lg border border-violet-400/30 bg-violet-950/30 px-2 py-1 text-xs text-violet-200">Манифест: {importedManifestName}</span>}
             <button type="button" onClick={()=>{onSelect('loop');requestAnimationFrame(()=>document.getElementById('production-drive-upload')?.scrollIntoView({block:'start'}));}} className="min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-100 hover:border-emerald-300 flex items-center gap-2">
               <HardDrive className="w-4 h-4" /> Google Drive: вход и файлы
             </button>
@@ -4450,11 +4451,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
                         : `Ожидается файл: ${expectedVideoFilename} — загрузите его в зону дропа`}
                     </span>
                   </div>
-                  {importedManifestName && (
-                    <span className="text-[10px] font-mono bg-slate-900/90 px-2 py-0.5 rounded border border-slate-700 text-slate-400">
-                      Манифест: {importedManifestName}
-                    </span>
-                  )}
+
                 </div>
               )}
             </div>
