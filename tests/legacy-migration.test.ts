@@ -305,3 +305,20 @@ test('full library-production-library cycle creates a revision and rejects stale
   expect(JSON.parse(storage.getItem(next.key)!).verbaflow.source_text).toBe('Revised narration');
  }finally{store.close();}
 });
+
+test('SEO production state is seeded independently and explicitly returned',()=>{
+ const preview=previewLegacyDraft(JSON.stringify(draft),'histoviva');
+ const seo={tone:'Historical Doc',selectedTitleId:'A',titles:[{id:'A',category:'Intrigue',categoryRu:'Интрига',title:'Original'}],description:'Original description',tagsString:'history'};
+ const original={...preview.payload,legacyExtras:{...preview.payload.legacyExtras,seo}};
+ const values=new Map<string,string>([[LEGACY_DRAFT_KEY,JSON.stringify(draft)],['ac_youtube_seo_state_v1','shared SEO']]);
+ const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}} as unknown as Storage;
+ const copy=openProjectProductionCopy(storage,preview.project,original);
+ expect(JSON.parse(storage.getItem(copy.key+':seo')!)).toEqual(seo);
+ const edited=JSON.stringify({...seo,description:'Revised description'});
+ storage.setItem(copy.key+':seo',edited);
+ expect(openProjectProductionCopy(storage,preview.project,original).resumed).toBe(true);
+ expect(storage.getItem(copy.key+':seo')).toBe(edited);
+ const returned=previewProductionReturn(storage.getItem(copy.key)!,preview.project,original,edited);
+ expect(returned.payload.legacyExtras?.seo?.description).toBe('Revised description');
+ expect(storage.getItem('ac_youtube_seo_state_v1')).toBe('shared SEO');
+});
