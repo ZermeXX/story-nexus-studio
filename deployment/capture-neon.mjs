@@ -290,7 +290,7 @@ try {
   if(!transferred.includes('ancient archive'))throw Error('Script-to-Voice handoff lost text');
   await page.screenshot({path:'screenshots/production-script-to-voice.png'});
   // Decode an actual one-second PCM WAV locally; no live provider keys or billing.
-  await voicePanel.getByRole('navigation',{name:'Nexus Voice navigation'}).getByRole('button',{name:'Генерация / Generation',exact:false}).click();
+  await voicePanel.getByRole('navigation',{name:'Nexus Voice navigation'}).getByRole('button',{name:'Генерация и аудио / Generation & Audio',exact:true}).click();
   const wav=Buffer.alloc(44+16000*2);
   wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
   wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
@@ -310,6 +310,7 @@ try {
   await montage.locator('[data-master-audio-name]').filter({hasText:'ci-voice-transfer.wav'}).waitFor({state:'visible'});
   const audioMetadata=await montage.locator('[data-master-audio-metadata]').innerText();
   if(!audioMetadata.includes(wav.length+' байт')||!audioMetadata.includes('1.00 с'))throw Error('Voice-to-Montage audio metadata mismatch: '+audioMetadata);
+  if(await montage.locator('[data-master-audio-local]').getByRole('button',{name:'Загрузить в Google Drive',exact:true}).count()!==1)throw Error('New audio incorrectly marked uploaded');
   await page.screenshot({path:'screenshots/production-voice-to-montage.png'});
 
   await page.locator('button[title="Nexus Art"]').click();
