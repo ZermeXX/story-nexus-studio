@@ -272,3 +272,36 @@ test('production return retains library-only modules and scene summaries',()=>{
  expect(original.script).toBe('Narration');
  expect(()=>previewProductionReturn(JSON.stringify(draft),{...preview.project,archived:true},original)).toThrow();
 });
+
+test('full library-production-library cycle creates a revision and rejects stale updates',async()=>{
+ const db=await openProjectDatabase(new IDBFactory()),store=new ProjectStorage(db);
+ const {WorkspaceProjectContext}=await import('../src/utils/workspaceProjectContext');
+ const ctx=new WorkspaceProjectContext(store);
+ const shared=JSON.stringify(draft);
+ const values=new Map<string,string>([[LEGACY_DRAFT_KEY,shared]]);
+ const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}} as unknown as Storage;
+ try{
+  const imported=await migrateLegacyDraft(db,storage,'histoviva',true);
+  if(imported.status==='missing')throw new Error('Missing import');
+  const scope={workspaceId:imported.workspaceId,projectId:imported.projectId};
+  const before=await ctx.read(scope);
+  const other=await ctx.create('the_whisker_trio','Other channel');
+  const copy=openProjectProductionCopy(storage,before.project,before.payload!);
+  const seed=JSON.parse(values.get(copy.key)!);
+  seed.verbaflow.source_text='Revised narration';
+  seed.render_settings.video_fps=60;
+  const raw=JSON.stringify(seed);storage.setItem(copy.key,raw);
+  const returned=previewProductionReturn(raw,before.project,before.payload!);
+  const after=await ctx.save(scope,before.project.revision,returned.payload);
+  expect(after.project.revision).toBe(before.project.revision+1);
+  expect(after.payload?.script).toBe('Revised narration');
+  expect(after.payload?.production?.fps).toBe(60);
+  await expect(ctx.save(scope,before.project.revision,returned.payload)).rejects.toThrow('Project revision conflict');
+  expect((await ctx.read({workspaceId:'the_whisker_trio',projectId:other.project.projectId})).payload).toEqual(other.payload);
+  expect(storage.getItem(LEGACY_DRAFT_KEY)).toBe(shared);
+  expect(storage.getItem(copy.key)).toBe(raw);
+  const next=openProjectProductionCopy(storage,after.project,after.payload!);
+  expect(next.key).not.toBe(copy.key);
+  expect(JSON.parse(storage.getItem(next.key)!).verbaflow.source_text).toBe('Revised narration');
+ }finally{store.close();}
+});
