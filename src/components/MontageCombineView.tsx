@@ -1275,7 +1275,8 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   onCombineDraftChange
 }) => {
   // Редактируемое имя проекта (по умолчанию: "Narrative Movie 4K")
-  const [v10Tool,setV10Tool]=useState(()=>document.querySelector('.nexus-preview')?'media':'all');
+  const [v10Tool,setV10Tool]=useState('media');
+  const montageToolVisible=(id:string)=>v10Tool==='all'||v10Tool===id;
   const [projectName, setProjectName] = useState<string>(
     () =>
       (typeof initialCombineDraft?.project_name === 'string' &&
@@ -4364,7 +4365,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       )}
 
       {/* 1. ПРЯМАЯ ЗАГРУЗКА ИСХОДНИКОВ В ТЕКУЩУЮ ПАПКУ GOOGLE DRIVE (DRAG-AND-DROP) */}
-      <div data-v10-panel="media"><GoogleDriveDirectUploader
+      <div data-v10-panel="media" style={{display:montageToolVisible('media')?undefined:'none'}}><GoogleDriveDirectUploader
         requireExplicitFolder={requireExplicitDriveFolder}
         targetFolderId={gdriveFolderId}
         onTargetFolderIdChange={onGdriveFolderIdChange}
@@ -4380,7 +4381,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
       </div>
       {/* 2. ДВУХСЛОЙНЫЙ АУДИО-МИКШЕР И СЕЛЕКТОР ВИДЕОКОДЕКА (H.264 vs H.265) */}
-      <div data-v10-panel="audio" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-v10-panel="audio" style={{display:montageToolVisible('audio')?undefined:'none'}} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Левая карточка: Двухслойный аудио-микшер */}
         <div className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -4861,7 +4862,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       {/* 3B. МАТРИЦА РАССИНХРОНА (AUDIO-TO-VIDEO DRIFT GUARD) & ГИБКАЯ СИСТЕМА СУБТИТРОВ + АВТО-НАРЕЗКА SHORTS (9:16) */}
-      <div data-v10-panel="subtitles" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div data-v10-panel="subtitles" style={{display:montageToolVisible('subtitles')?undefined:'none'}} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Матрица рассинхрона + Авто-нарезка вирусных Shorts (9:16) */}
         <div className="space-y-4">
           <div
@@ -5182,7 +5183,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       {/* 3.5. РИТМ-КАРТА МОНТАЖА (Style & Pacing DNA) + ПРЕСЕТЫ КИНЕМАТОГРАФИЧНЫХ ОВЕРЛЕЕВ */}
-      <div data-v10-panel="style" className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div data-v10-panel="style" style={{display:montageToolVisible('style')?undefined:'none'}} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Левая колонка (7 cols): Ритм-карта монтажа и Генератор ритма по референсу */}
         <div className="lg:col-span-7 bg-[#0b0f19] border border-indigo-500/30 rounded-2xl p-5 space-y-4 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
@@ -5488,7 +5489,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       {/* 4. ВИРТУАЛИЗИРОВАННЫЙ ТАЙМЛАЙН СЦЕН (100–200+ СЦЕН БЕЗ ОГРАНИЧЕНИЙ) + ОЧЕРЕДЬ НА ПЕРЕСБОРКУ */}
-      <div data-v10-panel="timeline" className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div data-v10-panel="timeline" style={{display:montageToolVisible('timeline')?undefined:'none'}} className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
         {/* Шапка таймлайна с обязательным автоматическим счетчиком */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div className="space-y-1">
@@ -5766,7 +5767,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       <RenderQCDashboard />
 
       {/* 5. БЛОК ЗАПУСКА ОБЛАЧНОГО МОНТАЖА И СТУДИЙНЫЙ ПСЕВДОТЕРМИНАЛ В РЕАЛЬНОМ ВРЕМЕНИ */}
-      <div data-v10-panel="render" className="bg-[#0b0f17] border border-indigo-500/30 rounded-2xl p-4 space-y-4">
+      <div data-v10-panel="render" style={{display:montageToolVisible('render')?undefined:'none'}} className="bg-[#0b0f17] border border-indigo-500/30 rounded-2xl p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-800">
           <div className="space-y-1 text-xs">
             <span className="font-bold text-indigo-300 uppercase flex items-center gap-1.5">
