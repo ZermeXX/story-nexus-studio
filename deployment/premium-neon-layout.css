@@ -129,3 +129,16 @@
 .neon-dashboard-nav img.neon-symbol{width:56px;height:56px;object-fit:contain;flex:none;}.neon-hero-art{display:block;width:100%;max-height:270px;object-fit:contain;margin:auto;}.neon-dashboard{background-repeat:no-repeat;}@media(max-width:800px){.neon-dashboard-nav img.neon-symbol{width:36px;height:36px;}}
 
 .nexus-preview>.nexus-smart-header{order:-100;position:sticky;top:0;z-index:30;margin-top:0!important;}.neon-hero[data-banner=true]{padding:0;overflow:hidden;background:none;}.neon-hero[data-banner=true] .neon-hero-art{width:100%;max-height:none;height:auto;display:block;}.neon-actions{grid-template-columns:repeat(4,minmax(0,1fr));}.neon-dashboard{background-position:center bottom!important;}.neon-dashboard-nav{position:sticky;top:100px;align-self:start;}@media(max-width:800px){.neon-dashboard-nav{position:static;}.neon-actions{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.neon-dashboard{border:1px solid #6653a0;box-shadow:0 0 22px #6c36b333;grid-template-columns:minmax(190px,250px) minmax(0,1fr);}
+.neon-dashboard-nav button[aria-pressed=true]{border:1px solid var(--studio-accent);background:color-mix(in srgb,var(--studio-accent) 18%,#11182d);box-shadow:0 0 16px color-mix(in srgb,var(--studio-accent) 35%,transparent);}
+.neon-dashboard-main{min-width:0;}
+.neon-dashboard-main>.nexus-workspace-content{min-width:0;border:1px solid var(--studio-accent);border-radius:18px;padding:16px;background:#101628;box-shadow:0 0 18px color-mix(in srgb,var(--studio-accent) 22%,transparent);}
+.neon-hero[data-banner=false]{min-height:160px;padding:24px;text-align:left;}
+.neon-hub-overlay>section{border:1px solid #8b79d9;border-radius:20px;padding:20px;box-shadow:0 0 30px #7550c755;}
+.neon-hub-overlay input,.neon-hub-overlay select,.neon-hub-overlay button{border:1px solid #52648e;border-radius:9px;background:#141e34;color:#e9edff;padding:9px 12px;}
+.neon-hub-overlay input,.neon-hub-overlay select{min-height:40px;max-width:100%;}
+.neon-hub-overlay button:disabled{opacity:.45;}
+.neon-hub-overlay button:focus-visible,.neon-dashboard-nav button:focus-visible{outline:2px solid #75dfff;outline-offset:3px;}
+.nexus-workspace-layout[data-project-state=active]:empty{display:none;}
+@media(max-width:800px){.neon-dashboard{grid-template-columns:minmax(0,1fr);}.neon-dashboard-main>.nexus-workspace-content{padding:8px;}}
