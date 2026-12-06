@@ -4317,7 +4317,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
           </div>
         </div>
 
-        <div data-cover-preview-panel className="lg:col-span-7 aether-surface rounded-2xl p-4 sm:p-6 space-y-5 flex flex-col justify-between min-w-0">
+        <div data-cover-preview-panel className="lg:col-span-7 lg:sticky lg:top-4 self-start aether-surface rounded-2xl p-3 sm:p-5 space-y-4 flex flex-col min-w-0">
           {isolatedEditing && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div className="flex items-center gap-3 min-w-0"><div className="rounded-lg bg-cyan-400/10 border border-cyan-400/20 p-2"><Eye aria-hidden="true" className="w-5 h-5 text-cyan-300"/></div><div><h3 className="text-base font-bold text-white">Холст обложки</h3><p className="text-xs text-white/55">Предпросмотр композиции · 16:9</p></div></div>
             <div className="flex flex-wrap gap-2 text-[11px]"><span data-cover-canvas-mode className="rounded-lg border border-white/10 px-2.5 py-1.5 text-white/75">{compareFeedEnabled ? 'Сравнение A/B/C' : 'Вариант '+activeSlot}</span><span className="rounded-lg border border-white/10 px-2.5 py-1.5 text-cyan-200">4K UHD</span></div>
