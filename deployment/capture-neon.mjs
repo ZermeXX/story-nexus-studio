@@ -382,7 +382,7 @@ try {
     if(!passed)throw Error('Production workbench missing: '+name);
     await page.screenshot({path:'screenshots/production-'+name+'.png',fullPage:true});
   }
-  await page.getByRole('button',{name:'К библиотеке проектов',exact:true}).click();
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   await production.waitFor({state:'hidden'});
   if(await page.getByLabel('Isolated project',{exact:true}).inputValue()!==projectId)throw Error('Scoped project changed by opening production draft');
   // Use a deterministic saved draft in the isolated CI browser, never a real user's data.
