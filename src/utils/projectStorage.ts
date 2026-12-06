@@ -188,8 +188,19 @@ export class ProjectStorage {
     if(project.workspaceId!==workspaceId||project.archived)throw new Error('Recovery scope unavailable');
     const store=tx.objectStore('metadata'),key='recovery:'+JSON.stringify([workspaceId,projectId,session]);
     if(action==='write'){store.put({key,value});done(undefined);}
-    else if(action==='clear'){store.delete(key);done(undefined);}
+    else if(action==='clear'){const q=store.get(key);q.onsuccess=()=>{if(value===undefined||q.result?.value?.sha256===value)store.delete(key);done(undefined);};}
     else {const q=store.get(key);q.onsuccess=()=>done(q.result?.value??null);}
+   }catch(e){fail(e);}};
+  });
+ }
+ recoverySessions(workspaceId:WorkspaceId,projectId:string):Promise<string[]>{
+  return transaction(this.db,['projects','metadata'],'readonly',(tx,done,fail)=>{
+   const p=tx.objectStore('projects').get(projectId);
+   p.onsuccess=()=>{try{
+    if(projectMetadata(p.result).workspaceId!==workspaceId)throw new Error('Recovery scope unavailable');
+    const prefix='recovery:'+JSON.stringify([workspaceId,projectId]).slice(0,-1)+',';
+    const q=tx.objectStore('metadata').getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+    q.onsuccess=()=>{try{done(q.result.map(k=>JSON.parse(String(k).slice(9))[2] as string));}catch(e){fail(e);}};
    }catch(e){fail(e);}};
   });
  }
