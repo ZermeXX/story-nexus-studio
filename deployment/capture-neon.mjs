@@ -59,6 +59,29 @@ try {
   if(!homeStyles.href.endsWith('/story-nexus-studio/')||!homeStyles.logo.endsWith('crown-favicon.png')||homeStyles.controls.some(c=>c.cursor!=='pointer'||c.selection!=='none'||c.caret!=='rgba(0, 0, 0, 0)'))throw Error('Header navigation styles incorrect: '+JSON.stringify(homeStyles));
   await page.locator('button[title="Nexus Voice"]').click();
   await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
+  const helpResults=[];
+  for(const width of [390,768,1600]){
+    await page.setViewportSize({width,height:844});
+    const help=page.locator('.neon-library .nexus-help-trigger:visible').first();
+    await help.scrollIntoViewIfNeeded();
+    const before=await help.boundingBox();
+    await help.click();
+    const floating=page.locator('.nexus-help-floating[data-help-open="true"]');
+    await floating.waitFor({state:'visible'});
+    const bounds=async()=>floating.evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:innerWidth,height:innerHeight};});
+    const inside=r=>r.x>=0&&r.y>=0&&r.right<=r.width+1&&r.bottom<=r.height+1;
+    if(!inside(await bounds()))throw Error('Help popup exceeds viewport');
+    await floating.getByRole('button',{name:'Подробнее',exact:true}).click();
+    if(!inside(await bounds()))throw Error('Expanded help exceeds viewport');
+    const after=await help.boundingBox();
+    if(Math.abs(before.x-after.x)>2||Math.abs(before.y-after.y)>2)throw Error('Help trigger moved during opening');
+    await page.screenshot({path:'screenshots/context-help-'+width+'.png'});
+    await page.keyboard.press('Escape');
+    await floating.waitFor({state:'detached'});
+    helpResults.push({width,passed:true});
+  }
+  await page.setViewportSize({width:1600,height:1000});
+  await writeFile('screenshots/context-help-checks.json',JSON.stringify(helpResults,null,2));
   await page.evaluate(()=>window.__nexusHomeNavigationMarker='preserve');
   await homeLink.focus();
   await page.keyboard.press('Enter');
