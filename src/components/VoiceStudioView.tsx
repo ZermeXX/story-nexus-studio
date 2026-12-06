@@ -1,6 +1,7 @@
 import type {ConnectionHub,ProjectIdentity} from '../lib/connection-hub';
 import {listProjectVoiceAccounts,executeProjectVoice} from '../lib/connection-voice';
 import {diagnoseProvider,type HealthResult} from '../lib/connection-diagnostics';
+import { PaidVoicePanel } from './PaidVoicePanel';
 import { assembleVoiceAudio } from '../lib/voice-assembly';
 import { createVoiceMp3Encoder } from '../lib/voice-mp3-encoder';
 import { prepareVoiceScript, splitVoiceScript } from '../lib/voice-segmentation';
@@ -1188,7 +1189,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
       return;
     }
 
-    if (generationLock.current || localImportLock.current) return;
+    if (generationLock.current || localImportLock.current || paidBusy) return;
     generationLock.current = true;
     const controller = new AbortController();
     generationAbort.current = controller;
@@ -1267,7 +1268,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   // Bring an already recorded voiceover into the same production handoff.
   // Scoped projects keep their existing permission and persistent asset workflow.
   const importLocalVoiceover=async(file:File)=>{
-    if(isolatedEditing||generationLock.current||localImportLock.current)return;
+    if(isolatedEditing||generationLock.current||localImportLock.current||paidBusy)return;
     if(!file.size||file.size>96*1024*1024||! /\.(mp3|wav|aac|m4a|flac|ogg|opus|webm)$/i.test(file.name)){
       onNotify('Выберите аудиофайл до 96 МБ.','error');return;
     }
@@ -1300,6 +1301,8 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   };
 
   const [voicePanel,setVoicePanel]=useState("overview");
+  const [paidBusy,setPaidBusy]=useState(false);
+  useEffect(()=>{setPaidBusy(false);},[provider,activeKeySlot,activeElevenLabsKey]);
   return (
     <div className="bg-[#111622] border border-slate-800 rounded-2xl p-3 sm:p-5 space-y-4 min-w-0">
       {/* ШАПКА ДИКТОРСКОГО ЦЕХА (VOICE STUDIO) + КНОПКА «💾 СОХРАНИТЬ НАСТРОЙКИ» */}
@@ -2025,6 +2028,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           </div>
 
           <div style={{display:voicePanel==="generation"?undefined:"none"}} id="nexus-voice-generation" tabIndex={-1} role="region" aria-label="Voice generation and audio output" className="scroll-mt-4 space-y-2.5 pt-2 border-t border-slate-800">
+            {!isolatedEditing&&provider==='elevenlabs'&&<PaidVoicePanel key={activeKeySlot+':'+activeElevenLabsKey} apiKey={activeElevenLabsKey} account={activeKeySlot} voiceId={catalogVerified?controlVoice?.id??'':''} voiceName={catalogVerified?controlVoice?.name??'':''} language={selectedLanguage} disabled={isGeneratingMaster||importingAudio} onBusy={setPaidBusy}/>}
             <div role="group" aria-label="Long script generation plan" className="rounded-xl border border-slate-700 p-3 text-xs text-slate-300 space-y-1">
               {!isGeneratingMaster && <button type="button" onClick={() => { if (segmentRun.current && window.confirm('Удалить незавершённую сессию? Уже выполненные запросы не возвращаются.')) { segmentRun.current = null; setSegmentProgress({done:0,total:0}); } }}>Сбросить незавершённую сессию</button>}
               {isGeneratingMaster && <button type="button" onClick={() => generationAbort.current?.abort()}>Остановить генерацию</button>}
@@ -2037,7 +2041,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             <button
               type="button"
               onClick={handleGenerateMasterVoiceover}
-              disabled={isGeneratingMaster||importingAudio}
+              disabled={isGeneratingMaster||importingAudio||paidBusy}
               className="w-full bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg shadow-amber-500/20 disabled:opacity-60"
             >
               <FileAudio className="w-4 h-4" />
@@ -2050,7 +2054,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
             {!isolatedEditing&&<div className="rounded-lg border border-slate-700 p-3 space-y-2">
               <input ref={localAudioRef} aria-label="Импорт готовой озвучки" type="file" accept="audio/*,.mp3,.wav,.aac,.m4a,.flac,.ogg,.opus,.webm" className="hidden" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void importLocalVoiceover(f);}}/>
-              <button type="button" disabled={isGeneratingMaster||importingAudio} onClick={()=>localAudioRef.current?.click()} className="min-h-[44px] w-full rounded-lg border border-cyan-400/40 text-cyan-200 px-3 py-2 text-xs font-semibold disabled:opacity-50">{importingAudio?'Проверка аудио…':'Импорт готовой озвучки → Montage'}</button>
+              <button type="button" disabled={isGeneratingMaster||importingAudio||paidBusy} onClick={()=>localAudioRef.current?.click()} className="min-h-[44px] w-full rounded-lg border border-cyan-400/40 text-cyan-200 px-3 py-2 text-xs font-semibold disabled:opacity-50">{importingAudio?'Проверка аудио…':'Импорт готовой озвучки → Montage'}</button>
               <p className="text-xs text-slate-400">Для уже записанной озвучки. Без запросов к TTS и расходования кредитов.</p>
             </div>}
             <h3 className="text-xs font-semibold text-indigo-300">Результат / Audio Output</h3>
