@@ -1,7 +1,7 @@
 import {test,expect} from 'bun:test';
 import {IDBFactory} from 'fake-indexeddb';
 import {openProjectDatabase,ProjectStorage} from '../src/utils/projectStorage';
-import {migrateLegacyDraft,previewLegacyDraft,previewProjectProduction,openProjectProductionCopy,projectProductionDraftKey,LEGACY_DRAFT_KEY} from '../src/utils/legacyMigration';
+import {migrateLegacyDraft,previewLegacyDraft,previewProjectProduction,openProjectProductionCopy,projectProductionDraftKey,previewProductionReturn,LEGACY_DRAFT_KEY} from '../src/utils/legacyMigration';
 const draft={version:1,project:{name:'EP02',seo_script_text:'SEO',thumb_title:'Title',thumb_badge:'Badge',verbaflow_chapters_txt:'Intro'},verbaflow:{source_text:'Narration'},render_settings:{video_fps:24,video_codec:'libx264',loop_resolution:'4k',loop_hours:3,timeline_slots:[],video_crf:20,audio_bitrate_kbps:320,act_crossfade_sec:90,internal_loop_crossfade_sec:1,final_black_screen_enabled:true,final_black_screen_sec:2,bitrate_preset:'cinema',seamless_transition_mode:'crossfade',use_embedded_audio:true},combine:{secret:'fixture-only'}};
 const local=(raw:string|null)=>({getItem:(k:string)=>k===LEGACY_DRAFT_KEY?raw:null} as Storage);
 test('preview validates and reports omitted data',()=>{
@@ -259,4 +259,16 @@ test('production copies are revision-scoped, resumable and never overwrite the s
  values.set(second.key,'invalid');
  expect(()=>openProjectProductionCopy(storage,{...preview.project,revision:2},preview.payload)).toThrow();
  expect(values.get(second.key)).toBe('invalid');
+});
+
+test('production return retains library-only modules and scene summaries',()=>{
+ const preview=previewLegacyDraft(JSON.stringify(draft),'histoviva');
+ const original={...preview.payload,legacyExtras:{...preview.payload.legacyExtras,voice:{selectedVoiceId:'voice-original'}},production:{...preview.payload.production!,scenes:[{id:'summary',text:'Library summary',durationSec:5}]}};
+ const returned=previewProductionReturn(JSON.stringify({...draft,project:{...draft.project,name:'Different name'},verbaflow:{source_text:'Updated narration'}}),preview.project,original);
+ expect(returned.payload.script).toBe('Updated narration');
+ expect(returned.payload.legacyExtras?.voice?.selectedVoiceId).toBe('voice-original');
+ expect(returned.payload.production?.scenes).toEqual(original.production.scenes);
+ expect(returned.omitted).toContain('library project name unchanged');
+ expect(original.script).toBe('Narration');
+ expect(()=>previewProductionReturn(JSON.stringify(draft),{...preview.project,archived:true},original)).toThrow();
 });
