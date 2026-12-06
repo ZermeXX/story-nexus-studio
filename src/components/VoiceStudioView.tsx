@@ -1258,8 +1258,9 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     onNotify('📥 Файл master_voiceover.mp3 скачан на устройство!', 'success');
   };
 
+  const [voicePanel,setVoicePanel]=useState("overview");
   return (
-    <div className="bg-[#111622] border border-slate-800 rounded-2xl p-6 space-y-6">
+    <div className="bg-[#111622] border border-slate-800 rounded-2xl p-3 sm:p-5 space-y-4 min-w-0">
       {/* ШАПКА ДИКТОРСКОГО ЦЕХА (VOICE STUDIO) + КНОПКА «💾 СОХРАНИТЬ НАСТРОЙКИ» */}
       <header id="nexus-voice-overview" tabIndex={-1} aria-label="Nexus Voice premium header" className="min-w-0 rounded-2xl border border-indigo-400/25 bg-gradient-to-br from-[#111a30] via-[#0b101c] to-[#111622] p-3 sm:p-5 space-y-4">
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
@@ -1351,11 +1352,11 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           ["script", "Сценарий / Script"],
           ["generation", "Генерация и аудио / Generation & Audio"],
         ].map(([id, label]) => (
-          <button key={id} type="button" onClick={() => { const target = document.getElementById(`nexus-voice-${id}`); target?.focus({ preventScroll: true }); target?.scrollIntoView({ block: "start" }); }} className="min-w-0 break-words rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs text-slate-200 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400">{label}</button>
+          <button key={id} type="button" aria-pressed={voicePanel===id} onClick={() => setVoicePanel(id)} className={`min-w-0 break-words rounded-lg border px-3 py-2 text-left text-xs text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400 ${voicePanel===id?"border-cyan-400 bg-cyan-950/70":"border-slate-700 bg-slate-900 hover:border-indigo-400"}`}>{label}</button>
         ))}
       </nav>
 
-      <section aria-label="Nexus Voice Control Center" className="min-w-0 rounded-2xl border border-indigo-400/20 bg-[#0b0f17] p-3 sm:p-5 space-y-3">
+      <section style={{display:voicePanel==="overview"?undefined:"none"}} aria-label="Nexus Voice Control Center" className="min-w-0 rounded-2xl border border-indigo-400/20 bg-[#0b0f17] p-3 sm:p-5 space-y-3">
         <h3 className="text-sm font-semibold text-indigo-300">Центр управления / Voice Control Center</h3>
         <dl className="grid min-w-0 grid-cols-2 lg:grid-cols-3 gap-2">
           {controlCards.map(([label, value]) => (
@@ -1378,7 +1379,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
       </section>
 
       {/* 1. МУЛЬТИ-АККАУНТ ELEVENLABS (2 API-КЛЮЧА С РАДИОКНОПКАМИ И БАЛАНСОМ СИМВОЛОВ) */}
-      <div id="nexus-voice-accounts" tabIndex={-1} role="region" aria-label="Voice accounts" className="scroll-mt-4 bg-[#0b0f17] border border-amber-500/30 rounded-2xl p-5 space-y-4">
+      <div style={{display:voicePanel==="accounts"?undefined:"none"}} id="nexus-voice-accounts" tabIndex={-1} role="region" aria-label="Voice accounts" className="scroll-mt-4 bg-[#0b0f17] border border-amber-500/30 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <Key className="w-4 h-4 text-amber-400" />
@@ -1657,8 +1658,8 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
       </div>
 
       {/* 2. КАСКАДНЫЙ ФИЛЬТР ГОЛОСОВ (ЯЗЫК + ПОЛ) И БЛОК ⭐ ИЗБРАННЫЕ ГОЛОСА */}
-      <div className="grid min-w-0 grid-cols-1 xl:grid-cols-3 gap-3 sm:gap-5">
-        <div id="nexus-voice-library" tabIndex={-1} role="region" aria-label="Voice library" className="scroll-mt-4 min-w-0 xl:col-span-2 bg-[#0b0f17] border border-indigo-400/20 rounded-2xl p-3 sm:p-5 space-y-4">
+      <div className="min-w-0 space-y-3" style={{display:["library","script","generation"].includes(voicePanel)?undefined:"none"}}>
+        <div style={{display:voicePanel==="library"?undefined:"none"}} id="nexus-voice-library" tabIndex={-1} role="region" aria-label="Voice library" className="scroll-mt-4 min-w-0 xl:col-span-2 bg-[#0b0f17] border border-indigo-400/20 rounded-2xl p-3 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2">
               <Volume2 className="w-4 h-4 text-emerald-400" />
@@ -2066,8 +2067,8 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
         </div>
 
         {/* 3. ПРАВАЯ КОЛОНКА: ДИКТОРСКАЯ ПОДГОТОВКА ТЕКСТА + ГЕНЕРАЦИЯ MASTER_VOICEOVER.MP3 */}
-        <div id="nexus-voice-script" tabIndex={-1} role="region" aria-label="Voice script" className="scroll-mt-4 min-w-0 bg-[#0b0f17] border border-indigo-400/20 rounded-2xl p-3 sm:p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
+        <div style={{display:["script","generation"].includes(voicePanel)?undefined:"none"}} id="nexus-voice-script" tabIndex={-1} role="region" aria-label="Voice script" className="scroll-mt-4 min-w-0 bg-[#0b0f17] border border-indigo-400/20 rounded-2xl p-3 sm:p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-3" style={{display:voicePanel==="script"?undefined:"none"}}>
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
               <span className="text-xs font-bold text-amber-400 uppercase flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" /> Сценарий / Narration Script
@@ -2100,7 +2101,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             </div>
           </div>
 
-          <div id="nexus-voice-generation" tabIndex={-1} role="region" aria-label="Voice generation and audio output" className="scroll-mt-4 space-y-2.5 pt-2 border-t border-slate-800">
+          <div style={{display:voicePanel==="generation"?undefined:"none"}} id="nexus-voice-generation" tabIndex={-1} role="region" aria-label="Voice generation and audio output" className="scroll-mt-4 space-y-2.5 pt-2 border-t border-slate-800">
             <div role="group" aria-label="Long script generation plan" className="rounded-xl border border-slate-700 p-3 text-xs text-slate-300 space-y-1">
               {!isGeneratingMaster && <button type="button" onClick={() => { if (segmentRun.current && window.confirm('Удалить незавершённую сессию? Уже выполненные запросы не возвращаются.')) { segmentRun.current = null; setSegmentProgress({done:0,total:0}); } }}>Сбросить незавершённую сессию</button>}
               {isGeneratingMaster && <button type="button" onClick={() => generationAbort.current?.abort()}>Остановить генерацию</button>}
