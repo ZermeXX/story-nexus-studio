@@ -651,6 +651,10 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   const [segmentProgress, setSegmentProgress] = useState({done:0,total:0});
   const [generatedAudioUrl, setGeneratedAudioUrl] = useState<string>('');
   const [generatedDurationSec, setGeneratedDurationSec] = useState<number>(0);
+  const [outputFileName,setOutputFileName]=useState('master_voiceover.mp3');
+  const [importingAudio,setImportingAudio]=useState(false);
+  const localAudioRef=useRef<HTMLInputElement>(null);
+  const localImportLock=useRef(false);
 
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
@@ -1174,7 +1178,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
       return;
     }
 
-    if (generationLock.current) return;
+    if (generationLock.current || localImportLock.current) return;
     generationLock.current = true;
     const controller = new AbortController();
     generationAbort.current = controller;
@@ -1235,6 +1239,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
       const url = URL.createObjectURL(blob);
       if (generatedAudioUrl) URL.revokeObjectURL(generatedAudioUrl);
       setGeneratedAudioUrl(url);
+      setOutputFileName(file.name);
       setGeneratedDurationSec(duration);
       onMasterVoiceoverReady(file.name, file, duration);
       segmentRun.current = null;
@@ -1249,13 +1254,39 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     }
   };
 
+  // Bring an already recorded voiceover into the same production handoff.
+  // Scoped projects keep their existing permission and persistent asset workflow.
+  const importLocalVoiceover=async(file:File)=>{
+    if(isolatedEditing||generationLock.current||localImportLock.current)return;
+    if(!file.size||file.size>96*1024*1024||! /\.(mp3|wav|aac|m4a|flac|ogg|opus|webm)$/i.test(file.name)){
+      onNotify('Выберите аудиофайл до 96 МБ.','error');return;
+    }
+    localImportLock.current=true;
+    setImportingAudio(true);
+    try{
+      const context=new AudioContext();
+      let duration:number;
+      try{duration=(await context.decodeAudioData(await file.arrayBuffer())).duration;}
+      finally{await context.close();}
+      if(!Number.isFinite(duration)||duration<=0)throw new Error('Некорректная длительность аудио.');
+      const url=URL.createObjectURL(file);
+      if(generatedAudioUrl)URL.revokeObjectURL(generatedAudioUrl);
+      setGeneratedAudioUrl(url);
+      setOutputFileName(file.name);
+      setGeneratedDurationSec(duration);
+      onMasterVoiceoverReady(file.name,file,duration);
+      onNotify('Локальная озвучка передана в Montage.','success');
+    }catch(err){onNotify('Не удалось открыть аудио: '+(err instanceof Error?err.message:String(err)),'error');}
+    finally{localImportLock.current=false;setImportingAudio(false);}
+  };
+
   const handleDownloadMasterMp3 = () => {
     if (!generatedAudioUrl) return;
     const a = document.createElement('a');
     a.href = generatedAudioUrl;
-    a.download = 'master_voiceover.mp3';
+    a.download = outputFileName;
     a.click();
-    onNotify('📥 Файл master_voiceover.mp3 скачан на устройство!', 'success');
+    onNotify('📥 Файл '+outputFileName+' скачан на устройство!', 'success');
   };
 
   const [voicePanel,setVoicePanel]=useState("overview");
@@ -2114,7 +2145,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             <button
               type="button"
               onClick={handleGenerateMasterVoiceover}
-              disabled={isGeneratingMaster}
+              disabled={isGeneratingMaster||importingAudio}
               className="w-full bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg shadow-amber-500/20 disabled:opacity-60"
             >
               <FileAudio className="w-4 h-4" />
@@ -2125,20 +2156,25 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
               </span>
             </button>
 
+            {!isolatedEditing&&<div className="rounded-lg border border-slate-700 p-3 space-y-2">
+              <input ref={localAudioRef} aria-label="Импорт готовой озвучки" type="file" accept="audio/*,.mp3,.wav,.aac,.m4a,.flac,.ogg,.opus,.webm" className="hidden" onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void importLocalVoiceover(f);}}/>
+              <button type="button" disabled={isGeneratingMaster||importingAudio} onClick={()=>localAudioRef.current?.click()} className="min-h-[44px] w-full rounded-lg border border-cyan-400/40 text-cyan-200 px-3 py-2 text-xs font-semibold disabled:opacity-50">{importingAudio?'Проверка аудио…':'Импорт готовой озвучки → Montage'}</button>
+              <p className="text-xs text-slate-400">Для уже записанной озвучки. Без запросов к TTS и расходования кредитов.</p>
+            </div>}
             <h3 className="text-xs font-semibold text-indigo-300">Результат / Audio Output</h3>
             {!generatedAudioUrl && <p className="rounded-lg border border-dashed border-slate-700 p-3 text-xs text-slate-400">Аудио ещё не создано / No audio generated yet.</p>}
             {generatedAudioUrl && (
               <div className="bg-emerald-950/30 border border-emerald-500/40 rounded-xl p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-emerald-300 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" /> master_voiceover.mp3 ({generatedDurationSec.toFixed(1)} с)
+                    <CheckCircle2 className="w-4 h-4" /> {outputFileName} ({generatedDurationSec.toFixed(1)} с)
                   </span>
                   <button
                     type="button"
                     onClick={handleDownloadMasterMp3}
                     className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-2.5 py-1 rounded-lg text-[11px] flex items-center gap-1 cursor-pointer"
                   >
-                    <Download className="w-3 h-3" /> Скачать .mp3
+                    <Download className="w-3 h-3" /> Скачать аудио
                   </button>
                 </div>
                 <audio aria-label="Nexus Voice generated audio" controls src={generatedAudioUrl} className="w-full min-w-0 h-10" />
