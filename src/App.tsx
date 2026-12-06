@@ -4103,6 +4103,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
         {(productionCopy.assets??[]).map(asset=><div key={asset.assetId} className="flex flex-wrap items-center gap-2 py-2">
           <span>{asset.name} · {(asset.blob.size/1048576).toFixed(2)} МБ</span>
           <button type="button" onClick={()=>{const url=URL.createObjectURL(asset.blob);const link=document.createElement('a');link.href=url;link.download=asset.name;link.click();window.setTimeout(()=>URL.revokeObjectURL(url),30000);}}>Скачать</button>
+          {asset.assetId==='master-voiceover'&&asset.voice&&<span className="text-xs text-slate-300">Озвучка создана для ревизии {asset.voice.sourceRevision}. Проверьте соответствие текущему сценарию.</span>}
           {asset.assetId==='master-voiceover'&&asset.voice&&<button type="button" onClick={()=>{setExternalMasterAudioFile({fileName:asset.name,file:new File([asset.blob],asset.name,{type:asset.blob.type}),durationSec:asset.voice!.duration});onSelect('combine');}}>Передать озвучку в монтаж</button>}
         </div>)}
       </details>}
