@@ -632,12 +632,12 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   );
 
   const [youtubeSeoState, setYoutubeSeoState] = useState<YoutubeSeoState>(() =>
-    loadStoredYoutubeSeoState()
+    loadStoredYoutubeSeoState(productionCopy?productionCopy.key+':seo':undefined)
   );
 
   useEffect(() => {
     try {
-      localStorage.setItem(YOUTUBE_SEO_STORAGE_KEY, JSON.stringify(youtubeSeoState));
+      localStorage.setItem(productionCopy?productionCopy.key+':seo':YOUTUBE_SEO_STORAGE_KEY, JSON.stringify(youtubeSeoState));
     } catch {
       // ignore storage quota errors
     }
@@ -755,7 +755,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
   const [savedManifestPresets, setSavedManifestPresets] = useState<SavedManifestPreset[]>(() => {
     try {
-      const raw = localStorage.getItem(MANIFEST_PRESETS_STORAGE_KEY);
+      const raw = localStorage.getItem(productionCopy?productionCopy.key+':presets':MANIFEST_PRESETS_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? (parsed as SavedManifestPreset[]) : [];
@@ -765,7 +765,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   });
   const [selectedPresetId, setSelectedPresetId] = useState<string>(() => {
     try {
-      const raw = localStorage.getItem(MANIFEST_PRESETS_STORAGE_KEY);
+      const raw = localStorage.getItem(productionCopy?productionCopy.key+':presets':MANIFEST_PRESETS_STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) && parsed[0]?.id ? String(parsed[0].id) : '';
     } catch {
@@ -780,7 +780,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
   const [batchQueue, setBatchQueue] = useState<QueuedManifestItem[]>(() => {
     try {
-      const raw = localStorage.getItem(BATCH_QUEUE_STORAGE_KEY);
+      const raw = localStorage.getItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? (parsed as QueuedManifestItem[]) : [];
@@ -1715,7 +1715,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     if (!nextItem) return;
     const timer = setTimeout(() => {
       setBatchQueue(restQueue);
-      localStorage.setItem(BATCH_QUEUE_STORAGE_KEY, JSON.stringify(restQueue));
+      localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify(restQueue));
       appendTerminalLog(
         `[QUEUE] 🚀 Текущий run завершён (completed/success). Авто-запуск следующего манифеста из очереди: «${nextItem.projectName}» (осталось в очереди: ${restQueue.length})...`,
         'step'
@@ -3645,7 +3645,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     };
     setSavedManifestPresets(prev => {
       const updated = [newPreset, ...prev.filter(p => p.name !== cleanName)].slice(0, 30);
-      localStorage.setItem(MANIFEST_PRESETS_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem(productionCopy?productionCopy.key+':presets':MANIFEST_PRESETS_STORAGE_KEY, JSON.stringify(updated));
       return updated;
     });
     setSelectedPresetId(newPreset.id);
@@ -3671,7 +3671,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     const target = savedManifestPresets.find(p => p.id === selectedPresetId);
     setSavedManifestPresets(prev => {
       const updated = prev.filter(p => p.id !== selectedPresetId);
-      localStorage.setItem(MANIFEST_PRESETS_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem(productionCopy?productionCopy.key+':presets':MANIFEST_PRESETS_STORAGE_KEY, JSON.stringify(updated));
       setSelectedPresetId(updated[0]?.id || '');
       return updated;
     });
@@ -3696,7 +3696,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     };
     setBatchQueue(prev => {
       const next = [...prev, item];
-      localStorage.setItem(BATCH_QUEUE_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify(next));
       return next;
     });
     showToast(
@@ -3708,14 +3708,14 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   const removeFromBatchQueue = (id: string) => {
     setBatchQueue(prev => {
       const next = prev.filter(item => item.id !== id);
-      localStorage.setItem(BATCH_QUEUE_STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify(next));
       return next;
     });
   };
 
   const clearBatchQueue = () => {
     setBatchQueue([]);
-    localStorage.setItem(BATCH_QUEUE_STORAGE_KEY, JSON.stringify([]));
+    localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify([]));
     showToast('Очередь сборок очищена', 'info');
   };
 
@@ -3730,7 +3730,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     const [nextItem, ...restQueue] = batchQueue;
     if (!nextItem) return;
     setBatchQueue(restQueue);
-    localStorage.setItem(BATCH_QUEUE_STORAGE_KEY, JSON.stringify(restQueue));
+    localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify(restQueue));
     void dispatchLoopWorkflow(false, nextItem.manifest);
   };
 
