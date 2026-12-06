@@ -1318,7 +1318,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     const editedImg = new Image();
     editedImg.onload = () => {
       setSlotImages(prev => ({ ...prev, A: editedImg }));
-      if (!isolatedEditing) window.selectedMasterThumbnail = externalCoverAImageUrl;
+      if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = externalCoverAImageUrl;
       onConsumeExternalCoverAImage?.();
     };
     editedImg.src = externalCoverAImageUrl;
@@ -2059,7 +2059,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
 
   useEffect(() => {
     if (!isolatedEditing && !imgA && batchVariants[0]) {
-      if (!isolatedEditing) window.selectedMasterThumbnail = batchVariants[0];
+      if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = batchVariants[0];
       const initImg = new Image();
       initImg.onload = () => setSlotImages(prev => ({ ...prev, A: initImg }));
       initImg.src = batchVariants[0];
@@ -2071,7 +2071,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     if (!url) return;
     setSelectedMasterVariantIdx(idx);
     if(persistLocalImage(targetSlot,url))return;
-    if (!isolatedEditing) window.selectedMasterThumbnail = url;
+    if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = url;
     const selectedImage = new Image();
     selectedImage.onload = () => {
       setSlotImages(prev => ({ ...prev, [targetSlot]: selectedImage }));
@@ -2109,7 +2109,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     if (!url) return;
     setSelectedMasterVariantIdx(idx);
     setAttachedToYoutubeIdx(idx);
-    if (!isolatedEditing) window.selectedMasterThumbnail = url;
+    if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = url;
     try {
       localStorage.setItem(
         productionStorageKey?productionStorageKey+':release-thumbnail':'youtube_release_thumbnail',
@@ -2151,7 +2151,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     setSelectedMasterVariantIdx(0);
     setLastModelUsed('HTML5 Canvas 4K (локальный генератор)');
     setGenerationError(null);
-    if (!isolatedEditing) window.selectedMasterThumbnail = fallbackUrls[0];
+    if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = fallbackUrls[0];
     if(persistLocalImage(targetSlot,fallbackUrls[0]))return;
     const fallbackImg = new Image();
     fallbackImg.onload = () => {
@@ -2239,7 +2239,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
         setVariantLabels(slicedLabels);
         setSelectedMasterVariantIdx(0);
         setLastModelUsed(`Видео-нарезка (${file.name})`);
-        if (!isolatedEditing) window.selectedMasterThumbnail = slicedUrls[0];
+        if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = slicedUrls[0];
         const firstImg = new Image();
         firstImg.onload = () => {if(!persistLocalImage(activeSlot,slicedUrls[0]))setSlotImages(prev=>({...prev,[activeSlot]:firstImg}));};
         firstImg.src = slicedUrls[0];
@@ -2319,7 +2319,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
         setVariantLabels(crops.map(c => c.label));
         setSelectedMasterVariantIdx(0);
         setLastModelUsed(`Арт-нарезка (${file.name})`);
-        if (!isolatedEditing) window.selectedMasterThumbnail = slicedUrls[0];
+        if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = slicedUrls[0];
         const firstImg = new Image();
         firstImg.onload = () => {if(!persistLocalImage(activeSlot,slicedUrls[0]))setSlotImages(prev=>({...prev,[activeSlot]:firstImg}));};
         firstImg.src = slicedUrls[0];
@@ -2382,7 +2382,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
       ]);
       setSelectedMasterVariantIdx(0);
       setLastModelUsed(result.modelUsed);
-      if (!isolatedEditing) window.selectedMasterThumbnail = paddedUrls[0];
+      if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = paddedUrls[0];
       const generatedImg = new Image();
       generatedImg.onload = () => {
         setSlotImages(prev => ({ ...prev, [targetSlot]: generatedImg }));
@@ -2428,7 +2428,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
         const img = new Image();
         img.onload = () => {
           setSlotImages(prev => ({ ...prev, [slot]: img }));
-          if (slot === 'A') if (!isolatedEditing) window.selectedMasterThumbnail = result;
+          if (slot === 'A') if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = result;
           onNotify(`Изображение загружено в Вариант ${slot}!`, 'success');
         };
         img.src = result;
@@ -2496,7 +2496,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     capturedImg.onload = () => {
       setSlotImages(prev => ({ ...prev, [targetSlot]: capturedImg }));
       setActiveSlot(targetSlot);
-      if (targetSlot === 'A') if (!isolatedEditing) window.selectedMasterThumbnail = dataUrl;
+      if (targetSlot === 'A') if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = dataUrl;
       onNotify(
         `📸 4K стоп-кадр (3840×2160 @ ${seekTimeSec.toFixed(1)}с) установлен на Вариант ${targetSlot}!`,
         'success'
@@ -2542,7 +2542,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     resampleSingleImage(targetImg, (nextImg, url) => {
       if(persistLocalImage(slotToUpdate,url)){setBaseResolutionPreset(presetKey);return;}
       setSlotImages(prev => ({ ...prev, [slotToUpdate]: nextImg }));
-      if (slotToUpdate === 'A') if (!isolatedEditing) window.selectedMasterThumbnail = url;
+      if (slotToUpdate === 'A') if (!isolatedEditing && !productionStorageKey) window.selectedMasterThumbnail = url;
       setBaseResolutionPreset(presetKey);
       onNotify(
         `🔍 Кадр Варианта ${slotToUpdate} приведён к ${targetW}×${targetH} px (High-Quality Canvas)`,
