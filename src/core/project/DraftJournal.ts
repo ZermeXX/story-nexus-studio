@@ -21,5 +21,9 @@ export class DraftJournal {
   if(body.version!==1||!Number.isSafeInteger(body.baseRevision)||body.baseRevision<1||!Number.isFinite(body.createdAt)||await digest(body)!==sha256)throw new Error('Invalid recovery checksum');
   return {...body,payload:projectPayload(body.payload),sha256};
  }
- clear(scope:ProjectScope,session:string){return this.storage.recoveryRecord(scope.workspaceId,scope.projectId,session,'clear');}
+ async discover(scope:ProjectScope){
+  const sessions=await this.storage.recoverySessions(scope.workspaceId,scope.projectId);
+  return Promise.all(sessions.map(async session=>{try{return {session,record:await this.read(scope,session),corrupt:false};}catch{return {session,record:null,corrupt:true};}}));
+ }
+ clear(scope:ProjectScope,session:string,sha256:string){return this.storage.recoveryRecord(scope.workspaceId,scope.projectId,session,'clear',sha256);}
 }
