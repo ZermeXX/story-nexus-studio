@@ -9,6 +9,18 @@ const compact=[];
 const scrollChecks=[];
 const persistence=[];
 const dashboardBanners=[];
+const selectionChecks=[];
+async function assertSelection(name,stage){
+  const states=await page.locator('.neon-dashboard-nav > button').evaluateAll(buttons=>buttons.map(b=>{
+    const css=getComputedStyle(b);
+    return {name:b.title,pressed:b.getAttribute('aria-pressed')==='true',border:css.borderTopColor,shadow:css.boxShadow,background:css.backgroundColor,transition:css.transitionDuration,animation:css.animationName};
+  }));
+  const active=states.filter(b=>b.pressed);
+  const inactive=states.filter(b=>!b.pressed);
+  const passed=states.length===7&&active.length===1&&active[0].name==='Nexus '+name&&active[0].shadow!=='none'&&active[0].border!=='rgba(0, 0, 0, 0)'&&inactive.every(b=>b.shadow==='none'&&b.border==='rgba(0, 0, 0, 0)'&&b.background==='rgba(0, 0, 0, 0)')&&states.every(b=>b.transition.split(',').every(v=>parseFloat(v)===0)&&b.animation==='none');
+  selectionChecks.push({name,stage,passed,states});
+  if(!passed)throw Error('Studio highlight mismatch: '+JSON.stringify({name,stage,states}));
+}
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
@@ -43,6 +55,7 @@ try {
     await button.click();
     const hero=page.locator('.neon-hero[data-studio="'+key+'"]');
     await hero.waitFor({state:'visible'});
+    await assertSelection(name,'dashboard');
     const image=hero.locator('img.neon-hero-art');
     await image.waitFor({state:'visible'});
     const metrics=await image.evaluate(async(img)=>{
@@ -133,6 +146,7 @@ try {
           if(!forward||!returned)throw new Error('Keyboard focus roundtrip failed: '+studio);
           await page.keyboard.press('Enter');
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
+          await assertSelection(studio,'workbench');
           const expected={Script:'Native VerbaFlow',Voice:'Native Voice Studio',Art:'Native Image Art Editor',Montage:'Native Montage Combine',Cover:'Native Thumbnail Studio',Growth:'Native YouTube SEO',Ambient:'Scoped Loop settings'}[studio];
           const panel=page.locator('.neon-dashboard-main .nexus-workspace-content > fieldset[aria-label]').filter({hasNot:page.locator('fieldset[aria-label="Local project assets"]')});
           await panel.waitFor({state:'visible'});
@@ -233,5 +247,5 @@ try {
   await page.screenshot({path:'screenshots/persistence-after-reload.png',fullPage:true});
 
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+finally{await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
