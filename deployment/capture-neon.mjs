@@ -180,7 +180,7 @@ try {
   await homeLink.click();
   await page.locator('.neon-studio-start[data-studio-start="verbaflow"]').waitFor({state:'visible'});
   const headerLayout=await page.locator('.nexus-header-actions>button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,height:r.height,width:r.width};}));
-  if(headerLayout.length!==4||headerLayout.some(r=>Math.abs(r.top-headerLayout[0].top)>1||Math.abs(r.height-headerLayout[0].height)>1||Math.abs(r.width-headerLayout[0].width)>1))throw Error('Header actions not aligned: '+JSON.stringify(headerLayout));
+  if(headerLayout.length!==3||headerLayout.some(r=>Math.abs(r.top-headerLayout[0].top)>1||Math.abs(r.height-headerLayout[0].height)>1||Math.abs(r.width-headerLayout[0].width)>1))throw Error('Header actions not aligned: '+JSON.stringify(headerLayout));
   const headerBorders=await page.locator('.nexus-smart-header button,.nexus-smart-header .nexus-header-item,.nexus-smart-header .nexus-header-status').evaluateAll(els=>els.map(el=>({text:el.textContent.trim(),width:parseFloat(getComputedStyle(el).borderTopWidth),style:getComputedStyle(el).borderTopStyle})));
   if(headerBorders.length<6||headerBorders.some(x=>x.width<1||x.style==='none'))throw Error('Missing approved header border');
   await writeFile('screenshots/header-borders.json',JSON.stringify(headerBorders,null,2));
@@ -239,14 +239,16 @@ try {
         return {width:h.width,height:h.height,contextWidth:context.width,actionsWidth:actions.width,buttons};
       });
       const minWidth=width<=600?100:width<=1050?115:150;
-      if(headerMetrics.buttons.length!==4||headerMetrics.buttons.some(b=>b.width<minWidth||b.height<44||b.height>100)||headerMetrics.actionsWidth<headerMetrics.width*(width<=1050?.8:.55)||headerMetrics.height>(width<=600?320:240))throw Error('Header controls collapsed at '+width+': '+JSON.stringify(headerMetrics));
+      if(headerMetrics.buttons.length!==3||headerMetrics.buttons.some(b=>b.width<minWidth||b.height<44||b.height>100)||headerMetrics.actionsWidth<headerMetrics.width*(width<=1050?.8:.55)||headerMetrics.height>(width<=600?320:240))throw Error('Header controls collapsed at '+width+': '+JSON.stringify(headerMetrics));
       await writeFile('screenshots/header-'+workspace+'-'+width+'.json',JSON.stringify(headerMetrics,null,2));
       await page.screenshot({path:'screenshots/empty-'+workspace+'-'+width+'.png',fullPage:true});
     }
   }
   await page.getByLabel('Isolated workspace',{exact:true}).selectOption('histoviva');
   await page.screenshot({path:'screenshots/home.png',fullPage:true});
-  const hubButton=page.getByRole('button',{name:/^Connection Hub$|^Центр подключений$/});
+  if(await page.locator('.nexus-header-actions').getByRole('button',{name:/Центр подключений|Connection Hub/}).count())throw Error('Obsolete global connection action present');
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
+  const hubButton=page.getByRole('button',{name:'Разрешения и доступ проекта',exact:true});
   await hubButton.click();
   const hubHeading=page.locator('[aria-label="Nexus Connection Hub"] h2');
   await hubHeading.waitFor({state:'visible'});
