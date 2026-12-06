@@ -50,10 +50,11 @@ export function CloudOutputSettings({value,onChange,token,repo,branch}:{value:Cl
    });
  }
  return <section aria-label="Cloud output settings" className="space-y-3 rounded-xl border border-cyan-500/30 bg-slate-950/50 p-3">
- <label className="block text-xs text-slate-300">Хранилище результата<select aria-label="Output cloud provider" value={value.provider} onChange={e=>onChange({...value,provider:e.target.value as OutputProvider,path:e.target.value==='r2'?'histoviva/Exports':'Histoviva/Exports'})} className={css}>{OUTPUT_PROVIDERS.map(id=><option key={id} value={id}>{CLOUD_NAMES[id]}</option>)}</select></label>
+ <label className="block text-xs text-slate-300">Хранилище результата<select aria-label="Output cloud provider" value={value.provider} onChange={e=>onChange({...value,provider:e.target.value as OutputProvider,path:e.target.value==='blomp'?'':'Histoviva/Exports'})} className={css}>{OUTPUT_PROVIDERS.map(id=><option key={id} value={id}>{CLOUD_NAMES[id]}</option>)}</select></label>
  {value.provider==='drive'?<p className="text-xs text-slate-400">Существующий маршрут Google Drive сохраняется без изменений.</p>:<>
- <label className="block text-xs text-slate-300">{value.provider==='r2'?'Бакет / префикс':'Папка назначения'}<input aria-label="Output cloud path" className={css} value={value.path} onChange={e=>onChange({...value,path:e.target.value})}/></label>
+ <label className="block text-xs text-slate-300">{value.provider==='blomp'?'Контейнер Blomp / папка':'Папка назначения'}<input aria-label="Output cloud path" placeholder={value.provider==='blomp'?'container/Exports':'Histoviva/Exports'} className={css} value={value.path} onChange={e=>onChange({...value,path:e.target.value})}/></label>
  <label className="block text-xs text-slate-300">Минимум свободного места, ГБ (0 — только проверка доступа)<input type="number" min={0} max={1000000} step="0.1" aria-label="Output required GB" className={css} value={value.requiredBytes/1e9} onChange={e=>onChange({...value,requiredBytes:Math.round(Number(e.target.value)*1e9)})}/></label>
+ {value.provider==='blomp'&&<p className="text-xs text-slate-300">40 ГБ бесплатного тарифа (не текущий остаток). Укажите существующий контейнер из кабинета Blomp. Remote blomp: настраивается через OpenStack Swift.</p>}
  <p className="text-xs text-slate-300">В GitHub Secrets раннера <code>RCLONE_CONFIG</code> нужен remote <code>{value.provider}:</code>. Токены облака не вводятся в браузер. Исходники остаются в Google Drive; выгрузка результата идёт в выбранную папку.</p>
  <div className="flex flex-wrap gap-2">
  <button type="button" disabled={busy||!token.trim()} onClick={dispatch} className="min-h-[44px] rounded-lg border border-cyan-400/40 bg-cyan-950/50 px-3 py-2 text-xs font-semibold text-cyan-100 disabled:opacity-50">Проверить подключение и место</button>
@@ -63,5 +64,6 @@ export function CloudOutputSettings({value,onChange,token,repo,branch}:{value:Cl
  {runId!==null&&<a className="text-xs text-cyan-300 underline" target="_blank" rel="noreferrer" href={'https://github.com/'+RUNNER_REPO+'/actions/runs/'+runId}>Отчёт проверки GitHub Actions</a>}
  <a className="block text-xs text-cyan-300 underline" target="_blank" rel="noreferrer" href={'https://github.com/'+RUNNER_REPO+'/blob/main/docs/cloud-output.md'}>Инструкция настройки rclone</a>
  </>}
+ <div className="rounded-lg border border-slate-700 p-3 space-y-2" data-deepcloud-manual><h4 className="text-sm font-semibold text-cyan-100">DeepCloud · ручная загрузка</h4><p className="text-xs text-slate-300">Украинское хранилище. Автоматическая выгрузка пока недоступна: публичный API не подтверждён. Скачайте готовый файл из настроенного облака и загрузите его в DeepCloud.</p><a href="https://deepcloud.space/" target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center rounded-lg border border-cyan-400/40 px-3 py-2 text-sm font-medium text-cyan-200">Открыть DeepCloud</a></div>
  </section>;
 }
