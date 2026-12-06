@@ -283,8 +283,10 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   }catch{setNotice('Invalid loop setting or target would truncate existing timeline data. No changes saved.','warning');}
  }
  const captureExtras=useRef<(section:'thumbnails'|'voice',value:unknown)=>void>(()=>{});
+ const pendingExtras=useRef<string|null>(null);
+ useEffect(()=>{pendingExtras.current=extras;},[extras]);
  captureExtras.current=(section,value)=>{
-  try{const draft=currentDraft();const next=legacyExtras({...draft.legacyExtras,[section]:value});const encoded=JSON.stringify(next,null,2);if(encoded!==extras){setExtras(encoded);setDirty(true);}}
+  try{const draft=currentDraft();const next=legacyExtras({...draft.legacyExtras,[section]:value});const encoded=JSON.stringify(next,null,2);if(encoded!==extras&&encoded!==pendingExtras.current){pendingExtras.current=encoded;setExtras(encoded);setDirty(true);}}
   catch{setError('Unsupported module preferences');}
  };
  const onSlots=useRef<NonNullable<ComponentProps<typeof ThumbnailStudioView>['onSlotsChange']>>(value=>captureExtras.current('thumbnails',value)).current;
