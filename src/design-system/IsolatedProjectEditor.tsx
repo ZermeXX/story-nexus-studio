@@ -163,14 +163,15 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   const generation=editGeneration.current;
   const next=await (stateManager.current??new ProjectStateManager(c)).save(scope,active.project.revision,validated);
   if(generation!==editGeneration.current){setActive(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));if(automatic)return;throw new Error('New edits arrived during save; retry before switching');}
-  const journal=journalLast.current;
-  if(journal?.projectId===scope.projectId&&storage.current){
+  if(storage.current){
    const db=storage.current;
-   await journalQueue.current.catch(()=>undefined);
-   if(generation===editGeneration.current&&journalLast.current===journal){
-    await new DraftJournal(db).clear(scope,session.current,journal.sha).catch(()=>setRecoveryWarning('Draft cleanup failed; recovery copy retained.'));
-    journalLast.current=null;
-   }
+   journalQueue.current=journalQueue.current.catch(()=>undefined).then(async()=>{
+    const journal=journalLast.current;
+    if(generation!==editGeneration.current||journal?.projectId!==scope.projectId)return;
+    await new DraftJournal(db).clear(scope,session.current,journal.sha);
+    if(journalLast.current===journal)journalLast.current=null;
+   }).catch(()=>setRecoveryWarning('Draft cleanup failed; recovery copy retained.'));
+   await journalQueue.current;
   }
   if(generation!==editGeneration.current){setActive(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));if(automatic)return;throw new Error('New edits arrived during save');}
   if(automatic){setActive(next);setDirty(false);}else hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
@@ -183,7 +184,9 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   const timer=window.setTimeout(()=>{
    journalFirst.current=null;
    let payload:ProjectPayload;try{payload=currentDraft();}catch{return;}
+   const generation=editGeneration.current;
    journalQueue.current=journalQueue.current.catch(()=>undefined).then(async()=>{
+    if(generation!==editGeneration.current)return;
     const record=await new DraftJournal(db).write(scope,session.current,revision,payload);
     journalLast.current={projectId:scope.projectId,sha:record.sha256};
    }).catch(()=>setRecoveryWarning('Recovery journal write failed; normal save remains available.'));
