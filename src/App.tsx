@@ -486,12 +486,12 @@ export default function App(){
 }
 // Existing production engine, mounted inside the single Premium Neon shell.
 // Its shared draft remains separate from the scoped project database.
-function ProductionWorkbench({studio,onSelect}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void}) {
+function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId}}) {
   const [bootSnapshot] = useState(() => {
     migrateLegacySecrets();
     const googleAuth = loadGoogleAuthRecord();
     const restoredGoogleSession = getRestoredGoogleSession();
-    const draft = loadWorkspaceDraft();
+    const draft = loadWorkspaceDraft(productionCopy?.key);
     const activeJob = loadActiveRenderJob();
     return { googleAuth, restoredGoogleSession, draft, activeJob };
   });
@@ -520,10 +520,10 @@ function ProductionWorkbench({studio,onSelect}:{studio:NeonStudio;onSelect:(stud
   }, []);
 
   const activeTab:TabId=studio==='art'?'editor':studio;
-  const [workspace,setWorkspace] = useState<WorkspaceId>(readWorkspaceSelection);
+  const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
   const handleWorkspaceChange = (next:WorkspaceId) => {
     setWorkspace(next);
-    saveWorkspaceSelection(next);
+    if(!productionCopy)saveWorkspaceSelection(next);
   };
   const handleSelectTab = (nextTab: TabId) => onSelect(nextTab==='editor'?'art':nextTab);
 
@@ -988,7 +988,7 @@ function ProductionWorkbench({studio,onSelect}:{studio:NeonStudio;onSelect:(stud
           export_release_card_md_enabled: exportReleaseCardMdEnabled
         }
       };
-      saveWorkspaceDraft(draftPayload);
+      saveWorkspaceDraft(draftPayload,productionCopy?.key);
       draftDebounceTimerRef.current = null;
     }, 400);
     return () => {
@@ -1876,7 +1876,7 @@ function ProductionWorkbench({studio,onSelect}:{studio:NeonStudio;onSelect:(stud
       draftDebounceTimerRef.current = null;
     }
     suppressNextDraftSaveRef.current = true;
-    clearWorkspaceDraft();
+    clearWorkspaceDraft(productionCopy?.key);
     combineDraftSliceRef.current = undefined;
     setInitialCombineDraft(null);
     setLoopProjectName('HistoViva Documentary 4K');
