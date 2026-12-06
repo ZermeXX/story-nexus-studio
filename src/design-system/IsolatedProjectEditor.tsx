@@ -47,6 +47,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const [recoveryWarning,setRecoveryWarning]=useState('');
  const session=useRef(crypto.randomUUID());
  const journalQueue=useRef<Promise<unknown>>(Promise.resolve());
+ const journalFirst=useRef<number|null>(null);
  const journalLast=useRef<{projectId:string;sha:string}|null>(null);
 
  const [language,setLanguage]=useState<HelpLanguage>(readUiLanguage);
@@ -175,17 +176,29 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   if(automatic){setActive(next);setDirty(false);}else hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
  }
  useEffect(()=>{
-  if(!dirty||!active?.payload||!storage.current||combineInvalid.current)return;
+  if(!dirty){journalFirst.current=null;return;}
+  if(!active?.payload||!storage.current||combineInvalid.current)return;
+  journalFirst.current??=Date.now();
   const db=storage.current,scope={workspaceId:active.project.workspaceId,projectId:active.project.projectId},revision=active.project.revision;
   const timer=window.setTimeout(()=>{
+   journalFirst.current=null;
    let payload:ProjectPayload;try{payload=currentDraft();}catch{return;}
    journalQueue.current=journalQueue.current.catch(()=>undefined).then(async()=>{
     const record=await new DraftJournal(db).write(scope,session.current,revision,payload);
     journalLast.current={projectId:scope.projectId,sha:record.sha256};
    }).catch(()=>setRecoveryWarning('Recovery journal write failed; normal save remains available.'));
-  },500);
+  },Math.max(0,Math.min(500,2000-(Date.now()-(journalFirst.current??Date.now())))));
   return()=>window.clearTimeout(timer);
  },[dirty,script,chapters,seo,title,badge,production,extras,active?.project.projectId,active?.project.revision]);
+ useEffect(()=>{
+  if(!active||!storage.current)return;
+  let live=true;const scope=active.project;
+  setRecoveryOpen(false);
+  void new DraftJournal(storage.current).discover(scope).then(rows=>{
+   if(live&&rows.some(row=>row.session!==session.current&&(row.corrupt||row.record)))setRecoveryOpen(true);
+  }).catch(()=>{if(live)setRecoveryWarning('Recovery discovery failed');});
+  return()=>{live=false;};
+ },[active?.project.workspaceId,active?.project.projectId]);
  const firstDirty=useRef<number|null>(null);
  const lastEdit=useRef(0);
  const autoAction=useRef<()=>void>(()=>{});
