@@ -492,7 +492,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
     const googleAuth = loadGoogleAuthRecord();
     const restoredGoogleSession = getRestoredGoogleSession();
     const draft = loadWorkspaceDraft(productionCopy?.key);
-    const activeJob = loadActiveRenderJob();
+    const activeJob = loadActiveRenderJob(productionCopy?productionCopy.key+':render':undefined);
     return { googleAuth, restoredGoogleSession, draft, activeJob };
   });
 
@@ -1192,7 +1192,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
     setTerminalLogs([]);
     if (renderStatus.status !== 'running') {
       activeRenderMetaRef.current = null;
-      clearActiveRenderJob();
+      clearActiveRenderJob(productionCopy?productionCopy.key+':render':undefined);
     }
   }, [renderStatus.status]);
 
@@ -1220,7 +1220,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
       step_label: renderStatus.stepLabel,
       run_url: renderStatus.runUrl
     };
-    saveActiveRenderJob(jobRecord);
+    saveActiveRenderJob(jobRecord,productionCopy?productionCopy.key+':render':undefined);
   }, [
     renderStatus.status,
     renderStatus.runId,
@@ -1989,7 +1989,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
       desc,
       step_label: initialStepLabel,
       run_url: initialRunUrl
-    });
+    },productionCopy?productionCopy.key+':render':undefined);
 
     setIsRenderLogPanelOpen(true);
     setTerminalLogs(initialLogs);
