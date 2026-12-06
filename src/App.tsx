@@ -7,6 +7,7 @@ import type {ProjectAsset} from './utils/projectStorage';
  SPDX-License-Identifier: Apache-2.0
 */
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import {createPortal} from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import type {NeonStudio} from './design-system/NeonDashboard';
 import {VoiceStudioView} from './components/VoiceStudioView';
@@ -1062,6 +1063,17 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   ]);
 
   const [isConfigOpen, setIsConfigOpen] = useState<boolean>(false);
+  const configDialogRef=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    if(!isConfigOpen)return;
+    const dialog=configDialogRef.current;
+    if(!dialog)return;
+    const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    const overflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    if(!dialog.open)dialog.showModal();
+    return()=>{if(dialog.open)dialog.close();document.body.style.overflow=overflow;previous?.focus({preventScroll:true});};
+  },[isConfigOpen]);
   const [showYamlPreview, setShowYamlPreview] = useState<boolean>(false);
   const [modalToken, setModalToken] = useState<string>('');
   const [modalRepo, setModalRepo] = useState<string>('');
@@ -6858,21 +6870,18 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
         </div>
       )}
 
-      {isConfigOpen && (
-        <div
-          id="gh-modal"
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto"
-        >
-          <div className="bg-[#111622] border border-slate-800 rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl my-8">
+      {isConfigOpen && createPortal(
+        <dialog ref={configDialogRef} id="gh-modal" aria-labelledby="gh-modal-title" onCancel={e=>{e.preventDefault();closeConfigModal();}} className="nexus-config-dialog">
+          <div className="nexus-config-dialog-content bg-[#111622] p-3 sm:p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100 flex items-center gap-2">
-                <Github className="text-amber-500 w-5 h-5" /> Подключение GitHub Раннера &amp;
+              <h3 id="gh-modal-title" className="min-w-0 text-base font-bold text-slate-100 flex items-center gap-2">
+                <Github className="shrink-0 text-amber-500 w-5 h-5" /> Подключение GitHub Раннера &amp;
                 выгрузка в Google Drive
               </h3>
               <button
                 type="button"
                 onClick={closeConfigModal}
-                className="text-slate-400 hover:text-slate-200 cursor-pointer"
+                className="shrink-0 grid place-items-center min-w-[44px] min-h-[44px] rounded-lg border border-slate-600 bg-slate-900 text-slate-200 hover:border-cyan-400 cursor-pointer"
                 aria-label="Закрыть"
               >
                 <X className="w-5 h-5" />
@@ -7029,7 +7038,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
               </button>
             </div>
           </div>
-        </div>
+        </dialog>,document.body
       )}
 
       <div
