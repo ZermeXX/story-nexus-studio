@@ -1,6 +1,8 @@
 import type {ConnectionHub,ProjectIdentity} from '../lib/connection-hub';
 import {listProjectVoiceAccounts,executeProjectVoice} from '../lib/connection-voice';
 import {diagnoseProvider,type HealthResult} from '../lib/connection-diagnostics';
+import { CloudVoicePanel } from './CloudVoicePanel';
+import type { CloudProvider } from '../lib/cloud-voice';
 import { PaidVoicePanel } from './PaidVoicePanel';
 import { assembleVoiceAudio } from '../lib/voice-assembly';
 import { createVoiceMp3Encoder } from '../lib/voice-mp3-encoder';
@@ -1302,6 +1304,9 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
   const [voicePanel,setVoicePanel]=useState("overview");
   const [paidBusy,setPaidBusy]=useState(false);
+  const [cloudProvider,setCloudProvider]=useState<CloudProvider|null>(null);
+  const [cloudBusy,setCloudBusy]=useState(false);
+  const legacyBusy=isGeneratingMaster||importingAudio||paidBusy;
   useEffect(()=>{setPaidBusy(false);},[provider,activeKeySlot,activeElevenLabsKey]);
   return (
     <div className="bg-[#111622] border border-slate-800 rounded-2xl p-3 sm:p-5 space-y-4 min-w-0">
@@ -1318,9 +1323,9 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
               <p className="text-xs text-slate-400">Студия озвучки / Narration Studio</p>
             </div>
           </div>
-          <span role="status" className="max-w-full break-words rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-200">{provider === 'elevenlabs' ? 'ElevenLabs · API' : 'Edge TTS · Neural'}</span>
+          <span role="status" className="max-w-full break-words rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-200">{cloudProvider==='azure'?'Azure Speech · API':cloudProvider==='google'?'Google Cloud TTS · API':provider === 'elevenlabs' ? 'ElevenLabs · API' : 'Edge TTS · Neural'}</span>
         </div>
-        <p className="text-xs leading-relaxed text-slate-400">Управление дикторами, аккаунтами и подготовкой звуковой дорожки. Генерация доступна через ElevenLabs с действующим ключом или через настроенный сервер Edge TTS.</p>
+        <p className="text-xs leading-relaxed text-slate-400">Управление дикторами, аккаунтами и подготовкой звуковой дорожки. ElevenLabs, Edge TTS, Azure Speech и Google Cloud TTS. Для облачных провайдеров используйте собственные учётные данные.</p>
 
         {isolatedEditing&&projectConnection&&<div className="w-full min-w-0 max-w-full break-words rounded-xl border border-slate-700 p-3 space-y-2">
           <label className="grid min-w-0 gap-1">Аккаунт проекта / Project account
@@ -1332,7 +1337,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           <p>{projectIdentity?(projectHealth?.status??'Checking…'):'Требуется разрешение Connection Hub / Connection Hub grant required'}</p>
           {projectIdentity&&projectHealth?.usage&&<p>Остаток / Remaining: {Math.max(0,projectHealth.usage.limit-projectHealth.usage.used)}</p>}
         </div>}
-        {provider === 'edgetts' && !isolatedEditing && <div className="flex flex-wrap items-center gap-2">
+        {!cloudProvider && provider === 'edgetts' && !isolatedEditing && <div className="flex flex-wrap items-center gap-2">
           <input type="password" autoComplete="off" aria-label="Edge TTS access token" placeholder="Edge TTS access token" value={edgeTokenDraft} onChange={e=>setEdgeTokenDraft(e.target.value)} className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm" />
           <button type="button" onClick={()=>{setEdgeAccessToken(edgeTokenDraft.trim());setEdgeTokenDraft('');}} disabled={!edgeTokenDraft.trim()}>Подключить Edge</button>
           <button type="button" onClick={()=>{setEdgeAccessToken('');setEdgeTokenDraft('');}}>Отключить Edge</button>
@@ -1354,9 +1359,10 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 bg-[#0b0f17] p-1.5 rounded-xl border border-slate-800">
             <button
               type="button"
-              onClick={() => handleProviderChange('elevenlabs')}
+              aria-pressed={!cloudProvider&&provider==='elevenlabs'} disabled={cloudBusy||legacyBusy}
+              onClick={() => {setCloudProvider(null);handleProviderChange('elevenlabs');}}
               className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                provider === 'elevenlabs'
+                !cloudProvider&&provider === 'elevenlabs'
                   ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
                   : 'text-slate-300 hover:text-white'
               }`}
@@ -1365,21 +1371,23 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => handleProviderChange('edgetts')}
+              aria-pressed={!cloudProvider&&provider==='edgetts'} disabled={cloudBusy||legacyBusy}
+              onClick={() => {setCloudProvider(null);handleProviderChange('edgetts');}}
               className={`px-3.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
-                provider === 'edgetts'
+                !cloudProvider&&provider === 'edgetts'
                   ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
               ⚡ Microsoft Edge TTS (Neural)
             </button>
+            {!isolatedEditing&&(['azure','google'] as const).map(id=><button key={id} type="button" aria-pressed={cloudProvider===id} disabled={legacyBusy||cloudBusy} onClick={()=>{stopVoiceDemo();setCloudProvider(id);}} className={'min-h-[44px] rounded-lg px-3 py-2 text-xs font-bold '+(cloudProvider===id?'bg-cyan-400 text-slate-950':'text-slate-300 hover:text-white')}>{id==='azure'?'Azure Speech':'Google Cloud TTS'}</button>)}
           </div>
 
           {/* Кнопка «💾 Сохранить настройки» (localStorage: aether_voice_settings) */}
           <button
             type="button"
-            onClick={saveVoiceStudioSettings}
+            onClick={saveVoiceStudioSettings} disabled={!!cloudProvider||cloudBusy}
             className="bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer transition"
           >
             <Save className="w-4 h-4" />
@@ -1388,6 +1396,8 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
         </div>
       </header>
 
+      {!isolatedEditing&&(['azure','google'] as const).map(id=><div key={id} hidden={cloudProvider!==id}><CloudVoicePanel provider={id} active={cloudProvider===id} script={scriptText} blocked={legacyBusy} onBusy={setCloudBusy} onSend={onMasterVoiceoverReady}/></div>)}
+      <div hidden={!!cloudProvider} style={cloudProvider?{display:'none'}:{display:'contents'}}>
       <nav aria-label="Nexus Voice navigation" className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 rounded-xl border border-slate-800 bg-[#0b0f17] p-2">
         {[
           ["overview", "Обзор / Overview"],
@@ -2081,6 +2091,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
