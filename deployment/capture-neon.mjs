@@ -76,10 +76,23 @@ try {
     const hero=page.locator('.neon-hero[data-studio="'+key+'"]');
     await hero.waitFor({state:'visible'});
     await assertSelection(name,'dashboard');
-    const guide=page.locator('.neon-studio-start[data-studio-start="'+key+'"]');
-    await guide.waitFor({state:'visible'});
-    if(await guide.locator('.neon-start-steps>div').count()!==3)throw Error('Missing studio-specific steps: '+name);
-    startHeadings.add(await guide.locator('h2').innerText());
+    const workbench=page.locator('.nexus-production-workbench');
+    const id=key==='art'?'editor':key;
+    const panel=workbench.locator('#view-'+id);
+    await panel.waitFor({state:'visible'});
+    if(await workbench.locator('.studio-view:visible').count()!==1||await panel.locator('button,input,textarea,select').count()===0)throw Error('Full production tools missing: '+name);
+    startHeadings.add(await panel.getAttribute('id'));
+    if(key==='loop'){
+      await panel.getByRole('button',{name:/Импортировать JSON-манифест/}).waitFor({state:'visible'});
+      await panel.getByRole('button',{name:/Экспорт JSON/}).waitFor({state:'visible'});
+    }
+    if(key==='combine'){
+      await workbench.locator('#gh-status-text').click();
+      await workbench.locator('#gh-modal #gh-token').waitFor({state:'visible'});
+      await workbench.locator('#gh-modal #gdrive-folder-id').waitFor({state:'visible'});
+      await page.screenshot({path:'screenshots/production-connections.png'});
+      await workbench.locator('#gh-modal').getByRole('button',{name:'Закрыть',exact:true}).click();
+    }
     const image=hero.locator('img.neon-hero-art');
     await image.waitFor({state:'visible'});
     const metrics=await image.evaluate(async(img)=>{
@@ -90,7 +103,9 @@ try {
     dashboardBanners.push({name,key,...metrics});
     await page.screenshot({path:'screenshots/dashboard-empty-'+name+'.png',fullPage:true});
   }
-  if(startHeadings.size!==7)throw Error('Studio start panels are not distinct');
+  if(startHeadings.size!==7)throw Error('Production studio panels are not distinct');
+  await homeLink.click();
+  await page.locator('.neon-studio-start[data-studio-start="verbaflow"]').waitFor({state:'visible'});
   const headerLayout=await page.locator('.nexus-header-actions>button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,height:r.height,width:r.width};}));
   if(headerLayout.length!==4||headerLayout.some(r=>Math.abs(r.top-headerLayout[0].top)>1||Math.abs(r.height-headerLayout[0].height)>1||Math.abs(r.width-headerLayout[0].width)>1))throw Error('Header actions not aligned: '+JSON.stringify(headerLayout));
   const headerBorders=await page.locator('.nexus-smart-header button,.nexus-smart-header .nexus-header-item,.nexus-smart-header .nexus-header-status').evaluateAll(els=>els.map(el=>({text:el.textContent.trim(),width:parseFloat(getComputedStyle(el).borderTopWidth),style:getComputedStyle(el).borderTopStyle})));
@@ -165,7 +180,7 @@ try {
   const hubIcon=await hubHeading.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   await writeFile('screenshots/hub-icon.json',JSON.stringify({background:hubIcon},null,2));
   if(!hubIcon.includes('/ai-models.png'))throw new Error('AI Models icon binding failed');
-  await writeFile('screenshots/usability-checks.json',JSON.stringify({studioStartPanels:startHeadings.size,headerLayout,closePosition,providerSelection:true,libraryClosesOnNavigation:true},null,2));
+  await writeFile('screenshots/usability-checks.json',JSON.stringify({distinctProductionPanels:startHeadings.size,headerLayout,closePosition,providerSelection:true,libraryClosesOnNavigation:true},null,2));
   await page.screenshot({path:'screenshots/connection-hub.png'});
   await page.getByRole('dialog',{name:'Connection Hub'}).getByRole('button',{name:/^(Close|Закрыть)$/}).click();
   for(const [workspace,format,name,modules] of [
