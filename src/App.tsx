@@ -97,6 +97,8 @@ import {
   clearWorkspaceDraft,
   loadActiveRenderJob,
   loadGoogleAuthRecord,
+  loadProductionConnectionTargets,
+  saveProductionConnectionTargets,
   migrateLegacySecrets,
   loadTelegramSession,
   loadWorkspaceDraft,
@@ -493,7 +495,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     const restoredGoogleSession = getRestoredGoogleSession();
     const draft = loadWorkspaceDraft(productionCopy?.key);
     const activeJob = loadActiveRenderJob(productionCopy?productionCopy.key+':render':undefined);
-    return { googleAuth, restoredGoogleSession, draft, activeJob };
+    const targets=productionCopy?loadProductionConnectionTargets(localStorage,productionCopy.key,googleAuth):null;
+    return { googleAuth, restoredGoogleSession, draft, activeJob, targets };
   });
 
   const bootDraft = bootSnapshot.draft;
@@ -902,11 +905,11 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
   const [ghToken, setGhToken] = useState<string>(() => bootSnapshot.googleAuth.github_token || '');
   const [ghRepo, setGhRepo] = useState<string>(
-    () => bootSnapshot.googleAuth.repo || 'ZermeXX/story-nexus-render'
+    () => bootSnapshot.targets?.repo ?? (bootSnapshot.googleAuth.repo || 'ZermeXX/story-nexus-render')
   );
-  const [ghBranch, setGhBranch] = useState<string>(() => bootSnapshot.googleAuth.branch || 'main');
+  const [ghBranch, setGhBranch] = useState<string>(() => bootSnapshot.targets?.branch ?? (bootSnapshot.googleAuth.branch || 'main'));
   const [gdriveFolderId, setGdriveFolderId] = useState<string>(
-    () => bootSnapshot.googleAuth.drive_folder_id || '1OuuxKa85KAR-zz9TFXv6Ccg99fZ6JpuK'
+    () => bootSnapshot.targets?.driveFolderId ?? (bootSnapshot.googleAuth.drive_folder_id || '1OuuxKa85KAR-zz9TFXv6Ccg99fZ6JpuK')
   );
   const [telegramBotToken, setTelegramBotToken] = useState<string>(
     () => loadTelegramSession().bot_token
@@ -914,6 +917,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   const [telegramChatId, setTelegramChatId] = useState<string>(() => loadTelegramSession().chat_id);
 
   useEffect(() => {
+    if(productionCopy){try{saveProductionConnectionTargets(localStorage,productionCopy.key,{repo:ghRepo,branch:ghBranch,driveFolderId:gdriveFolderId});}catch{/* shared destinations remain unchanged */}return;}
     saveGoogleAuthPatch({
       github_token: ghToken,
       repo: ghRepo,
@@ -1854,16 +1858,16 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     setTelegramChatId(trimmedTgChat);
 
     // P0: секреты (PAT / Telegram) — только sessionStorage через persistence-модуль.
-    localStorage.setItem('ac_gh_repo', trimmedRepo);
-    localStorage.setItem('ac_gh_branch', trimmedBranch);
-    localStorage.setItem('ac_gdrive_folder_id', trimmedFolder);
+    if(!productionCopy){
+      localStorage.setItem('ac_gh_repo', trimmedRepo);
+      localStorage.setItem('ac_gh_branch', trimmedBranch);
+      localStorage.setItem('ac_gdrive_folder_id', trimmedFolder);
+    }
     saveTelegramSession({ bot_token: trimmedTgToken, chat_id: trimmedTgChat });
 
     saveGoogleAuthPatch({
       github_token: trimmedToken,
-      repo: trimmedRepo,
-      branch: trimmedBranch,
-      drive_folder_id: trimmedFolder
+      ...(!productionCopy?{repo:trimmedRepo,branch:trimmedBranch,drive_folder_id:trimmedFolder}:{})
     });
     closeConfigModal();
     showToast('Конфигурация GitHub Actions, Google Drive и Telegram сохранена', 'success');
@@ -3473,7 +3477,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     ).trim();
     if (resolvedFolderId) {
       setGdriveFolderId(resolvedFolderId);
-      localStorage.setItem('ac_gdrive_folder_id', resolvedFolderId);
+      if(!productionCopy)localStorage.setItem('ac_gdrive_folder_id', resolvedFolderId);
     }
 
     if (typeof raw.video_filename === 'string') {
@@ -4231,7 +4235,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
             gdriveFolderId={gdriveFolderId}
             onGdriveFolderIdChange={newFolder => {
               setGdriveFolderId(newFolder);
-              localStorage.setItem('ac_gdrive_folder_id', newFolder);
+              if(!productionCopy)localStorage.setItem('ac_gdrive_folder_id', newFolder);
             }}
             driveUser={driveUser}
             driveToken={driveToken}
@@ -4419,7 +4423,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               targetFolderId={gdriveFolderId}
               onTargetFolderIdChange={newFolder => {
                 setGdriveFolderId(newFolder);
-                localStorage.setItem('ac_gdrive_folder_id', newFolder);
+                if(!productionCopy)localStorage.setItem('ac_gdrive_folder_id', newFolder);
               }}
               driveUser={driveUser}
               driveToken={driveToken}
@@ -6248,7 +6252,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
                     value={gdriveFolderId}
                     onChange={e => {
                       setGdriveFolderId(e.target.value);
-                      localStorage.setItem('ac_gdrive_folder_id', e.target.value);
+                      if(!productionCopy)localStorage.setItem('ac_gdrive_folder_id', e.target.value);
                     }}
                     placeholder="Напр.: 1A2b3C4d5E6f7G8h9I0jKlMnOpQrStUv"
                     className="w-full min-h-[42px] bg-[#080c14]/90 border border-white/[0.1] rounded-xl px-3.5 py-2 text-xs text-[#f8fafc] outline-none focus:border-amber-400 font-mono"
