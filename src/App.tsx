@@ -827,6 +827,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     () => bootDraft?.render_settings?.shorts_factory_enabled ?? false
   );
   const [showLoopAdvancedAccordion, setShowLoopAdvancedAccordion] = useState<boolean>(false);
+  const [ambientTool,setAmbientTool]=useState<'manifest'|'acts'|'audio'|'transitions'|'render'|'all'>('manifest');
+  const ambientVisible=(tool:string)=>ambientTool==='all'||ambientTool===tool;
 
   const [thumbImg, setThumbImg] = useState<HTMLImageElement | null>(null);
   const [thumbTitle, setThumbTitle] = useState<string>(
@@ -4181,7 +4183,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               <FolderUp className="w-4 h-4" /> Импорт JSON
             </button>
             {importedManifestName&&<span id="production-import-status" role="status" className="max-w-full break-all rounded-lg border border-violet-400/30 bg-violet-950/30 px-2 py-1 text-xs text-violet-200">Манифест: {importedManifestName}</span>}
-            {activeTab==='loop'&&<button type="button" onClick={()=>document.getElementById('production-drive-upload')?.scrollIntoView({block:'start'})} className="min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-100 hover:border-emerald-300 flex items-center gap-2">
+            {activeTab==='loop'&&<button type="button" onClick={()=>{setAmbientTool('manifest');requestAnimationFrame(()=>document.getElementById('production-drive-upload')?.scrollIntoView({block:'nearest'}));}} className="min-h-[44px] rounded-xl border border-emerald-400/50 bg-emerald-950/40 px-3 py-2 text-xs font-bold text-emerald-100 hover:border-emerald-300 flex items-center gap-2">
               <HardDrive className="w-4 h-4" /> Google Drive: вход и файлы
             </button>}
             <details className="rounded-xl border border-white/[0.08] p-2"><summary className="cursor-pointer text-xs text-slate-300">Дополнительно</summary><div className="mt-2 flex flex-wrap gap-2">
@@ -4375,7 +4377,10 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
             <LoopBuilderHeader loopProjectName={loopProjectName} setLoopProjectName={setLoopProjectName} videoCodec={videoCodec} videoCrf={videoCrf} videoFps={videoFps} audioBitrateKbps={audioBitrateKbps} actCrossfadeSec={actCrossfadeSec} internalLoopCrossfadeSec={internalLoopCrossfadeSec} slotCount={timelineSlots.length} totalInsertsCount={totalInsertsCount} durationLabel={formatTimeHMS(calculatedProjectDurationSec)}/>
 
-            <div className="aether-card rounded-2xl p-4 space-y-3 border border-amber-400/20">
+            <nav aria-label="Nexus Ambient tools" className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2 rounded-xl border border-amber-400/25 bg-[#0b0f17] p-2">
+              {([['manifest','Манифест'],['acts','Акты'],['audio','Аудио'],['transitions','Переходы'],['render','Рендер'],['all','Все']] as const).map(([id,label])=><button key={id} type="button" data-ambient-tab={id} aria-pressed={ambientTool===id} onClick={()=>setAmbientTool(id)} className={`min-h-[44px] rounded-lg border px-2 py-2 text-xs font-semibold ${ambientTool===id?'border-amber-400 bg-amber-950/70 text-amber-100':'border-slate-700 bg-slate-900 text-slate-300'}`}>{label}</button>)}
+            </nav>
+            <div data-ambient-panel="manifest" style={{display:ambientVisible('manifest')?undefined:'none'}} className="aether-card rounded-2xl p-4 space-y-3 border border-amber-400/20">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <FileText className="w-4 h-4 text-amber-400 shrink-0" />
@@ -4458,7 +4463,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               )}
             </div>
 
-            <div id="production-drive-upload" className="scroll-mt-6">
+            <div data-ambient-panel="manifest" style={{display:ambientVisible("manifest")?undefined:"none"}} id="production-drive-upload" className="scroll-mt-6">
             <GoogleDriveDirectUploader
               requireExplicitFolder={!!productionCopy}
               targetFolderId={gdriveFolderId}
@@ -4480,7 +4485,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
             />
             </div>
 
-            <div className="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 space-y-4">
+            <div data-ambient-panel="audio" style={{display:ambientVisible("audio")?undefined:"none"}} className="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-2.5">
                 <div className="flex items-center gap-2.5">
                   <Headphones className="w-4 h-4 text-amber-400 shrink-0" />
@@ -4648,7 +4653,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               </div>
             </div>
 
-            <div className="aether-card rounded-2xl overflow-hidden">
+            <div data-ambient-panel="transitions" style={{display:ambientVisible("transitions")?undefined:"none"}} className="aether-card rounded-2xl overflow-hidden">
               <button
                 type="button"
                 onClick={() => setShowLoopAdvancedAccordion(prev => !prev)}
@@ -5017,7 +5022,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               )}
             </div>
 
-            <div className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div data-ambient-panel="acts" style={{display:ambientVisible("acts")?undefined:"none"}} className="bg-[#0b0f17] border border-slate-800 rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                 <div>
                   <h3 className="text-xs font-bold text-slate-100 uppercase tracking-wider flex items-center gap-2">
@@ -5919,9 +5924,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               </div>
             </div>
 
-            <LoopDurationControls loopHours={loopHours} durationSummary={`Расчетная сумма слотов с вычетом переходов: ${calculatedProjectDurationSec} сек`} onPreset={hours=>hours===3?applyBlizzard3HSpecPreset():syncSlotsToTargetHours(hours)} onExact={handleExactLoopHoursChange}/>
+            <div data-ambient-panel="acts" style={{display:ambientVisible("acts")?undefined:"none"}}><LoopDurationControls loopHours={loopHours} durationSummary={`Расчетная сумма слотов с вычетом переходов: ${calculatedProjectDurationSec} сек`} onPreset={hours=>hours===3?applyBlizzard3HSpecPreset():syncSlotsToTargetHours(hours)} onExact={handleExactLoopHoursChange}/></div>
 
-            <div className="bg-[#0b0f17] border border-amber-500/30 rounded-xl p-5 space-y-3">
+            <div data-ambient-panel="render" style={{display:ambientVisible("render")?undefined:"none"}} className="bg-[#0b0f17] border border-amber-500/30 rounded-xl p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-amber-500" />
@@ -5975,7 +5980,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               )}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-1">
+            <div data-ambient-panel="render" style={{display:ambientVisible("render")?undefined:"none"}} className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-1">
               <div className="aether-card rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#f8fafc] uppercase tracking-wider flex items-center gap-2">
@@ -6491,7 +6496,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               </div>
             </div>
 
-            <div className="bg-[#0b0f17] border border-sky-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div data-ambient-panel="render" style={{display:ambientVisible("render")?undefined:"none"}} className="bg-[#0b0f17] border border-sky-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
                   <Package className="w-4 h-4" /> Упаковка слотов таймлайна в YouTube SEO
