@@ -327,6 +327,61 @@ try {
   await coverPanel.locator('[data-cover-preview-panel]').waitFor({state:'visible'});
   await page.screenshot({path:'screenshots/production-art-to-cover.png'});
   await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true,artToCover:true,localVoiceToMontage:true,audioBytes:wav.length,audioDurationSec:1},null,2));
+  // Separate browser context prevents test credentials/preferences touching other checks.
+  const voiceTest=await browser.newPage({viewport:{width:1600,height:1000}});
+  const queries=[];
+  const fixture=[
+    {voice_id:'ci-en-m',name:'English Male',labels:{language:'en',gender:'male'}},
+    {voice_id:'ci-us-m',name:'American Male',labels:{language:'en',accent:'american',gender:'male'}},
+    {voice_id:'ci-en-f',name:'English Female',labels:{language:'en',gender:'female'}},
+    {voice_id:'ci-ru-f',name:'Russian Female',labels:{language:'ru',gender:'female'},verified_languages:[{language:'en'}]},
+    {voice_id:'ci-uk-m',name:'Ukrainian Male',labels:{language:'uk',gender:'male'}},
+    {voice_id:'ci-de-m',name:'German Male',labels:{language:'de',gender:'male'},verified_languages:[{language:'en'}]},
+    {voice_id:'ci-unknown',name:'Unknown',labels:{gender:'male'},verified_languages:[{language:'en'}]},
+    {voice_id:'ci-no-gender',name:'No Gender',labels:{language:'en'}}
+  ];
+  try{
+    await voiceTest.route('https://api.elevenlabs.io/**',async route=>{
+      const url=new URL(route.request().url());
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'}});
+      if(url.pathname!=='/v2/voices')return route.fulfill({status:400,body:'Unexpected request'});
+      if(route.request().headers()['xi-api-key']!=='ci-only-voice-key')throw Error('Wrong catalog account');
+      queries.push({language:url.searchParams.get('language'),gender:url.searchParams.get('gender'),token:url.searchParams.get('next_page_token')});
+      // Deliberately mixed response proves client filtering, not just API parameters.
+      const second=url.searchParams.has('next_page_token');
+      await route.fulfill({json:{voices:second?[fixture[1],...fixture.slice(4)]:fixture.slice(0,4),has_more:!second,next_page_token:second?null:'ci-next'},headers:{'access-control-allow-origin':'*'}});
+    });
+    await voiceTest.goto(page.url());
+    await voiceTest.locator('.neon-dashboard').waitFor();
+    await voiceTest.locator('button[title="Nexus Voice"]').click();
+    const panel=voiceTest.locator('#view-voice');
+    const nav=panel.getByRole('navigation',{name:'Nexus Voice navigation'});
+    await panel.getByRole('button',{name:/ElevenLabs API \(Кинематографичный/}).click();
+    await nav.getByRole('button',{name:'Аккаунты / Accounts',exact:true}).click();
+    await panel.locator('#eleven_key_1').fill('ci-only-voice-key');
+    await nav.getByRole('button',{name:'Дикторы / Voice Library',exact:true}).click();
+    const picker=panel.locator('#voice_id_select');
+    const getIds=()=>picker.locator('option').evaluateAll(els=>els.map(el=>el.value).filter(Boolean).sort());
+    for(const [lang,gender,apiLang,expected] of [['English','male','en',['ci-en-m','ci-us-m']],['Русский','female','ru',['ci-ru-f']],['Українська','male','uk',['ci-uk-m']],['Українська','female','uk',[]]]){
+      await panel.locator('#voice_lang_select').selectOption(lang);
+      await panel.locator('#voice_gender_select').selectOption(gender);
+      await voiceTest.waitForFunction(()=>document.querySelector('#voice_id_select')?.options.length===1);
+      const before=queries.length;
+      await panel.getByRole('button',{name:'Загрузить голоса',exact:true}).click();
+      await panel.getByRole('button',{name:'Обновить голоса',exact:true}).waitFor();
+      await voiceTest.waitForFunction(ids=>JSON.stringify([...document.querySelector('#voice_id_select').options].map(o=>o.value).filter(Boolean).sort())===JSON.stringify(ids),expected);
+      if(JSON.stringify(await getIds())!==JSON.stringify(expected))throw Error('Voice filter mismatch');
+      const requests=queries.slice(before);
+      if(requests.length!==2||requests.some(q=>q.language!==apiLang||q.gender!==gender)||requests[1].token!=='ci-next')throw Error('Voice API filters/pagination mismatch');
+      await voiceTest.screenshot({path:'screenshots/voice-strict-'+apiLang+'-'+gender+'.png'});
+    }
+    const before=queries.length;
+    await panel.getByRole('button',{name:'Обновить голоса',exact:true}).click();
+    await panel.getByRole('button',{name:'Обновить голоса',exact:true}).waitFor();
+    if(queries.length!==before+2)throw Error('Voice refresh did not request API');
+    await writeFile('screenshots/voice-strict-filter.json',JSON.stringify({passed:true,fixtureOnly:true,queries},null,2));
+  }finally{await voiceTest.close();}
+
 
 
   await homeLink.click();
