@@ -2,24 +2,26 @@
 
 **English** · [Русский](README.ru.md)
 
-# STORY NEXUS STUDIO V9
+# STORY NEXUS STUDIO V1.0
 </div>
 
 ---
 
-## V9.0 · Production Workspace
+## V1.0 · Production Workspace
 
 **From script to cloud-rendered video.**
 
-AI-assisted video production workspace for Histoviva and The Whisker Trio: Nexus Script, Voice, Art, Cover, Montage, Ambient, Growth and Shorts. V9 is under development.
+AI-assisted video production workspace for Histoviva and The Whisker Trio: Nexus Script, Voice, Art, Cover, Montage, Ambient, Growth and Shorts. V1.0 has been published and passed automated release acceptance.
 
-[![Development](https://img.shields.io/badge/Development-V9.0-9747FF?style=for-the-badge)](#status)
+[![Release](https://img.shields.io/badge/Release-V1.0-2ea44f?style=for-the-badge)](docs/RELEASE_V1.0.md)
 [![Renderer](https://img.shields.io/badge/Renderer-V8.1-D4A64E?style=for-the-badge)](https://github.com/ZermeXX/aetherflow-render)
 [![Live](https://img.shields.io/badge/Live-Studio-00B8D9?style=for-the-badge)](https://zermexx.github.io/story-nexus-studio/)
 
 ## Status
 
-V9.0 is under development in the workspace-isolation branch. The deployed studio is separate from this development build. The renderer retains its V8.1 contract.
+V1.0 was published on December 6, 2026 from `hotfix/pages-production`. The verified release is `f60fe91944ea9b1801b49e205bfaa8c6edc13600`; [CI passed](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47640471730). The renderer retains its V8.1 contract. Real account cloud rendering and exhaustive manual localization acceptance remain outside this automated acceptance.
+
+[Release record and limitations](docs/RELEASE_V1.0.md) · [Proposed V1.1 roadmap](docs/ROADMAP_V1.1.md) (Russian)
 
 ## Production modules
 
@@ -31,9 +33,9 @@ V9.0 is under development in the workspace-isolation branch. The deployed studio
 | Nexus Cover | A/B/C thumbnails and feed preview |
 | Nexus Art | Image editing, background removal, resizing and branding |
 | Nexus Growth | Titles, descriptions, chapters, tags and release cards |
-| Nexus Voice / Nexus Shorts | Voice and short-form production modules; redesign in progress |
+| Nexus Voice / Nexus Shorts | Voice and short-form production capabilities |
 
-HISTOVIVA and The Whisker Trio have separate project workspaces in V9 development. Ambient is reserved for The Whisker Trio.
+HISTOVIVA and The Whisker Trio have separate project workspaces in V1.0. Ambient is reserved for The Whisker Trio.
 
 ## Architecture
 
@@ -51,7 +53,7 @@ The browser is the control center; heavy rendering runs in the separate renderer
 ## Quick start
 
 ```bash
-git clone https://github.com/ZermeXX/story-nexus-studio.git
+git clone --branch hotfix/pages-production https://github.com/ZermeXX/story-nexus-studio.git
 cd story-nexus-studio
 bun install
 bun run dev
