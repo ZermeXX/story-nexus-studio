@@ -38,6 +38,12 @@ jobs:
       - name: Build Project
         run: bun run build
 
+      - name: Production browser smoke before deployment
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python tests/browser-production-smoke.py
+
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -53,3 +59,9 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify published production interface
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python tests/browser-production-smoke.py "${{ steps.deployment.outputs.page_url }}?smoke=${{ github.sha }}"

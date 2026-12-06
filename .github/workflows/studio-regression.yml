@@ -32,3 +32,6 @@ jobs:
           trap 'kill "$server_pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser-storage-smoke.py
+
+      - name: Production interface browser regression
+        run: python tests/browser-production-smoke.py
