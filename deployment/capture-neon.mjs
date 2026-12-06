@@ -109,6 +109,23 @@ try {
       await tabs.getByRole('button').first().click();
     }
 
+    if(key==='seo'){
+      const tabs=panel.getByRole('navigation',{name:'Nexus Growth tools'});
+      const ids=['titles','description','chapters','tags','release','export','shorts'];
+      const before=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
+      for(let i=0;i<ids.length;i++){
+        await tabs.getByRole('button').nth(i).click();
+        if(await tabs.getByRole('button').nth(i).getAttribute('aria-pressed')!=='true')throw Error('Growth tab not selected: '+ids[i]);
+        await panel.locator('[data-growth-panel="'+ids[i]+'"]').waitFor({state:'visible'});
+        if(await panel.locator('[data-growth-panel]:visible').count()!==1)throw Error('Growth tabs overlap');
+        await page.screenshot({path:'screenshots/production-growth-tab-'+ids[i]+'.png'});
+      }
+      await tabs.getByRole('button').last().click();
+      if(await panel.locator('[data-growth-panel]:visible').count()!==7)throw Error('Growth all-tools mode incomplete');
+      await tabs.getByRole('button').first().click();
+      const after=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
+      if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Growth tabs changed input state');
+    }
     if(key==='loop'){
       await panel.getByRole('button',{name:/Импортировать JSON-манифест/}).waitFor({state:'visible'});
       await panel.getByRole('button',{name:/Экспорт JSON/}).waitFor({state:'visible'});
