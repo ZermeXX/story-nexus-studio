@@ -51,6 +51,7 @@ try {
   if(await page.locator('.neon-actions button').count()!==4)throw Error('Expected four dashboard actions');
   await page.screenshot({path:'screenshots/dashboard-first-launch.png',fullPage:true});
   // Check every approved empty-workspace banner, not just the active native editors.
+  const startHeadings=new Set();
   const dashboardMap={Script:'verbaflow',Voice:'voice',Art:'art',Montage:'combine',Ambient:'loop',Cover:'thumb',Growth:'seo'};
   for(const [name,key] of Object.entries(dashboardMap)){
     const button=page.locator('button[title="Nexus '+name+'"]');
@@ -58,6 +59,10 @@ try {
     const hero=page.locator('.neon-hero[data-studio="'+key+'"]');
     await hero.waitFor({state:'visible'});
     await assertSelection(name,'dashboard');
+    const guide=page.locator('.neon-studio-start[data-studio-start="'+key+'"]');
+    await guide.waitFor({state:'visible'});
+    if(await guide.locator('.neon-start-steps>div').count()!==3)throw Error('Missing studio-specific steps: '+name);
+    startHeadings.add(await guide.locator('h2').innerText());
     const image=hero.locator('img.neon-hero-art');
     await image.waitFor({state:'visible'});
     const metrics=await image.evaluate(async(img)=>{
@@ -68,12 +73,19 @@ try {
     dashboardBanners.push({name,key,...metrics});
     await page.screenshot({path:'screenshots/dashboard-empty-'+name+'.png',fullPage:true});
   }
+  if(startHeadings.size!==7)throw Error('Studio start panels are not distinct');
+  const headerLayout=await page.locator('.nexus-header-actions>button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,height:r.height,width:r.width};}));
+  if(headerLayout.length!==4||headerLayout.some(r=>Math.abs(r.top-headerLayout[0].top)>1||Math.abs(r.height-headerLayout[0].height)>1||Math.abs(r.width-headerLayout[0].width)>1))throw Error('Header actions not aligned: '+JSON.stringify(headerLayout));
   const headerBorders=await page.locator('.nexus-smart-header button,.nexus-smart-header .nexus-header-item,.nexus-smart-header .nexus-header-status').evaluateAll(els=>els.map(el=>({text:el.textContent.trim(),width:parseFloat(getComputedStyle(el).borderTopWidth),style:getComputedStyle(el).borderTopStyle})));
   if(headerBorders.length<6||headerBorders.some(x=>x.width<1||x.style==='none'))throw Error('Missing approved header border');
   await writeFile('screenshots/header-borders.json',JSON.stringify(headerBorders,null,2));
   await page.locator('button[title="Nexus Script"]').click();
   await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   await page.getByLabel('New project name',{exact:true}).waitFor();
+  await page.locator('button[title="Nexus Voice"]').click();
+  if(await page.locator('.neon-library').isVisible())throw Error('Library remained open after studio navigation');
+  await page.locator('button[title="Nexus Script"]').click();
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   const icons=await page.evaluate(async()=>{
     return Promise.all(['help','export','storage','ai-models','settings'].map(async name=>{
       const image=new Image(); image.src=new URL('premium-neon/'+name+'.png',document.baseURI).href;
@@ -119,9 +131,16 @@ try {
   await hubButton.click();
   const hubHeading=page.locator('[aria-label="Nexus Connection Hub"] h2');
   await hubHeading.waitFor({state:'visible'});
+  const closePosition=await page.locator('.neon-hub-topbar').evaluate(el=>{const bar=el.getBoundingClientRect(),button=el.querySelector('button').getBoundingClientRect();return {right:Math.abs(bar.right-button.right),left:button.left-bar.left};});
+  if(closePosition.right>5||closePosition.left<0)throw Error('Connection close button is not aligned right');
+  const hub=page.getByRole('dialog',{name:'Connection Hub'});
+  await hub.getByRole('article').filter({hasText:'Microsoft Edge TTS'}).getByRole('button',{name:'Выбрать',exact:true}).click();
+  if(await hub.getByLabel('Connection provider').inputValue()!=='edgetts')throw Error('Provider card did not select Edge TTS');
+  await hub.getByRole('article').filter({hasText:'ElevenLabs'}).getByRole('button',{name:'Выбрать',exact:true}).click();
   const hubIcon=await hubHeading.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   await writeFile('screenshots/hub-icon.json',JSON.stringify({background:hubIcon},null,2));
   if(!hubIcon.includes('/ai-models.png'))throw new Error('AI Models icon binding failed');
+  await writeFile('screenshots/usability-checks.json',JSON.stringify({studioStartPanels:startHeadings.size,headerLayout,closePosition,providerSelection:true,libraryClosesOnNavigation:true},null,2));
   await page.screenshot({path:'screenshots/connection-hub.png'});
   await page.getByRole('dialog',{name:'Connection Hub'}).getByRole('button',{name:/^(Close|Закрыть)$/}).click();
   for(const [workspace,format,name,modules] of [
@@ -130,6 +149,7 @@ try {
     ['the_whisker_trio','ambient','The Whisker Trio Ambient CI Preview',['Ambient']]
   ]){
     try {
+      await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
       await page.getByLabel('Isolated workspace',{exact:true}).selectOption(workspace);
       await page.getByLabel('Project format',{exact:true}).selectOption(format);
       await page.getByLabel('New project name',{exact:true}).fill(name);
@@ -221,6 +241,7 @@ try {
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
   // Exercise actual storage through the UI, in the isolated browser profile.
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   const projectId=await page.getByLabel('Isolated project',{exact:true}).inputValue();
   if(!projectId)throw Error('Persistence test requires an active ambient project');
   const ambient=page.locator('button[title="Nexus Ambient"]');
