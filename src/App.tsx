@@ -7,11 +7,10 @@ import {IsolatedProjectEditor} from './design-system/IsolatedProjectEditor';
 */
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { StudioShell } from './design-system/StudioShell';
-import {ProjectContextPreview} from './design-system/ProjectContextPreview';
+import type {NeonStudio} from './design-system/NeonDashboard';
+import {VoiceStudioView} from './components/VoiceStudioView';
 import {readWorkspaceSelection,saveWorkspaceSelection,type WorkspaceId} from './design-system/workspaces';
 import {
-  Layers,
   Clapperboard,
   Repeat,
   Image as ImageIcon,
@@ -107,7 +106,7 @@ import {
   saveWorkspaceDraft
 } from './utils/aetherPersistence';
 
-type TabId = 'combine' | 'loop' | 'verbaflow' | 'seo' | 'thumb' | 'editor';
+type TabId = 'combine' | 'loop' | 'verbaflow' | 'seo' | 'thumb' | 'editor' | 'voice';
 type StudioFormatPresetId = 'histoviva_doc' | 'ambient_loop_3h';
 
 interface SceneItem {
@@ -483,13 +482,11 @@ const DEFAULT_SEAMLESS_ASYMMETRY: SeamlessAsymmetryConfig = {
 };
 
 export default function App(){
- // Do not unmount live legacy production state: isolated mode is only offered before mounting it.
- const [mode,setMode]=useState<'choose'|'legacy'|'isolated'>(()=>new URLSearchParams(window.location.search).get('v9-project-preview')==='1'?'choose':'isolated');
- if(mode==='choose')return <main className="mx-auto max-w-xl space-y-4 p-6 text-studio-text"><h1>Story Nexus Studio v1.0</h1><p>Choose legacy production or the isolated project editor preview. No automatic migration.</p><button type="button" onClick={()=>setMode('legacy')}>Open legacy Studio</button><button type="button" onClick={()=>setMode('isolated')}>Open isolated project editor</button></main>;
- if(mode==='isolated')return <IsolatedProjectEditor onExit={()=>setMode('choose')}/>;
- return <LegacyStudio/>;
+ return <IsolatedProjectEditor ProductionWorkbench={ProductionWorkbench}/>;
 }
-function LegacyStudio() {
+// Existing production engine, mounted inside the single Premium Neon shell.
+// Its shared draft remains separate from the scoped project database.
+function ProductionWorkbench({studio,onSelect}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void}) {
   const [bootSnapshot] = useState(() => {
     migrateLegacySecrets();
     const googleAuth = loadGoogleAuthRecord();
@@ -522,24 +519,20 @@ function LegacyStudio() {
     setCombineDraftRev(prev => prev + 1);
   }, []);
 
-  const [activeTab, setActiveTab] = useState<TabId>('combine');
+  const activeTab:TabId=studio==='art'?'editor':studio;
   const [workspace,setWorkspace] = useState<WorkspaceId>(readWorkspaceSelection);
   const handleWorkspaceChange = (next:WorkspaceId) => {
     setWorkspace(next);
     saveWorkspaceSelection(next);
   };
-  const [tabPulseKey, setTabPulseKey] = useState<number>(0);
-
-  const handleSelectTab = (nextTab: TabId) => {
-    setActiveTab(nextTab);
-    setTabPulseKey(prev => prev + 1);
-  };
+  const handleSelectTab = (nextTab: TabId) => onSelect(nextTab==='editor'?'art':nextTab);
 
   const [scenes, setScenes] = useState<SceneItem[]>([]);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [filmFormat, setFilmFormat] = useState<string>('16:9');
   const [filmResolution, setFilmResolution] = useState<string>('4k');
   const [transferredScript, setTransferredScript] = useState<string>('');
+  const [voiceText,setVoiceText]=useState(()=>bootDraft?.verbaflow?.source_text??'');
   const [externalNarrativeScenes, setExternalNarrativeScenes] = useState<NarrativeSceneItem[] | null>(
     null
   );
@@ -4088,25 +4081,13 @@ function LegacyStudio() {
     <div className="relative min-h-screen flex flex-col justify-between selection:bg-amber-500/30 bg-[#080c14] text-[#f8fafc] overflow-x-hidden">
       <AmbientShaderBackdrop mode={ambientShaderMode} />
 
-      <header className="sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#080c14]/85 backdrop-blur-xl px-3 sm:px-4 py-2.5 sm:py-3 shadow-[0_16px_40px_-15px_rgba(0,0,0,0.85)]">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap xl:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
-            <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-[0_8px_20px_-4px_rgba(245,158,11,0.45)]">
-              <Layers className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-lg font-extrabold tracking-tight text-[#f8fafc] whitespace-nowrap">
-                AETHER{' '}
-                <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">
-                  COMBINE
-                </span>
-              </h1>
-              <p className="hidden 2xl:block text-[11px] text-white/50 truncate">
-                4K Production Studio • GitHub Actions → Google Drive
-              </p>
-            </div>
-          </div>
-
+      <div className="nexus-production-toolbar">
+        <div className="mx-auto flex flex-wrap items-center justify-between gap-2.5">
+          <label className="grid gap-1 text-xs">Канал производственного черновика
+            <select aria-label="Канал производственного черновика" value={workspace} onChange={e=>handleWorkspaceChange(e.target.value as WorkspaceId)} className="rounded-xl border border-slate-600 bg-slate-950 px-3 py-2">
+              <option value="histoviva">HISTOVIVA</option><option value="the_whisker_trio">The Whisker Trio</option>
+            </select>
+          </label>
           <div className="order-3 w-full xl:order-none xl:w-auto flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#090d16]/90 border border-white/[0.08] rounded-2xl p-1.5 shadow-inner">
             <button
               type="button"
@@ -4130,7 +4111,7 @@ function LegacyStudio() {
               }`}
               title="Переключить на Многочасовой Луп, медитативный профиль (10–18 сек) и бейджи 3 HOURS • NO ADS • DEEP SLEEP"
             >
-              <span>🌙 Ambient Loop • 3 Часа (Атмосфера)</span>
+              <span>🌙 Атмосферное видео • 3 часа</span>
             </button>
             <div className="hidden xl:flex items-center gap-1.5 pl-2 border-l border-white/[0.08]">
               <input
@@ -4217,18 +4198,16 @@ function LegacyStudio() {
                     isGdriveConfigured ? 'text-emerald-400' : 'text-emerald-400/75'
                   }`}
                 />
-                <span>{isGdriveConfigured ? "GDrive Configured" : "GDrive Not configured"}</span>
+                <span>{isGdriveConfigured ? "Google Drive настроен" : "Google Drive не настроен"}</span>
               </span>
             </button>
           </div>
         </div>
 
 
-      </header>
+      </div>
 
-      <StudioShell active={activeTab} onSelect={handleSelectTab} workspace={workspace} onWorkspaceChange={handleWorkspaceChange}>
-      <ProjectContextPreview key={workspace} workspace={workspace}/>
-      <main
+      <div
         onPaste={handleGlobalManifestPaste}
         className="relative z-10 flex-1 min-w-0 max-w-[1600px] w-full mx-auto p-3 sm:p-5 lg:p-6 space-y-6 overflow-x-hidden"
       >
@@ -6553,6 +6532,8 @@ function LegacyStudio() {
             onSelectedSubtitleLanguagesChange={setSelectedSubtitleLanguages}
             onSendToVoiceStudio={ttsReadyText => {
               setTransferredScript(ttsReadyText);
+              setVoiceText(ttsReadyText);
+              handleSelectTab('voice');
               showToast('🎙️ Текст очищен и подготовлен в «Дикторском цехе» VerbaFlow!', 'success');
             }}
             onSendToYoutubeSeo={(fullScript, newScenes) => {
@@ -6584,6 +6565,15 @@ function LegacyStudio() {
             }}
             onNotify={showToast}
           />
+        </section>
+
+        <section id="view-voice" className={`studio-view space-y-6 ${activeTab==='voice'?'':'hidden'}`}>
+          <VoiceStudioView scriptText={voiceText} onScriptTextChange={setVoiceText}
+            onMasterVoiceoverReady={(fileName,file,durationSec)=>{
+              setExternalMasterAudioFile({fileName,file,durationSec});
+              showToast('Озвучка передана в видеомонтаж.','success');
+            }}
+            onNotify={showToast}/>
         </section>
 
         <section
@@ -6748,8 +6738,7 @@ function LegacyStudio() {
             )}
           </div>
         )}
-      </main>
-      </StudioShell>
+      </div>
 
       {isResetProjectModalOpen && (
         <div
@@ -7030,8 +7019,7 @@ function LegacyStudio() {
       </div>
 
       <footer className="relative z-10 border-t border-white/[0.08] bg-[#080c14]/90 backdrop-blur-md py-3.5 px-6 text-center text-xs text-white/55 font-mono">
-        Story Nexus Studio • Cloud 4K Production Pipeline (GitHub Actions FFmpeg + Rclone Google
-        Drive)
+        Story Nexus Studio V1.0 · Облачное производство 4K (GitHub Actions, FFmpeg, Google Drive)
       </footer>
     </div>
   );

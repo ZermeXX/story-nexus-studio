@@ -232,3 +232,10 @@
   background:color-mix(in srgb,var(--studio-accent) 18%,#11182d)!important;
   box-shadow:inset 0 0 15px color-mix(in srgb,var(--studio-accent) 24%,transparent),0 0 15px color-mix(in srgb,var(--studio-accent) 65%,transparent)!important;
 }
+
+/* Production workbench uses the same shell, never a second navigation or logo. */
+.nexus-production-workbench{min-width:0;border:1px solid var(--studio-accent);border-radius:18px;padding:12px;background:#101628;box-shadow:0 0 18px color-mix(in srgb,var(--studio-accent) 22%,transparent);}
+.nexus-production-note{padding:10px 12px;margin-bottom:10px;border:1px solid #6653a0;border-radius:10px;color:#d4cbea;font-size:13px;}
+.nexus-production-toolbar{padding:12px;border:1px solid #6653a0;border-radius:12px;background:#0d1329;position:relative;z-index:11;}
+.nexus-production-toolbar button,.nexus-production-toolbar select{border:1px solid #8671bd;box-shadow:0 0 8px #9650d833;}
+.nexus-production-workbench > div{min-height:0;}

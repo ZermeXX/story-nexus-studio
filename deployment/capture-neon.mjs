@@ -10,6 +10,7 @@ const scrollChecks=[];
 const persistence=[];
 const dashboardBanners=[];
 const selectionChecks=[];
+const productionChecks=[];
 async function assertSelection(name,stage){
   const states=await page.locator('.neon-dashboard-nav > button').evaluateAll(buttons=>buttons.map(b=>{
     const css=getComputedStyle(b);
@@ -245,7 +246,25 @@ try {
   persistence.push({projectId,original,changed,restored,passed:restored===changed});
   if(restored!==changed)throw Error('Saved Ambient setting lost after reload');
   await page.screenshot({path:'screenshots/persistence-after-reload.png',fullPage:true});
+  if(await page.locator('[aria-label="Help language"]').count())throw Error('Unexpected UI language selector');
+  if(!await page.locator('.nexus-header-brand').innerText().then(s=>s.includes('V1.0')))throw Error('Wrong release branding');
+  await page.getByRole('button',{name:'Производственный черновик',exact:true}).click();
+  const production=page.locator('.nexus-production-workbench');
+  await production.waitFor({state:'visible'});
+  for(const [name,id] of Object.entries({Script:'verbaflow',Voice:'voice',Art:'editor',Montage:'combine',Ambient:'loop',Cover:'thumb',Growth:'seo'})){
+    await page.locator('button[title="Nexus '+name+'"]').click();
+    const panel=production.locator('#view-'+id);
+    await panel.waitFor({state:'visible'});
+    const passed=await page.locator('.neon-dashboard-nav').count()===1&&await page.locator('.nexus-smart-header').count()===1&&await production.locator('.studio-view:visible').count()===1&&await panel.locator('button,input,textarea,select').count()>0;
+    productionChecks.push({name,id,passed});
+    if(!passed)throw Error('Production workbench missing: '+name);
+    await page.screenshot({path:'screenshots/production-'+name+'.png',fullPage:true});
+  }
+  await page.getByRole('button',{name:'К библиотеке проектов',exact:true}).click();
+  await production.waitFor({state:'hidden'});
+  if(await page.getByLabel('Isolated project',{exact:true}).inputValue()!==projectId)throw Error('Scoped project changed by opening production draft');
+
 
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+finally{await writeFile('screenshots/production-checks.json',JSON.stringify(productionChecks,null,2));await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(productionChecks.length!==7||productionChecks.some(r=>!r.passed)||selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
