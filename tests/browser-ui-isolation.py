@@ -91,7 +91,9 @@ with sync_playwright() as p:
     for action in ("Восстановить проект", "Удалить архивный проект", "Экспорт проекта"):
         row = ar.locator(".nexus-help-row").filter(has=ap.get_by_role("button", name=action, exact=True))
         help_trigger = row.get_by_role("button", name="Справка", exact=True)
-        help_trigger.click()
+        help_trigger.scroll_into_view_if_needed()
+        help_trigger.focus()
+        help_trigger.press("Enter")
         expect(help_trigger).to_have_attribute("aria-expanded", "true")
         popup = ap.get_by_role("dialog", name="Контекстная справка", exact=True)
         expect(popup).to_be_visible()
