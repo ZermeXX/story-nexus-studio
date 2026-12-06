@@ -30,6 +30,8 @@ import {
 import type { User } from 'firebase/auth';
 import { GoogleDriveDirectUploader } from './GoogleDriveDirectUploader';
 import RenderQCDashboard from './RenderQCDashboard';
+import { CloudOutputSelector } from './CloudOutputSelector';
+import { cloudOutputInputs, type OutputProvider } from '../utils/cloudOutput';
 import { AnimatedNumber, AnimatedDurationText } from './MotionMetrics';
 import {
   TerminalLogEntry,
@@ -1736,6 +1738,8 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   const roundTripRef = useRef<{ original: Record<string, unknown>; baseline?: NarrativeMontageManifest } | null>(null);
   const [importedScenarioName, setImportedScenarioName] = useState<string>('');
   const [isDispatching, setIsDispatching] = useState<boolean>(false);
+  const [outputProvider, setOutputProvider] = useState<OutputProvider>('drive');
+  const [outputPath, setOutputPath] = useState('');
   const [renderMode, setRenderMode] = useState<'preview' | 'master'>('preview');
 
   const scenarioJsonInputRef = useRef<HTMLInputElement | null>(null);
@@ -4246,6 +4250,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       return;
     }
 
+    let outputInputs: Record<string,string>;
+    try { outputInputs = cloudOutputInputs(outputProvider, outputPath); }
+    catch(error) { onNotify((error as Error).message, 'error'); return; }
     const dispatchTime = new Date().getTime();
 
     setIsDispatching(true);
@@ -4264,6 +4271,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
             ref: 'main',
             inputs: {
               manifest_payload: serialized.payload,
+              ...outputInputs,
               render_mode: renderMode,
               preflight_only: 'false'
             }
@@ -5838,6 +5846,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       </div>
 
       <RenderQCDashboard />
+      <CloudOutputSelector provider={outputProvider} path={outputPath} onProvider={setOutputProvider} onPath={setOutputPath} disabled={isDispatching || isRunnerBusy}/>
 
       {/* 5. БЛОК ЗАПУСКА ОБЛАЧНОГО МОНТАЖА И СТУДИЙНЫЙ ПСЕВДОТЕРМИНАЛ В РЕАЛЬНОМ ВРЕМЕНИ */}
       <div className="bg-[#0b0f17] border border-indigo-500/30 rounded-2xl p-4 space-y-4">

@@ -5,6 +5,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { StudioShell } from './design-system/StudioShell';
+import { CloudOutputSelector } from './components/CloudOutputSelector';
+import { cloudOutputInputs, type OutputProvider } from './utils/cloudOutput';
 import {readWorkspaceSelection,saveWorkspaceSelection,type WorkspaceId} from './design-system/workspaces';
 import {
   Layers,
@@ -893,6 +895,8 @@ export default function App() {
     () => bootDraft?.verbaflow?.source_text ?? DEFAULT_VERBAFLOW_SOURCE_TEXT
   );
 
+  const [outputProvider, setOutputProvider] = useState<OutputProvider>('drive');
+  const [outputPath, setOutputPath] = useState('');
   const [ghToken, setGhToken] = useState<string>(() => bootSnapshot.googleAuth.github_token || '');
   const [ghRepo, setGhRepo] = useState<string>(
     () => bootSnapshot.googleAuth.repo || 'ZermeXX/aetherflow-render'
@@ -3796,6 +3800,9 @@ export default function App() {
       return;
     }
 
+    let outputInputs: Record<string,string>;
+    try { outputInputs = cloudOutputInputs(preflightOnly || overrideManifest ? 'drive' : outputProvider, outputPath); }
+    catch (error) { showToast((error as Error).message, 'error'); return; }
     const baseManifestToSend = overrideManifest || currentManifest;
     const manifestToSend: LoopBuildManifest = {
       ...baseManifestToSend,
@@ -3932,6 +3939,7 @@ export default function App() {
             ref: targetBranch,
             inputs: {
               manifest_payload: manifestPayloadJson,
+              ...outputInputs,
               preflight_only: preflightOnly ? 'true' : 'false'
             }
           })
@@ -6362,7 +6370,7 @@ export default function App() {
                 <div className="pt-2 border-t border-white/[0.08] space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label className="text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
-                      <CloudUpload className="w-3.5 h-3.5" /> Целевая папка Google Drive
+                      <CloudUpload className="w-3.5 h-3.5" /> Папка исходных медиа Google Drive
                       (GDRIVE_FOLDER_ID):
                     </label>
                     <button
@@ -6387,6 +6395,8 @@ export default function App() {
               </div>
 
               <div className="aether-card border border-emerald-500/25 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <CloudOutputSelector provider={outputProvider} path={outputPath} onProvider={setOutputProvider} onPath={setOutputPath} disabled={isRunnerActive || isLoopDispatching}/>
+                <p className="text-xs text-white/60">Preflight исходников и пакетная очередь используют Google Drive.</p>
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                   <div className="space-y-1.5">
