@@ -102,3 +102,9 @@
 
 /* Root overflow must not establish a non-scrolling sticky containing block. */
 @media(min-width:1280px){html:has(.nexus-preview),body:has(.nexus-preview){overflow-x:clip!important;overflow-y:visible!important;}}
+
+/* Empty workspace: content must span the grid even when navigation is absent. */
+.nexus-preview .nexus-workspace-layout:not(:has(.nexus-module-nav button)){grid-template-columns:minmax(0,1fr);}
+.nexus-preview .nexus-workspace-layout:not(:has(.nexus-module-nav button)) > *{grid-column:1/-1;min-width:0;}
+.nexus-preview .nexus-workspace-content textarea{box-sizing:border-box;max-width:100%;}
+.nexus-preview .nexus-workspace-layout:not(:has(.nexus-module-nav button)) .nexus-workspace-content{width:100%;background-image:none;}
