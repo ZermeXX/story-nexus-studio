@@ -50,7 +50,7 @@ export function ArtWorkspace({children, language, onLanguageChange}: React.Props
       [data-art-workspace][data-art-compact="true"][data-art-active="geometry"] [data-art-inspector] > [data-art-tool="geometry"],
       [data-art-workspace][data-art-compact="true"][data-art-active="transform"] [data-art-inspector] > [data-art-tool="geometry"],
       [data-art-workspace][data-art-compact="true"][data-art-active="effects"] [data-art-inspector] > [data-art-tool="effects"],
-      [data-art-workspace][data-art-compact="true"][data-art-active="timeline"] [data-art-inspector] > [data-art-tool="timeline"],
+      [data-art-workspace][data-art-compact="true"][data-art-active="timeline"] [data-art-inspector] > [data-art-tool="timeline"] { display:block; }
       [data-art-workspace][data-art-compact="true"]:is([data-art-active="import"],[data-art-active="export"]) [data-art-inspector] { display:none; }
       [data-art-workspace][data-art-compact="true"]:is([data-art-active="import"],[data-art-active="export"]) [data-art-viewport] {grid-column:1 / -1;}
       [data-art-workspace][data-art-compact="true"]:not([data-art-active="export"]) [data-art-tool="export"] {display:none;}
