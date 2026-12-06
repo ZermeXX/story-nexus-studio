@@ -306,3 +306,11 @@
 .nexus-preview>header.nexus-smart-header a.nexus-header-identity{color:inherit;text-decoration:none;border-radius:12px;max-width:100%;}
 .nexus-preview>header.nexus-smart-header a.nexus-header-identity:hover>img{box-shadow:0 0 14px #b86aff99;}
 .nexus-preview>header.nexus-smart-header a.nexus-header-identity:focus-visible{outline:2px solid #75dfff;outline-offset:4px;}
+
+/* V1.0 has three actions. Keep labels readable without overflowing narrow screens. */
+.nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-actions{grid-template-columns:repeat(3,minmax(0,1fr));}
+.nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-actions>button{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal;height:auto;}
+@media(max-width:600px){
+ .nexus-preview>header.nexus-brand.nexus-smart-header>.nexus-header-actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .nexus-preview>header.nexus-brand.nexus-smart-header .nexus-header-actions>button:last-child{grid-column:1/-1;}
+}
