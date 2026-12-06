@@ -244,10 +244,10 @@ export function createDefaultYoutubeSeoState(tone: SeoToneStyle = 'Dark Mystery'
   };
 }
 
-export function loadStoredYoutubeSeoState(): YoutubeSeoState {
+export function loadStoredYoutubeSeoState(key: string = YOUTUBE_SEO_STORAGE_KEY): YoutubeSeoState {
   const fallback = createDefaultYoutubeSeoState('Dark Mystery');
   try {
-    const raw = localStorage.getItem(YOUTUBE_SEO_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<YoutubeSeoState>;
     if (
