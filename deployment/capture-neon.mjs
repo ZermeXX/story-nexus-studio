@@ -55,6 +55,18 @@ try {
   });
   await writeFile('screenshots/css-icons.json',JSON.stringify(cssIcons,null,2));
   if(cssIcons.some(i=>!i.loaded))throw new Error('CSS PNG decode failed');
+  for(const workspace of ['histoviva','the_whisker_trio']){
+    await page.getByLabel('Isolated workspace',{exact:true}).selectOption(workspace);
+    await page.locator('[data-project-state="empty"]').waitFor();
+    await page.getByRole('region',{name:'Empty workspace'}).waitFor();
+    for(const width of [390,768,1024,1600]){
+      await page.setViewportSize({width,height:1000});
+      const layout=await page.locator('[data-project-state="empty"]').evaluate(el=>({width:el.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth,fields:el.querySelectorAll('textarea').length,emptyWidth:el.querySelector('.nexus-empty-state').getBoundingClientRect().width}));
+      if(layout.overflow>0||layout.fields||layout.emptyWidth<layout.width*.8)throw new Error('Empty workspace layout: '+JSON.stringify(layout));
+      await page.screenshot({path:'screenshots/empty-'+workspace+'-'+width+'.png',fullPage:true});
+    }
+  }
+  await page.getByLabel('Isolated workspace',{exact:true}).selectOption('histoviva');
   await page.screenshot({path:'screenshots/home.png',fullPage:true});
   const hubButton=page.getByRole('button',{name:/^Connection Hub$|^Центр подключений$/});
   await hubButton.click();
@@ -75,6 +87,8 @@ try {
       await page.getByLabel('New project name',{exact:true}).fill(name);
       await page.getByRole('button',{name:/Create isolated project|Создать независимый проект/}).click();
       await page.locator('.nexus-header-context strong').filter({hasText:name}).waitFor();
+      await page.locator('[data-project-state="active"] .nexus-module-nav').waitFor({state:'visible'});
+      await page.screenshot({path:'screenshots/active-'+workspace+'-'+format+'.png',fullPage:true});
       for(const studio of modules){
         try {
           const button=page.locator('button[title="Nexus '+studio+'"]');
