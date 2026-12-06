@@ -84,7 +84,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const combineInvalid=useRef(false);
  const [dirty,setDirtyState]=useState(false);
  const editGeneration=useRef(0);
- const setDirty=(value:boolean)=>{if(value)editGeneration.current++;setDirtyState(value);};
+ const setDirty=useCallback((value:boolean)=>{if(value)editGeneration.current++;setDirtyState(value);},[]);
  const [busy,setBusy]=useState(false);
  useEffect(()=>{if(!busy&&hubScope)hub.activate(hubScope);else hub.deactivate();},[hub,hubScope,busy]);
  const [assetBusy,setAssetBusy]=useState(false);
@@ -141,7 +141,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   screen(validated);
   const generation=editGeneration.current;
   const next=await (stateManager.current??new ProjectStateManager(c)).save(scope,active.project.revision,validated);
-  if(generation!==editGeneration.current){setActive(next);throw new Error('New edits arrived during save; retry before switching');}
+  if(generation!==editGeneration.current){setActive(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));if(automatic)return;throw new Error('New edits arrived during save; retry before switching');}
   if(automatic){setActive(next);setDirty(false);}else hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
  }
  const firstDirty=useRef<number|null>(null);
@@ -311,7 +311,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
    if(cancelled||!asset)return;url=URL.createObjectURL(asset.blob);setVoiceAssetUrl(url);
   }).catch(()=>{});
   return()=>{cancelled=true;if(url)URL.revokeObjectURL(url);};
- },[active,imageRefresh]);
+ },[active?.project.workspaceId,active?.project.projectId,imageRefresh]);
  async function persistVoiceAsset(file:File,duration:number,authorized:()=>boolean,provider:'elevenlabs'|'edgetts'){
   if(!active||!storage.current||!authorized()||!acquireAssetWrite())throw new Error('Project voice publication unavailable');
   const db=storage.current,p=active.project;
