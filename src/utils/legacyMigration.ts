@@ -242,3 +242,19 @@ export function openProjectProductionCopy(local:Storage,project:ProjectRecord,pa
  if(local.getItem(key)!==raw)throw new Error('Production copy not saved');
  return {key,resumed:false,omitted:preview.omitted};
 }
+
+/** Reconcile the supported production fields into the original saved revision.
+ * Keep library-only settings and scene summaries; never import global module state. */
+export function previewProductionReturn(raw:string,projectInput:ProjectRecord,originalInput:ProjectPayload):{payload:ProjectPayload;omitted:string[]}{
+ const project=projectMetadata(projectInput),original=projectPayload(originalInput);
+ if(project.archived)throw new Error('Archived project cannot be updated');
+ const preview=previewLegacyDraft(raw,project.workspaceId);
+ const incoming=preview.payload;
+ const payload=projectPayload({...incoming,
+  legacyExtras:{...original.legacyExtras,...incoming.legacyExtras},
+  production:incoming.production?{...incoming.production,scenes:original.production?.scenes??[]}:original.production
+ });
+ const omitted=[...preview.omitted];
+ if(preview.project.name!==project.name)omitted.push('library project name unchanged');
+ return {payload,omitted};
+}
