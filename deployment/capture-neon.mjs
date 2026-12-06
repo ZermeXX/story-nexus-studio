@@ -27,6 +27,11 @@ try {
   await page.reload();
   await splash.waitFor({state:'detached'});
   await page.locator('.neon-dashboard').waitFor();
+  await page.locator('.neon-hero-art').waitFor();
+  await page.locator('.neon-hero-art').evaluate(img=>img.decode());
+  if(await page.locator('.neon-library').isVisible())throw Error('Library must be closed on first launch');
+  if(await page.locator('.neon-actions button').count()!==4)throw Error('Expected four dashboard actions');
+  await page.screenshot({path:'screenshots/dashboard-first-launch.png',fullPage:true});
   await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   await page.getByLabel('New project name',{exact:true}).waitFor();
   const icons=await page.evaluate(async()=>{
