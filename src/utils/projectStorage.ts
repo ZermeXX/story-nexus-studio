@@ -178,6 +178,23 @@ export class ProjectStorage {
   if(result.sha256!==undefined && await assetDigest(result.blob)!==result.sha256)throw new Error('Asset checksum mismatch');
   return {assetId:result.assetId,name:result.name,blob:result.blob,...(result.voice?{voice:result.voice}:{})};
  }
+ /** Immutable snapshot of local media from one saved project revision. */
+ async readProductionAssets(workspaceId:WorkspaceId,projectId:string,expectedRevision:number):Promise<ProjectAsset[]>{
+  const records=await transaction<(ProjectAsset & {sha256:string})[]>(this.db,['projects','project_assets'],'readonly',(tx,done,fail)=>{
+   const p=tx.objectStore('projects').get(projectId);
+   p.onsuccess=()=>{try{
+    const project=projectMetadata(p.result);
+    if(project.workspaceId!==workspaceId||project.revision!==expectedRevision||project.archived)throw new Error('Production asset scope conflict');
+    const req=tx.objectStore('project_assets').index('projectId').getAll(projectId);
+    req.onsuccess=()=>{try{done(req.result.map(a=>{
+     if(a.projectId!==projectId||typeof a.assetId!=='string'||typeof a.name!=='string'||!a.name.trim()||!(a.blob instanceof Blob)||!a.blob.size||typeof a.sha256!=='string')throw new Error('Invalid production asset');
+     return {assetId:a.assetId,name:a.name,blob:a.blob,sha256:a.sha256,...(a.voice===undefined?{}:{voice:voiceMetadata(a.voice)})};
+    }));}catch(e){fail(e);}};
+   }catch(e){fail(e);}};
+  });
+  for(const a of records)if(await assetDigest(a.blob)!==a.sha256)throw new Error('Asset checksum mismatch');
+  return records.map(({sha256,...asset})=>asset);
+ }
  // Hash outside the IndexedDB transaction to avoid transaction inactivity.
  constructor(private readonly db:IDBDatabase){}
  close(){this.db.close();}
