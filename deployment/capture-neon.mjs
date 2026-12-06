@@ -330,6 +330,8 @@ try {
   // Separate browser context prevents test credentials/preferences touching other checks.
   const voiceTest=await browser.newPage({viewport:{width:1600,height:1000}});
   const queries=[];
+  let paidRequests=0,usedCredits=100,balanceRequests=0;
+  const mp3Fixture=Buffer.from('//MYxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVV//MYxBcAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxC4AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxEUAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxFwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxHMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxIoAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxKEAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MYxLgAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV','base64');
   const fixture=[
     {voice_id:'ci-en-m',name:'English Male',labels:{language:'en',gender:'male'}},
     {voice_id:'ci-us-m',name:'American Male',labels:{language:'en',accent:'american',gender:'male'}},
@@ -343,7 +345,18 @@ try {
   try{
     await voiceTest.route('https://api.elevenlabs.io/**',async route=>{
       const url=new URL(route.request().url());
-      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'}});
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'}});
+      if(url.pathname==='/v1/user/subscription'){
+        balanceRequests++;
+        return route.fulfill({json:{character_count:usedCredits,character_limit:1000,tier:'creator'},headers:{'access-control-allow-origin':'*'}});
+      }
+      if(url.pathname==='/v1/text-to-speech/ci-en-m'&&route.request().method()==='POST'){
+        if(route.request().headers()['xi-api-key']!=='ci-only-voice-key')throw Error('Wrong paid account');
+        const data=route.request().postDataJSON();
+        if(data.text!=='Hello Brian.'||data.model_id!=='eleven_multilingual_v2')throw Error('Paid preview text/model changed');
+        paidRequests++;usedCredits+=7;
+        return route.fulfill({status:200,body:mp3Fixture,headers:{'content-type':'audio/mpeg','character-cost':'7','access-control-allow-origin':'*','access-control-expose-headers':'character-cost'}});
+      }
       if(url.pathname!=='/v2/voices')return route.fulfill({status:400,body:'Unexpected request'});
       if(route.request().headers()['xi-api-key']!=='ci-only-voice-key')throw Error('Wrong catalog account');
       queries.push({language:url.searchParams.get('language'),gender:url.searchParams.get('gender'),token:url.searchParams.get('next_page_token')});
@@ -380,6 +393,25 @@ try {
     await panel.getByRole('button',{name:'Обновить голоса',exact:true}).waitFor();
     if(queries.length!==before+2)throw Error('Voice refresh did not request API');
     await writeFile('screenshots/voice-strict-filter.json',JSON.stringify({passed:true,fixtureOnly:true,queries},null,2));
+    await panel.locator('#voice_lang_select').selectOption('English');
+    await panel.locator('#voice_gender_select').selectOption('male');
+    await panel.getByRole('button',{name:'Загрузить голоса',exact:true}).click();
+    await picker.locator('option[value="ci-en-m"]').waitFor({state:'attached'});
+    await picker.selectOption('ci-en-m');
+    await nav.getByRole('button',{name:'Генерация и аудио / Generation & Audio',exact:true}).click();
+    const paid=panel.getByRole('region',{name:'ElevenLabs paid voice workspace'});
+    await paid.getByLabel('ElevenLabs paid text',{exact:true}).fill('Hello Brian.');
+    await paid.getByLabel('Paid voice character count',{exact:true}).filter({hasText:'Символов: 12'}).waitFor();
+    await paid.getByRole('button',{name:'Сгенерировать озвучку (платно)',exact:true}).click();
+    await paid.getByLabel('Paid ElevenLabs audio',{exact:true}).waitFor({state:'visible'});
+    await paid.getByRole('button',{name:'Сгенерировать озвучку (платно)',exact:true}).waitFor();
+    const numbers=await paid.getByLabel('ElevenLabs credit balance',{exact:true}).locator('strong').allTextContents();
+    if(numbers.map(x=>x.replace(/\s/g,'')).join(',')!=='1000,900,7,893'||paidRequests!==1||balanceRequests<2)throw Error('Paid credit receipt mismatch '+JSON.stringify(numbers));
+    await paid.getByLabel('Paid audio filename',{exact:true}).fill('Brian-test');
+    const [paidDownload]=await Promise.all([voiceTest.waitForEvent('download'),paid.getByRole('link',{name:'Сохранить / скачать MP3'}).click()]);
+    if(paidDownload.suggestedFilename()!=='Brian-test.mp3'||!Buffer.from(await readFile(await paidDownload.path())).equals(mp3Fixture)||paidRequests!==1)throw Error('Paid audio download mismatch or duplicate billing');
+    await voiceTest.screenshot({path:'screenshots/voice-paid-workspace.png'});
+    await writeFile('screenshots/voice-paid-checks.json',JSON.stringify({passed:true,fixtureOnly:true,paidRequests,balanceRequests,creditsBefore:900,cost:7,creditsAfter:893},null,2));
   }finally{await voiceTest.close();}
 
 
