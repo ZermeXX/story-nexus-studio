@@ -91,6 +91,8 @@ try {
       const hit=el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+Math.min(r.height/2,30)))};
       return {nav:rect(nav),hero:rect(hero),toolbar:rect(toolbar),navVisible:hit(nav.querySelector('button')),heroVisible:hit(hero)};
     });
+    const names=await page.locator('.neon-dashboard-nav > button').evaluateAll(els=>els.map(el=>el.title));
+    if(names.length!==7||new Set(names).size!==7)throw Error('Duplicate or missing studio menu item: '+JSON.stringify(names));
     if(!shell.navVisible||!shell.heroVisible||shell.toolbar.y-shell.hero.bottom>80||shell.toolbar.y<shell.hero.bottom-2)throw Error('Production shell visually obstructed: '+JSON.stringify(shell));
     if(key==='voice'){
       const tabs=panel.getByRole('navigation',{name:'Nexus Voice navigation'});
@@ -148,7 +150,7 @@ try {
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),fullStudio.getByRole('button',{name:'Импорт JSON',exact:true}).click()]);
   await chooser.setFiles({name:'ci-manifest-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixtureManifest))});
   await page.locator('button[title="Nexus Ambient"]').click();
-  await loop.getByText('Манифест: ci-manifest-roundtrip.json',{exact:true}).waitFor({state:'visible'});
+  await fullStudio.locator('#production-import-status').filter({hasText:'Манифест: ci-manifest-roundtrip.json'}).waitFor({state:'visible'});
   const importedManifest=await readManifest();
   if(importedManifest.project_name!==expectedName||importedManifest.timeline_slots.length!==originalManifest.timeline_slots.length)throw Error('Manifest import/export round trip failed');
   await page.locator('button[title="Nexus Script"]').click();
