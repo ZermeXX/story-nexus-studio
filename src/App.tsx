@@ -3745,7 +3745,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   ) => {
     if (!options?.bypassActiveGuard && (isRunnerActive || isLoopDispatching)) {
       showToast(
-        'Раннер уже выполняет задачу (RUNNING/QUEUED). Дождитесь завершения или отмените текущий run.',
+        'Сборщик уже выполняет задачу или ожидает в очереди. Дождитесь завершения или отмените текущий запуск.',
         'info'
       );
       return;
@@ -3758,6 +3758,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
     }
 
     const baseManifestToSend = overrideManifest || currentManifest;
+    if(productionCopy&&(!gdriveFolderId.trim()||baseManifestToSend.gdrive_folder_id.trim()!==gdriveFolderId.trim()||baseManifestToSend.cloud_export.target_folder_id.trim()!==gdriveFolderId.trim())){
+      showToast('Укажите папку Google Drive этой копии. Папка в манифесте должна совпадать с выбранной папкой.','error');return;
+    }
     const manifestToSend: LoopBuildManifest = {
       ...baseManifestToSend,
       youtube_seo: baseManifestToSend.youtube_seo || exportYoutubeSeoBlock,
