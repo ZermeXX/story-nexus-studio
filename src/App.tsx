@@ -486,7 +486,7 @@ export default function App(){
 }
 // Existing production engine, mounted inside the single Premium Neon shell.
 // Its shared draft remains separate from the scoped project database.
-function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId}}) {
+function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId};onReturnCopy?:(raw:string)=>void}) {
   const [bootSnapshot] = useState(() => {
     migrateLegacySecrets();
     const googleAuth = loadGoogleAuthRecord();
@@ -522,8 +522,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
   const activeTab:TabId=studio==='art'?'editor':studio;
   const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
   const handleWorkspaceChange = (next:WorkspaceId) => {
+    if(productionCopy)return;
     setWorkspace(next);
-    if(!productionCopy)saveWorkspaceSelection(next);
+    saveWorkspaceSelection(next);
   };
   const handleSelectTab = (nextTab: TabId) => onSelect(nextTab==='editor'?'art':nextTab);
 
@@ -921,16 +922,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
     });
   }, [ghToken, ghRepo, ghBranch, gdriveFolderId]);
 
-  useEffect(() => {
-    if (suppressNextDraftSaveRef.current) {
-      suppressNextDraftSaveRef.current = false;
-      return;
-    }
-    if (draftDebounceTimerRef.current !== null) {
-      window.clearTimeout(draftDebounceTimerRef.current);
-    }
-    draftDebounceTimerRef.current = window.setTimeout(() => {
-      const draftPayload: AetherWorkspaceDraft = {
+  const buildDraftPayload = (): AetherWorkspaceDraft => ({
         version: 1,
         updated_at: Date.now(),
         project: {
@@ -987,8 +979,15 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
           export_output_chapters_enabled: exportOutputChaptersEnabled,
           export_release_card_md_enabled: exportReleaseCardMdEnabled
         }
-      };
-      saveWorkspaceDraft(draftPayload,productionCopy?.key);
+      });
+  useEffect(() => {
+    if (suppressNextDraftSaveRef.current) {
+      suppressNextDraftSaveRef.current = false;
+      return;
+    }
+    if (draftDebounceTimerRef.current !== null) window.clearTimeout(draftDebounceTimerRef.current);
+    draftDebounceTimerRef.current = window.setTimeout(() => {
+      saveWorkspaceDraft(buildDraftPayload(),productionCopy?.key);
       draftDebounceTimerRef.current = null;
     }, 400);
     return () => {
@@ -4081,10 +4080,19 @@ function ProductionWorkbench({studio,onSelect,productionCopy}:{studio:NeonStudio
     <div className="relative min-h-screen flex flex-col justify-between selection:bg-amber-500/30 bg-[#080c14] text-[#f8fafc] overflow-x-hidden">
       <AmbientShaderBackdrop mode={ambientShaderMode} />
 
+      {productionCopy&&onReturnCopy&&<button type="button" disabled={renderStatus.status==='running'} className="rounded-xl border border-indigo-400 px-4 py-2" onClick={()=>{
+        try{
+          if(draftDebounceTimerRef.current!==null){window.clearTimeout(draftDebounceTimerRef.current);draftDebounceTimerRef.current=null;}
+          const raw=JSON.stringify(buildDraftPayload());
+          localStorage.setItem(productionCopy.key,raw);
+          if(localStorage.getItem(productionCopy.key)!==raw)throw new Error('Copy not saved');
+          onReturnCopy(raw);
+        }catch{showToast('Не удалось сохранить производственную копию. Проект в библиотеке не изменён.','error');}
+      }}>Вернуть изменения в библиотеку</button>}
       <div className="nexus-production-toolbar">
         <div className="mx-auto flex flex-wrap items-center justify-between gap-2.5">
           <label className="grid gap-1 text-xs">Канал производственного черновика
-            <select aria-label="Канал производственного черновика" value={workspace} onChange={e=>handleWorkspaceChange(e.target.value as WorkspaceId)} className="rounded-xl border border-slate-600 bg-slate-950 px-3 py-2">
+            <select aria-label="Канал производственного черновика" disabled={!!productionCopy} value={workspace} onChange={e=>handleWorkspaceChange(e.target.value as WorkspaceId)} className="rounded-xl border border-slate-600 bg-slate-950 px-3 py-2">
               <option value="histoviva">HISTOVIVA</option><option value="the_whisker_trio">The Whisker Trio</option>
             </select>
           </label>
