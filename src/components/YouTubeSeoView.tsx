@@ -1026,7 +1026,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
             type="text"
             maxLength={100}
             value={activeReleaseTitle}
-            placeholder="Loaded dynamically from manifest video_title (or enter custom release title)..."
+            placeholder="Заголовок из манифеста video_title или собственное название релиза…"
             onChange={e => {
               const val = e.target.value.slice(0, 100);
               setTitles(prev =>
