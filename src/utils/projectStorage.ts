@@ -80,7 +80,7 @@ async function assetDigest(blob:Blob):Promise<string>{
 }
 /** Prune only this project's oldest historical revisions in the same write transaction. */
 function pruneRecoveryHistory(tx:IDBTransaction,projectId:string){
- const cursor=tx.objectStore('project_revisions').index('projectId').openCursor(IDBKeyRange.only(projectId),'prev');
+ const cursor=tx.objectStore('project_revisions').index('projectId').openCursor(projectId,'prev');
  let count=0;
  cursor.onsuccess=()=>{const row=cursor.result;if(!row)return;if(++count>20)row.delete();row.continue();};
 }
@@ -205,8 +205,8 @@ export class ProjectStorage {
    p.onsuccess=()=>{try{
     if(projectMetadata(p.result).workspaceId!==workspaceId)throw new Error('Recovery scope unavailable');
     const prefix='recovery:'+JSON.stringify([workspaceId,projectId]).slice(0,-1)+',';
-    const q=tx.objectStore('metadata').getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff'));
-    q.onsuccess=()=>{try{done(q.result.map(k=>JSON.parse(String(k).slice(9))[2] as string));}catch(e){fail(e);}};
+    const q=tx.objectStore('metadata').getAllKeys();
+    q.onsuccess=()=>{try{done(q.result.filter(k=>typeof k==='string'&&k.startsWith(prefix)).map(k=>JSON.parse(String(k).slice(9))[2] as string));}catch(e){fail(e);}};
    }catch(e){fail(e);}};
   });
  }
@@ -215,7 +215,7 @@ export class ProjectStorage {
    const p=tx.objectStore('projects').get(projectId);
    p.onsuccess=()=>{try{
     if(projectMetadata(p.result).workspaceId!==workspaceId)throw new Error('Recovery scope unavailable');
-    const q=tx.objectStore('project_revisions').index('projectId').openCursor(IDBKeyRange.only(projectId),'prev');
+    const q=tx.objectStore('project_revisions').index('projectId').openCursor(projectId,'prev');
     const rows:{project:ProjectRecord;payload:ProjectPayload|null}[]=[];
     q.onsuccess=()=>{try{const c=q.result;if(!c||rows.length===20){done(rows);return;}
      const project=projectMetadata(c.value);if(project.workspaceId!==workspaceId)throw new Error('Invalid checkpoint scope');
