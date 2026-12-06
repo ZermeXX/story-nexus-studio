@@ -4488,10 +4488,11 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
               </div>
 
               {masterAudioFile && (
-                <div className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 space-y-2">
+                <div data-master-audio-local className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 space-y-2">
+                  <p className="text-xs text-slate-400" data-master-audio-metadata>{masterAudioFile.size} байт · {masterAudioDurationSec>0?masterAudioDurationSec.toFixed(2)+" с":"Длительность уточняется"}</p>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-slate-300 font-mono truncate">
-                      Локальный файл: <strong className="text-amber-300">{masterAudioFile.name}</strong>
+                      Локальный файл: <strong data-master-audio-name className="text-amber-300">{masterAudioFile.name}</strong>
                     </span>
                     <button
                       type="button"
