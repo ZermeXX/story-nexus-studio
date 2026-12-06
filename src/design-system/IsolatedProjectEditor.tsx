@@ -1,5 +1,5 @@
 import {AppShell,type NeonStudio} from './NeonDashboard';
-import {previewLegacyDraft,readLegacyMigrationInput,migrateLegacyDraft,previewProjectProduction,openProjectProductionCopy,type MigrationPreview} from '../utils/legacyMigration';
+import {previewLegacyDraft,readLegacyMigrationInput,migrateLegacyDraft,previewProjectProduction,openProjectProductionCopy,previewProductionReturn,type MigrationPreview} from '../utils/legacyMigration';
 import {ConnectionHub} from '../lib/connection-hub';
 import {ConnectionHubPanel} from './ConnectionHubPanel';
 import {NexusToast,type NexusToastKind} from './NexusToast';
@@ -39,19 +39,20 @@ function migrationNoticeRu(item:string):string{
  const labels:Record<string,string>={'draft root':'Корневые поля черновика',project:'Проект',verbaflow:'Сценарий','render settings':'Настройки рендера',combine:'Монтаж',SEO:'SEO',voice:'Озвучивание',thumbnails:'Обложки'};
  const count=item.match(/^(.+): (\d+) omitted or changed fields$/);
  if(count)return (labels[count[1]]??'Раздел')+': '+count[2]+' — пропущено или изменено полей';
- const notices:Record<string,string>={'binary assets and external file availability not migrated':'Медиафайлы и доступность внешних файлов не переносятся автоматически','thumbnail slots not included':'Слоты обложек не включены','standalone SEO state not included':'Отдельные настройки SEO не включены','voice preferences not included':'Настройки озвучивания не включены','production scene summaries not included':'Краткие описания сцен не включены'};
+ const notices:Record<string,string>={'binary assets and external file availability not migrated':'Медиафайлы и доступность внешних файлов не переносятся автоматически','thumbnail slots not included':'Слоты обложек не включены','standalone SEO state not included':'Отдельные настройки SEO не включены','voice preferences not included':'Настройки озвучивания не включены','production scene summaries not included':'Краткие описания сцен не включены','library project name unchanged':'Название проекта в библиотеке остаётся прежним'};
  return notices[item]??'Неизвестное ограничение переноса — требуется проверка.';
 }
 function allowsProjectModule(p:ProjectRecord,tab:Parameters<typeof allowsModule>[1]){return allowsModule(p.workspaceId,tab)&& (tab!=='loop'||projectFormat(p)==='ambient');}
 
 /** Single V1.0 shell: scoped project library and the existing production workbench. */
-export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench?:ComponentType<{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId}}>;onExit?:()=>void}){
+export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench?:ComponentType<{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId};onReturnCopy?:(raw:string)=>void}>;onExit?:()=>void}){
  const [productionOpen,setProductionOpen]=useState(false);
  const [migration,setMigration]=useState<{preview:MigrationPreview;raw:string;moduleSnapshots:(string|null)[];workspace:WorkspaceId;includeModules:boolean}|null>(null);
  const [migrationMessage,setMigrationMessage]=useState('');
  const [includeMigrationModules,setIncludeMigrationModules]=useState(true);
  const [productionMounted,setProductionMounted]=useState(false);
- const [productionCopy,setProductionCopy]=useState<{key:string;workspaceId:WorkspaceId;name:string}|undefined>();
+ const [productionCopy,setProductionCopy]=useState<{key:string;workspaceId:WorkspaceId;name:string;project:ProjectRecord}|undefined>();
+ const [returnPreview,setReturnPreview]=useState<{raw:string;omitted:string[]}|null>(null);
  const [productionPreview,setProductionPreview]=useState<{project:ProjectRecord;omitted:string[]}|null>(null);
  const [productionStudio,setProductionStudio]=useState<NeonStudio>('combine');
  const storage=useRef<ProjectStorage|null>(null);
@@ -262,8 +263,30 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
    const snapshot=await c.read({workspaceId:pending.project.workspaceId,projectId:pending.project.projectId});
    if(!snapshot.payload||snapshot.project.revision!==pending.project.revision)throw new Error('Project revision changed');
    const copy=openProjectProductionCopy(localStorage,snapshot.project,snapshot.payload);
-   setProductionCopy({key:copy.key,workspaceId:snapshot.project.workspaceId,name:snapshot.project.name});
+   setProductionCopy({key:copy.key,workspaceId:snapshot.project.workspaceId,name:snapshot.project.name,project:snapshot.project});
    setProductionStudio(projectFormat(snapshot.project)==='ambient'?'loop':'combine');setProductionMounted(true);setProductionOpen(true);setLibraryOpen(false);setHubOpen(false);
+  });
+ }
+ async function inspectProductionReturn(raw:string){
+  const copy=productionCopy;if(!copy||dirty||busy||assetBusy)return;
+  await run(async c=>{
+   const snapshot=await c.read({workspaceId:copy.workspaceId,projectId:copy.project.projectId});
+   if(!snapshot.payload||snapshot.project.revision!==copy.project.revision||localStorage.getItem(copy.key)!==raw)throw new Error('Production copy or revision changed');
+   const preview=previewProductionReturn(raw,snapshot.project,snapshot.payload);
+   setReturnPreview({raw,omitted:preview.omitted});
+  });
+ }
+ async function confirmProductionReturn(){
+  const pending=returnPreview,copy=productionCopy;setReturnPreview(null);
+  if(!pending||!copy||dirty||busy||assetBusy)return;
+  await run(async c=>{
+   const scope={workspaceId:copy.workspaceId,projectId:copy.project.projectId};
+   const snapshot=await c.read(scope);
+   if(!snapshot.payload||snapshot.project.revision!==copy.project.revision||localStorage.getItem(copy.key)!==pending.raw||loadActiveRenderJob(copy.key+':render')?.status==='running')throw new Error('Production copy or revision changed');
+   const preview=previewProductionReturn(pending.raw,snapshot.project,snapshot.payload);
+   const saved=await c.save(scope,copy.project.revision,preview.payload);
+   if(workspace===scope.workspaceId){setProjects(list=>list.map(p=>p.projectId===scope.projectId?saved.project:p));if(active?.project.projectId===scope.projectId)hydrate(saved);}
+   setProductionOpen(false);setProductionMounted(false);setProductionCopy(undefined);setLibraryOpen(true);setNotice('Изменения производственной копии сохранены новой ревизией проекта. Исходный черновик сохранён.','success');
   });
  }
  async function create(){
@@ -377,6 +400,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
 
  {hubOpen&&<div className="neon-hub-overlay"><section role="dialog" aria-modal="true" aria-label="Connection Hub"><button type="button" onClick={()=>setHubOpen(false)}>{t("Close","Закрыть")}</button><ConnectionHubPanel language={language} hub={hub} scope={busy?null:hubScope} projectName={active?.project.name}/> <details><summary>{t("Production capabilities","Возможности производства")}</summary><p>{t("Project-scoped editing. Production rendering is disabled. Authorized strict preflight is available in ambient projects only.","Изолированное редактирование проектов. Полный рендер доступен в производственном черновике. Изолированные проекты пока поддерживают предварительную проверку в эмбиент-проектах.")}</p></details>
  </section></div>}
+ {returnPreview&&productionCopy&&<NexusConfirmDialog title="Вернуть изменения в библиотеку?" message={productionCopy.name+' — обновится только исходная ревизия проекта, если она не менялась. Общий черновик и производственная копия сохраняются. Ограничения: '+returnPreview.omitted.map(migrationNoticeRu).join('; ')} cancelLabel="Отмена" confirmLabel="Сохранить новую ревизию" onCancel={()=>setReturnPreview(null)} onConfirm={()=>void confirmProductionReturn()}/>}
  {productionPreview&&<NexusConfirmDialog title="Открыть производственную копию?" message={productionPreview.project.name+' — отдельный черновик этой ревизии. Общий производственный черновик и проект в библиотеке не перезаписываются. Если копия уже существует, она будет открыта повторно. Общие настройки подключений и отдельных модулей остаются общими. Ограничения: '+productionPreview.omitted.map(migrationNoticeRu).join('; ')} cancelLabel="Отмена" confirmLabel="Открыть копию" onCancel={()=>setProductionPreview(null)} onConfirm={()=>void confirmProjectProduction()}/>}
  {deleteDialog&&<NexusConfirmDialog key={'delete-'+deleteDialog.step} danger title={deleteDialog.step===1?t("Delete archived project?","Удалить архивный проект?"):t("Confirm project name","Подтвердите название проекта")} message={deleteDialog.step===1?deleteDialog.project.name+" — "+t("Permanently delete local project data? Export a backup first. Cloud files will not be deleted.","Безвозвратно удалить локальные данные? Сначала экспортируйте копию. Облачные файлы не удаляются."):t("Enter the exact project name to confirm deletion","Введите точное название проекта для подтверждения удаления")+": "+deleteDialog.project.name} input={deleteDialog.step===2?{label:t("Exact project name","Точное название проекта"),value:deleteDialog.value,onChange:value=>setDeleteDialog(current=>current?{...current,value}:null)}:undefined} cancelLabel={t("Cancel","Отмена")} confirmLabel={deleteDialog.step===1?t("Continue","Продолжить"):t("Delete permanently","Удалить навсегда")} confirmDisabled={deleteDialog.step===2&&deleteDialog.value!==deleteDialog.project.name} onCancel={()=>setDeleteDialog(null)} onConfirm={()=>{if(deleteDialog.step===1){setDeleteDialog({...deleteDialog,step:2});return;}const target=deleteDialog;setDeleteDialog(null);void confirmDelete(target.project,target.value);}}/>}
  {nameDialog&&<NexusConfirmDialog title={nameDialog.mode==='rename'?t("Rename project","Переименовать проект"):t("Duplicate project","Дублировать проект")} message={nameDialog.project.name} input={{label:t("Project name","Название проекта"),value:nameDialog.value,onChange:value=>setNameDialog(current=>current?{...current,value}:null)}} cancelLabel={t("Cancel","Отмена")} confirmLabel={nameDialog.mode==='rename'?t("Rename","Переименовать"):t("Duplicate","Дублировать")} confirmDisabled={!nameDialog.value.trim()||(nameDialog.mode==='rename'&&nameDialog.value.trim()===nameDialog.project.name)} onCancel={()=>setNameDialog(null)} onConfirm={()=>{const target=nameDialog;setNameDialog(null);void (target.mode==='rename'?renameProjectConfirmed(target.project,target.value):duplicateProjectConfirmed(target.project,target.value));}}/>}
@@ -386,7 +410,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  {!ready&&error&&<section className="nexus-startup" role="alert"><h2>{t("Unable to open Studio","Не удалось открыть Studio")}</h2><p>{error}</p><button type="button" onClick={()=>window.location.reload()}>Повторить</button></section>}
 
  {error&&<section style={{display:'flex',alignItems:'flex-start',gap:12,padding:12,border:'1px solid #a64e65',borderRadius:12,background:'linear-gradient(120deg,#351c2c,#211c36)',color:'#ffe5eb'}}><span aria-hidden="true" style={{color:'#ff91aa',fontSize:22}}>!</span><div role="alert" style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}><strong>{t("Check error","Проверьте ошибку")}</strong><p style={{margin:'4px 0 0'}}>{error}</p></div></section>}
- <AppShell selected={productionOpen?productionStudio:nativeTab==='none'?dashboardStudio:nativeTab} ru={true} onSettings={()=>setHubOpen(true)} allowed={tab=>productionOpen||!active?.payload||allowsProjectModule(active.project,tab)} disabled={busy||assetBusy} persistentWorkbench={productionMounted&&ProductionWorkbench?<div hidden={!productionOpen} style={productionOpen?undefined:{display:'none'}} className="nexus-production-workbench" data-studio={productionStudio}><p className="nexus-production-note">{productionCopy?'Производственная копия проекта. Изменения основного черновика сохраняются отдельно; исходный проект и общий черновик не изменяются. Настройки отдельных модулей и подключения общие.':'Производственный черновик: полный набор инструментов, импорт манифестов и облачный рендер. Сохранённый черновик можно перенести в библиотеку через проверяемое создание копии. Автоматическая перезапись проектов исключена.'}</p><ProductionWorkbench studio={productionStudio} onSelect={setProductionStudio} productionCopy={productionCopy}/></div>:null} workbench={productionOpen?<></>:active?.payload&&nativeTab!=='none'?( <section className="nexus-workspace-content" data-studio={nativeTab}>
+ <AppShell selected={productionOpen?productionStudio:nativeTab==='none'?dashboardStudio:nativeTab} ru={true} onSettings={()=>setHubOpen(true)} allowed={tab=>productionOpen||!active?.payload||allowsProjectModule(active.project,tab)} disabled={busy||assetBusy} persistentWorkbench={productionMounted&&ProductionWorkbench?<div hidden={!productionOpen} style={productionOpen?undefined:{display:'none'}} className="nexus-production-workbench" data-studio={productionStudio}><p className="nexus-production-note">{productionCopy?'Производственная копия проекта. Изменения основного черновика сохраняются отдельно; исходный проект и общий черновик не изменяются. Настройки отдельных модулей и подключения общие.':'Производственный черновик: полный набор инструментов, импорт манифестов и облачный рендер. Сохранённый черновик можно перенести в библиотеку через проверяемое создание копии. Автоматическая перезапись проектов исключена.'}</p><ProductionWorkbench studio={productionStudio} onSelect={setProductionStudio} productionCopy={productionCopy} onReturnCopy={raw=>void inspectProductionReturn(raw)}/></div>:null} workbench={productionOpen?<></>:active?.payload&&nativeTab!=='none'?( <section className="nexus-workspace-content" data-studio={nativeTab}>
  {notice&&<NexusToast kind={notification.kind} title={notification.kind==='success'?t("Success","Успешно"):notification.kind==='warning'?t("Warning","Внимание"):notification.kind==='error'?t("Error","Ошибка"):t("Notification","Уведомление")} message={notice} durationMs={notification.kind==='success'?6000:undefined} dismissLabel={t("Dismiss notification","Закрыть уведомление")} onDismiss={()=>setNotice('')}/>}
  {nativeDraft&&nativeTab==='verbaflow'&&<fieldset disabled={busy} key={active?.project.projectId+':verbaflow'} aria-label="Native VerbaFlow">
  <VerbaFlowTextWorkbench sourceText={script} onSourceTextChange={v=>{setScript(v);setDirty(true);}} projectName={active?.project.name} narrativeScenes={nativeDraft.production?.narrative_scenes??[]} onSendScenesToTimeline={transferScenes} onSendToYoutubeSeo={(v,scenes)=>{if(scenes.length)transferScenes(scenes,v);else{setSeo(v);setDirty(true);}setNativeTab('seo');}} onSendChaptersToYoutubeSeo={v=>{setChapters(v);setDirty(true);}} onNotify={setNotice}/>
