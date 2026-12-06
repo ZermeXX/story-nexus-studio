@@ -588,3 +588,32 @@ html, body, #root { cursor: default; caret-color: transparent; }
 @media(max-width: 420px) {
   .edge-connection-controls {grid-template-columns:minmax(0,1fr);}
 }
+
+
+/* The shared header stays in document flow instead of covering studio banners
+   and the first navigation row when the document is scrolled. */
+.nexus-preview .nexus-smart-header {
+  position: relative !important;
+  top: auto !important;
+  inset-block-start: auto !important;
+  z-index: 10;
+}
+/* Native dialog top layer is independent of the production workbench stacking
+   context (transforms, sticky previews and the animated backdrop). */
+dialog.nexus-config-dialog {
+  position:fixed; inset:0; margin:auto;
+  width:min(672px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - 24px);
+  padding:0; box-sizing:border-box;
+  border:1px solid #334155; border-radius:16px;
+  background:#111622; color:#e2e8f0; overflow:auto;
+  overscroll-behavior:contain;
+  box-shadow:0 24px 80px #000b;
+}
+dialog.nexus-config-dialog::backdrop {
+  background:rgba(0,0,0,.82); backdrop-filter:blur(5px);
+}
+.nexus-config-dialog-content {min-width:0; overflow-wrap:anywhere;}
+.nexus-config-dialog-content input:not([type=checkbox]) {min-height:44px;max-width:100%;}
+.nexus-config-dialog-content button {white-space:normal;overflow-wrap:anywhere;}
