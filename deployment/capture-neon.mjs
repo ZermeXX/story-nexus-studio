@@ -29,6 +29,8 @@ try {
   await page.locator('.neon-dashboard').waitFor();
   await page.locator('.neon-hero-art').waitFor();
   await page.locator('.neon-hero-art').evaluate(img=>img.decode());
+  await page.waitForFunction(()=>document.querySelectorAll('.neon-dashboard-nav img.neon-symbol').length===7);
+  await page.locator('.neon-dashboard-nav img.neon-symbol').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
   if(await page.locator('.neon-library').isVisible())throw Error('Library must be closed on first launch');
   if(await page.locator('.neon-actions button').count()!==4)throw Error('Expected four dashboard actions');
   await page.screenshot({path:'screenshots/dashboard-first-launch.png',fullPage:true});
@@ -82,7 +84,7 @@ try {
   const hubIcon=await hubHeading.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   await writeFile('screenshots/hub-icon.json',JSON.stringify({background:hubIcon},null,2));
   if(!hubIcon.includes('/ai-models.png'))throw new Error('AI Models icon binding failed');
-  await page.locator('.neon-hub-overlay > section > button').click();
+  await page.getByRole('dialog',{name:'Connection Hub'}).getByRole('button',{name:/^(Close|Закрыть)$/}).click();
   for(const [workspace,format,name,modules] of [
     ['histoviva','video','HISTOVIVA CI Preview',studios],
     ['the_whisker_trio','video','The Whisker Trio CI Preview',studios],
