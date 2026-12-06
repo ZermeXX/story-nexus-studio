@@ -31,7 +31,7 @@ import type {ProjectPayload} from '../utils/projectPayload';
 import type {SetStateAction} from 'react';
 import {projectPayload} from '../utils/projectPayload';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {openProjectDatabase,ProjectStorage} from '../utils/projectStorage';
+import {openProjectDatabase,ProjectStorage,type ProjectAsset} from '../utils/projectStorage';
 import {WorkspaceProjectContext,type ProjectSnapshot} from '../utils/workspaceProjectContext';
 import {CHANNEL_PROFILES,allowsModule,type WorkspaceId} from './workspaces';
 import {projectFormat,allowsProjectFormat,defaultProjectFormat,type ProjectRecord,type ProjectFormat} from './projectRegistry';
@@ -39,19 +39,19 @@ function migrationNoticeRu(item:string):string{
  const labels:Record<string,string>={'draft root':'Корневые поля черновика',project:'Проект',verbaflow:'Сценарий','render settings':'Настройки рендера',combine:'Монтаж',SEO:'SEO',voice:'Озвучивание',thumbnails:'Обложки'};
  const count=item.match(/^(.+): (\d+) omitted or changed fields$/);
  if(count)return (labels[count[1]]??'Раздел')+': '+count[2]+' — пропущено или изменено полей';
- const notices:Record<string,string>={'binary assets and external file availability not migrated':'Медиафайлы и доступность внешних файлов не переносятся автоматически','thumbnail slots not included':'Слоты обложек не включены','standalone SEO state not included':'Отдельные настройки SEO не включены','voice preferences not included':'Настройки озвучивания не включены','production scene summaries not included':'Краткие описания сцен не включены','library project name unchanged':'Название проекта в библиотеке остаётся прежним'};
+ const notices:Record<string,string>={'binary assets and external file availability not migrated':'Медиафайлы не загружаются в облако автоматически; наличие внешних файлов нужно проверить отдельно','thumbnail slots not included':'Слоты обложек не включены','standalone SEO state not included':'Отдельные настройки SEO не включены','voice preferences not included':'Настройки озвучивания не включены','production scene summaries not included':'Краткие описания сцен не включены','library project name unchanged':'Название проекта в библиотеке остаётся прежним'};
  return notices[item]??'Неизвестное ограничение переноса — требуется проверка.';
 }
 function allowsProjectModule(p:ProjectRecord,tab:Parameters<typeof allowsModule>[1]){return allowsModule(p.workspaceId,tab)&& (tab!=='loop'||projectFormat(p)==='ambient');}
 
 /** Single V1.0 shell: scoped project library and the existing production workbench. */
-export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench?:ComponentType<{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId};onReturnCopy?:(raw:string)=>void}>;onExit?:()=>void}){
+export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench?:ComponentType<{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId;assets?:readonly ProjectAsset[]};onReturnCopy?:(raw:string)=>void}>;onExit?:()=>void}){
  const [productionOpen,setProductionOpen]=useState(false);
  const [migration,setMigration]=useState<{preview:MigrationPreview;raw:string;moduleSnapshots:(string|null)[];workspace:WorkspaceId;includeModules:boolean}|null>(null);
  const [migrationMessage,setMigrationMessage]=useState('');
  const [includeMigrationModules,setIncludeMigrationModules]=useState(true);
  const [productionMounted,setProductionMounted]=useState(false);
- const [productionCopy,setProductionCopy]=useState<{key:string;workspaceId:WorkspaceId;name:string;project:ProjectRecord}|undefined>();
+ const [productionCopy,setProductionCopy]=useState<{key:string;workspaceId:WorkspaceId;name:string;project:ProjectRecord;assets:readonly ProjectAsset[]}|undefined>();
  const [returnPreview,setReturnPreview]=useState<{raw:string;seoRaw:string|null;voiceRaw:string|null;thumbnailsRaw:string|null;omitted:string[]}|null>(null);
  const [productionPreview,setProductionPreview]=useState<{project:ProjectRecord;omitted:string[]}|null>(null);
  const [productionStudio,setProductionStudio]=useState<NeonStudio>('combine');
@@ -262,8 +262,10 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
    if(loadActiveRenderJob()?.status==='running')throw new Error('Active shared render');
    const snapshot=await c.read({workspaceId:pending.project.workspaceId,projectId:pending.project.projectId});
    if(!snapshot.payload||snapshot.project.revision!==pending.project.revision)throw new Error('Project revision changed');
+   if(!storage.current)throw new Error('Storage unavailable');
+   const assets=await storage.current.readProductionAssets(snapshot.project.workspaceId,snapshot.project.projectId,snapshot.project.revision);
    const copy=openProjectProductionCopy(localStorage,snapshot.project,snapshot.payload);
-   setProductionCopy({key:copy.key,workspaceId:snapshot.project.workspaceId,name:snapshot.project.name,project:snapshot.project});
+   setProductionCopy({key:copy.key,workspaceId:snapshot.project.workspaceId,name:snapshot.project.name,project:snapshot.project,assets});
    setProductionStudio(projectFormat(snapshot.project)==='ambient'?'loop':'combine');setProductionMounted(true);setProductionOpen(true);setLibraryOpen(false);setHubOpen(false);
   });
  }
