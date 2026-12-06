@@ -78,6 +78,12 @@ export interface ProjectAsset { assetId:string; name:string; blob:Blob; voice?:V
 async function assetDigest(blob:Blob):Promise<string>{
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
 }
+/** Prune only this project's oldest historical revisions in the same write transaction. */
+function pruneRecoveryHistory(tx:IDBTransaction,projectId:string){
+ const cursor=tx.objectStore('project_revisions').index('projectId').openCursor(IDBKeyRange.only(projectId),'prev');
+ let count=0;
+ cursor.onsuccess=()=>{const row=cursor.result;if(!row)return;if(++count>20)row.delete();row.continue();};
+}
 export class ProjectStorage {
  /** Tracking records live only in project-owned IndexedDB metadata. No credentials. */
  narrativeTracking(scope:ProjectIdentity,action:'read'|'write'|'clear',record?:TrackingRecord,authorized:()=>boolean=()=>true):Promise<TrackingRecord|null>{
@@ -309,6 +315,7 @@ export class ProjectStorage {
     if(old.workspaceId!==workspaceId||old.revision!==expectedRevision||old.archived)throw new Error('Ownership or revision conflict');
     const next=projectMetadata({...old,archived:true,revision:old.revision+1,updatedAt:Math.max(Date.now(),old.updatedAt)});
     tx.objectStore('project_revisions').add(r.result);
+    pruneRecoveryHistory(tx,old.projectId);
     s.put({...r.result,...next});
     const a=state.get(workspaceId);
     a.onsuccess=()=>{if(a.result?.projectId===projectId)state.delete(workspaceId);done(next);};
@@ -323,6 +330,7 @@ export class ProjectStorage {
     if(old.workspaceId!==workspaceId||old.revision!==expectedRevision||!old.archived)throw new Error('Ownership or revision conflict');
     const next=projectMetadata({...old,archived:false,revision:old.revision+1,updatedAt:Math.max(Date.now(),old.updatedAt)});
     tx.objectStore('project_revisions').add(r.result);
+    pruneRecoveryHistory(tx,old.projectId);
     s.put({...r.result,...next});done(next);
    }catch(e){fail(e);}};
   });
@@ -376,6 +384,7 @@ export class ProjectStorage {
     const next=projectMetadata({...p,revision:old.revision+1,updatedAt:Math.max(Date.now(),old.updatedAt)});
     const previous=r.result.payload===undefined?undefined:projectPayload(r.result.payload);
     tx.objectStore('project_revisions').add({...old,...(previous===undefined?{}:{payload:previous})});
+    pruneRecoveryHistory(tx,old.projectId);
     const current=content??previous;s.put({...next,...(current===undefined?{}:{payload:current})});done(next);
    }catch(e){fail(e);}};
   });
