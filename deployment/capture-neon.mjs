@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 await mkdir('screenshots',{recursive:true});
 const browser=await chromium.launch();
 const page=await browser.newPage({viewport:{width:1600,height:1000}});
@@ -104,6 +104,35 @@ try {
     await page.screenshot({path:'screenshots/dashboard-empty-'+name+'.png',fullPage:true});
   }
   if(startHeadings.size!==7)throw Error('Production studio panels are not distinct');
+
+  // Exercise original manifest handlers, not just the existence of controls.
+  const fullStudio=page.locator('.nexus-production-workbench');
+  await page.locator('button[title="Nexus Ambient"]').click();
+  const loop=fullStudio.locator('#view-loop');
+  await loop.waitFor({state:'visible'});
+  const exportButton=loop.getByRole('button',{name:/Экспорт JSON/});
+  const readManifest=async()=>{
+    const [download]=await Promise.all([page.waitForEvent('download'),exportButton.click()]);
+    return JSON.parse(await readFile(await download.path(),'utf8'));
+  };
+  const originalManifest=await readManifest();
+  if(!Array.isArray(originalManifest.timeline_slots)||!originalManifest.timeline_slots.length)throw Error('Original loop export has no timeline slots');
+  const expectedName='CI manifest round trip';
+  const fixtureManifest={...originalManifest,project_name:expectedName};
+  await page.locator('button[title="Nexus Script"]').click();
+  const [chooser]=await Promise.all([page.waitForEvent('filechooser'),fullStudio.getByRole('button',{name:'Импорт JSON',exact:true}).click()]);
+  await chooser.setFiles({name:'ci-manifest-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixtureManifest))});
+  await page.locator('button[title="Nexus Ambient"]').click();
+  await loop.getByText('Манифест: ci-manifest-roundtrip.json',{exact:true}).waitFor({state:'visible'});
+  const importedManifest=await readManifest();
+  if(importedManifest.project_name!==expectedName||importedManifest.timeline_slots.length!==originalManifest.timeline_slots.length)throw Error('Manifest import/export round trip failed');
+  await page.locator('button[title="Nexus Script"]').click();
+  await fullStudio.getByRole('button',{name:'Google Drive: вход и файлы',exact:true}).click();
+  const uploader=fullStudio.locator('#production-drive-upload');
+  await uploader.getByRole('button',{name:'Sign in with Google'}).waitFor({state:'visible'});
+  await page.screenshot({path:'screenshots/production-drive-oauth.png'});
+  await writeFile('screenshots/production-manifest-roundtrip.json',JSON.stringify({passed:true,projectName:importedManifest.project_name,slotCount:importedManifest.timeline_slots.length,driveSignInVisible:true},null,2));
+
   await homeLink.click();
   await page.locator('.neon-studio-start[data-studio-start="verbaflow"]').waitFor({state:'visible'});
   const headerLayout=await page.locator('.nexus-header-actions>button').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,height:r.height,width:r.width};}));
