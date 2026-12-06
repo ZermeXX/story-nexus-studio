@@ -38,6 +38,17 @@ jobs:
           assets=i.load_assets(d)
           out=pathlib.Path('public/premium-neon'); out.mkdir(parents=True,exist_ok=True)
           for n,b in assets.items(): (out/n).write_bytes(b)
+          # Resolve original artwork by actual installer filenames, never invent URLs.
+          import json, re
+          names=list(assets)
+          aliases={'verbaflow':['script','verbaflow'],'voice':['voice'],'art':['art'],'combine':['montage','combine'],'loop':['ambient','loop'],'thumb':['cover','thumb'],'seo':['growth','seo']}
+          def choose(words,hero=False):
+              candidates=[n for n in names if n.lower().endswith('.png') and any(re.search(r'(^|[^a-z])'+w+r'([^a-z]|$)',n.lower()) for w in words)]
+              return next((n for n in candidates if any(k in n.lower() for k in (['banner','hero'] if hero else ['icon']))),next(iter(candidates),''))
+          manifest={k:{'icon':choose(v),'hero':choose(v,True)} for k,v in aliases.items()}
+          manifest['background']=choose(['background','wave','waves'],True)
+          (out/'dashboard-assets.json').write_text(json.dumps(manifest))
+          print('Original dashboard assets:',json.dumps(manifest))
           editor=pathlib.Path(i.EDITOR)
           source=editor.read_text()
           anchor='<section className="nexus-workspace-content"'
