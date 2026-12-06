@@ -4092,8 +4092,10 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   const isGdriveConfigured = Boolean(gdriveFolderId);
   const estimatedGb = estimateLoopSizeGb();
     return (
-    <div className="relative min-h-screen flex flex-col justify-between selection:bg-amber-500/30 bg-[#080c14] text-[#f8fafc] overflow-x-hidden">
-      <AmbientShaderBackdrop mode={ambientShaderMode} />
+    <div className="relative isolate min-w-0 w-full flex flex-col selection:bg-amber-500/30 bg-[#080c14] text-[#f8fafc] rounded-2xl" data-production-root>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-full max-h-screen overflow-hidden rounded-2xl -z-10" style={{transform:'translateZ(0)'}}>
+        <AmbientShaderBackdrop mode={ambientShaderMode} />
+      </div>
 
       {productionCopy&&onReturnCopy&&<button type="button" disabled={renderStatus.status==='running'} className="rounded-xl border border-indigo-400 px-4 py-2" onClick={()=>{
         try{
@@ -4258,7 +4260,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
       <div
         onPaste={handleGlobalManifestPaste}
-        className="relative z-10 flex-1 min-w-0 max-w-[1600px] w-full mx-auto p-3 sm:p-5 lg:p-6 space-y-6 overflow-x-hidden"
+        className="relative z-10 min-w-0 w-full p-2 sm:p-3 space-y-4"
       >
         <section
           id="view-combine"
