@@ -82,6 +82,31 @@ try {
     await panel.waitFor({state:'visible'});
     if(await workbench.locator('.studio-view:visible').count()!==1||await panel.locator('button,input,textarea,select').count()===0)throw Error('Full production tools missing: '+name);
     startHeadings.add(await panel.getAttribute('id'));
+
+    // Geometry and hit-testing catch full-screen layers that cover real navigation.
+    await page.evaluate(()=>window.scrollTo(0,0));
+    const shell=await page.evaluate(()=>{
+      const nav=document.querySelector('.neon-dashboard-nav'),hero=document.querySelector('.neon-hero'),toolbar=document.querySelector('.nexus-production-toolbar');
+      const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom}};
+      const hit=el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+Math.min(r.height/2,30)))};
+      return {nav:rect(nav),hero:rect(hero),toolbar:rect(toolbar),navVisible:hit(nav.querySelector('button')),heroVisible:hit(hero)};
+    });
+    if(!shell.navVisible||!shell.heroVisible||shell.toolbar.y-shell.hero.bottom>80||shell.toolbar.y<shell.hero.bottom-2)throw Error('Production shell visually obstructed: '+JSON.stringify(shell));
+    if(key==='voice'){
+      const tabs=panel.getByRole('navigation',{name:'Nexus Voice navigation'});
+      const regions=['Nexus Voice Control Center','Voice accounts','Voice library','Voice script','Voice generation and audio output'];
+      for(let i=0;i<regions.length;i++){
+        await tabs.getByRole('button').nth(i).click();
+        const active=await tabs.getByRole('button').nth(i).getAttribute('aria-pressed');
+        if(active!=='true')throw Error('Voice tab selection missing');
+        const region=panel.locator('[aria-label="'+regions[i]+'"]');
+        await region.waitFor({state:'visible'});
+        for(let j=0;j<regions.length;j++)if(j!==i&&!(i===4&&j===3)&&await panel.locator('[aria-label="'+regions[j]+'"]').isVisible())throw Error('Voice tools overlap: '+regions[j]);
+        await page.screenshot({path:'screenshots/production-voice-tab-'+i+'.png'});
+      }
+      await tabs.getByRole('button').first().click();
+    }
+
     if(key==='loop'){
       await panel.getByRole('button',{name:/Импортировать JSON-манифест/}).waitFor({state:'visible'});
       await panel.getByRole('button',{name:/Экспорт JSON/}).waitFor({state:'visible'});
@@ -428,6 +453,7 @@ try {
   // Home deliberately saves pending edits, including Voice preferences initialized on mount.
   // Exercise a real unsaved edit rather than demanding that the revision stay unchanged.
   const editedScript=afterReturn.script+'\nПроверка сохранения при возврате на главную.';
+  await page.getByRole('navigation',{name:'Nexus Voice navigation'}).getByRole('button',{name:'Сценарий / Script',exact:true}).click();
   await page.getByLabel('Nexus Voice narration script',{exact:true}).fill(editedScript);
   await page.waitForFunction(()=>document.querySelector('.nexus-header-status')?.getAttribute('data-state')==='dirty');
   await homeLink.click();
