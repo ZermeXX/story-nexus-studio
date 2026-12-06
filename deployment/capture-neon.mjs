@@ -171,6 +171,8 @@ try {
   const importedManifest=await readManifest();
   if(importedManifest.project_name!==expectedName||importedManifest.timeline_slots.length!==originalManifest.timeline_slots.length)throw Error('Manifest import/export round trip failed');
   await page.locator('button[title="Nexus Script"]').click();
+  if(await fullStudio.getByRole('button',{name:'Google Drive: вход и файлы',exact:true}).count())throw Error('Cloud file control leaked into Script');
+  await page.locator('button[title="Nexus Ambient"]').click();
   await fullStudio.getByRole('button',{name:'Google Drive: вход и файлы',exact:true}).click();
   const uploader=fullStudio.locator('#production-drive-upload');
   await uploader.getByRole('button',{name:'Sign in with Google'}).waitFor({state:'visible'});
