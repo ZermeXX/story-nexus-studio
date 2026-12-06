@@ -343,3 +343,19 @@ test('voice and thumbnail settings round-trip without overwriting shared prefere
  expect(storage.getItem('aether_voice_settings')).toBe('shared voice');
  expect(storage.getItem('aether_thumb_abc_slots_v2')).toBe('shared thumbnails');
 });
+
+import {loadProductionConnectionTargets,saveProductionConnectionTargets} from '../src/utils/aetherPersistence';
+test('production routing targets never inherit the shared Drive folder or persist credentials',()=>{
+ const values=new Map<string,string>([['ac_gdrive_folder_id','shared-folder'],['ac_gh_repo','shared-repo']]);
+ const storage={getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
+ const defaults={repo:'shared-repo',branch:'main'};
+ const a='nexus-production-copy:histoviva:a:1',b='nexus-production-copy:the_whisker_trio:b:1';
+ expect(loadProductionConnectionTargets(storage,a,defaults)).toEqual({...defaults,driveFolderId:''});
+ const targets={repo:'render-repo',branch:'test',driveFolderId:'folder-a',github_token:'fixture-secret'};
+ saveProductionConnectionTargets(storage,a,targets);
+ expect(loadProductionConnectionTargets(storage,a,defaults)).toEqual({repo:'render-repo',branch:'test',driveFolderId:'folder-a'});
+ expect(loadProductionConnectionTargets(storage,b,defaults)).toEqual({...defaults,driveFolderId:''});
+ expect(values.get(a+':targets')).not.toContain('fixture-secret');
+ expect(values.get('ac_gdrive_folder_id')).toBe('shared-folder');
+ expect(values.get('ac_gh_repo')).toBe('shared-repo');
+});
