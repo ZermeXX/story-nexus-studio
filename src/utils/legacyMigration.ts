@@ -216,8 +216,7 @@ export function previewProjectProduction(projectInput:ProjectRecord,payloadInput
  };
  const omitted=['binary assets and external file availability not migrated'];
 
- if(extra?.voice)omitted.push('voice preferences not included');
- if(extra?.thumbnails)omitted.push('thumbnail slots not included');
+
  if(prod?.scenes.length)omitted.push('production scene summaries not included');
  return {draft,omitted};
 }
@@ -238,8 +237,11 @@ export function openProjectProductionCopy(local:Storage,project:ProjectRecord,pa
   return {key,resumed:true,omitted:preview.omitted};
  }
  const raw=JSON.stringify(preview.draft);
- const seo=projectPayload(payload).legacyExtras?.seo;
- if(seo&&local.getItem(key+':seo')===null){const seoRaw=JSON.stringify(seo);local.setItem(key+':seo',seoRaw);if(local.getItem(key+':seo')!==seoRaw)throw new Error('Production SEO not saved');}
+ const extra=projectPayload(payload).legacyExtras;
+ for(const module of ['seo','voice','thumbnails'] as const){
+  const value=extra?.[module],slot=key+':'+module;
+  if(value!==undefined&&local.getItem(slot)===null){const serialized=JSON.stringify(value);local.setItem(slot,serialized);if(local.getItem(slot)!==serialized)throw new Error('Production module not saved');}
+ }
  local.setItem(key,raw);
  if(local.getItem(key)!==raw)throw new Error('Production copy not saved');
  return {key,resumed:false,omitted:preview.omitted};
@@ -247,10 +249,10 @@ export function openProjectProductionCopy(local:Storage,project:ProjectRecord,pa
 
 /** Reconcile the supported production fields into the original saved revision.
  * Keep library-only settings and scene summaries; never import global module state. */
-export function previewProductionReturn(raw:string,projectInput:ProjectRecord,originalInput:ProjectPayload,seoRaw?:string|null):{payload:ProjectPayload;omitted:string[]}{
+export function previewProductionReturn(raw:string,projectInput:ProjectRecord,originalInput:ProjectPayload,seoRaw?:string|null,voiceRaw?:string|null,thumbnailsRaw?:string|null):{payload:ProjectPayload;omitted:string[]}{
  const project=projectMetadata(projectInput),original=projectPayload(originalInput);
  if(project.archived)throw new Error('Archived project cannot be updated');
- const preview=previewLegacyDraft(raw,project.workspaceId,seoRaw==null?undefined:{seo:JSON.parse(seoRaw)});
+ const preview=previewLegacyDraft(raw,project.workspaceId,{...(seoRaw==null?{}:{seo:JSON.parse(seoRaw)}),...(voiceRaw==null?{}:{voice:JSON.parse(voiceRaw)}),...(thumbnailsRaw==null?{}:{thumbnails:JSON.parse(thumbnailsRaw)})});
  const incoming=preview.payload;
  const payload=projectPayload({...incoming,
   legacyExtras:{...original.legacyExtras,...incoming.legacyExtras},
