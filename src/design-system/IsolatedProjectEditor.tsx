@@ -64,16 +64,6 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const [production,setProduction]=useState('');
  const [extras,setExtras]=useState('');
  const [nativeTab,setNativeTab]=useState<'none'|'verbaflow'|'seo'|'combine'|'loop'|'thumb'|'voice'|'art'>('none');
- const [navCollapsed,setNavCollapsed]=useState(false);
- const [navCompact,setNavCompact]=useState(()=>{
-  try { const saved=localStorage.getItem('story-nexus.ui-navigation.v1'); if(saved==='compact'||saved==='full')return saved==='compact'; } catch {}
-  return typeof window!=='undefined'&&window.matchMedia('(min-width:761px) and (max-width:1100px)').matches;
- });
- function toggleCompact(){
-  const next=!navCompact;
-  setNavCompact(next);
-  try {localStorage.setItem('story-nexus.ui-navigation.v1',next?'compact':'full');} catch {}
- }
  const [notification,setNotification]=useState<{message:string;kind:NexusToastKind}>({message:'',kind:'info'});
  const notice=notification.message;
  const setNotice=useCallback((message:string,kind:NexusToastKind='info')=>{setNotification({message,kind});},[]);
