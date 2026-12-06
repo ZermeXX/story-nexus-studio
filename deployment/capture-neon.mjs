@@ -244,11 +244,31 @@ try {
         await page.screenshot({path:'screenshots/production-montage-tab-'+ids[i]+'.png'});
       }
       await tabs.nth(1).click();
-      await workbench.locator('#gh-status-text').click();
-      await workbench.locator('#gh-modal #gh-token').waitFor({state:'visible'});
-      await workbench.locator('#gh-modal #gdrive-folder-id').waitFor({state:'visible'});
-      await page.screenshot({path:'screenshots/production-connections.png'});
-      await workbench.locator('#gh-modal').getByRole('button',{name:'Закрыть',exact:true}).click();
+      const dialogChecks=[];
+      for(const width of [390,768,1600]){
+        await page.setViewportSize({width,height:900});
+        await workbench.locator('#gh-status-text').click();
+        const dialog=page.locator('#gh-modal');
+        await dialog.locator('#gh-token').waitFor({state:'visible'});
+        await dialog.locator('#gdrive-folder-id').waitFor({state:'visible'});
+        const layout=await dialog.evaluate(el=>{
+          const r=el.getBoundingClientRect(),close=el.querySelector('button[aria-label="Закрыть"]'),c=close.getBoundingClientRect(),heading=el.querySelector('h3').getBoundingClientRect();
+          return {modal:el.matches(':modal'),inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,closeHit:close.contains(document.elementFromPoint(c.x+c.width/2,c.y+c.height/2)),headingVisible:heading.top>=r.top&&heading.bottom<=r.bottom,closeHeight:c.height,bodyLocked:document.body.style.overflow==='hidden'};
+        });
+        if(!layout.modal||!layout.inside||!layout.closeHit||!layout.headingVisible||layout.closeHeight<43||!layout.bodyLocked)throw Error('GitHub configuration dialog overlap: '+JSON.stringify(layout));
+        await page.screenshot({path:'screenshots/production-connections-'+width+'.png'});
+        if(width===1600)await page.screenshot({path:'screenshots/production-connections.png'});
+        if(width===768)await page.keyboard.press('Escape');else await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
+        await dialog.waitFor({state:'detached'});
+        dialogChecks.push({width,...layout});
+      }
+      await page.setViewportSize({width:1600,height:1000});
+      await writeFile('screenshots/config-dialog-layout.json',JSON.stringify(dialogChecks,null,2));
+      await page.evaluate(()=>window.scrollTo(0,Math.min(220,document.documentElement.scrollHeight-innerHeight)));
+      const unobstructed=await page.evaluate(()=>{const h=document.querySelector('.nexus-smart-header'),hero=document.querySelector('.neon-hero');return {position:getComputedStyle(h).position,headerBottom:h.getBoundingClientRect().bottom,heroTop:hero.getBoundingClientRect().top};});
+      if(['sticky','fixed'].includes(unobstructed.position)||unobstructed.headerBottom>unobstructed.heroTop+1)throw Error('Header overlays studio banner: '+JSON.stringify(unobstructed));
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await writeFile('screenshots/header-banner-layout.json',JSON.stringify(unobstructed,null,2));
     }
     const image=hero.locator('img.neon-hero-art');
     await image.waitFor({state:'visible'});
