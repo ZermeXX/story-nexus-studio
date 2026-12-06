@@ -4229,6 +4229,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
         >
           <MontageCombineView
             key={`combine-workspace-${workspaceResetKey}`}
+            requireExplicitDriveFolder={!!productionCopy}
             ghToken={ghToken}
             ghRepo={ghRepo}
             ghBranch={ghBranch}
@@ -4420,6 +4421,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
             </div>
 
             <GoogleDriveDirectUploader
+              requireExplicitFolder={!!productionCopy}
               targetFolderId={gdriveFolderId}
               onTargetFolderIdChange={newFolder => {
                 setGdriveFolderId(newFolder);
