@@ -78,6 +78,7 @@ interface AetherVoiceSettings {
 
 interface VoiceStudioViewProps {
   isolatedEditing?: boolean;
+  productionStorageKey?: string;
   projectConnection?: {hub:ConnectionHub;scope:ProjectIdentity|null};
   initialPreferences?: Partial<Omit<AetherVoiceSettings, 'elevenKey1' | 'elevenKey2'>>;
   onPreferencesChange?: (prefs: Omit<AetherVoiceSettings, 'elevenKey1' | 'elevenKey2'>) => void;
@@ -531,6 +532,7 @@ export function filterAndPopulateVoices(
 
 export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   isolatedEditing = false,
+  productionStorageKey,
   projectConnection,
   initialPreferences,
   onPreferencesChange,
@@ -540,7 +542,11 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   onMasterVoiceoverReady,
   onNotify
 }) => {
-  const initialSavedConfig = useMemo(() => isolatedEditing ? (initialPreferences ?? {}) : loadVoiceStudioSettings(), []);
+  const initialSavedConfig = useMemo(() => {
+    if(isolatedEditing)return initialPreferences??{};
+    if(!productionStorageKey)return loadVoiceStudioSettings();
+    try{return JSON.parse(localStorage.getItem(productionStorageKey+':voice')??'{}') as Partial<AetherVoiceSettings>;}catch{return {};}
+  }, []);
 
   // 1. Мульти-аккаунт ElevenLabs (2 API-ключа + активный аккаунт)
   const [apiKey1, setApiKey1] = useState<string>(
@@ -556,7 +562,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     if (initialSavedConfig.activeAccount === '4') return 4;
     if (initialSavedConfig.activeAccount === '2') return 2;
     if (initialSavedConfig.activeAccount === '1') return 1;
-    if (isolatedEditing) return 1;
+    if (isolatedEditing || productionStorageKey) return 1;
     const saved = Number(localStorage.getItem('elevenlabs_active_slot'));
     return saved === 2 || saved === 3 || saved === 4 ? saved : 1;
   });
@@ -614,10 +620,10 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
   // 3. Избранное (⭐ Favorites)
   const [favoriteVoiceIds, setFavoriteVoiceIds] = useState<string[]>(() => {
-    if (Array.isArray(initialSavedConfig.favorites) && (isolatedEditing || initialSavedConfig.favorites.length > 0)) {
+    if (Array.isArray(initialSavedConfig.favorites) && (isolatedEditing || productionStorageKey || initialSavedConfig.favorites.length > 0)) {
       return initialSavedConfig.favorites;
     }
-    if (isolatedEditing) return [];
+    if (isolatedEditing || productionStorageKey) return [];
     try {
       const raw = localStorage.getItem('favorite_voices');
       return raw ? JSON.parse(raw) : ['en-US-ChristopherNeural', 'en-US-GuyNeural'];
@@ -650,36 +656,38 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
   useEffect(() => {
     if (isolatedEditing) return;
-    if (!writeVoiceCredential(1, apiKey1)) onNotify('ElevenLabs session storage unavailable', 'error');
+    if (!writeVoiceCredential(1, apiKey1)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
   }, [apiKey1]);
 
   useEffect(() => {
     if (isolatedEditing) return;
-    if (!writeVoiceCredential(2, apiKey2)) onNotify('ElevenLabs session storage unavailable', 'error');
+    if (!writeVoiceCredential(2, apiKey2)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
   }, [apiKey2]);
 
   useEffect(() => {
     if (isolatedEditing) return;
-    if (!writeVoiceCredential(3, apiKey3)) onNotify('ElevenLabs session storage unavailable', 'error');
+    if (!writeVoiceCredential(3, apiKey3)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
   }, [apiKey3]);
   useEffect(() => {
     if (isolatedEditing) return;
-    if (!writeVoiceCredential(4, apiKey4)) onNotify('ElevenLabs session storage unavailable', 'error');
+    if (!writeVoiceCredential(4, apiKey4)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
   }, [apiKey4]);
 
   useEffect(() => {
-    if (isolatedEditing) return;
+    if (isolatedEditing || productionStorageKey) return;
     localStorage.setItem('elevenlabs_active_slot', String(activeKeySlot));
   }, [activeKeySlot]);
 
   useEffect(() => {
-    if (isolatedEditing) return;
+    if (isolatedEditing || productionStorageKey) return;
     localStorage.setItem('favorite_voices', JSON.stringify(favoriteVoiceIds));
   }, [favoriteVoiceIds]);
 
   useEffect(() => {
-    if (isolatedEditing) onPreferencesChange?.({activeAccount:String(activeKeySlot),activeEngine:provider,selectedLang:selectedLanguage,selectedGender:genderFilter,selectedVoiceId,favorites:favoriteVoiceIds});
-  }, [isolatedEditing,onPreferencesChange,activeKeySlot,provider,selectedLanguage,genderFilter,selectedVoiceId,favoriteVoiceIds]);
+    const preferences={activeAccount:String(activeKeySlot),activeEngine:provider,selectedLang:selectedLanguage,selectedGender:genderFilter,selectedVoiceId,favorites:favoriteVoiceIds};
+    if (isolatedEditing) onPreferencesChange?.(preferences);
+    else if(productionStorageKey)try{localStorage.setItem(productionStorageKey+':voice',JSON.stringify(preferences));}catch{onNotify('Не удалось сохранить настройки озвучивания копии.','error');}
+  }, [isolatedEditing,productionStorageKey,onPreferencesChange,activeKeySlot,provider,selectedLanguage,genderFilter,selectedVoiceId,favoriteVoiceIds]);
 
   const activeElevenLabsKey = ([apiKey1, apiKey2, apiKey3, apiKey4][activeKeySlot - 1]).trim();
 
@@ -700,6 +708,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     };
 
     if (isolatedEditing) { onPreferencesChange?.(settings); return; }
+    if(productionStorageKey){try{localStorage.setItem(productionStorageKey+':voice',JSON.stringify(settings));onNotify('Настройки озвучивания копии сохранены.','success');}catch{onNotify('Не удалось сохранить настройки озвучивания копии.','error');}return;}
     localStorage.setItem('aether_voice_settings', JSON.stringify(settings));
     localStorage.setItem(
       'config_voice_studio',
@@ -712,16 +721,17 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
         favorites: favoriteVoiceIds
       })
     );
-    if (!writeVoiceCredential(1, apiKey1)) onNotify('ElevenLabs session storage unavailable', 'error');
-    if (!writeVoiceCredential(2, apiKey2)) onNotify('ElevenLabs session storage unavailable', 'error');
+    if (!writeVoiceCredential(1, apiKey1)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
+    if (!writeVoiceCredential(2, apiKey2)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
     localStorage.setItem('elevenlabs_active_slot', String(activeKeySlot));
-    if (!writeVoiceCredential(3, apiKey3)) onNotify('ElevenLabs session storage unavailable', 'error');
-    if (!writeVoiceCredential(4, apiKey4)) onNotify('ElevenLabs session storage unavailable', 'error');
+    if (!writeVoiceCredential(3, apiKey3)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
+    if (!writeVoiceCredential(4, apiKey4)) onNotify('Сессионное хранилище ElevenLabs недоступно', 'error');
     localStorage.setItem('favorite_voices', JSON.stringify(favoriteVoiceIds));
 
     onNotify('💾 Настройки дикторского цеха сохранены!', 'success');
   }, [
     isolatedEditing,
+    productionStorageKey,
     onPreferencesChange,
     activeKeySlot,
     apiKey1,
@@ -1157,7 +1167,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
   // Кнопка «🎙 Сгенерировать master_voiceover.mp3 и подставить в манифест монтажа»
   const handleGenerateMasterVoiceover = async () => {
-    if (isolatedEditing && !projectIdentity) { onNotify('Voice generation disabled in isolated preview', 'info'); return; }
+    if (isolatedEditing && !projectIdentity) { onNotify('Для генерации озвучивания подключите разрешённый аккаунт проекта', 'info'); return; }
     const cleanScript = scriptText.trim();
     if (!cleanScript) {
       onNotify('Текст сценария пуст — сначала введите или передайте сценарий из VerbaFlow!', 'error');
