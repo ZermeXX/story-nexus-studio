@@ -352,7 +352,11 @@ with sync_playwright() as p:
     import base64
     lifecycle_png=base64.b64decode(page.evaluate("""() => {const c=document.createElement('canvas');c.width=8;c.height=8;const ctx=c.getContext('2d');ctx.fillStyle='#123456';ctx.fillRect(0,0,8,8);return c.toDataURL('image/png').split(',')[1];}"""))
     page.get_by_label("Project image A",exact=True).set_input_files({"name":"lifecycle.png","mimeType":"image/png","buffer":lifecycle_png})
-    expect(page.get_by_text("Project image saved: A",exact=True)).to_be_visible()
+    expect(page.get_by_text("Изображение сохранено: A",exact=True)).to_be_visible()
+    stored_image=page.get_by_role("region",name="Persistent project images").get_by_alt_text("Сохранённое изображение A",exact=True)
+    expect(stored_image).to_be_visible()
+    page.wait_for_function("""() => {const img=document.querySelector('img[alt="Сохранённое изображение A"]');return img?.complete && img.naturalWidth===8 && img.naturalHeight===8;}""")
+    assert stored_image.evaluate("""async img => Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer()))""")==list(lifecycle_png)
     print("NEXUS_PROJECT_RENAME_PASS")
     open_library(page)
     if not menu.evaluate("el => el.open"):
@@ -383,7 +387,7 @@ with sync_playwright() as p:
     open_studio(page, "VerbaFlow")
     expect(script).to_have_value("Independent narration")
     open_library(page)
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
     open_library(page)
     card.locator(":scope > button").click()
     expect(card.locator(":scope > button")).to_have_attribute("aria-pressed","true")
@@ -507,7 +511,7 @@ with sync_playwright() as p:
     card.locator(":scope > button").click()
     open_studio(page, "VerbaFlow")
     expect(script).to_have_value("History narration")
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
     print("NEXUS_PROJECT_BINARY_LIFECYCLE_PASS")
     print("NEXUS_PROJECT_DELETE_PERSISTENCE_PASS")
     print("NEXUS_PROJECT_DELETE_PASS")
@@ -534,10 +538,10 @@ with sync_playwright() as p:
     expect(page.get_by_role("alert")).to_contain_text("Операция не выполнена. Текущие изменения сохранены в редакторе.")
     expect(page.locator(".nexus-project-card")).to_have_count(whisker_count)
     expect(script).to_have_value("Ambient narration")
-    expect(page.get_by_alt_text("Stored project image A")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_have_count(0)
     expect(page.locator(".nexus-project-card").filter(has_text="History UI")).to_have_count(0)
     ws.select_option("histoviva")
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
     expect(page.locator(".nexus-project-card").filter(has_text="Ambient UI")).to_have_count(0)
     print("NEXUS_PROJECT_CROSS_CHANNEL_LIFECYCLE_PASS")
     expect(script).to_have_value("History narration")
@@ -820,8 +824,8 @@ with sync_playwright() as p:
     png=base64.b64decode(page.evaluate("""() => {const c=document.createElement('canvas');c.width=16;c.height=16;const ctx=c.getContext('2d');ctx.fillStyle='#d4a64e';ctx.fillRect(0,0,16,16);return c.toDataURL('image/png').split(',')[1];}"""))
     expect(page.get_by_label("Project image A",exact=True)).to_be_enabled()
     page.get_by_label("Project image A",exact=True).set_input_files({"name":"cover.png","mimeType":"image/png","buffer":png})
-    expect(page.get_by_text("Project image saved: A",exact=True)).to_be_visible()
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
+    expect(page.get_by_text("Изображение сохранено: A",exact=True)).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
     # Hold the actual decoder, attempt a competing upload in the same JS turn,
     # then reject the first operation and verify the lock is released.
     page.evaluate("""() => {
@@ -841,16 +845,16 @@ with sync_playwright() as p:
     page.evaluate("""() => {window.createImageBitmap=window.__realDecode;window.__rejectDecode(new Error('synthetic decode failure'));}""")
     expect(page.get_by_text("Project image rejected",exact=True)).to_be_visible()
     expect(ws).to_be_enabled()
-    expect(page.get_by_alt_text("Stored project image B")).to_have_count(0)
-    expect(page.get_by_alt_text("Stored project image C")).to_have_count(0)
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение B")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение C")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
     page.get_by_label("Project image B",exact=True).set_input_files({"name":"recovery.png","mimeType":"image/png","buffer":png})
-    expect(page.get_by_text("Project image saved: B",exact=True)).to_be_visible()
+    expect(page.get_by_text("Изображение сохранено: B",exact=True)).to_be_visible()
     print("ASSET_WRITE_FAILURE_RECOVERY_PASS")
     ws.select_option("the_whisker_trio")
-    expect(page.get_by_alt_text("Stored project image A")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_have_count(0)
     ws.select_option("histoviva")
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
     open_studio(page, "Thumbnail Studio")
     expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_be_visible()
     page.get_by_label("Native thumbnail background").set_input_files({"name":"native.png","mimeType":"image/png","buffer":png})
@@ -858,7 +862,7 @@ with sync_playwright() as p:
     page.get_by_role("button",name="📋 Скопировать настройки в...").click()
     page.get_by_role("button",name="Скопировать в Вариант C").click()
     expect(page.get_by_text("Native image saved: C",exact=True)).to_be_visible()
-    expect(page.get_by_alt_text("Stored project image C")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение C")).to_be_visible()
     print("NATIVE_THUMBNAIL_COPY_PASS")
     # CI322.3: the new header and slot cards reflect actual scoped image state.
     cover=page.get_by_role("group",name="Native Thumbnail Studio")
@@ -915,7 +919,7 @@ with sync_playwright() as p:
 
 
     # Hold the first IndexedDB asset read during a native refresh, then fail it.
-    old_urls=page.evaluate("""() => Object.fromEntries(['A','B','C'].map(s=>[s,document.querySelector('img[alt="Stored project image '+s+'"]').src]))""")
+    old_urls=page.evaluate("""() => Object.fromEntries(['A','B','C'].map(s=>[s,document.querySelector('img[alt="Сохранённое изображение '+s+'"]').src]))""")
     page.evaluate("""() => {
         const original=IDBObjectStore.prototype.get;
         window.ci322ReadHeld=false;
@@ -934,11 +938,11 @@ with sync_playwright() as p:
         expect(page.get_by_text("Image recovery failed",exact=True)).to_be_visible()
         assert page.evaluate("""async urls=>{for(const url of Object.values(urls)){try{if(!(await fetch(url)).ok)return false;}catch{return false;}}return true;}""",old_urls)
         for slot,url in old_urls.items():
-            expect(page.get_by_alt_text("Stored project image "+slot)).to_have_attribute("src",url)
+            expect(page.get_by_alt_text("Сохранённое изображение "+slot)).to_have_attribute("src",url)
     finally:
         page.evaluate("window.ci322RestoreRead()")
     page.get_by_label("Native thumbnail background").set_input_files({"name":"refresh-recovery.png","mimeType":"image/png","buffer":png})
-    page.wait_for_function("""urls=>Object.entries(urls).every(([slot,url])=>document.querySelector('img[alt="Stored project image '+slot+'"]')?.src!==url)""",arg=old_urls)
+    page.wait_for_function("""urls=>Object.entries(urls).every(([slot,url])=>document.querySelector('img[alt="Сохранённое изображение '+slot+'"]')?.src!==url)""",arg=old_urls)
     assert page.evaluate("""async urls=>{for(const url of Object.values(urls)){try{await fetch(url);return false;}catch{}}return true;}""",old_urls)
     print("CI322_COVER_BLOB_LIFECYCLE_PASS")
 
@@ -962,7 +966,7 @@ with sync_playwright() as p:
         page.get_by_label("Native thumbnail background").set_input_files({"name":"decode-failure.png","mimeType":"image/png","buffer":png})
         expect(page.get_by_text("Native image saved: C",exact=True)).to_be_visible()
         expect(page.get_by_role("button",name="Remove native thumbnail C")).to_have_count(0)
-        expect(page.get_by_alt_text("Stored project image C")).to_be_visible()
+        expect(page.get_by_alt_text("Сохранённое изображение C")).to_be_visible()
     finally:
         page.evaluate("() => {window.Image = window.ci322OriginalImage; delete window.ci322OriginalImage;}")
     page.get_by_label("Native thumbnail background").set_input_files({"name":"decode-recovery.png","mimeType":"image/png","buffer":png})
@@ -970,20 +974,20 @@ with sync_playwright() as p:
     print("CI322_COVER_DECODE_INVALIDATION_PASS")
     page.get_by_role("button",name="Remove native thumbnail C").click()
     expect(page.get_by_text("Native image removed: C",exact=True)).to_be_visible()
-    expect(page.get_by_alt_text("Stored project image C")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение C")).to_have_count(0)
     expect(page.get_by_role("button",name="Remove native thumbnail C")).to_have_count(0)
-    expect(page.get_by_alt_text("Stored project image A")).to_be_visible()
-    expect(page.get_by_alt_text("Stored project image B")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение B")).to_be_visible()
     print("NATIVE_THUMBNAIL_REMOVAL_PASS")
     expect(cover.locator('[data-cover-slot="C"]')).to_have_attribute("data-cover-source","shared")
     expect(cover.locator("[data-cover-image-count]")).to_have_text("Фоны: 2/3")
     print("CI322_COVER_SLOT_CARDS_BROWSER_PASS")
 
-    source_dimensions=page.get_by_alt_text("Stored project image A").evaluate("(img) => [img.naturalWidth,img.naturalHeight]")
+    source_dimensions=page.get_by_alt_text("Сохранённое изображение A").evaluate("(img) => [img.naturalWidth,img.naturalHeight]")
     page.get_by_role("button",name="1920×1080 Full HD",exact=False).click()
     expect(page.get_by_text("Native image saved: C",exact=True)).to_be_visible()
-    page.wait_for_function("() => {const i=document.querySelector('img[alt=\"Stored project image C\"]');return i?.naturalWidth===1920 && i?.naturalHeight===1080}")
-    assert page.get_by_alt_text("Stored project image A").evaluate("(img) => [img.naturalWidth,img.naturalHeight]")==source_dimensions
+    page.wait_for_function("() => {const i=document.querySelector('img[alt=\"Сохранённое изображение C\"]');return i?.naturalWidth===1920 && i?.naturalHeight===1080}")
+    assert page.get_by_alt_text("Сохранённое изображение A").evaluate("(img) => [img.naturalWidth,img.naturalHeight]")==source_dimensions
     print("NATIVE_THUMBNAIL_RESAMPLE_ISOLATION_PASS")
     from pathlib import Path
     for label,ext,width,height in [
@@ -1094,18 +1098,18 @@ with sync_playwright() as p:
     expect(gallery.locator("[data-cover-gallery-target]")).to_have_text("Вариант C")
     expect(gallery.get_by_text("Оригинальный кадр 16:9",exact=True).first).to_be_visible()
     def stored_bytes(slot):
-        return page.get_by_alt_text("Stored project image "+slot).evaluate("""async el=>Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer()))""")
+        return page.get_by_alt_text("Сохранённое изображение "+slot).evaluate("""async el=>Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer()))""")
     before_a=stored_bytes("A")
     before_b=stored_bytes("B")
     before_c=stored_bytes("C")
     gallery.locator('[data-cover-apply-scene="1"]').click()
-    page.wait_for_function("""async before=>{const el=document.querySelector('img[alt="Stored project image C"]');if(!el)return false;try{const bytes=new Uint8Array(await (await fetch(el.src)).arrayBuffer());return bytes.length!==before.length||bytes.some((v,i)=>v!==before[i]);}catch{return false;}}""",arg=before_c)
+    page.wait_for_function("""async before=>{const el=document.querySelector('img[alt="Сохранённое изображение C"]');if(!el)return false;try{const bytes=new Uint8Array(await (await fetch(el.src)).arrayBuffer());return bytes.length!==before.length||bytes.some((v,i)=>v!==before[i]);}catch{return false;}}""",arg=before_c)
     assert stored_bytes("A")==before_a and stored_bytes("B")==before_b
     print("CI322_COVER_LOCAL_SOURCES_PASS")
     sources.get_by_role("button",name="Локальные фоны",exact=True).click()
     expect(gallery.locator("[data-cover-scene]")).to_have_count(4)
     expect(page.get_by_text("Native image saved: C",exact=True)).to_be_visible()
-    page.wait_for_function("""async () => {const el=document.querySelector('img[alt="Stored project image C"]');const scene=document.querySelector('[data-cover-scene="0"] img');if(!el||!scene||!el.complete||el.naturalWidth!==3840||el.naturalHeight!==2160)return false;try{const a=new Uint8Array(await(await fetch(el.src)).arrayBuffer());const b=new Uint8Array(await(await fetch(scene.src)).arrayBuffer());return a.length===b.length&&a.every((v,i)=>v===b[i])}catch{return false}}""")
+    page.wait_for_function("""async () => {const el=document.querySelector('img[alt="Сохранённое изображение C"]');const scene=document.querySelector('[data-cover-scene="0"] img');if(!el||!scene||!el.complete||el.naturalWidth!==3840||el.naturalHeight!==2160)return false;try{const a=new Uint8Array(await(await fetch(el.src)).arrayBuffer());const b=new Uint8Array(await(await fetch(scene.src)).arrayBuffer());return a.length===b.length&&a.every((v,i)=>v===b[i])}catch{return false}}""")
     expect(gallery.locator('[data-cover-apply-scene="2"]')).to_be_enabled()
     assert stored_bytes("A")==before_a and stored_bytes("B")==before_b
     print("CI322_COVER_LOCAL_GALLERY_PASS")
@@ -1317,7 +1321,7 @@ with sync_playwright() as p:
         expect(extractor.locator('[data-cover-capture="C"]')).to_be_enabled(timeout=15000)
         assert video.evaluate("v=>v.videoWidth===320&&v.videoHeight===240&&v.duration>=1.9")
         def cover_asset_digest(slot):
-            return page.get_by_alt_text("Stored project image "+slot).evaluate("""async el=>{const b=await(await fetch(el.src)).arrayBuffer();return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('')}""")
+            return page.get_by_alt_text("Сохранённое изображение "+slot).evaluate("""async el=>{const b=await(await fetch(el.src)).arrayBuffer();return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('')}""")
         untouched={s:cover_asset_digest(s) for s in ("A","B")}
         def capture_and_check(time,channel):
             extractor.get_by_label("Таймкод стоп-кадра",exact=True).fill(str(time))
@@ -1328,7 +1332,7 @@ with sync_playwright() as p:
             assert source_pixel[channel]>180 and source_pixel[2-channel]<60,source_pixel
             previous=cover_asset_digest("C")
             extractor.locator('[data-cover-capture="C"]').click()
-            page.wait_for_function("""({old,channel})=>{const el=document.querySelector('img[alt="Stored project image C"]');if(!el||!el.complete||el.naturalWidth!==3840||el.naturalHeight!==2160)return false;const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(el,0,0,1,1);const p=x.getImageData(0,0,1,1).data;return p[channel]>180&&p[2-channel]<60}""",arg={"old":previous,"channel":channel})
+            page.wait_for_function("""({old,channel})=>{const el=document.querySelector('img[alt="Сохранённое изображение C"]');if(!el||!el.complete||el.naturalWidth!==3840||el.naturalHeight!==2160)return false;const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d');x.drawImage(el,0,0,1,1);const p=x.getImageData(0,0,1,1).data;return p[channel]>180&&p[2-channel]<60}""",arg={"old":previous,"channel":channel})
             assert cover_asset_digest("C")!=previous
             assert {s:cover_asset_digest(s) for s in ("A","B")}==untouched
         capture_and_check(0.4,0)
@@ -1348,7 +1352,7 @@ with sync_playwright() as p:
     expect(lab.get_by_label("Визуальный промпт")).to_have_value("CI322 LOCAL STYLE")
     previous=cover_asset_digest("C")
     lab.get_by_role("button",name="Создать 4 локальных фона",exact=True).click()
-    page.wait_for_function("""async old=>{const el=document.querySelector('img[alt="Stored project image C"]');if(!el||el.naturalWidth!==3840||el.naturalHeight!==2160)return false;try{const b=await(await fetch(el.src)).arrayBuffer();return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('')!==old}catch{return false}}""",arg=previous)
+    page.wait_for_function("""async old=>{const el=document.querySelector('img[alt="Сохранённое изображение C"]');if(!el||el.naturalWidth!==3840||el.naturalHeight!==2160)return false;try{const b=await(await fetch(el.src)).arrayBuffer();return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(x=>x.toString(16).padStart(2,'0')).join('')!==old}catch{return false}}""",arg=previous)
     expect(gallery.locator("[data-cover-scene]")).to_have_count(4)
     assert {s:cover_asset_digest(s) for s in ("A","B")}==untouched
     viewport=page.viewport_size
@@ -1370,9 +1374,9 @@ with sync_playwright() as p:
 
 
     page.get_by_role("button",name="Remove native thumbnail C").click()
-    expect(page.get_by_alt_text("Stored project image C")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение C")).to_have_count(0)
     page.get_by_label("Project image art",exact=True).set_input_files({"name":"art.png","mimeType":"image/png","buffer":png})
-    expect(page.get_by_text("Project image saved: art",exact=True)).to_be_visible()
+    expect(page.get_by_text("Изображение сохранено: art",exact=True)).to_be_visible()
     page.evaluate("""() => {window.__auditEnabled=false;localStorage.setItem('aether_voice_settings','voice-fixture');localStorage.setItem('favorite_voices','favorites-fixture');localStorage.setItem('aether_thumb_abc_slots_v2','thumb-fixture');window.__auditEnabled=true;}""")
     open_studio(page, "Voice Studio")
     expect(page.get_by_role("group",name="Native Voice Studio")).to_be_visible()
@@ -1502,9 +1506,9 @@ with sync_playwright() as p:
     open_studio(page, "Image Art Editor")
     expect(page.get_by_role("group",name="Native Image Art Editor")).to_be_visible()
     assert page.evaluate("() => {window.__auditEnabled=false;try{return localStorage.getItem('aether_workspace_draft')}finally{window.__auditEnabled=true}}")=="legacy-fixture"
-    expect(page.get_by_alt_text("Stored project image C")).to_have_count(0)
-    expect(page.get_by_alt_text("Stored project image B")).to_be_visible()
-    expect(page.get_by_alt_text("Stored project image art")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение C")).to_have_count(0)
+    expect(page.get_by_alt_text("Сохранённое изображение B")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение art")).to_be_visible()
     print("NATIVE_THUMBNAIL_REMOVAL_RELOAD_PASS")
     expect(page.get_by_alt_text("Stored project release thumbnail")).to_be_visible()
     print("PROJECT_RELEASE_ATTACHMENT_RELOAD_PASS")
@@ -1546,7 +1550,7 @@ with sync_playwright() as p:
     expect(error_toast).to_be_visible()
     error_toast.get_by_role("button",name="Dismiss notification").click()
     expect(error_toast).to_have_count(0)
-    expect(page.get_by_alt_text("Stored project image A",exact=True)).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённое изображение A",exact=True)).to_be_visible()
     print("NEXUS_TOAST_ERROR_PERSISTENCE_PASS")
     # CI308: exercise actual canvas exports before refactoring, without changing saved slots.
     import struct
