@@ -49,12 +49,12 @@ export function previewLegacyDraft(raw:string,workspaceId:WorkspaceId,modules?:{
  const mappedProject={...extra?.project,name:project.name,seo_script_text:payload.seoScript,thumb_title:payload.thumbnailTitle,thumb_badge:payload.thumbnailBadge,verbaflow_chapters_txt:payload.chapters};
  const mappedRender={...extra?.render,video_fps:prod?.fps,video_codec:prod?.codec,loop_resolution:prod?.resolution,loop_hours:prod?.loopHours,timeline_slots:prod?.timeline_slots,audio_mastering:prod?.audio_mastering,video_crf:render?.crf,audio_bitrate_kbps:render?.audioBitrate,act_crossfade_sec:render?.actCrossfadeSec,internal_loop_crossfade_sec:render?.internalCrossfadeSec,final_black_screen_enabled:render?.finalBlackEnabled,final_black_screen_sec:render?.finalBlackSec,bitrate_preset:render?.bitratePreset,seamless_transition_mode:render?.transitionMode,use_embedded_audio:render?.useEmbeddedAudio};
  const mappedCombine={...extra?.combine,narrative_scenes:prod?.narrative_scenes,export_settings:{...extra?.combine?.export_settings as Record<string,unknown>,brand_identity:extra?.branding?.brand_identity,lower_third_config:{...extra?.branding?.lower_third_config,...(broadcast?.brand_identity===undefined?{}:{brand_identity:extra?.branding?.brand_identity})}}};
- const sections:[string,unknown,unknown][]=[['Корневые поля черновика',d,{version:d.version,updated_at:d.updated_at,project:p,verbaflow:v,combine:d.combine,render_settings:r}],['Проект',p,mappedProject],['Сценарий',v,{source_text:payload.script}],['Настройки рендера',r,mappedRender],['Монтаж',combine,mappedCombine],['SEO',modules?.seo,extra?.seo],['Озвучивание',modules?.voice,extra?.voice],['Обложки',modules?.thumbnails,extra?.thumbnails]];
- const omitted=sections.map(([label,source,target])=>({label,count:omittedCount(source,target)})).filter(x=>x.count>0).map(x=>x.label+': '+x.count+' — пропущено или изменено полей');
- omitted.push('Медиафайлы и доступность внешних файлов не переносятся автоматически');
- if(modules?.thumbnails===undefined)omitted.push('Слоты обложек не включены');
- if(modules?.seo===undefined)omitted.push('Отдельные настройки SEO не включены');
- if(modules?.voice===undefined)omitted.push('Настройки озвучивания не включены');
+ const sections:[string,unknown,unknown][]=[['draft root',d,{version:d.version,updated_at:d.updated_at,project:p,verbaflow:v,combine:d.combine,render_settings:r}],['project',p,mappedProject],['verbaflow',v,{source_text:payload.script}],['render settings',r,mappedRender],['combine',combine,mappedCombine],['SEO',modules?.seo,extra?.seo],['voice',modules?.voice,extra?.voice],['thumbnails',modules?.thumbnails,extra?.thumbnails]];
+ const omitted=sections.map(([label,source,target])=>({label,count:omittedCount(source,target)})).filter(x=>x.count>0).map(x=>x.label+': '+x.count+' omitted or changed fields');
+ omitted.push('binary assets and external file availability not migrated');
+ if(modules?.thumbnails===undefined)omitted.push('thumbnail slots not included');
+ if(modules?.seo===undefined)omitted.push('standalone SEO state not included');
+ if(modules?.voice===undefined)omitted.push('voice preferences not included');
  return {project,payload,omitted};
 }
 export function readLegacyMigrationInput(local:Storage,includeGlobalModules=false){

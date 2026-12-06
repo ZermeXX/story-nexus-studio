@@ -214,3 +214,13 @@ test('Drive verification checks exact metadata and distinguishes authorization f
  expect(await make({},404)(ref)).toBe(false);
  await expect(make({},403)(ref)).rejects.toThrow('HTTP 403');
 });
+
+test('confirmation rejects a draft changed after preview without creating a project',async()=>{
+ const db=await openProjectDatabase(new IDBFactory()),s=new ProjectStorage(db);
+ try{
+ const raw=JSON.stringify(draft);
+ const changed=JSON.stringify({...draft,verbaflow:{source_text:'Updated since preview'}});
+ await expect(migrateLegacyDraft(db,local(changed),'histoviva',true,false,{raw,snapshots:[]})).rejects.toThrow('Draft changed since preview');
+ expect(await s.listProjects('histoviva')).toEqual([]);
+ }finally{s.close();}
+});
