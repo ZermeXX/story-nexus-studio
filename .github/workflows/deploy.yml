@@ -41,10 +41,11 @@ jobs:
           # Resolve original artwork by actual installer filenames, never invent URLs.
           import json, re
           names=list(assets)
-          aliases={'verbaflow':['script','verbaflow'],'voice':['voice'],'art':['art'],'combine':['montage','combine'],'loop':['ambient','loop'],'thumb':['cover','thumb'],'seo':['growth','seo']}
+          print('Original PNG inventory:',json.dumps(names))
+          aliases={'verbaflow':['script','verbaflow'],'voice':['voice'],'art':['art','image','images','imageart','visual'],'combine':['montage','combine'],'loop':['ambient','loop'],'thumb':['cover','thumb','thumbnail','thumbnails'],'seo':['growth','seo']}
           def choose(words,hero=False):
               candidates=[n for n in names if n.lower().endswith('.png') and any(re.search(r'(^|[^a-z])'+w+r'([^a-z]|$)',n.lower()) for w in words)]
-              return next((n for n in candidates if any(k in n.lower() for k in (['banner','hero'] if hero else ['icon']))),next(iter(candidates),''))
+              return next((n for n in candidates if any(k in n.lower() for k in (['banner','hero'] if hero else ['icon']))),('' if hero else next(iter(candidates),'')))
           manifest={k:{'icon':choose(v),'hero':choose(v,True)} for k,v in aliases.items()}
           manifest['background']=choose(['background','wave','waves'],True)
           (out/'dashboard-assets.json').write_text(json.dumps(manifest))
