@@ -43,11 +43,11 @@ export class WorkspaceProjectContext {
   await this.storage.setActiveProject(scope.workspaceId,scope.projectId);
   return snapshot;
  }
- async save(scope:ProjectScope,expectedRevision:number,input:ProjectPayload):Promise<ProjectSnapshot>{
+ async save(scope:ProjectScope,expectedRevision:number,input:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectSnapshot>{
   const snapshot=await this.read(scope);
   if(snapshot.project.revision!==expectedRevision)throw new Error('Project revision conflict');
   const payload=projectPayload(input);
-  const project=await this.storage.saveProject(snapshot.project,expectedRevision,payload);
+  const project=await this.storage.saveProject(snapshot.project,expectedRevision,payload,media);
   return {project,payload};
  }
 }
