@@ -84,6 +84,7 @@ try {
   const hubIcon=await hubHeading.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
   await writeFile('screenshots/hub-icon.json',JSON.stringify({background:hubIcon},null,2));
   if(!hubIcon.includes('/ai-models.png'))throw new Error('AI Models icon binding failed');
+  await page.screenshot({path:'screenshots/connection-hub.png'});
   await page.getByRole('dialog',{name:'Connection Hub'}).getByRole('button',{name:/^(Close|Закрыть)$/}).click();
   for(const [workspace,format,name,modules] of [
     ['histoviva','video','HISTOVIVA CI Preview',studios],
@@ -109,7 +110,13 @@ try {
           if(!forward||!returned)throw new Error('Keyboard focus roundtrip failed: '+studio);
           await page.keyboard.press('Enter');
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
-          await page.locator('.neon-dashboard-main .nexus-workspace-content > fieldset').waitFor({state:'visible'});
+          const expected={Script:'Native VerbaFlow',Voice:'Native Voice Studio',Art:'Native Image Art Editor',Montage:'Native Montage Combine',Cover:'Native Thumbnail Studio',Growth:'Native YouTube SEO',Ambient:'Native Ambient Loop'}[studio];
+          const panel=page.locator('.neon-dashboard-main .nexus-workspace-content > fieldset');
+          await panel.waitFor({state:'visible'});
+          const label=await panel.getAttribute('aria-label');
+          if(studio!=='Ambient'&&studio!=='Cover'&&label!==expected)throw Error('Wrong workbench: '+label);
+          const border=await panel.evaluate(el=>getComputedStyle(el.parentElement).borderTopWidth);
+          if(parseFloat(border)<1)throw Error('Missing studio border');
           await page.screenshot({path:'screenshots/'+workspace+'-'+format+'-'+studio+'.png',fullPage:true});
           const layout=await page.evaluate(()=>{
             const el=document.querySelector('.nexus-workspace-content > fieldset');
