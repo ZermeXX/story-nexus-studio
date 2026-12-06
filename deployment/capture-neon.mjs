@@ -50,6 +50,23 @@ try {
   if(await page.locator('.neon-library').isVisible())throw Error('Library must be closed on first launch');
   if(await page.locator('.neon-actions button').count()!==4)throw Error('Expected four dashboard actions');
   await page.screenshot({path:'screenshots/dashboard-first-launch.png',fullPage:true});
+  const homeLink=page.getByRole('link',{name:'На главную — Story Nexus Studio'});
+  await homeLink.waitFor({state:'visible'});
+  const homeStyles=await homeLink.evaluate(el=>{
+    const header=el.closest('header'),controls=[el,...header.querySelectorAll('button:not(:disabled)')];
+    return {href:el.getAttribute('href'),logo:el.querySelector('img').getAttribute('src'),controls:controls.map(x=>({cursor:getComputedStyle(x).cursor,selection:getComputedStyle(x).userSelect,caret:getComputedStyle(x).caretColor}))};
+  });
+  if(!homeStyles.href.endsWith('/story-nexus-studio/')||!homeStyles.logo.endsWith('crown-favicon.png')||homeStyles.controls.some(c=>c.cursor!=='pointer'||c.selection!=='none'||c.caret!=='rgba(0, 0, 0, 0)'))throw Error('Header navigation styles incorrect: '+JSON.stringify(homeStyles));
+  await page.locator('button[title="Nexus Voice"]').click();
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
+  await page.evaluate(()=>window.__nexusHomeNavigationMarker='preserve');
+  await homeLink.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.neon-hero[data-studio="verbaflow"]').waitFor({state:'visible'});
+  await page.locator('.neon-library').waitFor({state:'hidden'});
+  if(await page.evaluate(()=>window.__nexusHomeNavigationMarker)!=='preserve')throw Error('Home link reloaded the page');
+  await writeFile('screenshots/header-home-checks.json',JSON.stringify({homeStyles,keyboardHome:true,noReload:true},null,2));
+
   // Check every approved empty-workspace banner, not just the active native editors.
   const startHeadings=new Set();
   const dashboardMap={Script:'verbaflow',Voice:'voice',Art:'art',Montage:'combine',Ambient:'loop',Cover:'thumb',Growth:'seo'};
@@ -356,6 +373,16 @@ try {
   if(afterReturn.revision!==beforeReturn.revision+1||afterReturn.script!==beforeReturn.script||!returnedAsset||returnedAsset.text!==fileText||!returnedAsset.sha256||!originalStillPreserved||beforeReturn.assets.some(a=>!afterReturn.assets.some(b=>a.id===b.id&&a.sha256===b.sha256)))throw Error('Production return did not preserve revision, source or media');
   Object.assign(migrationChecks[0],{reverseTransferPassed:true,mediaReturnPassed:true,originalStillPreserved,revision:afterReturn.revision});
   await page.screenshot({path:'screenshots/production-return-saved.png',fullPage:true});
+  await page.locator('button[title="Nexus Voice"]').click();
+  await page.locator('fieldset[aria-label="Native Voice Studio"]').waitFor({state:'visible'});
+  await homeLink.click();
+  await page.locator('.neon-hero[data-studio="verbaflow"]').waitFor({state:'visible'});
+  await page.locator('.neon-library').waitFor({state:'hidden'});
+  const afterHome=await readProject();
+  if(afterHome.revision!==afterReturn.revision||afterHome.script!==afterReturn.script||afterHome.assets.length!==afterReturn.assets.length)throw Error('Home link changed saved project');
+  await page.locator('.nexus-header-context strong').filter({hasText:fixture.project.name}).waitFor();
+  await page.screenshot({path:'screenshots/header-home-active-project.png',fullPage:true});
+
 
 
 
