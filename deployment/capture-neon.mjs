@@ -8,6 +8,7 @@ const responsive=[];
 const compact=[];
 const scrollChecks=[];
 const persistence=[];
+const dashboardBanners=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
@@ -35,6 +36,27 @@ try {
   if(await page.locator('.neon-library').isVisible())throw Error('Library must be closed on first launch');
   if(await page.locator('.neon-actions button').count()!==4)throw Error('Expected four dashboard actions');
   await page.screenshot({path:'screenshots/dashboard-first-launch.png',fullPage:true});
+  // Check every approved empty-workspace banner, not just the active native editors.
+  const dashboardMap={Script:'verbaflow',Voice:'voice',Art:'art',Montage:'combine',Ambient:'loop',Cover:'thumb',Growth:'seo'};
+  for(const [name,key] of Object.entries(dashboardMap)){
+    const button=page.locator('button[title="Nexus '+name+'"]');
+    await button.click();
+    const hero=page.locator('.neon-hero[data-studio="'+key+'"]');
+    await hero.waitFor({state:'visible'});
+    const image=hero.locator('img.neon-hero-art');
+    await image.waitFor({state:'visible'});
+    const metrics=await image.evaluate(async(img)=>{
+      await img.decode();
+      return {src:img.currentSrc,width:img.naturalWidth,height:img.naturalHeight,border:getComputedStyle(img.parentElement).borderTopWidth};
+    });
+    if(!metrics.src.endsWith('/approved/banner-'+key+'.webp')||metrics.width<1200||metrics.height<350||parseFloat(metrics.border)<1||await button.getAttribute('aria-pressed')!=='true')throw Error('Invalid approved banner: '+name);
+    dashboardBanners.push({name,key,...metrics});
+    await page.screenshot({path:'screenshots/dashboard-empty-'+name+'.png',fullPage:true});
+  }
+  const headerBorders=await page.locator('.nexus-smart-header button,.nexus-smart-header .nexus-header-item,.nexus-smart-header .nexus-header-status').evaluateAll(els=>els.map(el=>({text:el.textContent.trim(),width:parseFloat(getComputedStyle(el).borderTopWidth),style:getComputedStyle(el).borderTopStyle})));
+  if(headerBorders.length<6||headerBorders.some(x=>x.width<1||x.style==='none'))throw Error('Missing approved header border');
+  await writeFile('screenshots/header-borders.json',JSON.stringify(headerBorders,null,2));
+  await page.locator('button[title="Nexus Script"]').click();
   await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
   await page.getByLabel('New project name',{exact:true}).waitFor();
   const icons=await page.evaluate(async()=>{
@@ -211,5 +233,5 @@ try {
   await page.screenshot({path:'screenshots/persistence-after-reload.png',fullPage:true});
 
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+finally{await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
