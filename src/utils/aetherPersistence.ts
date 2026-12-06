@@ -424,10 +424,10 @@ const normalizeLogs = (raw: unknown): TerminalLogEntry[] => {
     }));
 };
 
-export function loadActiveRenderJob(): AetherActiveRenderJob | null {
+export function loadActiveRenderJob(key: string = AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY): AetherActiveRenderJob | null {
   const parsed = readJson<Partial<AetherActiveRenderJob>>(
     localStorage,
-    AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY
+    key
   );
   if (!parsed || typeof parsed !== 'object') return null;
   const status =
@@ -464,12 +464,12 @@ export function loadActiveRenderJob(): AetherActiveRenderJob | null {
   };
 }
 
-export function saveActiveRenderJob(job: AetherActiveRenderJob): void {
+export function saveActiveRenderJob(job: AetherActiveRenderJob, key: string = AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY): void {
   const trimmedLogs =
     job.logs.length > MAX_PERSISTED_RENDER_LOGS
       ? job.logs.slice(job.logs.length - MAX_PERSISTED_RENDER_LOGS)
       : job.logs;
-  writeJson(localStorage, AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY, {
+  writeJson(localStorage, key, {
     ...job,
     title: job.title ? sanitizeLogText(job.title) : job.title,
     desc: job.desc ? sanitizeLogText(job.desc) : job.desc,
@@ -478,6 +478,6 @@ export function saveActiveRenderJob(job: AetherActiveRenderJob): void {
   });
 }
 
-export function clearActiveRenderJob(): void {
-  removeKey(localStorage, AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY);
+export function clearActiveRenderJob(key: string = AETHER_ACTIVE_RENDER_JOB_STORAGE_KEY): void {
+  removeKey(localStorage, key);
 }
