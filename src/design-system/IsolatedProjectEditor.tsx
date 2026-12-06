@@ -122,6 +122,17 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   try{await action(context.current);}catch{setError('Operation failed. Current edits retained. Reload or retry after resolving storage conflicts.');}
   finally{locked.current=false;setBusy(false);}
  }
+ const latestSave=useRef<(c:WorkspaceProjectContext,automatic?:boolean)=>Promise<void>>(async()=>{});
+ latestSave.current=save;
+ async function flush(c:WorkspaceProjectContext){
+  for(let attempt=0;attempt<5;attempt++){
+   const generation=editGeneration.current;
+   await latestSave.current(c,true);
+   await new Promise<void>(resolve=>window.setTimeout(resolve,0));
+   if(generation===editGeneration.current)return;
+  }
+  throw new Error('Draft continues changing; retry project switch');
+ }
  async function save(c:WorkspaceProjectContext,automatic=false){
   if(combineInvalid.current)throw new Error('Unpersistable Montage changes');
   if(!active?.payload||!dirty)return;
@@ -160,10 +171,10 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   return()=>window.clearTimeout(timer);
  },[dirty,script,chapters,seo,title,badge,production,extras,busy,assetBusy,error,active?.project.projectId]);
  async function changeWorkspace(next:WorkspaceId){
-  await run(async c=>{await save(c);const data=await c.openWorkspace(next);setWorkspace(next);setProjects(data.projects);hydrate(data.active);});
+  await run(async c=>{await flush(c);const data=await c.openWorkspace(next);setWorkspace(next);setProjects(data.projects);hydrate(data.active);});
  }
  async function select(id:string){
-  await run(async c=>{await save(c);const next=await c.select({workspaceId:workspace,projectId:id});hydrate(next);});
+  await run(async c=>{await flush(c);const next=await c.select({workspaceId:workspace,projectId:id});hydrate(next);});
  }
  async function importProject(file:File){
   await run(async ()=>{
