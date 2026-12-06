@@ -342,10 +342,18 @@ export class ProjectStorage {
    r.onsuccess=()=>{try{done(r.result.map(projectMetadata));}catch(e){fail(e);}};
   });
  }
- saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload):Promise<ProjectRecord>{
+ async saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectRecord>{
   const p=projectMetadata(input);
   const content=payload===undefined?undefined:projectPayload(payload);
-  return transaction(this.db,['projects','project_revisions'],'readwrite',(tx,done,fail)=>{
+  if(media.length>100||media.reduce((n,a)=>n+a.blob.size,0)>96*1024*1024)throw new Error('Production media limit exceeded');
+  const names=new Set<string>();
+  const additions=[];
+  for(const a of media){
+   if(typeof a.name!=='string'||!a.name.trim()||a.name.length>255||a.name==='.'||a.name==='..'||/[\\/\x00-\x1f]/.test(a.name)||!(a.blob instanceof Blob)||!a.blob.size||names.has(a.name))throw new Error('Invalid or duplicate production media');
+   names.add(a.name);
+   additions.push({projectId:p.projectId,assetId:'production-file:'+(expectedRevision+1)+':'+crypto.randomUUID(),name:a.name,blob:a.blob,sha256:await assetDigest(a.blob)});
+  }
+  return transaction(this.db,['projects','project_revisions',...(additions.length?['project_assets']:[])],'readwrite',(tx,done,fail)=>{
    const s=tx.objectStore('projects');const r=s.get(p.projectId);
    r.onsuccess=()=>{try{
     const old=projectMetadata(r.result);
@@ -353,6 +361,7 @@ export class ProjectStorage {
     const next=projectMetadata({...p,revision:old.revision+1,updatedAt:Math.max(Date.now(),old.updatedAt)});
     const previous=r.result.payload===undefined?undefined:projectPayload(r.result.payload);
     tx.objectStore('project_revisions').add({...old,...(previous===undefined?{}:{payload:previous})});
+    for(const asset of additions)tx.objectStore('project_assets').add(asset);
     const current=content??previous;s.put({...next,...(current===undefined?{}:{payload:current})});done(next);
    }catch(e){fail(e);}};
   });
