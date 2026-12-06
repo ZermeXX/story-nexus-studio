@@ -418,6 +418,76 @@ try {
     if(paidDownload.suggestedFilename()!=='Brian-test.mp3'||!Buffer.from(await readFile(await paidDownload.path())).equals(mp3Fixture)||paidRequests!==1)throw Error('Paid audio download mismatch or duplicate billing');
     await voiceTest.screenshot({path:'screenshots/voice-paid-workspace.png'});
     await writeFile('screenshots/voice-paid-checks.json',JSON.stringify({passed:true,fixtureOnly:true,paidRequests,balanceRequests,creditsBefore:900,cost:7,creditsAfter:893},null,2));
+    const cloudChecks=[];
+    let azureRequests=0,googleRequests=0;
+    await voiceTest.route('https://*.tts.speech.microsoft.com/**',async route=>{
+      const req=route.request(),url=new URL(req.url());
+      const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+      if(req.headers()['ocp-apim-subscription-key']!=='ci-azure-key'||url.hostname!=='westeurope.tts.speech.microsoft.com')throw Error('Azure account/region mismatch');
+      if(url.pathname==='/cognitiveservices/voices/list')return route.fulfill({headers:cors,json:[
+       {ShortName:'en-US-GuyNeural',DisplayName:'Guy',Locale:'en-US',Gender:'Male',VoiceType:'Neural'},
+       {ShortName:'en-US-JennyNeural',DisplayName:'Jenny',Locale:'en-US',Gender:'Female',VoiceType:'Neural'},
+       {ShortName:'ru-RU-DmitryNeural',DisplayName:'Dmitry',Locale:'ru-RU',Gender:'Male',VoiceType:'Neural'},
+       {ShortName:'uk-UA-PolinaNeural',DisplayName:'Polina',Locale:'uk-UA',Gender:'Female',VoiceType:'Neural'}]});
+      if(url.pathname==='/cognitiveservices/v1'&&req.method()==='POST'){
+       if(!req.postData().includes('name="en-US-GuyNeural"')||!req.postData().includes('Hello &amp; world')||req.headers()['x-microsoft-outputformat']!=='audio-24khz-96kbitrate-mono-mp3')throw Error('Azure synthesis payload mismatch');
+       azureRequests++;return route.fulfill({body:mp3Fixture,headers:{...cors,'content-type':'audio/mpeg'}});
+      }
+      return route.fulfill({status:400,headers:cors});
+    });
+    await voiceTest.route('https://texttospeech.googleapis.com/**',async route=>{
+      const req=route.request(),url=new URL(req.url());
+      const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+      if(req.headers()['authorization']!=='Bearer ci-google-token'||req.headers()['x-goog-user-project']!=='ci-voice-project')throw Error('Google account mismatch');
+      if(url.pathname==='/v1/voices'){
+       if(!['en','ru','uk'].includes(url.searchParams.get('languageCode')))throw Error('Google language filter absent');
+       return route.fulfill({headers:cors,json:{voices:[
+        {name:'en-US-Standard-B',languageCodes:['en-US'],ssmlGender:'MALE'},
+        {name:'en-US-Standard-C',languageCodes:['en-US'],ssmlGender:'FEMALE'},
+        {name:'ru-RU-Standard-A',languageCodes:['ru-RU'],ssmlGender:'FEMALE'},
+        {name:'uk-UA-Wavenet-A',languageCodes:['uk-UA'],ssmlGender:'FEMALE'},
+        {name:'en-US-Standard-X',languageCodes:['en-US'],ssmlGender:'NEUTRAL'}]}});
+      }
+      if(url.pathname==='/v1/text:synthesize'&&req.method()==='POST'){
+       const d=req.postDataJSON();if(d.voice.name!=='en-US-Standard-B'||d.voice.languageCode!=='en-US'||d.input.text!=='Hello & world'||d.audioConfig.audioEncoding!=='MP3')throw Error('Google synthesis payload mismatch');
+       googleRequests++;return route.fulfill({headers:cors,json:{audioContent:mp3Fixture.toString('base64')}});
+      }
+      return route.fulfill({status:400,headers:cors});
+    });
+    for(const [provider,regionName,cred,expected] of [['Azure Speech','Azure Speech workspace','ci-azure-key','en-US-GuyNeural|en-US'],['Google Cloud TTS','Google Cloud TTS workspace','ci-google-token','en-US-Standard-B|en-US']]){
+      await panel.getByRole('button',{name:provider,exact:true}).click();
+      const cloud=panel.getByRole('region',{name:regionName,exact:true});
+      await cloud.getByLabel('Cloud speech credential').fill(cred);
+      if(provider==='Google Cloud TTS')await cloud.getByLabel('Google Cloud project').fill('ci-voice-project');
+      const picker=cloud.getByLabel('Cloud voice selection');
+      for(const [language,gender,ids] of [['ru','female',provider==='Azure Speech'?[]:['ru-RU-Standard-A|ru-RU']],['uk','female',provider==='Azure Speech'?['uk-UA-PolinaNeural|uk-UA']:['uk-UA-Wavenet-A|uk-UA']],['en','male',[expected]]]){
+       await cloud.getByLabel('Cloud voice language').selectOption(language);
+       await cloud.getByLabel('Cloud voice gender').selectOption(gender);
+       await cloud.getByRole('button',{name:'Загрузить голоса',exact:true}).click();
+       await cloud.getByRole('button',{name:'Обновить голоса',exact:true}).waitFor();
+       const actual=await picker.locator('option').evaluateAll(els=>els.map(o=>o.value).filter(Boolean));
+       if(JSON.stringify(actual)!==JSON.stringify(ids))throw Error(provider+' strict filter mismatch: '+JSON.stringify(actual));
+      }
+      await picker.selectOption(expected);
+      await cloud.getByLabel('Cloud narration text').fill('Hello & world');
+      await cloud.getByLabel('Cloud text count').filter({hasText:'Символов: 13'}).waitFor();
+      voiceTest.once('dialog',d=>d.accept());
+      await cloud.getByRole('button',{name:'Сгенерировать озвучку',exact:true}).click();
+      const audio=cloud.getByLabel('Cloud generated audio');
+      await audio.waitFor({state:'visible'});
+      await audio.evaluate(async el=>{await el.play();});
+      await voiceTest.waitForFunction(()=>[...document.querySelectorAll('[aria-label="Cloud generated audio"]')].some(el=>el.currentTime>0));
+      await cloud.getByLabel('Cloud audio filename').fill('ci-cloud-voice');
+      const [download]=await Promise.all([voiceTest.waitForEvent('download'),cloud.getByRole('link',{name:'Скачать MP3',exact:true}).click()]);
+      if(download.suggestedFilename()!=='ci-cloud-voice.mp3'||!Buffer.from(await readFile(await download.path())).equals(mp3Fixture))throw Error(provider+' MP3 mismatch');
+      await cloud.screenshot({path:'screenshots/cloud-voice-'+(provider==='Azure Speech'?'azure':'google')+'.png'});
+      cloudChecks.push({provider,passed:true,fixtureOnly:true,filters:true,playback:true,download:true});
+    }
+    if(azureRequests!==1||googleRequests!==1)throw Error('Cloud duplicate synthesis');
+    await writeFile('screenshots/cloud-voice-checks.json',JSON.stringify(cloudChecks,null,2));
+
   }finally{await voiceTest.close();}
   }
 
