@@ -221,3 +221,24 @@ export function previewProjectProduction(projectInput:ProjectRecord,payloadInput
  if(prod?.scenes.length)omitted.push('production scene summaries not included');
  return {draft,omitted};
 }
+
+/** Each saved revision owns a separate production copy. Never overwrite the shared draft. */
+export function projectProductionDraftKey(input:ProjectRecord):string{
+ const p=projectMetadata(input);
+ return 'nexus-production-copy:'+p.workspaceId+':'+p.projectId+':'+p.revision;
+}
+export function openProjectProductionCopy(local:Storage,project:ProjectRecord,payload:ProjectPayload):{key:string;resumed:boolean;omitted:string[]}{
+ const preview=previewProjectProduction(project,payload);
+ const key=projectProductionDraftKey(project);
+ const previous=local.getItem(key);
+ if(previous!==null){
+  const d=object(JSON.parse(previous));
+  if(d.version!==1||typeof object(d.project).name!=='string'||typeof object(d.verbaflow).source_text!=='string')throw new Error('Invalid saved production copy');
+  object(d.render_settings);
+  return {key,resumed:true,omitted:preview.omitted};
+ }
+ const raw=JSON.stringify(preview.draft);
+ local.setItem(key,raw);
+ if(local.getItem(key)!==raw)throw new Error('Production copy not saved');
+ return {key,resumed:false,omitted:preview.omitted};
+}
