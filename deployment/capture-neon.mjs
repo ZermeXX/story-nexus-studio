@@ -7,6 +7,7 @@ const results=[];
 const responsive=[];
 const compact=[];
 const scrollChecks=[];
+const persistence=[];
 const studios=['Script','Voice','Art','Montage','Cover','Growth'];
 try {
   await page.route('**/assets/*.js',route=>route.request().resourceType()==='script'?route.abort():route.continue());
@@ -181,6 +182,34 @@ try {
       }
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
+  // Exercise actual storage through the UI, in the isolated browser profile.
+  const projectId=await page.getByLabel('Isolated project',{exact:true}).inputValue();
+  if(!projectId)throw Error('Persistence test requires an active ambient project');
+  const ambient=page.locator('button[title="Nexus Ambient"]');
+  await ambient.click();
+  const fps=page.getByLabel('Loop fps',{exact:true});
+  await fps.waitFor({state:'visible'});
+  const original=await fps.inputValue();
+  const changed=original==='30'?'60':'30';
+  await fps.selectOption(changed);
+  if(await fps.inputValue()!==changed)throw Error('Ambient setting did not change');
+  const saveButton=page.getByRole('button',{name:/^Save project$|^Сохранить проект$/});
+  await saveButton.click();
+  await page.waitForFunction(()=>document.querySelector('.nexus-header-status')?.getAttribute('data-state')==='saved');
+  await page.reload();
+  await page.locator('.neon-dashboard-nav').waitFor();
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
+  await page.getByLabel('Isolated workspace',{exact:true}).selectOption('the_whisker_trio');
+  const picker=page.getByLabel('Isolated project',{exact:true});
+  await picker.selectOption(projectId);
+  await page.locator('.nexus-header-context strong').filter({hasText:'The Whisker Trio Ambient CI Preview'}).waitFor();
+  await ambient.click();
+  await fps.waitFor({state:'visible'});
+  const restored=await fps.inputValue();
+  persistence.push({projectId,original,changed,restored,passed:restored===changed});
+  if(restored!==changed)throw Error('Saved Ambient setting lost after reload');
+  await page.screenshot({path:'screenshots/persistence-after-reload.png',fullPage:true});
+
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+finally{await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
