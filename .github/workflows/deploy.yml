@@ -50,16 +50,10 @@ jobs:
           print('Original dashboard assets:',json.dumps(manifest))
           editor=pathlib.Path(i.EDITOR)
           source=editor.read_text()
-          anchor='<section className="nexus-workspace-content"'
-          patched,counts=i.patch(source.replace("+'crown-favicon.png'", "+'favicon.svg'").replace(anchor+' data-studio={nativeTab}>',anchor+'>'))
-          assert patched.count(anchor)==1, 'Workspace anchor lost'
-          patched=patched.replace(anchor,anchor+' data-studio={nativeTab}')
-          import re
-          patched=re.sub(r"premium-neon/[^'\" ]*logo[^'\" ]*\.png", 'crown-favicon.png', patched, flags=re.I)
-          editor.write_text(patched)
+          # AppShell owns navigation; legacy installer must not rewrite JSX.
+          if "import './premium-neon.css';" not in source:
+              editor.write_text("import './premium-neon.css';\n"+source)
           editor.with_name('premium-neon.css').write_bytes((d/'premium-neon.css').read_bytes()+b'\n'+pathlib.Path('deployment/premium-neon-layout.css').read_bytes())
-          print('System matches:',counts)
-          print('Unmapped:',[n for n,k in counts.items() if not k])
           PY
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
