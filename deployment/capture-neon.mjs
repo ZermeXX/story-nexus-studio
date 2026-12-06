@@ -217,6 +217,15 @@ try {
 
   // Exercise original manifest handlers, not just the existence of controls.
   const fullStudio=page.locator('.nexus-production-workbench');
+  const channel=fullStudio.getByLabel('Канал производственного черновика',{exact:true});
+  const previousChannel=await channel.inputValue();
+  for(const [id,label] of [['the_whisker_trio','The Whisker Trio'],['histoviva','HISTOVIVA']]){
+    await channel.selectOption(id);
+    await page.waitForFunction(expected=>document.querySelector('.nexus-header-context .nexus-header-item strong')?.textContent===expected,label);
+  }
+  await channel.selectOption(previousChannel);
+  await writeFile('screenshots/production-channel-sync.json',JSON.stringify({passed:true,restored:previousChannel},null,2));
+
   await page.locator('button[title="Nexus Ambient"]').click();
   const loop=fullStudio.locator('#view-loop');
   await loop.waitFor({state:'visible'});
@@ -235,6 +244,13 @@ try {
   await chooser.setFiles({name:'ci-manifest-roundtrip.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixtureManifest))});
   await page.locator('button[title="Nexus Ambient"]').click();
   await fullStudio.locator('#production-import-status').filter({hasText:'Манифест: ci-manifest-roundtrip.json'}).waitFor({state:'visible'});
+  const stack=fullStudio.locator('[data-production-toast-stack]');
+  const notification=stack.locator('span').filter({hasText:'ci-manifest-roundtrip.json'}).first();
+  await notification.waitFor({state:'visible'});
+  const noticeLayout=await stack.evaluate(el=>{const r=el.getBoundingClientRect(),h=document.querySelector('.nexus-smart-header').getBoundingClientRect();return {top:r.top,right:r.right,bottom:r.bottom,headerBottom:h.bottom,viewportWidth:innerWidth,viewportHeight:innerHeight};});
+  if(noticeLayout.top<noticeLayout.headerBottom||noticeLayout.right>noticeLayout.viewportWidth+1||noticeLayout.bottom>noticeLayout.viewportHeight+1)throw Error('Production notification overlaps header or viewport: '+JSON.stringify(noticeLayout));
+  await page.screenshot({path:'screenshots/production-import-notification.png'});
+  await writeFile('screenshots/production-toast-layout.json',JSON.stringify(noticeLayout,null,2));
   const importedManifest=await readManifest();
   if(importedManifest.project_name!==expectedName||importedManifest.timeline_slots.length!==originalManifest.timeline_slots.length)throw Error('Manifest import/export round trip failed');
   await page.locator('button[title="Nexus Script"]').click();
@@ -245,6 +261,20 @@ try {
   await uploader.getByRole('button',{name:'Sign in with Google'}).waitFor({state:'visible'});
   await page.screenshot({path:'screenshots/production-drive-oauth.png'});
   await writeFile('screenshots/production-manifest-roundtrip.json',JSON.stringify({passed:true,projectName:importedManifest.project_name,slotCount:importedManifest.timeline_slots.length,driveSignInVisible:true},null,2));
+  await page.locator('button[title="Nexus Script"]').click();
+  const scriptPanel=fullStudio.locator('#view-verbaflow');
+  const sample='The ancient archive reveals a remarkable discovery.';
+  await scriptPanel.getByLabel('Nexus Script source text',{exact:true}).fill(sample);
+  await scriptPanel.getByLabel('Nexus Script working text',{exact:true}).fill(sample);
+  await scriptPanel.getByRole('button',{name:/Результат.*Дикторский цех/}).click();
+  const voicePanel=fullStudio.locator('#view-voice');
+  await voicePanel.waitFor({state:'visible'});
+  await voicePanel.getByRole('navigation',{name:'Nexus Voice navigation'}).getByRole('button',{name:'Сценарий / Script',exact:true}).click();
+  const transferred=await voicePanel.getByLabel('Nexus Voice narration script',{exact:true}).inputValue();
+  if(!transferred.includes('ancient archive'))throw Error('Script-to-Voice handoff lost text');
+  await page.screenshot({path:'screenshots/production-script-to-voice.png'});
+  await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true},null,2));
+
 
   await homeLink.click();
   await page.locator('.neon-studio-start[data-studio-start="verbaflow"]').waitFor({state:'visible'});
