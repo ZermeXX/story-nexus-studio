@@ -178,6 +178,35 @@ export class ProjectStorage {
   if(result.sha256!==undefined && await assetDigest(result.blob)!==result.sha256)throw new Error('Asset checksum mismatch');
   return {assetId:result.assetId,name:result.name,blob:result.blob,...(result.voice?{voice:result.voice}:{})};
  }
+ /** Recovery metadata uses the existing V10 database schema. */
+ recoveryRecord(workspaceId:WorkspaceId,projectId:string,session:string,action:'read'|'write'|'clear',value?:unknown):Promise<unknown>{
+  if(!/^[a-zA-Z0-9-]{1,80}$/.test(session))return Promise.reject(new Error('Invalid recovery session'));
+  return transaction(this.db,['projects','metadata'],action==='read'?'readonly':'readwrite',(tx,done,fail)=>{
+   const p=tx.objectStore('projects').get(projectId);
+   p.onsuccess=()=>{try{
+    const project=projectMetadata(p.result);
+    if(project.workspaceId!==workspaceId||project.archived)throw new Error('Recovery scope unavailable');
+    const store=tx.objectStore('metadata'),key='recovery:'+JSON.stringify([workspaceId,projectId,session]);
+    if(action==='write'){store.put({key,value});done(undefined);}
+    else if(action==='clear'){store.delete(key);done(undefined);}
+    else {const q=store.get(key);q.onsuccess=()=>done(q.result?.value??null);}
+   }catch(e){fail(e);}};
+  });
+ }
+ recoveryHistory(workspaceId:WorkspaceId,projectId:string):Promise<{project:ProjectRecord;payload:ProjectPayload|null}[]>{
+  return transaction(this.db,['projects','project_revisions'],'readonly',(tx,done,fail)=>{
+   const p=tx.objectStore('projects').get(projectId);
+   p.onsuccess=()=>{try{
+    if(projectMetadata(p.result).workspaceId!==workspaceId)throw new Error('Recovery scope unavailable');
+    const q=tx.objectStore('project_revisions').index('projectId').openCursor(IDBKeyRange.only(projectId),'prev');
+    const rows:{project:ProjectRecord;payload:ProjectPayload|null}[]=[];
+    q.onsuccess=()=>{try{const c=q.result;if(!c||rows.length===20){done(rows);return;}
+     const project=projectMetadata(c.value);if(project.workspaceId!==workspaceId)throw new Error('Invalid checkpoint scope');
+     rows.push({project,payload:c.value.payload===undefined?null:projectPayload(c.value.payload)});c.continue();
+    }catch(e){fail(e);}};
+   }catch(e){fail(e);}};
+  });
+ }
  // Hash outside the IndexedDB transaction to avoid transaction inactivity.
  constructor(private readonly db:IDBDatabase){}
  close(){this.db.close();}
