@@ -103,6 +103,57 @@ with sync_playwright() as p:
     expect(draft).to_have_value("Preserve active draft")
     ap.close()
     print("NEXUS_ACTIVE_ARCHIVE_PASS")
+    # V11: real browser timers and persisted IndexedDB, independent of legacy fixtures.
+    auto_context=browser.new_context()
+    auto=auto_context.new_page()
+    def open_auto(tab):
+        tab.goto("http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1")
+        tab.get_by_role("button",name="Open isolated project editor").click()
+        expect(tab.get_by_label("New project name")).to_be_enabled()
+    open_auto(auto)
+    auto.get_by_label("New project name").fill("Autosave A")
+    auto.get_by_role("button",name="Create isolated project").click()
+    draft=auto.get_by_label("VerbaFlow script")
+    status=auto.locator(".nexus-header-status")
+    draft.fill("Automatic persistence")
+    expect(status).to_have_attribute("data-state","dirty")
+    auto.wait_for_timeout(500)
+    expect(status).to_have_attribute("data-state","dirty")
+    expect(status).to_have_attribute("data-state","saved",timeout=5000)
+    open_auto(auto)
+    expect(draft).to_have_value("Automatic persistence")
+    # Continuous edits below debounce interval must still commit by the maximum deadline.
+    import time
+    start=time.monotonic()
+    committed=False
+    while time.monotonic()-start<18:
+        draft.fill("Continuous "+str(time.monotonic()-start))
+        auto.wait_for_timeout(700)
+        if status.get_attribute("data-state")=="saved":
+            committed=True
+            break
+    assert committed, "Autosave maximum deadline missed"
+    auto.get_by_role("button",name="Open native VerbaFlow").click()
+    expect(auto.get_by_role("button",name="Close native module")).to_be_visible()
+    auto.get_by_role("button",name="Close native module").click()
+    draft.fill("Flush before project switch")
+    auto.get_by_label("New project name").fill("Autosave B")
+    auto.get_by_role("button",name="Create isolated project").click()
+    expect(draft).to_have_value("")
+    auto.locator(".nexus-project-card").filter(has_text="Autosave A").locator(":scope > button").click()
+    expect(draft).to_have_value("Flush before project switch")
+    stale=auto_context.new_page()
+    open_auto(stale)
+    expect(stale.get_by_label("VerbaFlow script")).to_have_value("Flush before project switch")
+    draft.fill("Winning autosave")
+    expect(status).to_have_attribute("data-state","saved",timeout=5000)
+    stale.get_by_label("VerbaFlow script").fill("Conflicting autosave")
+    expect(stale.locator(".nexus-header-status")).to_have_attribute("data-state","error",timeout=5000)
+    expect(stale.get_by_label("VerbaFlow script")).to_have_value("Conflicting autosave")
+    open_auto(auto)
+    expect(draft).to_have_value("Winning autosave")
+    auto_context.close()
+    print("V11_AUTOSAVE_BROWSER_PASS")
     # Dedicated shell acceptance in an independent browser context.
     shell = browser.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
     shell.goto("http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1")
