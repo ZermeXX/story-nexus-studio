@@ -1,3 +1,4 @@
+import {ProjectStateManager,autosaveWait} from '../core/project/ProjectStateManager';
 import {ConnectionHub} from '../lib/connection-hub';
 import {ConnectionHubPanel} from './ConnectionHubPanel';
 import {NexusToast,type NexusToastKind} from './NexusToast';
@@ -38,6 +39,7 @@ function allowsProjectModule(p:ProjectRecord,tab:Parameters<typeof allowsModule>
 export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const storage=useRef<ProjectStorage|null>(null);
  const context=useRef<WorkspaceProjectContext|null>(null);
+ const stateManager=useRef<ProjectStateManager|null>(null);
  const locked=useRef(false);
  const [language,setLanguage]=useState<HelpLanguage>(readUiLanguage);
  useEffect(()=>{saveUiLanguage(language);},[language]);
@@ -102,9 +104,9 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
    const db=await openProjectDatabase();if(cancelled){db.close();return;}
    owned=new ProjectStorage(db);const c=new WorkspaceProjectContext(owned);
    const initial=await c.openWorkspace('histoviva');if(cancelled)return;
-   storage.current=owned;context.current=c;setProjects(initial.projects);hydrate(initial.active);setReady(true);
+   storage.current=owned;context.current=c;stateManager.current=new ProjectStateManager(c);setProjects(initial.projects);hydrate(initial.active);setReady(true);
   }catch{if(!cancelled)setError('Unable to open project database. Legacy data unchanged.');}})();
-  return()=>{cancelled=true;owned?.close();storage.current=null;context.current=null;};
+  return()=>{cancelled=true;owned?.close();storage.current=null;context.current=null;stateManager.current=null;};
  },[]);
  useEffect(()=>{
   if(!dirty)return;
@@ -117,7 +119,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   try{await action(context.current);}catch{setError('Operation failed. Current edits retained. Reload or retry after resolving storage conflicts.');}
   finally{locked.current=false;setBusy(false);}
  }
- async function save(c:WorkspaceProjectContext){
+ async function save(c:WorkspaceProjectContext,automatic=false){
   if(combineInvalid.current)throw new Error('Unpersistable Montage changes');
   if(!active?.payload||!dirty)return;
   // One atomic revision, retaining other module data from the loaded snapshot.
@@ -135,9 +137,23 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   if(!equal(input,validated))throw new Error('Unsupported production fields');
   const screen=(v:unknown):void=>{if(typeof v==='string'&&/-----BEGIN [^-]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9_]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}|\bya29\.[A-Za-z0-9_-]+/i.test(v))throw new Error('Possible credential');if(v&&typeof v==='object')Object.values(v).forEach(screen);};
   screen(validated);
-  const next=await c.save(scope,active.project.revision,validated);
-  hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
+  const next=await (stateManager.current??new ProjectStateManager(c)).save(scope,active.project.revision,validated);
+  if(automatic){setActive(next);setDirty(false);}else hydrate(next);setProjects(list=>list.map(p=>p.projectId===next.project.projectId?next.project:p));
  }
+ const firstDirty=useRef<number|null>(null);
+ const lastEdit=useRef(0);
+ const autoAction=useRef<()=>void>(()=>{});
+ autoAction.current=()=>{if(!locked.current&&!imageWrite.current&&!combineInvalid.current)void run(c=>save(c,true));};
+ useEffect(()=>{
+  if(!dirty){firstDirty.current=null;return;}
+  const now=Date.now();firstDirty.current??=now;lastEdit.current=now;
+ },[dirty,script,chapters,seo,title,badge,production,extras,active?.project.projectId]);
+ useEffect(()=>{
+  if(!dirty||busy||assetBusy||error||!active?.payload||combineInvalid.current)return;
+  const now=Date.now();
+  const timer=window.setTimeout(()=>autoAction.current(),autosaveWait(firstDirty.current??now,lastEdit.current||now,now));
+  return()=>window.clearTimeout(timer);
+ },[dirty,script,chapters,seo,title,badge,production,extras,busy,assetBusy,error,active?.project.projectId]);
  async function changeWorkspace(next:WorkspaceId){
   await run(async c=>{await save(c);const data=await c.openWorkspace(next);setWorkspace(next);setProjects(data.projects);hydrate(data.active);});
  }
