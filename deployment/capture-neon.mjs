@@ -11,6 +11,7 @@ const persistence=[];
 const dashboardBanners=[];
 const selectionChecks=[];
 const productionChecks=[];
+const migrationChecks=[];
 async function assertSelection(name,stage){
   const states=await page.locator('.neon-dashboard-nav > button').evaluateAll(buttons=>buttons.map(b=>{
     const css=getComputedStyle(b);
@@ -263,8 +264,36 @@ try {
   await page.getByRole('button',{name:'К библиотеке проектов',exact:true}).click();
   await production.waitFor({state:'hidden'});
   if(await page.getByLabel('Isolated project',{exact:true}).inputValue()!==projectId)throw Error('Scoped project changed by opening production draft');
+  // Use a deterministic saved draft in the isolated CI browser, never a real user's data.
+  await page.reload();
+  await page.locator('.neon-dashboard-nav').waitFor();
+  await page.getByRole('button',{name:/^Project library$|^Библиотека проектов$/}).click();
+  await page.getByLabel('Isolated workspace',{exact:true}).selectOption('histoviva');
+  await page.getByLabel('New project name',{exact:true}).waitFor();
+  const fixture={version:1,project:{name:'Проверка переноса V1.0',seo_script_text:'SEO',thumb_title:'Title',thumb_badge:'Badge',verbaflow_chapters_txt:'Intro'},verbaflow:{source_text:'Контрольный сценарий переноса'},render_settings:{video_fps:30,video_codec:'libx264',loop_resolution:'4k',loop_hours:3,timeline_slots:[],video_crf:20,audio_bitrate_kbps:320,act_crossfade_sec:90,internal_loop_crossfade_sec:1,final_black_screen_enabled:true,final_black_screen_sec:2,bitrate_preset:'cinema',seamless_transition_mode:'crossfade',use_embedded_audio:true}};
+  const raw=JSON.stringify(fixture);
+  await page.evaluate(raw=>localStorage.setItem('aether_workspace_draft',raw),raw);
+  const prior=await page.getByLabel('Isolated project',{exact:true}).locator('option').evaluateAll(a=>a.map(x=>x.value));
+  await page.getByText('Перенос производственного черновика',{exact:true}).click();
+  await page.getByLabel('Включить сохранённые настройки SEO, озвучивания и обложек').uncheck();
+  await page.getByRole('button',{name:'Проверить черновик перед переносом'}).click();
+  await page.getByTestId('migration-preview').waitFor();
+  await page.getByRole('button',{name:'Создать копию в библиотеке'}).click();
+  await page.getByTestId('migration-message').filter({hasText:'Копия черновика добавлена'}).waitFor();
+  const after=await page.getByLabel('Isolated project',{exact:true}).locator('option').evaluateAll(a=>a.map(x=>x.value));
+  const imported=after.find(id=>!prior.includes(id));
+  const originalPreserved=await page.evaluate(raw=>localStorage.getItem('aether_workspace_draft')===raw,raw);
+  const existingPreserved=prior.every(id=>after.includes(id));
+  if(!imported||after.length!==prior.length+1||!originalPreserved||!existingPreserved)throw Error('Migration did not preserve source and existing projects');
+  await page.getByRole('button',{name:'Проверить черновик перед переносом'}).click();
+  await page.getByRole('button',{name:'Создать копию в библиотеке'}).click();
+  await page.getByTestId('migration-message').filter({hasText:'уже перенесён'}).waitFor();
+  const repeated=await page.getByLabel('Isolated project',{exact:true}).locator('option').count();
+  if(repeated!==after.length)throw Error('Repeated migration duplicated project');
+  migrationChecks.push({passed:true,originalPreserved,existingPreserved,repeatedImportPreserved:true});
+  await page.screenshot({path:'screenshots/migration-v1.png',fullPage:true});
 
 
 }catch(e){results.push({status:'failed',error:String(e)});}
-finally{await writeFile('screenshots/production-checks.json',JSON.stringify(productionChecks,null,2));await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
-if(productionChecks.length!==7||productionChecks.some(r=>!r.passed)||selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
+finally{await writeFile('screenshots/migration-checks.json',JSON.stringify(migrationChecks,null,2));await writeFile('screenshots/production-checks.json',JSON.stringify(productionChecks,null,2));await writeFile('screenshots/selection-checks.json',JSON.stringify(selectionChecks,null,2));await writeFile('screenshots/dashboard-banners.json',JSON.stringify(dashboardBanners,null,2));await writeFile('screenshots/persistence.json',JSON.stringify(persistence,null,2));await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
+if(migrationChecks.length!==1||migrationChecks.some(r=>!r.passed)||productionChecks.length!==7||productionChecks.some(r=>!r.passed)||selectionChecks.length!==20||selectionChecks.some(r=>!r.passed)||dashboardBanners.length!==7||persistence.length!==1||persistence.some(r=>!r.passed)||results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;

@@ -17,7 +17,7 @@ export function ProjectImagePanel({storage,scope,onUrls,acquireWrite,releaseWrit
    if(cancelled){Object.values(next).forEach(URL.revokeObjectURL);return;}
    const previous=owned.current;owned.current=next;setUrls(next);onUrls(next);
    Object.values(previous).forEach(URL.revokeObjectURL);
-  }catch{Object.values(next).forEach(URL.revokeObjectURL);if(!cancelled)setMessage('Image recovery failed');}finally{if(!cancelled)setLoading(false);}})();
+  }catch{Object.values(next).forEach(URL.revokeObjectURL);if(!cancelled)setMessage('Не удалось восстановить изображения');}finally{if(!cancelled)setLoading(false);}})();
   return()=>{cancelled=true;};
  },[storage,scope.workspaceId,scope.projectId,refresh]);
  useEffect(()=>{
@@ -34,12 +34,12 @@ export function ProjectImagePanel({storage,scope,onUrls,acquireWrite,releaseWrit
    if(!live.current)return;
    const previous=owned.current[slot],next={...owned.current,[slot]:URL.createObjectURL(file)};
    owned.current=next;setUrls(next);onUrls(next);if(previous)URL.revokeObjectURL(previous);
-   setMessage('Project image saved: '+slot);
-  }catch{if(live.current)setMessage('Project image rejected');}finally{releaseWrite();}
+   setMessage('Изображение сохранено: '+slot);
+  }catch{if(live.current)setMessage('Изображение отклонено');}finally{releaseWrite();}
  }
- return <section aria-label="Persistent project images"><h3>Persistent project images</h3>
- <p>PNG, JPEG or WebP. Upload a background or a flattened art result. Files are stored locally under this project.</p>
- {(['A','B','C','art'] as const).map(slot=><div key={slot}><label>Project image {slot}<input aria-label={'Project image '+slot} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void attach(slot,file);}}/></label>{urls[slot]&&<img alt={'Stored project image '+slot} src={urls[slot]} width={160}/>}</div>)}
- {urls.release&&<img alt="Stored project release thumbnail" src={urls.release} width={160}/>}
+ return <section aria-label="Persistent project images"><h3>Сохранённые изображения проекта</h3>
+ <p>PNG, JPEG или WebP. Загрузите фон или готовое изображение. Файлы сохраняются локально в этом проекте.</p>
+ {(['A','B','C','art'] as const).map(slot=><div key={slot}><label>Изображение проекта {slot}<input aria-label={'Project image '+slot} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value='';if(file)void attach(slot,file);}}/></label>{urls[slot]&&<img alt={'Сохранённое изображение '+slot} src={urls[slot]} width={160}/>}</div>)}
+ {urls.release&&<img alt="Сохранённая обложка проекта" src={urls.release} width={160}/>}
  <p role="status">{message}</p></section>;
 }

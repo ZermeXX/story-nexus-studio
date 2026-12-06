@@ -1,4 +1,5 @@
 import {AppShell,type NeonStudio} from './NeonDashboard';
+import {previewLegacyDraft,readLegacyMigrationInput,migrateLegacyDraft,type MigrationPreview} from '../utils/legacyMigration';
 import {ConnectionHub} from '../lib/connection-hub';
 import {ConnectionHubPanel} from './ConnectionHubPanel';
 import {NexusToast,type NexusToastKind} from './NexusToast';
@@ -39,6 +40,9 @@ function allowsProjectModule(p:ProjectRecord,tab:Parameters<typeof allowsModule>
 /** Single V1.0 shell: scoped project library and the existing production workbench. */
 export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench?:ComponentType<{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void}>;onExit?:()=>void}){
  const [productionOpen,setProductionOpen]=useState(false);
+ const [migration,setMigration]=useState<{preview:MigrationPreview;raw:string;moduleSnapshots:(string|null)[];workspace:WorkspaceId;includeModules:boolean}|null>(null);
+ const [migrationMessage,setMigrationMessage]=useState('');
+ const [includeMigrationModules,setIncludeMigrationModules]=useState(true);
  const [productionMounted,setProductionMounted]=useState(false);
  const [productionStudio,setProductionStudio]=useState<NeonStudio>('combine');
  const storage=useRef<ProjectStorage|null>(null);
@@ -54,6 +58,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  useEffect(()=>()=>hub.clear(),[hub]);
  const [ready,setReady]=useState(false);
  const [workspace,setWorkspace]=useState<WorkspaceId>('histoviva');
+ useEffect(()=>{setMigration(null);setMigrationMessage('');},[workspace,includeMigrationModules]);
  const [projects,setProjects]=useState<ProjectRecord[]>([]);
  const [active,setActive]=useState<ProjectSnapshot|null>(null);
  const hubScope=useMemo(()=>active?{workspaceId:active.project.workspaceId,projectId:active.project.projectId,revision:String(active.project.revision)}:null,[active]);
@@ -212,6 +217,29 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
    if(active?.project.projectId===p.projectId)setActive(next);
   });
  }
+ function inspectProductionDraft(){
+  setMigration(null);setMigrationMessage('');
+  try{
+   const input=readLegacyMigrationInput(localStorage,includeMigrationModules);
+   if(input.raw===null){setMigrationMessage('Сохранённый производственный черновик отсутствует.');return;}
+   const preview=previewLegacyDraft(input.raw,workspace,input.modules);
+   setMigration({preview,raw:input.raw,moduleSnapshots:input.snapshots,workspace,includeModules:includeMigrationModules});
+  }catch{setMigrationMessage('Черновик не соответствует поддерживаемому формату. Исходные данные не изменены. Можно отключить перенос дополнительных модулей и повторить проверку.');}
+ }
+ async function confirmProductionImport(){
+  const pending=migration;if(!pending||pending.workspace!==workspace)return;
+  await run(async c=>{
+   if(dirty)throw new Error('Save current project first');
+   const db=await openProjectDatabase();
+   try{
+    const result=await migrateLegacyDraft(db,localStorage,pending.workspace,true,pending.includeModules,{raw:pending.raw,snapshots:pending.moduleSnapshots});
+    if(result.status==='missing')throw new Error('Draft missing');
+    const snapshot=await c.openWorkspace(workspace);
+    setProjects(snapshot.projects);setMigration(null);
+    setMigrationMessage(result.status==='already_imported'?'Этот черновик уже перенесён. Исходные данные сохранены.':'Копия черновика добавлена в библиотеку. Исходные данные и текущий проект сохранены.');
+   }finally{db.close();}
+  });
+ }
  async function create(){
   await run(async c=>{await save(c);const next=await c.create(workspace,name,allowsProjectFormat(workspace,format)?format:defaultProjectFormat(workspace));const selected=await c.select({workspaceId:workspace,projectId:next.project.projectId});setProjects(await c.openWorkspace(workspace).then(x=>x.projects));hydrate(selected);setName('');});
  }
@@ -313,7 +341,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  const artSource=useMemo(()=>artInput??(imageUrls.art?{dataUrl:imageUrls.art,label:'Stored project art',nonce:0}:null),[artInput,imageUrls.art]);
  const nativeDraft=(()=>{if(nativeTab==='none'||!active?.payload||!allowsProjectModule(active.project,nativeTab))return null;try{return currentDraft();}catch{return null;}})();
  const field=(label:string,value:string,set:(v:string)=>void)=><label className="grid gap-1">{label}<textarea aria-label={label} value={value} disabled={assetBusy||busy||!active?.payload||nativeTab!=='none'} onChange={e=>{set(e.currentTarget.value);setDirty(true);}} className="min-h-20 rounded border border-studio-border bg-studio-bg p-2"/></label>;
- const projectLibrary = <section id="nexus-project-library" tabIndex={-1} className="nexus-project-picker" aria-label="My projects"><h2>{t("My projects","Мои проекты")}</h2><div className="nexus-channel-cards">{Object.values(CHANNEL_PROFILES).map(p=><button type="button" key={p.id} aria-pressed={workspace===p.id} disabled={assetBusy||!ready||busy} onClick={()=>void changeWorkspace(p.id)}><span>{p.id==='histoviva'?'HISTOVIVA':'The Whisker Trio'}</span><small>{p.id==='histoviva'?'История · Документальные видео':'Видео · Короткие ролики · Атмосфера'}</small></button>)}</div>
+ const projectLibrary = <section id="nexus-project-library" tabIndex={-1} className="nexus-project-picker" aria-label="My projects"><h2>{t("My projects","Мои проекты")}</h2><details className="nexus-migration"><summary>Перенос производственного черновика</summary><p>Создаётся отдельная копия в выбранном канале. Существующие проекты и исходный черновик не перезаписываются. Медиафайлы необходимо привязать отдельно.</p><label><input type="checkbox" checked={includeMigrationModules} disabled={busy||assetBusy} onChange={ev=>setIncludeMigrationModules(ev.target.checked)}/> Включить сохранённые настройки SEO, озвучивания и обложек</label><button type="button" disabled={!ready||busy||assetBusy||dirty} onClick={inspectProductionDraft}>Проверить черновик перед переносом</button>{migration&&<div className="space-y-2" data-testid="migration-preview"><p>Проект: <strong>{migration.preview.project.name}</strong></p><p>Канал: {CHANNEL_PROFILES[migration.workspace].name}</p><p>Ограничения переноса:</p><ul>{migration.preview.omitted.map((item,i)=><li key={i}>{item}</li>)}</ul><button type="button" disabled={busy||assetBusy||dirty} onClick={()=>void confirmProductionImport()}>Создать копию в библиотеке</button><button type="button" onClick={()=>setMigration(null)}>Отмена</button></div>}{migrationMessage&&<p role="status" data-testid="migration-message">{migrationMessage}</p>}</details><div className="nexus-channel-cards">{Object.values(CHANNEL_PROFILES).map(p=><button type="button" key={p.id} aria-pressed={workspace===p.id} disabled={assetBusy||!ready||busy} onClick={()=>void changeWorkspace(p.id)}><span>{p.id==='histoviva'?'HISTOVIVA':'The Whisker Trio'}</span><small>{p.id==='histoviva'?'История · Документальные видео':'Видео · Короткие ролики · Атмосфера'}</small></button>)}</div>
  <label className="grid gap-1">{t("Workspace","Канал")}<select aria-label="Isolated workspace" value={workspace} disabled={assetBusy||!ready||busy} onChange={e=>{const id=e.currentTarget.value;if(id==='histoviva'||id==='the_whisker_trio')void changeWorkspace(id);}}>{Object.values(CHANNEL_PROFILES).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
  <label className="grid gap-1">{t("Project","Проект")}<select aria-label="Isolated project" value={active?.project.projectId??''} disabled={assetBusy||!ready||busy} onChange={e=>{if(e.currentTarget.value)void select(e.currentTarget.value);}}><option value="" disabled>{t("Select project","Выберите проект")}</option>{projects.filter(p=>!p.archived).map(p=><option key={p.projectId} value={p.projectId}>{p.name}</option>)}</select></label>
  <div className="nexus-help-row"><label>{t("New project name","Название нового проекта")}<input aria-label="New project name" value={name} disabled={assetBusy||!ready||busy} onChange={e=>setName(e.currentTarget.value)}/></label><ContextHelp language={language} entry={projectHelp.name}/></div>
@@ -331,7 +359,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  {!ready&&error&&<section className="nexus-startup" role="alert"><h2>{t("Unable to open Studio","Не удалось открыть Studio")}</h2><p>{error}</p><button type="button" onClick={()=>window.location.reload()}>Повторить</button></section>}
 
  {error&&<section style={{display:'flex',alignItems:'flex-start',gap:12,padding:12,border:'1px solid #a64e65',borderRadius:12,background:'linear-gradient(120deg,#351c2c,#211c36)',color:'#ffe5eb'}}><span aria-hidden="true" style={{color:'#ff91aa',fontSize:22}}>!</span><div role="alert" style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}><strong>{t("Check error","Проверьте ошибку")}</strong><p style={{margin:'4px 0 0'}}>{error}</p></div></section>}
- <AppShell selected={productionOpen?productionStudio:nativeTab==='none'?dashboardStudio:nativeTab} ru={true} onSettings={()=>setHubOpen(true)} allowed={tab=>productionOpen||!active?.payload||allowsProjectModule(active.project,tab)} disabled={busy||assetBusy} persistentWorkbench={productionMounted&&ProductionWorkbench?<div hidden={!productionOpen} style={productionOpen?undefined:{display:'none'}} className="nexus-production-workbench" data-studio={productionStudio}><p className="nexus-production-note">Производственный черновик: полный набор инструментов, импорт манифестов и облачный рендер. Его данные хранятся отдельно от проектов библиотеки; автоматического переноса нет.</p><ProductionWorkbench studio={productionStudio} onSelect={setProductionStudio}/></div>:null} workbench={productionOpen?<></>:active?.payload&&nativeTab!=='none'?( <section className="nexus-workspace-content" data-studio={nativeTab}>
+ <AppShell selected={productionOpen?productionStudio:nativeTab==='none'?dashboardStudio:nativeTab} ru={true} onSettings={()=>setHubOpen(true)} allowed={tab=>productionOpen||!active?.payload||allowsProjectModule(active.project,tab)} disabled={busy||assetBusy} persistentWorkbench={productionMounted&&ProductionWorkbench?<div hidden={!productionOpen} style={productionOpen?undefined:{display:'none'}} className="nexus-production-workbench" data-studio={productionStudio}><p className="nexus-production-note">Производственный черновик: полный набор инструментов, импорт манифестов и облачный рендер. Сохранённый черновик можно перенести в библиотеку через проверяемое создание копии. Автоматическая перезапись проектов исключена.</p><ProductionWorkbench studio={productionStudio} onSelect={setProductionStudio}/></div>:null} workbench={productionOpen?<></>:active?.payload&&nativeTab!=='none'?( <section className="nexus-workspace-content" data-studio={nativeTab}>
  {notice&&<NexusToast kind={notification.kind} title={notification.kind==='success'?t("Success","Успешно"):notification.kind==='warning'?t("Warning","Внимание"):notification.kind==='error'?t("Error","Ошибка"):t("Notification","Уведомление")} message={notice} durationMs={notification.kind==='success'?6000:undefined} dismissLabel={t("Dismiss notification","Закрыть уведомление")} onDismiss={()=>setNotice('')}/>}
  {nativeDraft&&nativeTab==='verbaflow'&&<fieldset disabled={busy} key={active?.project.projectId+':verbaflow'} aria-label="Native VerbaFlow">
  <VerbaFlowTextWorkbench sourceText={script} onSourceTextChange={v=>{setScript(v);setDirty(true);}} projectName={active?.project.name} narrativeScenes={nativeDraft.production?.narrative_scenes??[]} onSendScenesToTimeline={transferScenes} onSendToYoutubeSeo={(v,scenes)=>{if(scenes.length)transferScenes(scenes,v);else{setSeo(v);setDirty(true);}setNativeTab('seo');}} onSendChaptersToYoutubeSeo={v=>{setChapters(v);setDirty(true);}} onNotify={setNotice}/>
@@ -345,7 +373,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  {nativeDraft&&nativeTab==='loop'&&<fieldset disabled={busy||assetBusy} aria-label="Scoped Loop settings">
  <LoopBuilderHeader loopProjectName={active?.project.name??''} videoCodec={nativeDraft.production?.codec??'libx264'} videoCrf={nativeDraft.production?.render?.crf??18} videoFps={nativeDraft.production?.fps??24} audioBitrateKbps={nativeDraft.production?.render?.audioBitrate??320} actCrossfadeSec={nativeDraft.production?.render?.actCrossfadeSec??1} internalLoopCrossfadeSec={nativeDraft.production?.render?.internalCrossfadeSec??1} slotCount={nativeDraft.production?.timeline_slots?.length??0} totalInsertsCount={nativeDraft.production?.timeline_slots?.reduce((n,s)=>n+s.inserts.length,0)??0} durationLabel={'Target '+(nativeDraft.production?.loopHours??3)+'h'}/>
  <p>{t("Shared native header with scoped editing panels. Legacy manifest import and render dispatch are not mounted.","Настройки текущего проекта. Импорт производственного манифеста и запуск рендера доступны в производственном черновике.")}</p>
- {(['fps','codec','resolution','loopHours'] as const).map(k=><label key={k}>{k}<select aria-label={'Loop '+k} value={String(nativeDraft.production?.[k]??({fps:24,codec:'libx264',resolution:'4k',loopHours:3}[k]))} onChange={e=>changeLoop(k,e.target.value)}>{({fps:['24','30','60'],codec:['libx264','libx265'],resolution:['720p','1080p','2k','4k'],loopHours:['3','4','5','6','7','8','9','10']}[k]).map(v=><option key={v}>{v}</option>)}</select></label>)}
+ {(['fps','codec','resolution','loopHours'] as const).map(k=><label key={k}>{{fps:'Частота кадров',codec:'Видеокодек',resolution:'Разрешение',loopHours:'Длительность (часы)'}[k]}<select aria-label={'Loop '+k} value={String(nativeDraft.production?.[k]??({fps:24,codec:'libx264',resolution:'4k',loopHours:3}[k]))} onChange={e=>changeLoop(k,e.target.value)}>{({fps:['24','30','60'],codec:['libx264','libx265'],resolution:['720p','1080p','2k','4k'],loopHours:['3','4','5','6','7','8','9','10']}[k]).map(v=><option key={v}>{v}</option>)}</select></label>)}
  <LoopDurationControls loopHours={nativeDraft.production?.loopHours??3} durationSummary={nativeDraft.production?.timeline_slots?.length?'Calculated timeline: '+timelineDuration(nativeDraft.production.timeline_slots).toFixed(3)+' sec (excluding final black)':'No timeline slots yet; target only.'} onPreset={hours=>changeLoop('loopHours',String(hours))} onExact={value=>{const n=Number(value);if(Number.isInteger(n)&&n>=3&&n<=10)changeLoop('loopHours',value);}}/>
  <ScopedRenderSettings production={nativeDraft.production??{fps:24,codec:'libx264',resolution:'4k',loopHours:3,scenes:[]}} onChange={next=>{try{const validated=projectPayload({...nativeDraft,production:next});setProduction(JSON.stringify(validated.production,null,2));setDirty(true);}catch{setNotice('Недопустимые настройки рендера','error');}}}/>
  <ScopedTimelinePanel production={nativeDraft.production??{fps:24,codec:'libx264',resolution:'4k',loopHours:3,scenes:[]}} onChange={next=>{try{const validated=projectPayload({...nativeDraft,production:next});setProduction(JSON.stringify(validated.production,null,2));setDirty(true);}catch{setNotice('Недопустимые настройки таймлайна','error');}}}/>
