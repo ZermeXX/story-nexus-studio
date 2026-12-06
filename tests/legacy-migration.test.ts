@@ -1,7 +1,7 @@
 import {test,expect} from 'bun:test';
 import {IDBFactory} from 'fake-indexeddb';
 import {openProjectDatabase,ProjectStorage} from '../src/utils/projectStorage';
-import {migrateLegacyDraft,previewLegacyDraft,previewProjectProduction,LEGACY_DRAFT_KEY} from '../src/utils/legacyMigration';
+import {migrateLegacyDraft,previewLegacyDraft,previewProjectProduction,openProjectProductionCopy,projectProductionDraftKey,LEGACY_DRAFT_KEY} from '../src/utils/legacyMigration';
 const draft={version:1,project:{name:'EP02',seo_script_text:'SEO',thumb_title:'Title',thumb_badge:'Badge',verbaflow_chapters_txt:'Intro'},verbaflow:{source_text:'Narration'},render_settings:{video_fps:24,video_codec:'libx264',loop_resolution:'4k',loop_hours:3,timeline_slots:[],video_crf:20,audio_bitrate_kbps:320,act_crossfade_sec:90,internal_loop_crossfade_sec:1,final_black_screen_enabled:true,final_black_screen_sec:2,bitrate_preset:'cinema',seamless_transition_mode:'crossfade',use_embedded_audio:true},combine:{secret:'fixture-only'}};
 const local=(raw:string|null)=>({getItem:(k:string)=>k===LEGACY_DRAFT_KEY?raw:null} as Storage);
 test('preview validates and reports omitted data',()=>{
@@ -237,4 +237,26 @@ test('reverse projection preserves typed settings without using another producti
  expect(result.omitted).toContain('binary assets and external file availability not migrated');
  expect(()=>previewProjectProduction({...preview.project,archived:true},preview.payload)).toThrow();
  expect(()=>previewProjectProduction(preview.project,{...preview.payload,script:'-----BEGIN PRIVATE KEY-----'})).toThrow();
+});
+
+test('production copies are revision-scoped, resumable and never overwrite the shared draft',()=>{
+ const preview=previewLegacyDraft(JSON.stringify(draft),'histoviva');
+ const values=new Map<string,string>([[LEGACY_DRAFT_KEY,'original shared draft']]);
+ const storage={getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>{values.set(key,value);}} as unknown as Storage;
+ const first=openProjectProductionCopy(storage,preview.project,preview.payload);
+ expect(first.resumed).toBe(false);
+ expect(first.key).toBe(projectProductionDraftKey(preview.project));
+ expect(values.get(LEGACY_DRAFT_KEY)).toBe('original shared draft');
+ const edited=JSON.stringify({...JSON.parse(values.get(first.key)!),verbaflow:{source_text:'Edited copy'}});
+ values.set(first.key,edited);
+ expect(openProjectProductionCopy(storage,preview.project,preview.payload).resumed).toBe(true);
+ expect(values.get(first.key)).toBe(edited);
+ const second=openProjectProductionCopy(storage,{...preview.project,revision:2},preview.payload);
+ expect(second.key).not.toBe(first.key);
+ expect(second.resumed).toBe(false);
+ expect(values.get(first.key)).toBe(edited);
+ expect(values.get(LEGACY_DRAFT_KEY)).toBe('original shared draft');
+ values.set(second.key,'invalid');
+ expect(()=>openProjectProductionCopy(storage,{...preview.project,revision:2},preview.payload)).toThrow();
+ expect(values.get(second.key)).toBe('invalid');
 });
