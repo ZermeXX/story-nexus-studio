@@ -110,8 +110,8 @@ try {
           if(!forward||!returned)throw new Error('Keyboard focus roundtrip failed: '+studio);
           await page.keyboard.press('Enter');
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
-          const expected={Script:'Native VerbaFlow',Voice:'Native Voice Studio',Art:'Native Image Art Editor',Montage:'Native Montage Combine',Cover:'Native Thumbnail Studio',Growth:'Native YouTube SEO',Ambient:'Native Ambient Loop'}[studio];
-          const panel=page.locator('.neon-dashboard-main .nexus-workspace-content > fieldset');
+          const expected={Script:'Native VerbaFlow',Voice:'Native Voice Studio',Art:'Native Image Art Editor',Montage:'Native Montage Combine',Cover:'Native Thumbnail Studio',Growth:'Native YouTube SEO',Ambient:'Scoped Loop settings'}[studio];
+          const panel=page.locator('.neon-dashboard-main .nexus-workspace-content > fieldset[aria-label]').filter({hasNot:page.locator('fieldset[aria-label="Local project assets"]')});
           await panel.waitFor({state:'visible'});
           const label=await panel.getAttribute('aria-label');
           if(studio!=='Ambient'&&studio!=='Cover'&&label!==expected)throw Error('Wrong workbench: '+label);
