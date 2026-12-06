@@ -226,6 +226,7 @@ try {
     });
     if(!metrics.src.endsWith('/approved/banner-'+key+'.webp')||metrics.width<1200||metrics.height<350||parseFloat(metrics.border)<1||await button.getAttribute('aria-pressed')!=='true')throw Error('Invalid approved banner: '+name);
     dashboardBanners.push({name,key,...metrics});
+    await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:'screenshots/dashboard-empty-'+name+'.png',fullPage:true});
   }
   if(startHeadings.size!==7)throw Error('Production studio panels are not distinct');
@@ -288,6 +289,29 @@ try {
   const transferred=await voicePanel.getByLabel('Nexus Voice narration script',{exact:true}).inputValue();
   if(!transferred.includes('ancient archive'))throw Error('Script-to-Voice handoff lost text');
   await page.screenshot({path:'screenshots/production-script-to-voice.png'});
+  // Decode an actual one-second PCM WAV locally; no live provider keys or billing.
+  await voicePanel.getByRole('navigation',{name:'Nexus Voice navigation'}).getByRole('button',{name:'Генерация / Generation',exact:false}).click();
+  const wav=Buffer.alloc(44+16000*2);
+  wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
+  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+  wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
+  wav.write('data',36);wav.writeUInt32LE(wav.length-44,40);
+  for(let i=0;i<16000;i++)wav.writeInt16LE(Math.round(2000*Math.sin(2*Math.PI*440*i/16000)),44+i*2);
+  await voicePanel.getByLabel('Импорт готовой озвучки',{exact:true}).setInputFiles({name:'ci-voice-transfer.wav',mimeType:'audio/wav',buffer:wav});
+  const audio=voicePanel.getByLabel('Nexus Voice generated audio',{exact:true});
+  await audio.waitFor({state:'visible'});
+  await audio.evaluate(el=>new Promise((resolve,reject)=>{if(el.readyState>=1)return resolve();el.addEventListener('loadedmetadata',resolve,{once:true});el.addEventListener('error',reject,{once:true});}));
+  if(Math.abs(await audio.evaluate(el=>el.duration)-1)>0.05)throw Error('Imported voice duration mismatch');
+  const [audioDownload]=await Promise.all([page.waitForEvent('download'),voicePanel.getByRole('button',{name:'Скачать аудио',exact:true}).click()]);
+  if(audioDownload.suggestedFilename()!=='ci-voice-transfer.wav'||!Buffer.from(await readFile(await audioDownload.path())).equals(wav))throw Error('Voice download changed the original audio');
+  await page.locator('button[title="Nexus Montage"]').click();
+  const montage=fullStudio.locator('#view-combine');
+  await montage.locator('[data-v10-tabs="montage"] button').filter({hasText:'Звук и видео'}).click();
+  await montage.locator('[data-master-audio-name]').filter({hasText:'ci-voice-transfer.wav'}).waitFor({state:'visible'});
+  const audioMetadata=await montage.locator('[data-master-audio-metadata]').innerText();
+  if(!audioMetadata.includes(wav.length+' байт')||!audioMetadata.includes('1.00 с'))throw Error('Voice-to-Montage audio metadata mismatch: '+audioMetadata);
+  await page.screenshot({path:'screenshots/production-voice-to-montage.png'});
+
   await page.locator('button[title="Nexus Art"]').click();
   const artPanel=fullStudio.locator('#view-editor');
   const previousImage=await page.evaluate(()=>window.selectedMasterThumbnail??null);
@@ -301,7 +325,7 @@ try {
   await page.waitForFunction(old=>typeof window.selectedMasterThumbnail==='string'&&window.selectedMasterThumbnail.startsWith('data:image/png')&&window.selectedMasterThumbnail!==old,previousImage);
   await coverPanel.locator('[data-cover-preview-panel]').waitFor({state:'visible'});
   await page.screenshot({path:'screenshots/production-art-to-cover.png'});
-  await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true,artToCover:true},null,2));
+  await writeFile('screenshots/production-handoff.json',JSON.stringify({passed:true,scriptToVoice:true,artToCover:true,localVoiceToMontage:true,audioBytes:wav.length,audioDurationSec:1},null,2));
 
 
   await homeLink.click();
