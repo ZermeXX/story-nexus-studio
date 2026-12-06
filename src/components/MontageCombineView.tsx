@@ -2984,7 +2984,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   };
 
   const handleUploadMasterAudioToDrive = async () => {
-    if (isolatedEditing) { onNotify('This action is unavailable in isolated editing preview.', 'info'); return; }
+    if (isolatedEditing) { onNotify('Это действие недоступно в изолированном редакторе.', 'info'); return; }
     if (!masterAudioFile) {
       onNotify('Сначала выберите локальный файл мастер-аудио (.mp3 или .wav)!', 'error');
       return;
@@ -4103,9 +4103,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // Прямой и чистый запуск облачной сборки N-сцен: ровно один POST workflow_dispatch
   const startNarrativeScenesRender = async () => {
-    if (isolatedEditing) { onNotify('This action is unavailable in isolated editing preview.', 'info'); return; }
+    if (isolatedEditing) { onNotify('Это действие недоступно в изолированном редакторе.', 'info'); return; }
     if (isRunnerBusy || isDispatching || activeRenderRequest.current) {
-      onNotify('Сборка уже выполняется в GitHub Actions! Дождитесь завершения или отмените текущий run.', 'info');
+      onNotify('Сборка уже выполняется в GitHub Actions! Дождитесь завершения или отмените текущий запуск.', 'info');
       return;
     }
     const githubToken = ghToken.trim();
@@ -4118,6 +4118,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     let fullManifestToDispatch: NarrativeMontageManifest;
     try { fullManifestToDispatch = prepareValidatedManifestForOutput(); }
     catch (err) { onNotify(err instanceof Error ? err.message : String(err), 'error'); return; }
+    if(requireExplicitDriveFolder&&!gdriveFolderId.trim()){
+      onNotify('Укажите папку Google Drive для этой производственной копии.','error');return;
+    }
     const compactManifest = buildCompactDispatchManifest(fullManifestToDispatch);
     const assetErrors = narrativeAssetIssues(compactManifest);
     if (assetErrors.length) { onNotify(assetErrors.slice(0,4).join(' '), 'error'); return; }
