@@ -1337,12 +1337,20 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           <p>{projectIdentity?(projectHealth?.status??'Checking…'):'Требуется разрешение Connection Hub / Connection Hub grant required'}</p>
           {projectIdentity&&projectHealth?.usage&&<p>Остаток / Remaining: {Math.max(0,projectHealth.usage.limit-projectHealth.usage.used)}</p>}
         </div>}
-        {!cloudProvider && provider === 'edgetts' && !isolatedEditing && <div className="flex flex-wrap items-center gap-2">
-          <input type="password" autoComplete="off" aria-label="Edge TTS access token" placeholder="Edge TTS access token" value={edgeTokenDraft} onChange={e=>setEdgeTokenDraft(e.target.value)} className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm" />
-          <button type="button" onClick={()=>{setEdgeAccessToken(edgeTokenDraft.trim());setEdgeTokenDraft('');}} disabled={!edgeTokenDraft.trim()}>Подключить Edge</button>
-          <button type="button" onClick={()=>{setEdgeAccessToken('');setEdgeTokenDraft('');}}>Отключить Edge</button>
-          <span className="text-xs text-slate-400">{edgeCatalogError || (edgeVoices.length ? 'Каталог подключён' : 'Токен хранится только в памяти сессии')}</span>
-        </div>}
+        {!cloudProvider && provider === 'edgetts' && !isolatedEditing && <section data-edge-connection aria-label="Подключение Edge TTS" className="rounded-xl border border-cyan-400/30 bg-[#0b1424] p-3 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-100">Подключение Edge TTS</h3>
+            <span role="status" className={`rounded-lg border px-2.5 py-1 text-xs ${edgeVoices.length?'border-emerald-400/40 text-emerald-300':'border-slate-600 text-slate-300'}`}>{edgeVoices.length?'Каталог подключён':edgeAccessToken?'Токен указан':'Не подключён'}</span>
+          </div>
+          <div className="edge-connection-controls">
+            <label className="grid min-w-0 gap-1.5 text-xs font-medium text-slate-300">Токен доступа
+              <input type="password" autoComplete="off" spellCheck={false} aria-label="Edge TTS access token" placeholder="Введите токен Edge TTS" value={edgeTokenDraft} onChange={e=>setEdgeTokenDraft(e.target.value)} disabled={legacyBusy} className="edge-credential" />
+            </label>
+            <button type="button" className="edge-connect" onClick={()=>{setEdgeAccessToken(edgeTokenDraft.trim());setEdgeTokenDraft('');}} disabled={!edgeTokenDraft.trim()||legacyBusy}>Подключить Edge</button>
+            <button type="button" className="edge-disconnect" onClick={()=>{setEdgeAccessToken('');setEdgeTokenDraft('');}} disabled={!edgeAccessToken||legacyBusy}>Отключить Edge</button>
+          </div>
+          <p className="text-xs leading-relaxed text-slate-400 break-words">{edgeCatalogError || 'Токен хранится только в памяти текущей вкладки.'}</p>
+        </section>}
         <div className="flex flex-wrap items-center gap-3">
           {/* Скрытый/синхронизированный селектор движка #voice_engine_select + кнопки */}
           <select
