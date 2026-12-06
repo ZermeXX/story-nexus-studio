@@ -264,6 +264,62 @@ try {
       }
       await page.setViewportSize({width:1600,height:1000});
       await writeFile('screenshots/config-dialog-layout.json',JSON.stringify(dialogChecks,null,2));
+      // Mock GitHub responses only, never send a real cloud probe or credentials.
+      const cloudChecks=[];
+      let cloudRequest=null;
+      let cloudCalls=0;
+      const cloudRoute='https://api.github.com/repos/ZermeXX/story-nexus-render/actions/**';
+      await page.route(cloudRoute,async route=>{
+        const req=route.request(),url=new URL(req.url());
+        const cors={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+        if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+        if(req.headers()['authorization']!=='Bearer ci-cloud-only')throw Error('Cloud preflight credential mismatch');
+        if(url.pathname.endsWith('/cloud_check.yml/dispatches')){
+          cloudRequest=req.postDataJSON();cloudCalls++;
+          return route.fulfill({status:204,headers:cors});
+        }
+        if(url.pathname.endsWith('/cloud_check.yml/runs')){
+          return route.fulfill({headers:cors,json:{workflow_runs:[{id:777,display_title:'Cloud check wrong-id',status:'completed',conclusion:'success'},{id:778,display_title:'Cloud check '+cloudRequest.inputs.request_id,status:'completed',conclusion:cloudRequest.inputs.output_provider==='webdav'?'failure':'success'}]}});
+        }
+        if(url.pathname.endsWith('/runs/778/jobs'))return route.fulfill({headers:cors,json:{jobs:[{steps:[{name:'Cloud free bytes: '+(cloudRequest.inputs.output_provider==='r2'?'unknown':'12000000000'),conclusion:'success'}]}]}});
+        return route.fulfill({status:400,headers:cors});
+      });
+      try{
+        await workbench.locator('#gh-status-text').click();
+        const dialog=page.locator('#gh-modal');
+        await dialog.locator('#gh-token').fill('ci-cloud-only');
+        await dialog.locator('#gh-repo').fill('ZermeXX/story-nexus-render');
+        await dialog.locator('#gh-branch').fill('main');
+        const cloud=dialog.getByRole('region',{name:'Cloud output settings'});
+        const provider=cloud.getByLabel('Output cloud provider');
+        const initial=await provider.inputValue();
+        if(initial!=='drive')throw Error('Google Drive not default');
+        for(const id of ['mega','koofr','r2','webdav']){
+          await provider.selectOption(id);
+          const path=id==='r2'?'ci-bucket/Exports':'Histoviva/Exports';
+          await cloud.getByLabel('Output cloud path').fill(path);
+          await cloud.getByLabel('Output required GB').fill('10');
+          await cloud.getByRole('button',{name:'Проверить подключение и место',exact:true}).click();
+          await cloud.getByRole('button',{name:'Обновить результат',exact:true}).waitFor();
+          if(cloudRequest.ref!=='main'||cloudRequest.inputs.output_provider!==id||cloudRequest.inputs.output_path!==path||cloudRequest.inputs.output_required_bytes!=='10000000000'||!cloudRequest.inputs.request_id)throw Error('Cloud input contract mismatch');
+          await cloud.getByRole('button',{name:'Обновить результат',exact:true}).click();
+          const expected=id==='webdav'?'Проверка не пройдена':id==='r2'?'Остаток места не предоставлен':'Свободно: 12 ГБ';
+          await cloud.getByRole('status').filter({hasText:expected}).waitFor();
+          await cloud.screenshot({path:'screenshots/cloud-output-'+id+'.png'});
+          cloudChecks.push({provider:id,passed:true,fixtureOnly:true,expected});
+        }
+        await provider.selectOption('mega');
+        await cloud.getByLabel('Output cloud path').fill('../unsafe');
+        await cloud.getByRole('button',{name:'Проверить подключение и место',exact:true}).click();
+        await cloud.getByRole('status').filter({hasText:'Укажите папку'}).waitFor();
+        if(cloudCalls!==4)throw Error('Unsafe path reached GitHub');
+        await provider.selectOption('drive');
+        if(await cloud.getByLabel('Output cloud path').count())throw Error('Alternative destination leaks into Drive');
+        await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
+        await dialog.waitFor({state:'detached'});
+      }finally{await page.unroute(cloudRoute);}
+      await writeFile('screenshots/cloud-output-checks.json',JSON.stringify(cloudChecks,null,2));
+
       await page.evaluate(()=>window.scrollTo(0,Math.min(220,document.documentElement.scrollHeight-innerHeight)));
       const unobstructed=await page.evaluate(()=>{const h=document.querySelector('.nexus-smart-header'),hero=document.querySelector('.neon-hero');return {position:getComputedStyle(h).position,headerBottom:h.getBoundingClientRect().bottom,heroTop:hero.getBoundingClientRect().top};});
       if(['sticky','fixed'].includes(unobstructed.position)||unobstructed.headerBottom>unobstructed.heroTop+1)throw Error('Header overlays studio banner: '+JSON.stringify(unobstructed));
