@@ -384,18 +384,18 @@ export function clearTelegramSession(): void {
 }
 
 /* ---------------- workspace draft ---------------- */
-export function loadWorkspaceDraft(): AetherWorkspaceDraft | null {
-  const parsed = readJson<AetherWorkspaceDraft>(localStorage, AETHER_WORKSPACE_DRAFT_STORAGE_KEY);
+export function loadWorkspaceDraft(key: string = AETHER_WORKSPACE_DRAFT_STORAGE_KEY): AetherWorkspaceDraft | null {
+  const parsed = readJson<AetherWorkspaceDraft>(localStorage, key);
   if (!parsed || typeof parsed !== 'object') return null;
   return parsed;
 }
 
-export function saveWorkspaceDraft(draft: AetherWorkspaceDraft): void {
-  writeJson(localStorage, AETHER_WORKSPACE_DRAFT_STORAGE_KEY, draft);
+export function saveWorkspaceDraft(draft: AetherWorkspaceDraft, key: string = AETHER_WORKSPACE_DRAFT_STORAGE_KEY): void {
+  writeJson(localStorage, key, draft);
 }
 
-export function clearWorkspaceDraft(): void {
-  removeKey(localStorage, AETHER_WORKSPACE_DRAFT_STORAGE_KEY);
+export function clearWorkspaceDraft(key: string = AETHER_WORKSPACE_DRAFT_STORAGE_KEY): void {
+  removeKey(localStorage, key);
 }
 
 /* ---------------- active render job (логи маскируются) ---------------- */
