@@ -430,6 +430,15 @@ try {
               compact.push({workspace,studio,tool:await rail.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
             }
             await rail.first().click();
+            // A one-panel import layout has no scrollable inspector beside the canvas.
+            // Verify its actual compact geometry, then exercise sticky scrolling against
+            // the full editing inspector, retaining the same strict scroll assertion.
+            const compactPreview=page.locator('[data-art-viewport]').first();
+            await compactPreview.scrollIntoViewIfNeeded();
+            const compactRect=await compactPreview.evaluate(el=>{const r=el.getBoundingClientRect();const header=document.querySelector('.nexus-smart-header').getBoundingClientRect();return {top:r.top,bottom:r.bottom,headerBottom:header.bottom,height:r.height,viewport:innerHeight};});
+            if(compactRect.height>compactRect.viewport||compactRect.bottom<=compactRect.headerBottom)throw Error('Compact Art canvas not accessible: '+JSON.stringify(compactRect));
+            await toggle.click();
+            if(await toggle.getAttribute('aria-pressed')!=='false')throw Error('Art full inspector unavailable');
           }
           const previewSelector={Cover:'[data-cover-preview-panel]',Montage:'[data-v10-montage-preview]',Art:'[data-art-viewport]'}[studio];
           if(previewSelector){
@@ -445,6 +454,7 @@ try {
             scrollChecks.push({workspace,studio,start,end,target,passed});
             await page.screenshot({path:'screenshots/'+workspace+'-'+studio+'-scroll.png'});
             await page.evaluate(()=>window.scrollTo(0,0));
+            if(studio==='Art')await page.locator('[data-art-compact-toggle]').click();
           }
           const bindings=await page.evaluate(()=>['.nexus-help-trigger','.nexus-card-menu [data-nexus-export]','[aria-label="Persistent project images"] h3','[aria-label="Nexus Connection Hub"] h2','.nexus-workspace-content > details > summary'].map(selector=>{const el=document.querySelector(selector);return {selector,matched:!!el,visible:!!el?.getClientRects().length,before:el?getComputedStyle(el,'::before').backgroundImage:null,after:el?getComputedStyle(el,'::after').backgroundImage:null}}));
           for(const width of [390,768,1024]){
