@@ -489,7 +489,7 @@ export default function App(){
 }
 // Existing production engine, mounted inside the single Premium Neon shell.
 // Its shared draft remains separate from the scoped project database.
-function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId;assets?:readonly ProjectAsset[]};onReturnCopy?:(raw:string,media:readonly File[])=>void}) {
+function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWorkspaceChange}:{studio:NeonStudio;onSelect:(studio:NeonStudio)=>void;onWorkspaceChange?:(workspace:WorkspaceId)=>void;productionCopy?:{key:string;workspaceId:WorkspaceId;assets?:readonly ProjectAsset[]};onReturnCopy?:(raw:string,media:readonly File[])=>void}) {
   const [bootSnapshot] = useState(() => {
     migrateLegacySecrets();
     const googleAuth = loadGoogleAuthRecord();
@@ -525,6 +525,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
   const activeTab:TabId=studio==='art'?'editor':studio;
   const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
+  useEffect(()=>{onWorkspaceChange?.(workspace);},[workspace,onWorkspaceChange]);
   const handleWorkspaceChange = (next:WorkspaceId) => {
     if(productionCopy)return;
     setWorkspace(next);
@@ -1265,7 +1266,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
   const showToast = useCallback(
     (text: string, type: 'info' | 'error' | 'success' = 'info', action?: ToastAction) => {
       const id = Math.random().toString(36).substring(2, 9);
-      setToasts(prev => [...prev.slice(-2), { id, text: sanitizeLogText(text), type, action }]);
+      setToasts(prev => [...prev.filter(t=>t.text!==sanitizeLogText(text)||t.type!==type).slice(-1), { id, text: sanitizeLogText(text), type, action }]);
       window.setTimeout(
         () => {
           setToasts(prev => prev.filter(t => t.id !== id));
@@ -7033,7 +7034,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
 
       <div
         aria-live="polite"
-        className="fixed bottom-4 left-1/2 -translate-x-1/2 md:bottom-auto md:top-3.5 md:right-4 md:left-auto md:translate-x-0 z-[60] pointer-events-none flex flex-col items-center md:items-end gap-1.5 px-3 max-w-[calc(100vw-24px)] md:max-w-md"
+        data-production-toast-stack
+        className="fixed bottom-4 right-3 z-[1000] pointer-events-none flex flex-col items-end gap-2 max-w-[calc(100vw-24px)] md:max-w-md"
       >
         <AnimatePresence mode="popLayout">
           {toasts.slice(-2).map(t => (
@@ -7046,7 +7048,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               transition={{ type: 'spring', stiffness: 460, damping: 30 }}
               onClick={() => setToasts(prev => prev.filter(item => item.id !== t.id))}
               title="Нажмите, чтобы скрыть уведомление"
-              className={`pointer-events-auto flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-semibold shadow-[0_14px_38px_rgba(0,0,0,0.72)] backdrop-blur-xl cursor-pointer ${
+              className={`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border text-xs font-semibold shadow-[0_14px_38px_rgba(0,0,0,0.72)] backdrop-blur-xl cursor-pointer ${
                 t.type === 'error'
                   ? 'bg-[#1a0b12]/90 border-rose-400/50 text-rose-100'
                   : t.type === 'success'
@@ -7061,7 +7063,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
               ) : (
                 <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
               )}
-              <span className="leading-snug text-left">{t.text}</span>
+              <span className="min-w-0 break-words leading-snug text-left">{t.text}</span>
               {t.action && (
                 <button
                   type="button"
