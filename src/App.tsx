@@ -6470,6 +6470,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
           className={`studio-view space-y-6 ${activeTab === 'thumb' ? '' : 'hidden'}`}
         >
           <ThumbnailStudioView
+            productionStorageKey={productionCopy?.key}
             thumbTitle={thumbTitle}
             onThumbTitleChange={setThumbTitle}
             thumbBadge={thumbBadge}
@@ -6576,7 +6577,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy}:{stud
         </section>
 
         <section id="view-voice" className={`studio-view space-y-6 ${activeTab==='voice'?'':'hidden'}`}>
-          <VoiceStudioView scriptText={voiceText} onScriptTextChange={setVoiceText}
+          <VoiceStudioView productionStorageKey={productionCopy?.key} scriptText={voiceText} onScriptTextChange={setVoiceText}
             onMasterVoiceoverReady={(fileName,file,durationSec)=>{
               setExternalMasterAudioFile({fileName,file,durationSec});
               showToast('Озвучка передана в видеомонтаж.','success');
