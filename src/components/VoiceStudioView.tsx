@@ -34,6 +34,7 @@ import {
 export type VoiceProvider = 'elevenlabs' | 'edgetts';
 export type VoiceLanguage =
   | 'all'
+  | 'English'
   | 'English US'
   | 'English UK'
   | 'Русский'
@@ -90,6 +91,7 @@ interface VoiceStudioViewProps {
 }
 
 const LANGUAGE_TO_PREFIX_MAP: Record<Exclude<VoiceLanguage, 'all'>, string> = {
+  English: 'en',
   'English US': 'en-US',
   'English UK': 'en-GB',
   Русский: 'ru',
@@ -107,6 +109,7 @@ export function classifyVoiceLanguage(labels: Record<string, string>): StudioVoi
   if (['en','english'].includes(lang)) {
     if (['american','us','american english'].includes(accent)) return 'English US';
     if (['british','uk','british english'].includes(accent)) return 'English UK';
+    return 'English';
   }
   if (['ru','ru-ru','russian','русский'].includes(lang)) return 'Русский';
   if (['uk','uk-ua','ukrainian','українська'].includes(lang)) return 'Українська';
@@ -117,7 +120,8 @@ export function classifyVoiceLanguage(labels: Record<string, string>): StudioVoi
 }
 
 export function matchesStrictVoice(v: StudioVoiceItem, lang: VoiceLanguage, gender: VoiceGenderFilter) {
-  return (lang === 'all' || v.language === lang || v.verifiedLanguages?.includes(lang)) && (gender === 'all' || v.gender === gender);
+  const languageMatches = lang === 'all' || v.language === lang || (lang === 'English' && (v.language === 'English US' || v.language === 'English UK'));
+  return languageMatches && (gender === 'all' || v.gender === gender) && ((lang === 'all' && gender === 'all') || (v.language !== 'unknown' && v.gender !== 'universal'));
 }
 
 // Жестко зашитая структура пресетов Edge TTS по ключам "язык_пол"
@@ -519,15 +523,7 @@ export function filterAndPopulateVoices(
   const lang = langOverride ?? langEl?.value ?? 'all';
   const gender = genderOverride ?? genderEl?.value ?? 'all';
 
-  return voicesList.filter(voice => {
-    const voiceLangStr = `${voice.lang || ''} ${voice.language || ''} ${voice.labels?.language || ''} ${voice.labels?.accent || ''}`.toLowerCase();
-    const matchLang = lang === 'all' || voiceLangStr.includes(lang.toLowerCase());
-    const matchGender =
-      gender === 'all' ||
-      voice.gender === 'universal' ||
-      (voice.gender && voice.gender.toLowerCase() === gender.toLowerCase());
-    return matchLang && matchGender;
-  });
+  return voicesList.filter(voice => matchesStrictVoice(voice,lang as VoiceLanguage,gender as VoiceGenderFilter));
 }
 
 export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
@@ -602,19 +598,19 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   },[projectHub,projectScope,projectIdentity,projectAccount,provider,grantIdentity]);
   // 2. Каскадный фильтр голосов: Язык и Пол
   const [selectedLanguage, setSelectedLanguage] = useState<VoiceLanguage>(
-    () => initialSavedConfig.selectedLang || 'English US'
+    () => initialSavedConfig.selectedLang || 'English'
   );
   const [genderFilter, setGenderFilter] = useState<VoiceGenderFilter>(
-    () => initialSavedConfig.selectedGender || 'all'
+    () => initialSavedConfig.selectedGender || 'male'
   );
 
   // Каталог голосов ElevenLabs + состояние загрузки и ошибок сети
   const [elevenLabsVoices, setElevenLabsVoices] = useState<StudioVoiceItem[]>(
-    isolatedEditing ? DEFAULT_ELEVENLABS_VOICES : []
+    []
   );
   const [voiceSearch, setVoiceSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [catalogOwner, setCatalogOwner] = useState<{slot: number; key: string} | null>(null);
+  const [catalogOwner, setCatalogOwner] = useState<{slot: number; key: string; language:VoiceLanguage; gender:VoiceGenderFilter} | null>(null);
   const [loadingVoices, setLoadingVoices] = useState<boolean>(false);
   const [voicesFetchError, setVoicesFetchError] = useState<string | null>(null);
 
@@ -879,7 +875,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     catalogAbort.current?.abort();const controller=new AbortController();catalogAbort.current=controller;
     const version = ++catalogRequestVersion.current;
     const current = () => catalogRequestVersion.current === version;
-    if (isolatedEditing && !projectIdentity) {setCatalogOwner(null);setElevenLabsVoices(DEFAULT_ELEVENLABS_VOICES);return;}
+    if (isolatedEditing && !projectIdentity) {setCatalogOwner(null);setElevenLabsVoices([]);setLoadingVoices(false);return;}
     setCatalogOwner(null);
     setElevenLabsVoices([]);
     setRenderedPrimaryVoices([]);
@@ -896,11 +892,26 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     setVoicesFetchError(null);
     try {
       const load=async(secret:string,signal?:AbortSignal)=>{
-        const res=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':secret},signal,...(isolatedEditing?{redirect:'error' as const,credentials:'omit' as const}: {})});
-        if(!res.ok)throw new Error('Catalog HTTP '+res.status);
-        return res.json();
+        const params=new URLSearchParams({page_size:'100'});
+        if(selectedLanguage!=='all')params.set('language',LANGUAGE_TO_PREFIX_MAP[selectedLanguage].split('-')[0]);
+        if(genderFilter!=='all')params.set('gender',genderFilter);
+        const voices:unknown[]=[];
+        const tokens=new Set<string>();
+        for(let page=0;page<100;page++){
+          signal?.throwIfAborted();
+          const res=await fetch('https://api.elevenlabs.io/v2/voices?'+params.toString(),{headers:{'xi-api-key':secret},signal,redirect:'error',credentials:'omit'});
+          if(!res.ok)throw new Error('Catalog HTTP '+res.status);
+          const data=await res.json();
+          if(!Array.isArray(data.voices))throw new Error('Invalid voice catalog response');
+          voices.push(...data.voices);
+          if(!data.has_more)return {voices};
+          if(typeof data.next_page_token!=='string'||!data.next_page_token||tokens.has(data.next_page_token))throw new Error('Invalid catalog pagination');
+          tokens.add(data.next_page_token);
+          params.set('next_page_token',data.next_page_token);
+        }
+        throw new Error('Catalog pagination limit reached');
       };
-      const data = (isolatedEditing?await projectExecute(load,controller.signal):await load(activeElevenLabsKey)) as {
+      const data = (isolatedEditing?await projectExecute(load,controller.signal):await load(activeElevenLabsKey,controller.signal)) as {
         voices?: Array<{
           voice_id: string;
           name: string;
@@ -945,9 +956,10 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             isUniversal: lang === 'unknown' || gender === 'universal'
           };
         });
-        setElevenLabsVoices(mapped);
-        setCatalogOwner({slot: activeKeySlot, key: isolatedEditing?projectIdentity:activeElevenLabsKey});
-        notifyCatalogRef.current(`Загружено ${mapped.length} голосов из каталога ElevenLabs API!`, 'success');
+        const filtered=Array.from(new Map(mapped.filter(v=>matchesStrictVoice(v,selectedLanguage,genderFilter)).map(v=>[v.id,v])).values());
+        setElevenLabsVoices(filtered);
+        setCatalogOwner({slot: activeKeySlot, key: isolatedEditing?projectIdentity:activeElevenLabsKey,language:selectedLanguage,gender:genderFilter});
+        notifyCatalogRef.current(`Найдено ${filtered.length} голосов по выбранному языку и полу.`, 'success');
       }
     } catch (err) {
       if (!current()) return;
@@ -959,7 +971,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     } finally {
       if (current()) setLoadingVoices(false);
     }
-  }, [activeElevenLabsKey, activeKeySlot, isolatedEditing,projectIdentity,projectExecute]);
+  }, [activeElevenLabsKey, activeKeySlot, isolatedEditing,projectIdentity,projectExecute,selectedLanguage,genderFilter]);
 
   useEffect(() => {
     if (provider === 'elevenlabs') {
@@ -974,25 +986,17 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
     );
   };
 
-  const catalogVerified = (!isolatedEditing||!!projectIdentity) && !loadingVoices && catalogOwner?.slot === activeKeySlot && catalogOwner?.key === (isolatedEditing?projectIdentity:activeElevenLabsKey);
+  const catalogVerified = (!isolatedEditing||!!projectIdentity) && !loadingVoices && catalogOwner?.slot === activeKeySlot && catalogOwner?.key === (isolatedEditing?projectIdentity:activeElevenLabsKey) && catalogOwner.language===selectedLanguage && catalogOwner.gender===genderFilter;
   const matchesVoiceSearch = (v: StudioVoiceItem) => `${v.name} ${v.description} ${v.lang}`.toLowerCase().includes(voiceSearch.trim().toLowerCase()) && (!favoritesOnly || favoriteVoiceIds.includes(v.id));
-  const favoriteVoicesList = useMemo(() => {
-    const allKnown = provider === 'edgetts' ? edgeCatalog : (isolatedEditing || catalogVerified ? elevenLabsVoices : []);
-    const uniqueMap = new Map<string, StudioVoiceItem>();
-    allKnown.forEach(item => {
-      if (!uniqueMap.has(item.id)) uniqueMap.set(item.id, item);
-    });
-    return Array.from(uniqueMap.values()).filter(v => favoriteVoiceIds.includes(v.id) && matchesStrictVoice(v, selectedLanguage, genderFilter));
-  }, [favoriteVoiceIds, elevenLabsVoices, edgeCatalog, provider, isolatedEditing, catalogVerified, selectedLanguage, genderFilter]);
 
   const allSelectableVoices = useMemo(
-    () => [...renderedPrimaryVoices, ...renderedUniversalVoices],
-    [renderedPrimaryVoices, renderedUniversalVoices]
+    () => (provider==='edgetts'||catalogVerified)?[...renderedPrimaryVoices,...renderedUniversalVoices].filter(v=>v.provider===provider&&matchesStrictVoice(v,selectedLanguage,genderFilter)):[],
+    [renderedPrimaryVoices,renderedUniversalVoices,provider,catalogVerified,selectedLanguage,genderFilter]
   );
 
-  const visibleCatalog = provider === 'edgetts' || isolatedEditing || catalogVerified;
-  const visiblePrimary = visibleCatalog ? renderedPrimaryVoices.filter(matchesVoiceSearch) : [];
-  const visibleUniversal = visibleCatalog ? renderedUniversalVoices.filter(matchesVoiceSearch) : [];
+  const visibleCatalog = provider === 'edgetts' || catalogVerified;
+  const visiblePrimary = visibleCatalog ? renderedPrimaryVoices.filter(v=>v.provider===provider&&matchesStrictVoice(v,selectedLanguage,genderFilter)&&matchesVoiceSearch(v)) : [];
+  const visibleUniversal = visibleCatalog ? renderedUniversalVoices.filter(v=>v.provider===provider&&matchesStrictVoice(v,selectedLanguage,genderFilter)&&matchesVoiceSearch(v)) : [];
   const visibleCount = new Set([...visiblePrimary, ...visibleUniversal].map(v => v.id)).size;
   const controlVoice = allSelectableVoices.find(v => v.id === selectedVoiceId && v.provider === provider);
   const controlText = prepareVoiceScript(scriptText);
@@ -1048,7 +1052,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
   useEffect(() => {
     stopVoiceDemo();
     return stopVoiceDemo;
-  }, [activeKeySlot, activeElevenLabsKey, provider, isolatedEditing, catalogVerified, edgeVoices, edgeAccessToken, projectIdentity, stopVoiceDemo]);
+  }, [activeKeySlot, activeElevenLabsKey, provider, isolatedEditing, catalogVerified, edgeVoices, edgeAccessToken, projectIdentity, selectedLanguage, genderFilter, stopVoiceDemo]);
 
   useEffect(()=>{
     if(!isolatedEditing||!projectHub||!projectScope||grantIdentity===undefined)return;
@@ -1705,47 +1709,15 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
                 id="voice_gender_select"
                 value={genderFilter}
                 onChange={e => handleGenderTabClick(e.target.value as VoiceGenderFilter)}
-                className="sr-only"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200"
                 aria-label="Пол диктора"
               >
-                <option value="all">all</option>
-                <option value="male">male</option>
-                <option value="female">female</option>
+                <option value="all">Любой пол</option>
+                <option value="male">Мужской</option>
+                <option value="female">Женский</option>
               </select>
 
-              <button
-                type="button"
-                onClick={() => handleGenderTabClick('all')}
-                className={`px-3 py-1 rounded-lg font-bold transition cursor-pointer ${
-                  genderFilter === 'all'
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                [ Все ]
-              </button>
-              <button
-                type="button"
-                onClick={() => handleGenderTabClick('male')}
-                className={`px-3 py-1 rounded-lg font-bold transition cursor-pointer ${
-                  genderFilter === 'male'
-                    ? 'bg-sky-500 text-slate-950'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                [ 👨 Мужские ]
-              </button>
-              <button
-                type="button"
-                onClick={() => handleGenderTabClick('female')}
-                className={`px-3 py-1 rounded-lg font-bold transition cursor-pointer ${
-                  genderFilter === 'female'
-                    ? 'bg-pink-500 text-slate-950'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                [ 👩 Женские ]
-              </button>
+
             </div>
           </div>
 
@@ -1753,7 +1725,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-900/70 border border-slate-800/90 rounded-xl p-3">
             <div className="space-y-1">
               <label htmlFor="voice_lang_select" className="text-[10px] font-bold uppercase text-slate-400 block">
-                Язык озвучки (#voice_lang_select):
+                Язык озвучки
               </label>
               <select
                 id="voice_lang_select"
@@ -1762,7 +1734,8 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
                 className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-lg px-3 py-2 text-xs font-semibold text-emerald-300 outline-none"
               >
                 <option value="all">Все языки (All Languages)</option>
-                <option value="English US">English US (en-US)</option>
+                <option value="English">Английский (все акценты)</option>
+                <option value="English US">Английский (США)</option>
                 <option value="English UK">English UK (en-GB)</option>
                 <option value="Русский">Русский (ru)</option>
                 <option value="Українська">Українська (uk)</option>
@@ -1774,7 +1747,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
             <div className="space-y-1">
               <label htmlFor="voice_id_select" className="text-[10px] font-bold uppercase text-slate-400 block">
-                Выбор диктора (#voice_id_select):
+                Выбранный диктор
               </label>
               <select
                 id="voice_id_select"
@@ -1785,11 +1758,11 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
                 {allSelectableVoices.length === 0 ? (
                   <option value="">Голоса не найдены по фильтру</option>
                 ) : (
-                  allSelectableVoices.map(v => (
+                  [<option key="empty" value="">Выберите диктора</option>,...allSelectableVoices.map(v => (
                     <option key={`opt-${v.id}`} value={v.id}>
-                      {v.name} ({v.gender || 'neutral'}, {v.language || 'universal'})
+                      {v.name}
                     </option>
-                  ))
+                  ))]
                 )}
               </select>
             </div>
@@ -1797,41 +1770,15 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
 
           {/* Кнопки быстрого переключения языка + обновление каталога ElevenLabs */}
           <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                'all',
-                'English US',
-                'English UK',
-                'Русский',
-                'Українська',
-                'Español',
-                'Deutsch',
-                'Français'
-              ] as VoiceLanguage[]
-            ).map(lang => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => handleLanguageChange(lang)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                  selectedLanguage === lang
-                    ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
-                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {lang === 'all' ? 'Все языки' : lang}
-              </button>
-            ))}
-
             {provider === 'elevenlabs' && (
               <button
                 type="button"
                 onClick={fetchElevenLabsVoicesCatalog}
-                disabled={loadingVoices}
+                disabled={loadingVoices||(isolatedEditing?!projectIdentity:!activeElevenLabsKey)}
                 className="ml-auto bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingVoices ? 'animate-spin' : ''}`} />
-                {loadingVoices ? 'Загрузка голосов...' : 'Обновить GET /v1/voices'}
+                {loadingVoices ? 'Загрузка голосов...' : catalogVerified ? 'Обновить голоса' : 'Загрузить голоса'}
               </button>
             )}
           </div>
@@ -1845,7 +1792,7 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             <div className="bg-amber-500/10 border border-amber-500/40 rounded-xl p-3.5 flex items-center gap-3 text-xs text-amber-300">
               <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
               <span className="font-semibold">
-                Загрузка голосов из ElevenLabs API (/v1/voices)...
+                Загрузка голосов по выбранному языку и полу…
               </span>
             </div>
           )}
@@ -1854,68 +1801,6 @@ export const VoiceStudioView: React.FC<VoiceStudioViewProps> = ({
             <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 flex items-center gap-2.5 text-xs text-rose-300">
               <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
               <span>{voicesFetchError}</span>
-            </div>
-          )}
-
-          {/* Блок «⭐ Избранные голоса» вверху списка */}
-          {favoriteVoicesList.length > 0 && (
-            <div className="bg-amber-500/5 border border-amber-500/30 rounded-xl p-3.5 space-y-2">
-              <span className="text-[11px] font-bold uppercase text-amber-400 flex items-center gap-1.5">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> ⭐ Избранные голоса (favorites)
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {favoriteVoicesList.filter(matchesVoiceSearch).map(v => {
-                  const isSelected = selectedVoiceId === v.id;
-                  const isPlaying = playingDemoId === v.id && !demoPaused;
-                  return (
-                    <div
-                      key={`fav-${v.id}`}
-                      onClick={() => setSelectedVoiceId(v.id)}
-                      className={`flex items-center justify-between gap-2 p-2.5 rounded-lg border text-xs cursor-pointer transition ${
-                        isSelected
-                          ? 'bg-amber-500/20 border-amber-400 text-slate-100'
-                          : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:border-amber-500/40'
-                      }`}
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold truncate flex items-center gap-1.5">
-                          <span>
-                            {v.gender === 'male' ? '👨' : v.gender === 'female' ? '👩' : '🌐'}
-                          </span>
-                          <span>{v.name}</span>
-                        </div>
-                        <span className="text-[10px] text-slate-400">{v.language}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={e => {
-                            e.stopPropagation();
-                            handlePlayVoiceDemo(v);
-                          }}
-                          disabled={(isolatedEditing && !projectIdentity) || (provider === 'edgetts' ? !edgeVoices.some(x => x.id === v.id) : !catalogVerified || !v.previewUrl)}
-                          title={!v.previewUrl ? 'Оригинальное демо отсутствует' : 'Оригинальное демо ElevenLabs'}
-                          className="bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer"
-                        >
-                          {isPlaying ? <span aria-hidden="true">Ⅱ</span> : <Play className="w-3 h-3" />}
-                          Демо
-                        </button>
-                        <button
-                          type="button"
-                          onClick={e => {
-                            e.stopPropagation();
-                            toggleFavoriteVoice(v.id);
-                          }}
-                          className="p-1 text-amber-400 hover:text-amber-300 cursor-pointer"
-                          title="Убрать из избранного"
-                        >
-                          <Star className="w-4 h-4 fill-amber-400" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
           )}
 
