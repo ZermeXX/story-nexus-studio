@@ -1671,13 +1671,13 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                           setDocumentChapters([]);
                           setChaptersSummary(null);
                         }}
-                        className="text-xs text-slate-400 hover:text-rose-300 cursor-pointer"
+                        className="text-xs text-slate-400 hover:text-rose-300 cursor-pointer shrink-0 whitespace-nowrap min-h-[44px] px-2"
                       >
                         Очистить
                       </button>
                     </div>
                     <textarea
-                      rows={16}
+                      rows={12}
                       aria-label="Nexus Script source text"
                       value={sourceText}
                       onChange={e => onSourceTextChange(e.target.value)}
@@ -1697,7 +1697,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                         onClick={() =>
                           copyWithFeedback(workingText, 'copy-res', 'Результат скопирован!')
                         }
-                        className="px-2.5 py-1 rounded-lg bg-[#090D16] hover:bg-slate-900 border border-white/[0.08] text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-[#090D16] hover:bg-slate-900 border border-white/[0.08] text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap min-h-[44px]"
                       >
                         {copiedId === 'copy-res' ? (
                           <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -1709,7 +1709,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                     </div>
                     <textarea
                       ref={editorResultRef}
-                      rows={16}
+                      rows={12}
                       aria-label="Nexus Script working text"
                       onSelect={e => updateEditorSelection(e.currentTarget)}
                       value={workingText}
@@ -1754,7 +1754,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                     <dialog ref={editorFocusRef} aria-label="Nexus Script focus editor" onClose={() => setEditorFocusMode(false)} className="fixed inset-0 m-auto h-[95dvh] w-[96vw] max-w-none max-h-none rounded-xl border border-indigo-400/30 bg-[#090D16] p-3 text-slate-100 backdrop:bg-black/80">
                       <div className="flex h-full min-h-0 flex-col gap-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h2 className="text-sm font-bold">Nexus Script — Focus Mode</h2>
+                          <h2 className="text-sm font-bold">Nexus Script — Полноэкранный редактор</h2>
                           <div className="flex flex-wrap gap-2">
                             <button type="button" disabled={!editorHistory.past.length} onClick={undoEditorChange} className="min-h-[44px] px-3 disabled:opacity-40">Отменить</button>
                             <button type="button" disabled={!editorHistory.future.length} onClick={redoEditorChange} className="min-h-[44px] px-3 disabled:opacity-40">Повторить</button>
