@@ -31,3 +31,7 @@ UI branch feature/ui-v9-restore-preview: commit 243fa5036e0d7d6914a1af6cfc75ca8b
 ## Nexus Script — fourth review
 
 c6383a910: Preview 47844943523 success, artifact 16070389499 inspected; desktop 1600×3803, mobile 390×844, two-column tools confirmed. Regression 47844943331 completed/success; functional results not yet verified. Commit 40fd4ca14427fd5dce473832fb183b4b1818aba3 adds mobile shortcut to existing focus editor and targeted viewport captures/hit-test. New CI pending. No release. Verify focus editor, source hit-test, and advanced editor tests before further changes.
+
+## Nexus Script — fifth review
+
+40fd4ca: Preview 47845934563 success, artifact 16072310117 inspected: desktop and mobile source editor viewport and mobile focus dialog captured; source hit-test passed at both widths. Regression 47845934638 last checked in progress. Previous c6383a910 regression 47844943331 success with NEXUS_SCRIPT_PREMIUM_UI_PASS and NEXUS_SCRIPT_ADVANCED_EDITOR_PASS. Mobile clear/copy labels wrap awkwardly. d200e34df65d04447d1c8afe85719c92bd36a12b adjusts labels, touch targets, editor rows 16 to 12 and Russian focus title; pending CI and visual verification. No global layout changes or release. Next verify screenshots and regression, then assess remaining whitespace and action access.
