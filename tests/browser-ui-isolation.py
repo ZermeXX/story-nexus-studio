@@ -2112,12 +2112,21 @@ with sync_playwright() as p:
         page.keyboard.press("Tab")
         expect(trigger).to_be_focused()
         page.keyboard.press("Enter")
-        expect(inspector.get_by_text(summary_text,exact=True)).to_be_visible()
+        popup=page.get_by_role("dialog",name="Context help" if language=="en" else "Контекстная справка",exact=True)
+        expect(popup).to_be_visible()
+        expect(popup).to_have_attribute("id",trigger.get_attribute("aria-controls"))
+        expect(popup.get_by_text(summary_text,exact=True)).to_be_visible()
         page.keyboard.press("Tab")
-        expect(inspector.get_by_role("button",name=more,exact=True)).to_be_focused()
+        expect(popup.get_by_role("button",name=more,exact=True)).to_be_focused()
+        page.keyboard.press("Shift+Tab")
+        expect(trigger).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(popup.get_by_role("button",name=more,exact=True)).to_be_focused()
         page.keyboard.press("Enter")
-        expect(inspector.locator(".nexus-help-panel dl")).to_be_visible()
+        expect(popup.locator("dl")).to_be_visible()
+        expect(popup.get_by_text("Limitations" if language=="en" else "Ограничения",exact=True)).to_be_visible()
         page.keyboard.press("Escape")
+        expect(popup).to_have_count(0)
         expect(trigger).to_be_focused()
         for field_selector in ["[data-art-provenance-type]",'[data-art-provenance-field="sourceUrl"]','[data-art-provenance-field="author"]','[data-art-provenance-field="license"]','[data-art-provenance-field="comment"]',"[data-art-provenance-reconstruction]","[data-art-provenance-save]"]:
             page.keyboard.press("Tab")
@@ -2228,14 +2237,14 @@ with sync_playwright() as p:
     legacy.on("pageerror", lambda error: legacy_errors.append(str(error).splitlines()[0][:160]))
     legacy.route("https://**/*", lambda route: route.abort())
     legacy.goto("http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1")
-    expect(legacy.get_by_role("button",name="Open legacy Studio")).to_be_visible()
-    # Seed on the actual application origin, after the mode chooser has loaded.
+    expect(legacy.get_by_role("button",name="Производственный черновик",exact=True)).to_be_visible()
+    # Seed on the actual application origin before opening the production draft.
     legacy.evaluate("""() => {
       sessionStorage.removeItem('aether_secrets_purged_v1');
       localStorage.setItem('ac_gh_token','synthetic-legacy-boot-token');
     }""")
     assert legacy.evaluate("localStorage.getItem('ac_gh_token')==='synthetic-legacy-boot-token'")
-    legacy.get_by_role("button",name="Open legacy Studio").click()
+    legacy.get_by_role("button",name="Производственный черновик",exact=True).click()
     try:
         expect(legacy.locator("footer")).to_contain_text("Story Nexus Studio",timeout=10000)
         legacy.wait_for_function("""() => localStorage.getItem('ac_gh_token')===null && JSON.parse(sessionStorage.getItem('aether_github_token_session')||'{}').github_token==='synthetic-legacy-boot-token'""",timeout=10000)
