@@ -2270,7 +2270,9 @@ with sync_playwright() as p:
     sub_ws=sub.get_by_label("Isolated workspace")
     sub_name=sub.get_by_label("New project name")
     def create_sub_project(workspace,title):
+        open_library(sub)
         sub_ws.select_option(workspace)
+        expect(sub_ws).to_have_value(workspace)
         expect(sub_name).to_be_enabled()
         sub.get_by_label("Project format").select_option("shorts")
         sub_name.fill(title)
@@ -2351,7 +2353,9 @@ with sync_playwright() as p:
         ("histoviva","CI323 subtitle B",second_raw,"second.srt","original"),
         ("the_whisker_trio","CI323 subtitle C",third_raw,"third.srt","original"),
     ):
+        open_library(sub)
         sub_ws.select_option(workspace)
+        expect(sub_ws).to_have_value(workspace)
         card=sub.locator(".nexus-project-card").filter(has_text=title).locator(":scope > button")
         expect(card).to_be_visible()
         if card.get_attribute("aria-pressed")!="true":
@@ -2375,7 +2379,9 @@ with sync_playwright() as p:
     shared="CI323 identical title"
     hostile='<img src=x onerror="window.__sbUnexpected=1"> & </script>'
     def new_security_project(workspace,title):
+        open_library(sec)
         sec_ws.select_option(workspace)
+        expect(sec_ws).to_have_value(workspace)
         expect(sec_name).to_be_enabled()
         sec.get_by_label("Project format").select_option("shorts")
         sec_name.fill(title)
@@ -2452,7 +2458,9 @@ with sync_playwright() as p:
     expect(checkbox("alpha")).not_to_be_checked()
     checkbox("beta").check()
     save_security()
+    open_library(sec)
     sec_ws.select_option("histoviva")
+    expect(sec_ws).to_have_value("histoviva")
     expect(sec.locator(".nexus-project-card").filter(has_text=shared).locator(":scope > button")).to_have_attribute("aria-pressed","true")
     # Duplicate the project in the same workspace with a different registry title, then give
     # its Montage export the exact same title. The key still cannot collide.
@@ -2527,6 +2535,7 @@ with sync_playwright() as p:
     json_input.set_input_files({"name":"held-unmount.json","mimeType":"application/json","buffer":b"{}"})
     sec.wait_for_function("typeof window.__ci323Held['held-unmount.json']==='function'")
     save_security()
+    open_library(sec)
     sec.locator(".nexus-project-card").filter(has_text="CI323 independent copy").locator(":scope > button").click()
     v=open_security_montage()
     sec.evaluate("(data)=>window.__ci323Held['held-unmount.json'](data)",scenario_bytes("Wrong project").decode())

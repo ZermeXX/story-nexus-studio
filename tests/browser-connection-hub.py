@@ -14,8 +14,12 @@ with sync_playwright() as p:
     toggle=page.get_by_role("button",name="Разрешения и доступ проекта",exact=True)
     def open_hub():
         if not dialog.is_visible():
-            open_library(page)
-            toggle.click()
+            voice_hub=page.get_by_role("button",name="Подключить диктора для проекта",exact=True)
+            if voice_hub.is_visible():
+                voice_hub.click()
+            else:
+                open_library(page)
+                toggle.click()
         expect(dialog).to_be_visible()
     def close_hub():
         dialog.get_by_role("button",name="Закрыть",exact=True).click()
@@ -34,7 +38,7 @@ with sync_playwright() as p:
     requests=[]
     page.on("request",lambda r:requests.append(r.url+" "+(r.post_data or "")))
     key.fill(sentinel)
-    panel.get_by_role("button",name="Add session account").or_(panel.get_by_role("button",name="Добавить сессионный аккаунт")).click()
+    panel.get_by_role("button",name="Добавить подключение",exact=True).click()
     expect(key).to_have_value("")
     expect(panel.get_by_role("button",name="Revoke account 1")).to_be_visible()
     assert sentinel not in page.content()
@@ -109,8 +113,10 @@ with sync_playwright() as p:
             route.fulfill(status=204,headers=cors)
             return
         assert route.request.headers.get("xi-api-key")==sentinel
+        assert route.request.method=="GET"
+        assert "page_size=100" in route.request.url
         catalog_calls.append(route.request.method)
-        route.fulfill(json={"voices":[{"voice_id":"ci302-fixture","name":"CI302 Fixture","labels":{"language":"en","accent":"american","gender":"male"},"preview_url":"https://api.elevenlabs.io/ci302-preview.mp3"}]},headers=cors)
+        route.fulfill(json={"has_more":False,"voices":[{"voice_id":"ci302-fixture","name":"CI302 Fixture","labels":{"language":"en","accent":"american","gender":"male"},"preview_url":"https://api.elevenlabs.io/ci302-preview.mp3"}]},headers=cors)
     synth_calls=[]
     def synth(route):
         if route.request.method=="OPTIONS":
@@ -119,7 +125,7 @@ with sync_playwright() as p:
         assert route.request.headers.get("xi-api-key")==sentinel
         synth_calls.append(route.request.method)
         route.fulfill(body=mp3,content_type="audio/mpeg",headers=cors)
-    page.route("https://api.elevenlabs.io/v1/voices",catalog)
+    page.route("https://api.elevenlabs.io/v2/voices?*",catalog)
     page.route("https://api.elevenlabs.io/v1/text-to-speech/ci302-fixture",synth)
     page.route("https://api.elevenlabs.io/ci302-preview.mp3",lambda r:r.fulfill(body=mp3,content_type="audio/mpeg",headers=cors))
     expect(selector).to_have_value("")
@@ -128,11 +134,16 @@ with sync_playwright() as p:
     page.locator("#voice_lang_select").select_option("all")
     page.get_by_label("Пол диктора").select_option("all")
     voice=page.locator("#voice_id_select")
+    load_catalog=page.get_by_role("button",name="Загрузить голоса",exact=True)
+    assert catalog_calls==[], "Catalog request without explicit user action"
+    expect(load_catalog).to_be_enabled()
+    load_catalog.click()
     try:
         expect(voice.locator("option[value=ci302-fixture]")).to_have_count(1,timeout=15000)
     except AssertionError:
         print("CI304 catalog requests:", len(catalog_calls), "selected account:", bool(selector.input_value()), "voice options:", voice.locator("option").count(), flush=True)
         raise
+    assert catalog_calls==["GET"]
     voice.select_option("ci302-fixture")
     preview=page.locator('button[title="Оригинальное демо ElevenLabs"]').first
     expect(preview).to_be_enabled()
@@ -143,8 +154,13 @@ with sync_playwright() as p:
     expect(selector.locator("option")).to_have_count(1)
     grant.click()
     close_hub()
+    expect(selector).to_have_value("")
+    expect(voice.locator("option[value=ci302-fixture]")).to_have_count(0)
     selector.select_option(index=1)
+    expect(load_catalog).to_be_enabled()
+    load_catalog.click()
     expect(voice.locator("option[value=ci302-fixture]")).to_have_count(1,timeout=15000)
+    assert catalog_calls==["GET","GET"]
     voice.select_option("ci302-fixture")
     voice_panel("Сценарий / Script","Voice script")
     page.get_by_label("Nexus Voice narration script").fill("History preserves remarkable discoveries.")
