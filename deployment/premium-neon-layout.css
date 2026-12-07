@@ -102,3 +102,13 @@
 
 /* Root overflow must not establish a non-scrolling sticky containing block. */
 @media(min-width:1280px){html:has(.nexus-preview),body:has(.nexus-preview){overflow-x:clip!important;overflow-y:visible!important;}}
+
+/* Ambient-only form presentation; no shared studio rules. */
+.nexus-workspace-content[data-studio="loop"] fieldset {min-width:0;}
+.nexus-workspace-content[data-studio="loop"] fieldset[aria-label="Scoped Loop settings"] {display:grid;gap:12px;}
+.nexus-workspace-content[data-studio="loop"] fieldset[aria-label="Scoped Loop settings"] > label {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label^="Scoped"] {padding:16px;border:1px solid #494568;border-radius:12px;background:#131b2e;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label^="Scoped"] h3 {font-weight:700;color:#e0d4ff;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label^="Scoped"] label {display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;}
+.nexus-workspace-content[data-studio="loop"] input:not([type="checkbox"]):not([type="file"]), .nexus-workspace-content[data-studio="loop"] select {background:#0b1020;border:1px solid #494568;border-radius:8px;padding:8px;min-height:40px;max-width:100%;color:#e2e8f0;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label^="Scoped"] button {border:1px solid #65518c;border-radius:8px;padding:8px 12px;min-height:44px;background:#25213e;color:#e0d4ff;}

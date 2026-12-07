@@ -121,6 +121,18 @@ try {
             }
             await page.setViewportSize({width:1600,height:1000});
           }
+          if(studio==='Ambient'){
+            for(const width of [1600,390]){
+              await page.setViewportSize({width,height:width===390?844:1000});
+              await page.locator('[aria-label="Scoped Loop settings"]').scrollIntoViewIfNeeded();
+              await page.screenshot({path:'screenshots/ambient-viewport-'+width+'.png'});
+              await page.getByRole('button',{name:'Loop preset 5 hours',exact:true}).click();
+              if(await page.getByLabel('Exact loop hours').inputValue()!=='5')throw new Error('Ambient duration preset failed');
+              await page.getByRole('button',{name:'Loop preset 3 hours',exact:true}).click();
+              if(await page.getByLabel('Exact loop hours').inputValue()!=='3')throw new Error('Ambient duration reset failed');
+            }
+            await page.setViewportSize({width:1600,height:1000});
+          }
           const layout=await page.evaluate(()=>{
             const el=document.querySelector('.nexus-workspace-content > fieldset');
             const rect=el?.getBoundingClientRect();
@@ -175,7 +187,7 @@ try {
             await page.setViewportSize({width,height:844});
             const metrics=await page.evaluate(()=>({width:innerWidth,pageWidth:document.documentElement.scrollWidth,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)}));
             responsive.push({name,studio,...metrics});
-            if(width===390&&name==='HISTOVIVA CI Preview')await page.screenshot({path:'screenshots/mobile-'+studio+'.png'});
+            if(width===390&&(name==='HISTOVIVA CI Preview'||studio==='Ambient'))await page.screenshot({path:'screenshots/mobile-'+studio+'.png'});
           }
           await page.setViewportSize({width:1600,height:1000});
           results.push({name,studio,status:'captured',layout,bindings,keyboard:{tab:forward,shiftTab:returned,enter:true}});
