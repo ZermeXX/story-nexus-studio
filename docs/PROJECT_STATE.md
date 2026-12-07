@@ -43,3 +43,7 @@ c6383a910: Preview 47844943523 success, artifact 16070389499 inspected; desktop 
 ## Nexus Script — seventh review checkpoint
 
 256133bb280744ea5f124bd686f2e2a63b4ecb05: 47847526257 in_progress ; 47847526557 in_progress . Typecheck, static audit, unit-test step and regression build completed successfully; browser acceptance and preview capture not yet confirmed at checkpoint. No additional UI changes pending evidence. Next inspect actual preview artifact, measure editor width and vertical access, verify functional acceptance and only then decide final acceptance. No release.
+
+## Nexus Script — seventh visual acceptance
+
+256133bb: preview 47847526557 success, artifact 16073210390 inspected. Desktop 1600x1000 and mobile 390x844 editor captures obtained; full desktop page 3937px. Responsive report Script overflow zero at 390/768/1024. Source editor accessible; desktop sticky header partially obscures processing button at captured scroll position, not proof of persistent inaccessibility. Regression 47847526257 completed/success. Final acceptance pending targeted button reachability and regression evidence. No UI change without confirmed functional defect; no release.
