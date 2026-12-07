@@ -1,0 +1,2 @@
+# M01 remediation gate
+Keep both candidates disabled. For each affected exact version, use OSV affected ranges and fixed events, verify ecosystem and package match, then select a compatible patched version and regenerate locks. Missing fixes or severity remain unknown; exclude affected runtime dependencies or defer integration. Separate dev/cloud packages from local runtime closure. Re-scan all resolved versions, verify licenses, test offline isolation before approval. No installation or activation authorized.
