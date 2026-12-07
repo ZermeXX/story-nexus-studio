@@ -1,0 +1,26 @@
+name: V1.1 M01 OSV inventory
+on:
+  push:
+    branches: [feature/v1.1-connection-hub]
+    paths:
+      - 'scripts/m01-osv.py'
+      - '.github/workflows/v11-m01-osv.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/feature/v1.1-connection-hub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/m01-osv.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m01-osv-sbom
+          path: reports/m01/
+          if-no-files-found: error
