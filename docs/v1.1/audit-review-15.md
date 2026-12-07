@@ -1,0 +1,1 @@
+Browser fetch and XHR now reject cross-origin destinations before dispatch; fetch redirects are denied. CSP remains required for other channels. This does not remove legacy call sites or prevent all navigation. Full historical 244-row classification remains pending; no claim of completion.

@@ -2,6 +2,8 @@ import {useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import {installBrowserEgress} from './lib/v11/browser-egress';
+installBrowserEgress();
 
 function Startup(){
   useEffect(()=>{
