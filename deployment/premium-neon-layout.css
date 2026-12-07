@@ -124,3 +124,9 @@
 .nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped render settings"] > h3,.nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped render settings"] > p {grid-column:1/-1;}
 .nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped render settings"] > label {margin:0;}
 }
+
+/* Ambient-only mastering layout; keep timeline controls unchanged. */
+@media(min-width:1024px){
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped timeline and mastering"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped timeline and mastering"] > :not(label:has(input[aria-label="integrated_lufs"],input[aria-label="true_peak_dbtp"],input[aria-label="lra"],input[aria-label="e3_max_peak_over_bed_db"])) {grid-column:1/-1;}
+}
