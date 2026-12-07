@@ -27,3 +27,7 @@ UI branch feature/ui-v9-restore-preview: commit 243fa5036e0d7d6914a1af6cfc75ca8b
 ## Nexus Script — third review
 
 5a0f20c9: Preview 47843661443 success, artifact 16070787550 inspected (1600×3803 desktop, 390×844 mobile). Regression 47843661352 failed at obsolete analytics region locator; advanced editor checks not reached. Header/module geometry passed at 320/390/768/1280/1920. Mobile editor remains below fold; ordinary viewport overlap not yet verified. c6383a91026b1f6ac815dd12bd06320361845cdb updates tests to open collapsed controls and uses two-column mobile tool grid. CI and screenshots pending. No release. Next verify actual functionality and viewport screenshots before further changes.
+
+## Nexus Script — fourth review
+
+c6383a910: Preview 47844943523 success, artifact 16070389499 inspected; desktop 1600×3803, mobile 390×844, two-column tools confirmed. Regression 47844943331 completed/success; functional results not yet verified. Commit 40fd4ca14427fd5dce473832fb183b4b1818aba3 adds mobile shortcut to existing focus editor and targeted viewport captures/hit-test. New CI pending. No release. Verify focus editor, source hit-test, and advanced editor tests before further changes.
