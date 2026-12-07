@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
@@ -22,7 +24,8 @@ jobs:
       - run: python tests/browser-v11-csp.py
 
       - run: python scripts/v11-dependency-audit.py
+      - run: python scripts/v11-classify-historical.py
       - uses: actions/upload-artifact@v4
         with:
           name: v11-dependency-audit
-          path: reports/v1.1/dependency-audit.json
+          path: reports/v1.1/*.json

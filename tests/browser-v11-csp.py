@@ -26,6 +26,13 @@ try:
             hero=page.locator('.neon-hero[data-studio="'+studio+'"]')
             hero.wait_for()
             page.wait_for_function("""s => {const img=document.querySelector('.neon-hero[data-studio="'+s+'"] img');return img && img.complete && img.naturalWidth>0}""",arg=studio)
+        result=page.evaluate("""async () => {
+          let fetchBlocked=false,xhrBlocked=false;
+          try{await fetch('https://example.invalid/probe')}catch(e){fetchBlocked=e.message==='EXTERNAL_NETWORK_DISABLED'}
+          try{new XMLHttpRequest().open('GET','https://example.invalid/probe')}catch(e){xhrBlocked=e.message==='EXTERNAL_NETWORK_DISABLED'}
+          return {fetchBlocked,xhrBlocked};
+        }""")
+        assert result=={'fetchBlocked':True,'xhrBlocked':True},result
         browser.close()
 finally:
     server.shutdown()

@@ -9,7 +9,7 @@ export function installBrowserEgress(){
  const nativeFetch=window.fetch.bind(window);
  window.fetch=(input,init)=>allowedBrowserRequest(input,origin)?nativeFetch(input,{...init,redirect:'error'}):Promise.reject(new Error('EXTERNAL_NETWORK_DISABLED'));
  const open=XMLHttpRequest.prototype.open;
- XMLHttpRequest.prototype.open=function(method:string,url:string|URL,...args:unknown[]){
+ XMLHttpRequest.prototype.open=function(this:XMLHttpRequest,method:string,url:string|URL,...args:unknown[]){
  if(!allowedBrowserRequest(url,origin))throw Error('EXTERNAL_NETWORK_DISABLED');
  return Reflect.apply(open,this,[method,url,...args]);
  } as typeof open;
