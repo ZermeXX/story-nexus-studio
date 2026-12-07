@@ -35,3 +35,7 @@ c6383a910: Preview 47844943523 success, artifact 16070389499 inspected; desktop 
 ## Nexus Script — fifth review
 
 40fd4ca: Preview 47845934563 success, artifact 16072310117 inspected: desktop and mobile source editor viewport and mobile focus dialog captured; source hit-test passed at both widths. Regression 47845934638 last checked in progress. Previous c6383a910 regression 47844943331 success with NEXUS_SCRIPT_PREMIUM_UI_PASS and NEXUS_SCRIPT_ADVANCED_EDITOR_PASS. Mobile clear/copy labels wrap awkwardly. d200e34df65d04447d1c8afe85719c92bd36a12b adjusts labels, touch targets, editor rows 16 to 12 and Russian focus title; pending CI and visual verification. No global layout changes or release. Next verify screenshots and regression, then assess remaining whitespace and action access.
+
+## Nexus Script — sixth review
+
+40fd4ca regression 47845934638 success. d200e34 regression 47846682817 and preview 47846682844 success. Artifact 16070833127 inspected: clear/copy labels no longer wrap, 12-row fields, Russian focus title, source viewport hit-test passed. Desktop internal tool sidebar wastes width. Commit 256133bb280744ea5f124bd686f2e2a63b4ecb05 moves Script submodule navigation above workspace, five columns desktop/two mobile; demo controls retained. New CI and visual acceptance pending. No release. Verify editor width and vertical access before further changes.
