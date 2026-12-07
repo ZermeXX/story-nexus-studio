@@ -47,3 +47,7 @@ c6383a910: Preview 47844943523 success, artifact 16070389499 inspected; desktop 
 ## Nexus Script — seventh visual acceptance
 
 256133bb: preview 47847526557 success, artifact 16073210390 inspected. Desktop 1600x1000 and mobile 390x844 editor captures obtained; full desktop page 3937px. Responsive report Script overflow zero at 390/768/1024. Source editor accessible; desktop sticky header partially obscures processing button at captured scroll position, not proof of persistent inaccessibility. Regression 47847526257 completed/success. Final acceptance pending targeted button reachability and regression evidence. No UI change without confirmed functional defect; no release.
+
+## Nexus Script — targeted acceptance
+
+Regression 47847526257 at 256133bb: both jobs successful; logs explicitly confirm NEXUS_SCRIPT_PREMIUM_UI_PASS and NEXUS_SCRIPT_ADVANCED_EDITOR_PASS. Test-only preview commit 1577c78e46e1f605350d913f114c115eb916ce22 adds measured source/working editor rectangles, toolbar button geometry and centered processing-button hit test at 1600/390, JSON and viewport screenshots. No application changes. CI: [[47852317375,"Studio Regression","in_progress",null]]. Final acceptance pending actual new artifacts; disabled button state recorded separately from geometric reachability. No release.
