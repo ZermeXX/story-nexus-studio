@@ -1,0 +1,2205 @@
+{
+  "artifact": 16062645744,
+  "sourceCommit": "723b8c1a2710085e3704c933de0891ee82ab03a7",
+  "count": 244,
+  "method": "artifact file/line inventory, conservative file-level triage; not individual source verification",
+  "complete_manual_review": false,
+  "rows": [
+    {
+      "file": "src/App.tsx",
+      "line": 314,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1148,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1149,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1160,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1361,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1361,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1449,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1450,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1497,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1498,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1512,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1514,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1515,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1603,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1604,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1658,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 1659,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 2011,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 2846,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 3638,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 3918,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 3919,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 4102,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 4113,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 4148,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 6423,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 6798,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 15,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 27,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 35,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 64,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 64,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 65,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 65,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 67,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudOutputSettings.tsx",
+      "line": 67,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudVoicePanel.tsx",
+      "line": 67,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudVoicePanel.tsx",
+      "line": 67,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudVoicePanel.tsx",
+      "line": 67,
+      "occurrence": 3,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudVoicePanel.tsx",
+      "line": 76,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CloudVoicePanel.tsx",
+      "line": 76,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CompactFontSelector.tsx",
+      "line": 465,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/CompactFontSelector.tsx",
+      "line": 465,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/GoogleDriveDirectUploader.tsx",
+      "line": 277,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/GoogleDriveDirectUploader.tsx",
+      "line": 307,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 635,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 692,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 692,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 694,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 694,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 767,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 1006,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 1415,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 1707,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 1862,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 1931,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ImageArtEditorView.tsx",
+      "line": 1950,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 2829,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 2980,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 3460,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 3475,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 3747,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 3983,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 4089,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 4158,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 4159,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/MontageCombineView.tsx",
+      "line": 5830,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/NarrativeCloudPanel.tsx",
+      "line": 79,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/NarrativeCloudPanel.tsx",
+      "line": 95,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/NarrativeCloudPanel.tsx",
+      "line": 95,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 6,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 6,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 47,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 47,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 84,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 84,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/StudioTerminal.tsx",
+      "line": 266,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/StudioTerminal.tsx",
+      "line": 662,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 65,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 95,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 104,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 108,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 112,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 124,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 163,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 246,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 282,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 315,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 359,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 362,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 1228,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 1232,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 1325,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2066,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2081,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2097,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2104,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2162,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2187,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2246,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2257,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2326,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2396,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2435,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2486,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2506,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2535,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2635,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 2924,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 4893,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 4915,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 5055,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 215,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 230,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 258,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 318,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 615,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 682,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 804,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VerbaFlowTextWorkbench.tsx",
+      "line": 1064,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 822,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 836,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 836,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 872,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 905,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 905,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 1221,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 1222,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 1299,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/VoiceStudioView.tsx",
+      "line": 2094,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/YouTubeSeoView.tsx",
+      "line": 580,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/YouTubeSeoView.tsx",
+      "line": 686,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/YouTubeSeoView.tsx",
+      "line": 863,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/YouTubeSeoView.tsx",
+      "line": 877,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/components/art/VisualAssetLibrary.tsx",
+      "line": 32,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 175,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 329,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 365,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 416,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 416,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 426,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 458,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/IsolatedProjectEditor.tsx",
+      "line": 458,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/NeonDashboard.tsx",
+      "line": 16,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/NeonDashboard.tsx",
+      "line": 17,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/NeonDashboard.tsx",
+      "line": 17,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/NeonDashboard.tsx",
+      "line": 17,
+      "occurrence": 3,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/NeonDashboard.tsx",
+      "line": 17,
+      "occurrence": 4,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/ProjectImagePanel.tsx",
+      "line": 47,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/ProjectImagePanel.tsx",
+      "line": 48,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/design-system/ScopedTimelinePanel.tsx",
+      "line": 20,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/googleDriveAuth.ts",
+      "line": 27,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/googleDriveAuth.ts",
+      "line": 382,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/googleDriveAuth.ts",
+      "line": 443,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/googleDriveAuth.ts",
+      "line": 444,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/cloud-voice.ts",
+      "line": 10,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/cloud-voice.ts",
+      "line": 19,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/cloud-voice.ts",
+      "line": 25,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/cloud-voice.ts",
+      "line": 49,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/cloud-voice.ts",
+      "line": 52,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/connection-diagnostics.ts",
+      "line": 4,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/connection-diagnostics.ts",
+      "line": 4,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/connection-diagnostics.ts",
+      "line": 11,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/edge-tts-api.server.ts",
+      "line": 34,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/edge-tts-api.server.ts",
+      "line": 34,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/edge-tts-client.ts",
+      "line": 4,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/edge-tts-client.ts",
+      "line": 11,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/v11/cloudflare-adapter.server.ts",
+      "line": 2,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/v11/cloudflare-http.server.ts",
+      "line": 3,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/v11/cloudflare-http.server.ts",
+      "line": 10,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/lib/v11/connection-api.server.ts",
+      "line": 8,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "disabled adapter or local API; verify occurrence",
+      "required_fix": "verify contract",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 49,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 62,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 75,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 88,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 101,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 114,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 127,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 140,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 153,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 166,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 179,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 192,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 205,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 218,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 231,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 244,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 257,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 270,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 283,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 296,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 309,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 322,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 335,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 348,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 361,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 373,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 386,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 399,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 708,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 716,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 727,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 812,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/fontCatalog.ts",
+      "line": 863,
+      "occurrence": 1,
+      "risk": "medium",
+      "protection": "CSP for external resources",
+      "required_fix": "review metadata versus remote load",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/migrationAssets.ts",
+      "line": 74,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/migrationAssets.ts",
+      "line": 74,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/migrationAssets.ts",
+      "line": 78,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeCloudScope.ts",
+      "line": 19,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeCloudScope.ts",
+      "line": 19,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeCloudScope.ts",
+      "line": 21,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 4,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 14,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 14,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 26,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 26,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 34,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/narrativeRemoteDispatch.ts",
+      "line": 34,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/projectStorage.ts",
+      "line": 84,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/projectStorage.ts",
+      "line": 93,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/projectStorage.ts",
+      "line": 95,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 6,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 10,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 10,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 31,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 31,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 44,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "src/utils/strictPreflightDispatch.ts",
+      "line": 44,
+      "occurrence": 2,
+      "risk": "high",
+      "protection": "CSP and browser egress where applicable",
+      "required_fix": "verify route and migrate to gateway",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 16,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 21,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 22,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 152,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 201,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 251,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 454,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 464,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 532,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 539,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "server.ts",
+      "line": 627,
+      "occurrence": 1,
+      "risk": "high",
+      "protection": "legacy server handlers removed or unmounted",
+      "required_fix": "verify alternate entry points",
+      "manual_verified": false
+    },
+    {
+      "file": "index.html",
+      "line": 6,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "index.html",
+      "line": 7,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "index.html",
+      "line": 8,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "index.html",
+      "line": 27,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "index.html",
+      "line": 27,
+      "occurrence": 2,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    },
+    {
+      "file": "index.html",
+      "line": 29,
+      "occurrence": 1,
+      "risk": "unknown",
+      "protection": "not established for individual occurrence",
+      "required_fix": "review exact source and destination",
+      "manual_verified": false
+    }
+  ]
+}

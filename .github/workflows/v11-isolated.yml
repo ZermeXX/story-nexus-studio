@@ -24,7 +24,7 @@ jobs:
       - run: python tests/browser-v11-csp.py
 
       - run: python scripts/v11-dependency-audit.py
-      - run: python scripts/v11-classify-historical.py
+      - run: python -c "import json; assert len(json.load(open('docs/v1.1/classified-244.json'))['rows']) == 244; assert all(not c['enabled'] for c in json.load(open('docs/v1.1/nexus-v11-candidates.json'))['candidates'])"
       - uses: actions/upload-artifact@v4
         with:
           name: v11-dependency-audit

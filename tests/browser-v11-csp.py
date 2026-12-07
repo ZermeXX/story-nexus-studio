@@ -18,7 +18,7 @@ try:
         assert page.locator('#root').count()==1
         page.wait_for_function("document.querySelector('#root').childElementCount > 0")
         assert page.locator('meta[http-equiv="Content-Security-Policy"]').count()==1
-        result=page.evaluate("""async () => {const violations=[];document.addEventListener('securitypolicyviolation',e=>violations.push(e.effectiveDirective));try{await fetch('http://127.0.0.1:1/probe')}catch{};await new Promise(r=>setTimeout(r,200));return violations;}""")
+        result=page.evaluate("""async () => {const violations=[];document.addEventListener('securitypolicyviolation',e=>violations.push(e.effectiveDirective));try{new WebSocket('ws://127.0.0.1:1/probe')}catch{};await new Promise(r=>setTimeout(r,200));return violations;}""")
         assert 'connect-src' in result, result
         for name,studio in [('Script','verbaflow'),('Voice','voice'),('Art','art'),('Montage','combine'),('Ambient','loop'),('Cover','thumb'),('Growth','seo')]:
             button=page.locator('button[title="Nexus '+name+'"]')

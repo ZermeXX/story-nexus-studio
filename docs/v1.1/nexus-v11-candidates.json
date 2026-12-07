@@ -1,0 +1,86 @@
+{
+  "count": 10,
+  "audit_level": "condensed candidate registry; not original full metadata",
+  "candidates": [
+    {
+      "repo": "stablyai/orca",
+      "license_metadata": "MIT",
+      "decision": "review",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/stablyai/orca"
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "license_metadata": "AGPL-3.0",
+      "decision": "restricted",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/BaaRai/ARTEX"
+    },
+    {
+      "repo": "morluto/rea",
+      "license_metadata": "MIT",
+      "decision": "defer",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/morluto/rea"
+    },
+    {
+      "repo": "Ebony-Vinyl/dsh-our-free-model",
+      "license_metadata": "NOASSERTION",
+      "decision": "blocked",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/Ebony-Vinyl/dsh-our-free-model"
+    },
+    {
+      "repo": "firecrawl/firecrawl",
+      "license_metadata": "AGPL-3.0",
+      "decision": "review",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/firecrawl/firecrawl"
+    },
+    {
+      "repo": "DietrichGebert/ponytail",
+      "license_metadata": "MIT",
+      "decision": "priority",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/DietrichGebert/ponytail"
+    },
+    {
+      "repo": "ccch1mneyyy/dsh-Go",
+      "license_metadata": "AGPL-3.0",
+      "decision": "defer",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/ccch1mneyyy/dsh-Go"
+    },
+    {
+      "repo": "zhouxiaoka/autoclip",
+      "license_metadata": "MIT",
+      "decision": "priority",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/zhouxiaoka/autoclip"
+    },
+    {
+      "repo": "affaan-m/ECC",
+      "license_metadata": "MIT",
+      "decision": "priority",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/affaan-m/ECC"
+    },
+    {
+      "repo": "heygen-com/hyperframes",
+      "license_metadata": "Apache-2.0",
+      "decision": "priority",
+      "enabled": false,
+      "paid_budget_usd": 0,
+      "source": "https://github.com/heygen-com/hyperframes"
+    }
+  ]
+}
