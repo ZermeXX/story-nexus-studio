@@ -1179,7 +1179,8 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
       </div>
 
       {/* СКВОЗНОЙ ЖИВОЙ ДАШБОРД МЕТРИК (TELEMETRY BAR) — 4 КАРТОЧКИ В РЕАЛЬНОМ ВРЕМЕНИ */}
-      <div className="space-y-2" role="region" aria-label="Nexus Script analytics">
+      <details className="space-y-2 rounded-xl border border-indigo-400/20 p-2" aria-label="Nexus Script analytics">
+      <summary className="cursor-pointer min-h-[44px] flex items-center text-sm font-semibold text-indigo-200">Аналитика сценария</summary>
       <p className="text-xs text-slate-400">Аналитика сценария · локальные эвристики, не проверка авторства или плагиата. Хронометраж приблизительный.</p>
       <div className="grid min-w-0 grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-2.5 sm:gap-3.5">
         {/* Карточка 1: Человечность (Анти-ИИ) */}
@@ -1326,7 +1327,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
           </div>
         </motion.div>
       </div>
-      </div>
+      </details>
 
       {/* ОСНОВНАЯ РАБОЧАЯ СЕТКА: ПЕРЕКЛЮЧАТЕЛЬ 5 ПОДМОДУЛЕЙ СЛЕВА + СЦЕНА МОДУЛЯ СПРАВА */}
       <div className="grid min-w-0 grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-5 items-start">
@@ -1766,6 +1767,8 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                       <button type="button" aria-label="Undo working text" disabled={!editorHistory.past.length} onClick={undoEditorChange} className="min-h-[44px] rounded border border-indigo-400/30 px-3 text-xs text-indigo-200 disabled:opacity-40">↶ Отменить</button>
                       <button type="button" aria-label="Redo working text" disabled={!editorHistory.future.length} onClick={redoEditorChange} className="min-h-[44px] rounded border border-indigo-400/30 px-3 text-xs text-indigo-200 disabled:opacity-40">↷ Повторить</button>
                     </div>
+                    <details className="rounded-lg border border-indigo-400/20 p-2">
+                      <summary className="cursor-pointer min-h-[44px] flex items-center text-xs text-indigo-200">Поиск и замена</summary>
                     <div role="group" aria-label="Nexus Script find and replace" className="grid min-w-0 gap-2 rounded-lg border border-indigo-400/20 p-2">
                       <input aria-label="Find in working text" value={editorFind} onChange={e => setEditorFind(e.target.value)} placeholder="Найти текст" className="min-w-0 w-full rounded bg-[#090D16] p-2 text-sm text-slate-100" />
                       <input aria-label="Replacement text" value={editorReplacement} onChange={e => setEditorReplacement(e.target.value)} placeholder="Заменить на" className="min-w-0 w-full rounded bg-[#090D16] p-2 text-sm text-slate-100" />
@@ -1775,6 +1778,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                         <button type="button" disabled={!editorMatchCount} onClick={() => { if (editorFind && window.confirm('Заменить все совпадения в рабочем тексте?')) setWorkingText(text => text.split(editorFind).join(editorReplacement)); }} className="min-h-[44px] rounded border border-indigo-400/30 px-3 text-xs text-indigo-200 disabled:opacity-40">Заменить всё</button>
                       </div>
                     </div>
+                    </details>
 
                   </div>
                 </div>
