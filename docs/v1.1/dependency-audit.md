@@ -1,0 +1,1 @@
+Static inventory generator covers src TypeScript/JavaScript modules, resolves imports and reports network indicators by line. Seven studio scopes use shared App closure conservatively, not independent entrypoints. Dynamic imports, package internals, runtime egress and manual review remain incomplete. JSON generated in CI; no external AI calls.
