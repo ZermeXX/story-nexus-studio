@@ -1,0 +1,1 @@
+Run 47822368235 failed because Bun TypeScript import lacked ts.sys. Run scanner under Node instead. Browser logs also showed assets 404 due to Vite base path; serve that prefix and assert React mounts. Browser test intercepts nonlocal requests. Audit artifact absent from failed run; full review pending.

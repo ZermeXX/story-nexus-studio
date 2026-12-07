@@ -2,13 +2,21 @@ from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from threading import Thread
-server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory='dist'))
+class BaseHandler(SimpleHTTPRequestHandler):
+    def translate_path(self,path):
+        if path.startswith('/story-nexus-studio/'):
+            path=path[len('/story-nexus-studio'):]
+        return super().translate_path(path)
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(BaseHandler,directory='dist'))
 Thread(target=server.serve_forever,daemon=True).start()
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
         page=browser.new_page()
-        page.goto(f'http://127.0.0.1:{server.server_port}/')
+        page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(f'http://127.0.0.1:{server.server_port}/') else route.abort())
+        page.goto(f'http://127.0.0.1:{server.server_port}/story-nexus-studio/')
+        assert page.locator('#root').count()==1
+        page.wait_for_function("document.querySelector('#root').childElementCount > 0")
         assert page.locator('meta[http-equiv="Content-Security-Policy"]').count()==1
         result=page.evaluate("""async () => {const violations=[];document.addEventListener('securitypolicyviolation',e=>violations.push(e.effectiveDirective));try{await fetch('http://127.0.0.1:1/probe')}catch{};await new Promise(r=>setTimeout(r,200));return violations;}""")
         assert 'connect-src' in result, result
