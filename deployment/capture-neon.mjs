@@ -91,6 +91,21 @@ try {
             for(const width of [1600,390]){
               await page.setViewportSize({width,height:width===390?844:1000});
               const source=page.getByLabel('Nexus Script source text',{exact:true});
+              const working=page.getByLabel('Nexus Script working text',{exact:true});
+              const tools=page.getByRole('group',{name:'Nexus Script tools',exact:true});
+              const process=page.getByRole('button',{name:'Переработать сценарий',exact:true});
+              const metrics=await page.evaluate(()=>{
+                const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height}};
+                const group=document.querySelector('[aria-label="Nexus Script tools"]');
+                return {viewport:innerWidth,pageHeight:document.documentElement.scrollHeight,source:rect(document.querySelector('[aria-label="Nexus Script source text"]')),working:rect(document.querySelector('[aria-label="Nexus Script working text"]')),tools:rect(group),buttons:[...group.querySelectorAll('button')].map(rect)};
+              });
+              await process.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+              await page.waitForTimeout(200);
+              metrics.processing=await process.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {reachable:!!hit&&el.contains(hit),disabled:el.disabled,scrollY,top:r.top,bottom:r.bottom};});
+              await page.screenshot({path:'screenshots/script-processing-'+width+'.png'});
+              await writeFile('screenshots/script-acceptance-'+width+'.json',JSON.stringify(metrics,null,2));
+              if(!metrics.processing.reachable||metrics.source.width<=0||metrics.working.width<=0||metrics.buttons.length!==5|| (width===1600&&new Set(metrics.buttons.map(b=>Math.round(b.y))).size!==1))throw new Error('Script layout acceptance failed at '+width);
+
               await source.scrollIntoViewIfNeeded();
               await page.screenshot({path:'screenshots/script-editor-viewport-'+width+'.png'});
               const hit=await source.evaluate(el=>{const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=Math.max(0,r.top)+Math.min(r.bottom,innerHeight)/2-Math.max(0,r.top)/2;return document.elementFromPoint(x,y)===el;});
