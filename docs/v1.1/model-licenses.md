@@ -1,0 +1,3 @@
+# Model license review 2026-12-07
+Granite 4.0 H Micro: Apache-2.0, https://huggingface.co/ibm-granite/granite-4.0-h-micro and https://www.ibm.com/granite/docs/models/granite4-0 .
+Qwen3 30B A3B FP8: Apache-2.0, https://huggingface.co/Qwen/Qwen3-30B-A3B-FP8 . Commercial use permitted subject to license notices and terms. Hosting terms and account billing separate. Qwen remains excluded from Cloudflare candidate allowlist. HTTP contract uses dummy credentials and injected mock; production entry always rejects. No activation.
