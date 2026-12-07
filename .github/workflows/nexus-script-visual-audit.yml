@@ -1,0 +1,27 @@
+name: Nexus Script read-only visual audit
+on:
+  push:
+    branches: [audit/nexus-script-v1.1.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-script-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Capture actual public studio using synthetic browser projects
+        run: python audit/nexus-script-capture.py
+      - name: Store visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-script-public-e3a3eee-audit
+          path: audit-output/
+          if-no-files-found: error
+          retention-days: 30
