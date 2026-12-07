@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "decision": "freeze external integration; preserve all audit evidence",
+  "external": {
+    "autoclip": {
+      "status": "frozen",
+      "enabled": false
+    },
+    "hyperframes": {
+      "status": "frozen",
+      "enabled": false
+    }
+  },
+  "paidBudgetUsd": 0,
+  "releaseAllowed": false,
+  "modules": [
+    {
+      "id": "historical-maps",
+      "studio": "Nexus Art",
+      "stack": [
+        "existing React/TypeScript",
+        "SVG",
+        "Canvas 2D",
+        "local GeoJSON"
+      ],
+      "model": {
+        "projectId": "workspace scoped",
+        "durationMs": "integer",
+        "layers": [
+          "local map geometry",
+          "territory snapshots",
+          "city labels",
+          "routes",
+          "camera keyframes"
+        ],
+        "sources": [
+          "citation",
+          "license",
+          "historical date",
+          "uncertainty"
+        ]
+      },
+      "mvp": [
+        "import bounded local GeoJSON",
+        "manual territory snapshots",
+        "route reveal",
+        "timeline seek",
+        "camera pan/zoom",
+        "SVG/PNG frame export"
+      ],
+      "later": [
+        "deterministic frame sequence",
+        "local FFmpeg MP4 export"
+      ]
+    },
+    {
+      "id": "shorts-maker",
+      "studio": "Nexus Montage",
+      "stack": [
+        "existing React/TypeScript",
+        "HTMLVideoElement",
+        "Canvas 2D",
+        "local FFmpeg/ffprobe optional"
+      ],
+      "model": {
+        "source": "workspace asset id",
+        "clips": "integer start/end milliseconds",
+        "crop": "normalized rectangle",
+        "captions": "editable timed text",
+        "output": "9:16 preset"
+      },
+      "mvp": [
+        "local preview",
+        "manual clip selection",
+        "crop preview",
+        "SRT import/edit",
+        "export job manifest"
+      ],
+      "later": [
+        "isolated FFmpeg batch export",
+        "optional separately audited offline Whisper",
+        "optional local ranking"
+      ]
+    }
+  ],
+  "security": {
+    "network": "deny external",
+    "noNewRuntimePackagesForMvp": true,
+    "inputs": "size limits; reject external URLs, SVG scripts and HTML; render text as text; validate geometry and paths",
+    "worker": "future explicit local execution only, fixed argv no shell, non-root, bounded CPU RAM disk time, no secrets, read-only inputs, separate outputs",
+    "ffmpeg": "user installed, verify build and license; no bundled binary",
+    "workspaceIsolation": true
+  },
+  "phases": [
+    {
+      "id": "N01",
+      "task": "pure schemas, validation and deterministic timeline functions",
+      "accept": "unit tests, no network"
+    },
+    {
+      "id": "N02",
+      "task": "maps editor with synthetic geometry and source metadata",
+      "accept": "seek and render tests, no external map tiles"
+    },
+    {
+      "id": "N03",
+      "task": "shorts editor with synthetic media and captions",
+      "accept": "crop and clip boundary tests"
+    },
+    {
+      "id": "N04",
+      "task": "Premium Neon integration into existing Art and Montage",
+      "accept": "seven studios Chromium regression, mobile layout"
+    },
+    {
+      "id": "N05",
+      "task": "isolated local FFmpeg adapter design and synthetic export",
+      "accept": "ffprobe dimensions duration, cancellation and path safety"
+    },
+    {
+      "id": "N06",
+      "task": "historical data license and accuracy review; optional offline STT audit",
+      "accept": "explicit approval before activation"
+    }
+  ],
+  "preserve": [
+    "docs/v1.1/m01-results/",
+    "docs/v1.1/m01-supply-chain-audit.json",
+    "docs/v1.1/m01-remediation-plan.md",
+    "docs/v1.1/local-video-integration-plan.json"
+  ],
+  "status": "architecture only; no implementation or runtime tests"
+}
