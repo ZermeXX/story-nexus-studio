@@ -87,6 +87,25 @@ try {
           await page.keyboard.press('Enter');
           await page.waitForFunction(s=>document.querySelector('button[title="Nexus '+s+'"]')?.getAttribute('aria-pressed')==='true',studio);
           await page.screenshot({path:'screenshots/'+workspace+'-'+format+'-'+studio+'.png',fullPage:true});
+          if(studio==='Script'&&workspace==='histoviva'){
+            for(const width of [1600,390]){
+              await page.setViewportSize({width,height:width===390?844:1000});
+              const source=page.getByLabel('Nexus Script source text',{exact:true});
+              await source.scrollIntoViewIfNeeded();
+              await page.screenshot({path:'screenshots/script-editor-viewport-'+width+'.png'});
+              const hit=await source.evaluate(el=>{const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=Math.max(0,r.top)+Math.min(r.bottom,innerHeight)/2-Math.max(0,r.top)/2;return document.elementFromPoint(x,y)===el;});
+              if(!hit)throw new Error('Script source editor obscured at '+width);
+              if(width===390){
+                await page.getByRole('button',{name:/Открыть текстовый редактор|Open text editor/}).click();
+                const dialog=page.getByRole('dialog',{name:'Nexus Script focus editor'});
+                await dialog.waitFor({state:'visible'});
+                await page.screenshot({path:'screenshots/script-mobile-focus.png'});
+                await page.keyboard.press('Escape');
+                await dialog.waitFor({state:'hidden'});
+              }
+            }
+            await page.setViewportSize({width:1600,height:1000});
+          }
           const layout=await page.evaluate(()=>{
             const el=document.querySelector('.nexus-workspace-content > fieldset');
             const rect=el?.getBoundingClientRect();

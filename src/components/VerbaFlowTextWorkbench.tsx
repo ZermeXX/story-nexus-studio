@@ -1131,6 +1131,8 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
           </p>
         </div>
 
+        <button type="button" className="min-h-[44px] rounded-xl border border-cyan-400/45 bg-cyan-500/15 text-cyan-200 text-sm font-bold xl:hidden" onClick={() => setEditorFocusMode(true)}>{outputLanguage === 'en' ? 'Open text editor' : 'Открыть текстовый редактор'}</button>
+
         {/* БЫСТРЫЕ КНОПКИ СКВОЗНОГО КОНВЕЙЕРА AETHER COMBINE */}
         <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4 [&>button]:min-w-0 [&>button]:whitespace-normal [&>button]:text-left [&>button>span]:break-words">
           <motion.button
