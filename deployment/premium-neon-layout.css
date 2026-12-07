@@ -130,3 +130,11 @@
 .nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped timeline and mastering"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
 .nexus-workspace-content[data-studio="loop"] section[aria-label="Scoped timeline and mastering"] > :not(label:has(input[aria-label="integrated_lufs"],input[aria-label="true_peak_dbtp"],input[aria-label="lra"],input[aria-label="e3_max_peak_over_bed_db"])) {grid-column:1/-1;}
 }
+
+/* Ambient local asset controls: visible separation and native file chooser. */
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] {display:grid;gap:12px;padding:16px;border:1px solid #494568;border-radius:12px;background:#131b2e;min-width:0;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] h3 {font-weight:700;color:#e0d4ff;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] label {display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] input[type="file"] {max-width:100%;min-width:0;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] input::file-selector-button,.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] button {border:1px solid #65518c;border-radius:8px;padding:8px 12px;min-height:44px;background:#25213e;color:#e0d4ff;}
+.nexus-workspace-content[data-studio="loop"] section[aria-label="Project assets"] button:disabled {opacity:.5;}
