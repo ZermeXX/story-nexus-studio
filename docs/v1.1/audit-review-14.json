@@ -1,0 +1,89 @@
+{
+  "sourceCommit": "723b8c1a2710085e3704c933de0891ee82ab03a7",
+  "artifact": 16062645744,
+  "reportedIndicators": 244,
+  "complete": false,
+  "reviewedRoutes": [
+    {
+      "file": "src/App.tsx",
+      "line": 1361,
+      "route": "Telegram",
+      "risk": "high",
+      "protection": "CSP",
+      "fix": "remove direct transport"
+    },
+    {
+      "file": "src/App.tsx",
+      "line": 3918,
+      "route": "GitHub dispatch",
+      "risk": "high",
+      "protection": "CSP",
+      "fix": "gateway only"
+    },
+    {
+      "file": "src/components/PaidVoicePanel.tsx",
+      "line": 47,
+      "route": "ElevenLabs",
+      "risk": "high",
+      "protection": "CSP",
+      "fix": "gateway only"
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 112,
+      "route": "image proxy",
+      "risk": "high",
+      "protection": "Free Only",
+      "fix": "server handler removed"
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 163,
+      "route": "AI Horde",
+      "risk": "high",
+      "protection": "CSP",
+      "fix": "gateway only"
+    },
+    {
+      "file": "src/components/ThumbnailStudioView.tsx",
+      "line": 315,
+      "route": "Cloudflare",
+      "risk": "high",
+      "protection": "Free Only",
+      "fix": "server handler removed"
+    },
+    {
+      "file": "src/googleDriveAuth.ts",
+      "line": 382,
+      "route": "XHR",
+      "risk": "high",
+      "protection": "CSP",
+      "fix": "gateway only"
+    },
+    {
+      "file": "src/googleDriveAuth.ts",
+      "line": 443,
+      "route": "Drive upload",
+      "risk": "high",
+      "protection": "CSP",
+      "fix": "gateway only"
+    },
+    {
+      "file": "server.ts",
+      "line": 454,
+      "route": "image proxy",
+      "risk": "high",
+      "protection": "Free Only",
+      "fix": "removed"
+    },
+    {
+      "file": "server.ts",
+      "line": 539,
+      "route": "Cloudflare",
+      "risk": "high",
+      "protection": "Free Only",
+      "fix": "removed"
+    }
+  ],
+  "remaining": "Full per-indicator review and browser navigation controls pending; no claim of complete audit."
+}
