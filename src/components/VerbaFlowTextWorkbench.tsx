@@ -1332,10 +1332,10 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
       </details>
 
       {/* ОСНОВНАЯ РАБОЧАЯ СЕТКА: ПЕРЕКЛЮЧАТЕЛЬ 5 ПОДМОДУЛЕЙ СЛЕВА + СЦЕНА МОДУЛЯ СПРАВА */}
-      <div className="grid min-w-0 grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-5 items-start">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-5 items-start">
         {/* ЛЕВЫЙ ПЕРЕКЛЮЧАТЕЛЬ ПОДМОДУЛЕЙ (горизонтальный свайп на <1024px, вертикальный на lg+) */}
-        <aside className="xl:col-span-3 space-y-2.5 min-w-0">
-          <div className="rounded-xl bg-[#131B2E]/75 border border-indigo-400/20 p-2 grid grid-cols-2 xl:grid-cols-1 gap-1.5" role="group" aria-label="Nexus Script tools">
+        <aside className="space-y-2.5 min-w-0">
+          <div className="rounded-xl bg-[#131B2E]/75 border border-indigo-400/20 p-2 grid grid-cols-2 xl:grid-cols-5 gap-1.5" role="group" aria-label="Nexus Script tools">
             {SUBMODULES.map(mod => {
               const isActive = activeSubmodule === mod.id;
               return (
@@ -1413,7 +1413,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
         </aside>
 
         {/* ПРАВАЯ РАБОЧАЯ ЗОНА АКТИВНОГО ПОДМОДУЛЯ */}
-        <div className="min-w-0 xl:col-span-9 space-y-5">
+        <div className="min-w-0 space-y-5">
           <AnimatePresence mode="wait">
             {/* =================================================================
                 ПОДМОДУЛЬ 1: 🔄 РЕРАЙТИНГ & АНТИ-ИИ
