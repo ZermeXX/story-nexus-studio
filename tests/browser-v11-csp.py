@@ -20,6 +20,12 @@ try:
         assert page.locator('meta[http-equiv="Content-Security-Policy"]').count()==1
         result=page.evaluate("""async () => {const violations=[];document.addEventListener('securitypolicyviolation',e=>violations.push(e.effectiveDirective));try{await fetch('http://127.0.0.1:1/probe')}catch{};await new Promise(r=>setTimeout(r,200));return violations;}""")
         assert 'connect-src' in result, result
+        for name,studio in [('Script','verbaflow'),('Voice','voice'),('Art','art'),('Montage','combine'),('Ambient','loop'),('Cover','thumb'),('Growth','seo')]:
+            button=page.locator('button[title="Nexus '+name+'"]')
+            button.click()
+            hero=page.locator('.neon-hero[data-studio="'+studio+'"]')
+            hero.wait_for()
+            page.wait_for_function("""s => {const img=document.querySelector('.neon-hero[data-studio="'+s+'"] img');return img && img.complete && img.naturalWidth>0}""",arg=studio)
         browser.close()
 finally:
     server.shutdown()

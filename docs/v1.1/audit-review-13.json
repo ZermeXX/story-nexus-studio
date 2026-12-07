@@ -1,0 +1,20 @@
+{
+  "sourceCommit": "9085d46c00f87218f797534c8dbb119fb8782c4d",
+  "run": 47823988684,
+  "artifact": 16061087668,
+  "modules": 105,
+  "sharedClosure": 85,
+  "findings": {
+    "resource": 180,
+    "fetch": 60,
+    "GoogleGenAI": 3,
+    "XMLHttpRequest": 1
+  },
+  "complete": false,
+  "review": "Inventory counts verified from downloaded JSON. Individual call sites and runtime egress remain pending.",
+  "changes": [
+    "restore existing approved Premium Neon preparation before build",
+    "seven studio navigation and banner smoke checks"
+  ],
+  "externalAiRequests": 0
+}
