@@ -83,3 +83,7 @@ Preview 47861255139 success, prior regression 47860624452 success, current regre
 ## Nexus Ambient — local assets review
 
 Regression 47861255081 completed/success; Live Edge skipped. Reopened actual artifact 16079160480 viewport PNGs: desktop sticky header covers a fragment of explanatory text at captured scroll offset, no visible action covered; mobile duration viewport unobstructed. Static images cannot establish reachability at every scroll position. Full-page crop confirms adjacent unstyled local asset and preflight controls. Commit e9d55207691771a7bbc0d99a802ee5c854cb8f90 changes only Ambient-scoped Project assets CSS, no handlers or external dispatch changes. New CI [[47862251133,"Premium Neon Preview","in_progress",null],[47862250976,"Studio Regression","in_progress",null]]; acceptance pending new evidence. Production-scale render and custom mastering export remain unverified/limited. No deployment.
+
+## Histoviva — mandatory AV synchronization architecture
+
+Approved requirement recorded in [histoviva-av-sync.md](v1.1/histoviva-av-sync.md). Existing narrative scene projection, voice assembly, subtitle validation and renderer audit reviewed; extend existing contract, not Ambient timeline. Word alignment and local end-to-end assembly remain unimplemented/unverified; WhisperX candidate blocked pending license/dependency/resource audit. Documentation only; current Ambient acceptance remains active, accepted Script unchanged. No installation, service activation or release.
