@@ -19,3 +19,7 @@ AutoClip и Hyperframes заморожены, не устанавливать и
 ## Правила продолжения
 
 Прочитать AGENTS.md и PROJECT_RULES.md. Проверить HEAD, CI, фактические файлы и актуальный интерфейс. Не выдавать планы за результаты. Обновить этот файл после каждого этапа с проверенным коммитом, CI, открытыми проблемами и следующей задачей. Этот снимок предшествует коммиту самого регламента.
+
+## 2026-12-07 — Nexus Script progress
+
+UI branch feature/ui-v9-restore-preview: commit 243fa5036e0d7d6914a1af6cfc75ca8b4e57799e, Premium Neon Preview 47842507462 success; artifact 16067814809 inspected. Desktop 1600×3970 versus baseline 1600×4448; editors aligned, import/export collapsed. Mobile 390×844 still does not show editor. Full-page screenshot navigation overlap remains unverified in ordinary viewport. Follow-up commit 5a0f20c9e77595494b10e1b75c0b3ee2fce6b6d7 collapses analytics and find/replace; CI and functional verification pending. Next: inspect new screenshots and test buttons, import/export, undo/redo, search, mobile scroll. No other studios or stable branch changes intended; no release.
