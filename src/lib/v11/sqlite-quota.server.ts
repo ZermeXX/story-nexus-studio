@@ -21,5 +21,6 @@ export class SqliteQuota {
  this.db.exec('COMMIT');return allowed;
  }catch(e){this.db.exec('ROLLBACK');throw e;}
  }
+ recordBlocked(){this.db.prepare('INSERT INTO audit(route,at,units,decision) VALUES(?,?,?,?)').run('api',new Date().toISOString(),0,'blocked');}
  close(){this.db.close();}
 }

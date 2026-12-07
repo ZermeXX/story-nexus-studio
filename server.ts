@@ -4,7 +4,8 @@
  */
 
 import express from 'express';
-import {freeOnly} from './src/lib/v11/free-only.server';
+import {createFreeOnly} from './src/lib/v11/free-only.server';
+import {SqliteQuota} from './src/lib/v11/sqlite-quota.server';
 import {registerV11ConnectionApi} from './src/lib/v11/connection-api.server';
 import { registerEdgeTtsApi } from './src/lib/edge-tts-api.server';
 import http from 'http';
@@ -32,7 +33,9 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const PORT = 3000;
 
-  app.use(freeOnly);
+  const quota = new SqliteQuota(process.env.NEXUS_QUOTA_DB || path.join(__dirname, 'nexus-quota.sqlite'));
+  app.use(createFreeOnly(()=>quota.recordBlocked()));
+  httpServer.on('close',()=>quota.close());
   app.use(express.json({ limit: '15mb' }));
   registerEdgeTtsApi(app);
   registerV11ConnectionApi(app);
