@@ -39,3 +39,7 @@ c6383a910: Preview 47844943523 success, artifact 16070389499 inspected; desktop 
 ## Nexus Script — sixth review
 
 40fd4ca regression 47845934638 success. d200e34 regression 47846682817 and preview 47846682844 success. Artifact 16070833127 inspected: clear/copy labels no longer wrap, 12-row fields, Russian focus title, source viewport hit-test passed. Desktop internal tool sidebar wastes width. Commit 256133bb280744ea5f124bd686f2e2a63b4ecb05 moves Script submodule navigation above workspace, five columns desktop/two mobile; demo controls retained. New CI and visual acceptance pending. No release. Verify editor width and vertical access before further changes.
+
+## Nexus Script — seventh review checkpoint
+
+256133bb280744ea5f124bd686f2e2a63b4ecb05: 47847526257 in_progress ; 47847526557 in_progress . Typecheck, static audit, unit-test step and regression build completed successfully; browser acceptance and preview capture not yet confirmed at checkpoint. No additional UI changes pending evidence. Next inspect actual preview artifact, measure editor width and vertical access, verify functional acceptance and only then decide final acceptance. No release.
