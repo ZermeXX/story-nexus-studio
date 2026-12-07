@@ -1,5 +1,56 @@
 # Story Nexus Studio V1.0 — запись о релизе / Release record
 
+## Стабильная контрольная точка / Stable acceptance checkpoint — 7 декабря 2026
+
+**Версия:** Story Nexus Studio Premium Neon V1.0.  
+**Статус:** опубликована, три из трёх запрошенных CI успешно завершены.  
+**Проверенный SHA приложения:** [`e3a3eee606ac6cb6a581bc2b6bc58faec95920ba`](https://github.com/ZermeXX/story-nexus-studio/commit/e3a3eee606ac6cb6a581bc2b6bc58faec95920ba).  
+**Точка восстановления:** [restore/premium-neon-v1.0-2026-12-07](https://github.com/ZermeXX/story-nexus-studio/tree/restore/premium-neon-v1.0-2026-12-07), создана непосредственно на проверенном SHA; дерево Git `48e8930430a477fc3fdef9b76e9a267f4d612ba2`.  
+**Production:** `hotfix/pages-production` — без изменений; [публичная студия](https://zermexx.github.io/story-nexus-studio/).  
+Документация обновлена отдельно в `main`; этот документ не является новым бинарным релизом. Не перемещать резервную ветку.
+
+| Workflow | Run | Результат |
+|---|---|---|
+| Production Deploy | [47777496572 — SUCCESS](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496572) | Build, deploy, публичная браузерная проверка |
+| Studio Regression | [47777496487 — SUCCESS](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496487) | Полная регрессия |
+| Studio Regression | [47777502783 — SUCCESS](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777502783) | Независимая повторная полная регрессия |
+
+В каждой регрессии: 184 pass, 0 fail, 672 expect() calls, 29 файлов тестов. Результаты двух запусков не суммируются как уникальные тесты. TypeScript, сборка, статический аудит, браузерный IndexedDB и независимые UI/audit/hub/growth завершились успешно: `UI=0 audit=0 hub=0 growth=0`.
+
+### Семь студий / Seven studios
+
+| Студия | Подтверждённая область приёмки |
+|---|---|
+| Nexus Script | Редактор сценария, поиск/замена, история, сохранение, изоляция |
+| Nexus Voice | Навигация, разрешения, каталог ElevenLabs v2, отзыв доступа, сохранение и восстановление тестовой MP3 |
+| Nexus Art | PNG/WebP/JPEG, история, ресурсы, SHA-256, метаданные, происхождение, RU/EN, конфликты вкладок, изоляция |
+| Nexus Montage | CTA и брендинг, SRT побайтово, восстановление, XSS/CSP HTML-раскадровки, UUID, асинхронная безопасность, облачный preflight |
+| Nexus Ambient | Таймлайн, локальные ассеты, манифест, строгий preflight, синтетический FFmpeg-рендер |
+| Nexus Cover | A/B/C, 4K/HD PNG/JPEG, лимит 2 МБ, Blob URL, настройки и восстановление |
+| Nexus Growth | Семь разделов, metadata.txt, сохранение, восстановление и изоляция каналов |
+
+### Доказательства безопасности и интеграции
+
+- `BROWSER_UI_ISOLATION_PASS`, `CI321_FINAL_AUDIT_PASS`, `CI322_FINAL_AUDIT_PASS`, `CI323_PHASE1_FINAL_AUDIT_PASS`, `CI323_PHASE2_FINAL_AUDIT_PASS`, `CI323_PHASE3_INITIAL_AUDIT_PASS`.
+- `CI323_CLOUD_RECOVERY_BROWSER_PASS`, `CI323_CLOUD_EXACT_CANCEL_BROWSER_PASS`, `CI323_CLOUD_PROJECT_SCOPE_BROWSER_PASS`, `CI323_CLOUD_DRIVE_DENIED_BROWSER_PASS`, `CI323_CLOUD_DRIVE_UUID_TAMPER_BROWSER_PASS`, `CI323_CLOUD_DELAYED_API_BROWSER_PASS`.
+- `CI294_CONNECTION_HUB_BROWSER_PASS`, `CI301_GRANT_REVOCATION_BROWSER_PASS`, `CI302_RELOAD_RECOVERY_PASS`, `CI305_UI_SYNTHESIS_STORAGE_PASS`, `NEXUS_GROWTH_METADATA_EXPORT_RELOAD_ISOLATION_PASS`.
+- `CI323_REAL_MEDIA_PREFLIGHT_PASS`, `CI323_NARRATIVE_FFMPEG_PASS`, `SYNTHETIC_LOOP_RENDER_PASS`, `ADVANCED_LOOP_RENDER_PASS`, `ADVANCED_AUDIO_DTS_PASS 699`. Расширенный тестовый таймлайн: 15.103353 с; 699 аудиопакетов с возрастающими DTS.
+- Проверены изоляция проектов и каналов, целостность SHA-256, миграция тестовых токенов, безопасность HTML, отклонение неверных прав и устаревших ответов.
+
+### Ограничения / Acceptance boundaries
+
+- `Live Edge Functional Acceptance` в обоих запусках имеет статус skipped по существующим условиям workflow; реальный внешний синтез Edge TTS этим релизным CI не подтверждён.
+- GitHub Actions / Google Drive / ElevenLabs в расширенной браузерной приёмке используют контролируемые тестовые ответы и искусственные учётные данные. Это подтверждает логику разрешений и корреляции, но не доступ конкретного пользовательского аккаунта, реальный баланс, внешнюю доступность API или полноценный облачный 4K-рендер.
+- FFmpeg-интеграция выполнена на тестовых медиа. Реальный производственный мастер требует отдельной приёмки видео, звука, QC и авторизованного доступа к выбранному хранилищу. Blomp S3 не переиспытывался на реальном пользовательском аккаунте в этих трёх запусках.
+- Публичный workflow успешно завершил проверку; это не равнозначно исчерпывающей ручной визуальной приёмке всех экранов.
+- Резервная ветка сохраняет исходный код и историю Git, но не браузерные IndexedDB, облачные файлы, секреты или аккаунты. Для пользовательских проектов необходим отдельный экспорт резервной копии.
+- При восстановлении использовать проверяемый revert или отдельную ветку от контрольной точки, оценить совместимость сохранённых данных, прогнать CI и только затем публиковать. Не выполнять принудительный сброс истории, не очищать IndexedDB, не менять секреты или разрешения.
+- Git-тег и отдельный объект GitHub Release не создавались; точка восстановления — проверенная Git-ветка. Рабочий код, дизайн, зависимости, CI, настройки подключений и пользовательские данные при фиксации не изменялись.
+
+---
+
+## Историческая запись первоначального выпуска — 6 декабря 2026
+
 **Дата:** 6 декабря 2026 года  
 **Статус:** опубликован; принят по автоматизированным проверкам.  
 **Production branch:** `hotfix/pages-production`  

@@ -19,7 +19,7 @@ AI-assisted video production workspace for Histoviva and The Whisker Trio: Nexus
 
 ## Status
 
-V1.0 was published on December 6, 2026 from `hotfix/pages-production`. The verified release is `f60fe91944ea9b1801b49e205bfaa8c6edc13600`; [CI passed](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47640471730). The renderer retains its V8.1 contract. Real account cloud rendering and exhaustive manual localization acceptance remain outside this automated acceptance.
+V1.0 was originally published on December 6, 2026. The stable Premium Neon V1.0 acceptance checkpoint dated December 7, 2026 is `e3a3eee606ac6cb6a581bc2b6bc58faec95920ba` on `hotfix/pages-production`. [Deploy](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496572) and both regressions ([1](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496487), [2](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777502783)) succeeded; each regression passed 184 tests with zero failures. Recovery branch: [restore/premium-neon-v1.0-2026-12-07](https://github.com/ZermeXX/story-nexus-studio/tree/restore/premium-neon-v1.0-2026-12-07). All seven studios passed the tested scenarios. Live Edge acceptance was skipped; external cloud/ElevenLabs browser tests used controlled fixtures, not real user credentials. The renderer retains its V8.1 contract. Real-account cloud rendering and exhaustive manual acceptance remain outside this checkpoint.
 
 [Release record and limitations](docs/RELEASE_V1.0.md) · [Proposed V1.1 roadmap](docs/ROADMAP_V1.1.md) (Russian)
 

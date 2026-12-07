@@ -29,7 +29,7 @@
 
 ## Статус V1.0
 
-Релиз от 6 декабря 2026 года: `f60fe91944ea9b1801b49e205bfaa8c6edc13600`, ветка `hotfix/pages-production`. [Релизный CI — success](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47640471730). [Отчёт о релизе и ограничения](docs/RELEASE_V1.0.md) · [Предлагаемый план V1.1](docs/ROADMAP_V1.1.md).
+Первоначальный релиз опубликован 6 декабря 2026 года. Стабильная контрольная точка Premium Neon V1.0 от 7 декабря: `e3a3eee606ac6cb6a581bc2b6bc58faec95920ba`, ветка `hotfix/pages-production`. [47777496572 — SUCCESS](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496572) · [47777496487 — SUCCESS](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496487) · [47777502783 — SUCCESS](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777502783). Обе регрессии: 184 теста, 0 ошибок; семь студий прошли проверенные сценарии. Точка восстановления: [restore/premium-neon-v1.0-2026-12-07](https://github.com/ZermeXX/story-nexus-studio/tree/restore/premium-neon-v1.0-2026-12-07). Live Edge пропущен; облачные API и ElevenLabs в браузерных тестах проверены на контролируемых ответах. [Отчёт о релизе и ограничения](docs/RELEASE_V1.0.md) · [Предлагаемый план V1.1](docs/ROADMAP_V1.1.md).
 
 ## V8.1 · Production Control Center (контракт раннера)
 
