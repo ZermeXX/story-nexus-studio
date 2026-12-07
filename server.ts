@@ -5,6 +5,7 @@
 
 import express from 'express';
 import {createFreeOnly} from './src/lib/v11/free-only.server';
+import {mockRoute} from './src/lib/v11/mock-gateway.server';
 import {SqliteQuota} from './src/lib/v11/sqlite-quota.server';
 import {registerV11ConnectionApi} from './src/lib/v11/connection-api.server';
 import { registerEdgeTtsApi } from './src/lib/edge-tts-api.server';
@@ -33,12 +34,12 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const PORT = 3000;
 
-  const quota = new SqliteQuota(process.env.NEXUS_QUOTA_DB || path.join(__dirname, 'nexus-quota.sqlite'));
+  const quota = new SqliteQuota(process.env.NEXUS_QUOTA_DB || path.join(__dirname, 'nexus-quota.sqlite'),[mockRoute]);
   app.use(createFreeOnly(()=>quota.recordBlocked()));
   httpServer.on('close',()=>quota.close());
   app.use(express.json({ limit: '15mb' }));
   registerEdgeTtsApi(app);
-  registerV11ConnectionApi(app);
+  registerV11ConnectionApi(app,quota);
 
   // ==========================================================================
   // 1. POST /api/gemini/seo — Генерация YouTube SEO упаковки (строго US English)
@@ -622,7 +623,7 @@ Task:
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '127.0.0.1', () => {
     console.log(`AetherCombine Studio Server running on http://0.0.0.0:${PORT}`);
   });
 }

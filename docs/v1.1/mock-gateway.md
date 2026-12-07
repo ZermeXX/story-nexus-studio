@@ -1,0 +1,2 @@
+# Local test gateway
+Server binds loopback only. Mock is fixed output, no provider credentials or network. POST /api/v1.1/mock requires JSON and custom header; not production authentication. Shared SQLite reservation precedes output. All real generation remains denied. Browser CSP is not a complete sandbox; full transitive audit and browser tests pending. No deployment.
