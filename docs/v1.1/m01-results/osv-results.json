@@ -1,0 +1,7489 @@
+{
+  "scope": "npm exact versions from M01 only",
+  "queried": 1373,
+  "eligible": 1373,
+  "skipped": [
+    {
+      "name": "",
+      "version": "0.0.0",
+      "origin": "autoclip:"
+    },
+    {
+      "name": "@hyperframes/aws-lambda",
+      "version": "workspace:packages/aws-lambda",
+      "origin": "hyperframes:@hyperframes/aws-lambda"
+    },
+    {
+      "name": "@hyperframes/cli",
+      "version": "workspace:packages/cli",
+      "origin": "hyperframes:@hyperframes/cli"
+    },
+    {
+      "name": "@hyperframes/core",
+      "version": "workspace:packages/core",
+      "origin": "hyperframes:@hyperframes/core"
+    },
+    {
+      "name": "@hyperframes/engine",
+      "version": "workspace:packages/engine",
+      "origin": "hyperframes:@hyperframes/engine"
+    },
+    {
+      "name": "@hyperframes/gcp-cloud-run",
+      "version": "workspace:packages/gcp-cloud-run",
+      "origin": "hyperframes:@hyperframes/gcp-cloud-run"
+    },
+    {
+      "name": "@hyperframes/inspector",
+      "version": "workspace:packages/inspector",
+      "origin": "hyperframes:@hyperframes/inspector"
+    },
+    {
+      "name": "@hyperframes/lint",
+      "version": "workspace:packages/lint",
+      "origin": "hyperframes:@hyperframes/lint"
+    },
+    {
+      "name": "@hyperframes/parsers",
+      "version": "workspace:packages/parsers",
+      "origin": "hyperframes:@hyperframes/parsers"
+    },
+    {
+      "name": "@hyperframes/player",
+      "version": "workspace:packages/player",
+      "origin": "hyperframes:@hyperframes/player"
+    },
+    {
+      "name": "@hyperframes/producer",
+      "version": "workspace:packages/producer",
+      "origin": "hyperframes:@hyperframes/producer"
+    },
+    {
+      "name": "@hyperframes/sdk",
+      "version": "workspace:packages/sdk",
+      "origin": "hyperframes:@hyperframes/sdk"
+    },
+    {
+      "name": "@hyperframes/sdk-playground",
+      "version": "workspace:packages/sdk-playground",
+      "origin": "hyperframes:@hyperframes/sdk-playground"
+    },
+    {
+      "name": "@hyperframes/shader-transitions",
+      "version": "workspace:packages/shader-transitions",
+      "origin": "hyperframes:@hyperframes/shader-transitions"
+    },
+    {
+      "name": "@hyperframes/share",
+      "version": "workspace:packages/share",
+      "origin": "hyperframes:@hyperframes/share"
+    },
+    {
+      "name": "@hyperframes/studio",
+      "version": "workspace:packages/studio",
+      "origin": "hyperframes:@hyperframes/studio"
+    },
+    {
+      "name": "@hyperframes/studio-server",
+      "version": "workspace:packages/studio-server",
+      "origin": "hyperframes:@hyperframes/studio-server"
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "results": [
+    {
+      "name": "@alloc/quick-lru",
+      "version": "5.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/colors",
+      "version": "7.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/cssinjs",
+      "version": "1.24.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/cssinjs-utils",
+      "version": "1.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/fast-color",
+      "version": "2.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/icons",
+      "version": "5.6.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/icons-svg",
+      "version": "4.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ant-design/react-slick",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@asamuzakjp/css-color",
+      "version": "5.1.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@asamuzakjp/dom-selector",
+      "version": "7.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@asamuzakjp/generational-cache",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@asamuzakjp/nwsapi",
+      "version": "2.3.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-cdk/asset-awscli-v1",
+      "version": "2.2.282",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-cdk/asset-node-proxy-agent-v6",
+      "version": "2.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-cdk/cloud-assembly-api",
+      "version": "2.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-cdk/cloud-assembly-schema",
+      "version": "54.26.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/checksums",
+      "version": "3.1001.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/client-ecr",
+      "version": "3.1146.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/client-lambda",
+      "version": "3.1146.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/client-s3",
+      "version": "3.1146.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/client-sfn",
+      "version": "3.1146.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/core",
+      "version": "3.978.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-env",
+      "version": "3.972.72",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-http",
+      "version": "3.972.74",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-ini",
+      "version": "3.973.17",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-login",
+      "version": "3.972.79",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-node",
+      "version": "3.972.84",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-process",
+      "version": "3.972.72",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-sso",
+      "version": "3.973.16",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/credential-provider-web-identity",
+      "version": "3.972.78",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/middleware-sdk-s3",
+      "version": "3.972.77",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/nested-clients",
+      "version": "3.997.46",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/s3-request-presigner",
+      "version": "3.1146.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/signature-v4-multi-region",
+      "version": "3.996.47",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/token-providers",
+      "version": "3.1138.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/types",
+      "version": "3.974.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws-sdk/xml-builder",
+      "version": "3.972.41",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@aws/lambda-invoke-store",
+      "version": "0.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/code-frame",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/code-frame",
+      "version": "7.29.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/compat-data",
+      "version": "7.28.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/compat-data",
+      "version": "7.29.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/core",
+      "version": "7.28.4",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-4x5r-pxfx-6jf8",
+          "modified": "2026-09-10T03:50:48.280629Z"
+        }
+      ]
+    },
+    {
+      "name": "@babel/core",
+      "version": "7.29.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/generator",
+      "version": "7.28.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/generator",
+      "version": "7.29.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-compilation-targets",
+      "version": "7.27.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-compilation-targets",
+      "version": "7.28.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-globals",
+      "version": "7.28.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-module-imports",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-module-imports",
+      "version": "7.28.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-module-transforms",
+      "version": "7.28.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-module-transforms",
+      "version": "7.28.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-plugin-utils",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-plugin-utils",
+      "version": "7.28.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "7.29.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.28.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.29.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helper-validator-option",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helpers",
+      "version": "7.28.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/helpers",
+      "version": "7.29.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.28.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.29.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/plugin-transform-react-jsx-self",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/plugin-transform-react-jsx-source",
+      "version": "7.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/template",
+      "version": "7.27.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/template",
+      "version": "7.28.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/traverse",
+      "version": "7.28.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/traverse",
+      "version": "7.29.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.28.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.29.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@balena/dockerignore",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@base-ui/react",
+      "version": "1.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@base-ui/utils",
+      "version": "0.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@bcoe/v8-coverage",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@bramus/specificity",
+      "version": "2.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@chenglou/pretext",
+      "version": "0.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@clack/core",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@clack/prompts",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/autocomplete",
+      "version": "6.20.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/commands",
+      "version": "6.10.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/lang-css",
+      "version": "6.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/lang-html",
+      "version": "6.4.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/lang-javascript",
+      "version": "6.2.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/lang-markdown",
+      "version": "6.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/language",
+      "version": "6.12.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/lint",
+      "version": "6.9.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/search",
+      "version": "6.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/state",
+      "version": "6.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/view",
+      "version": "6.40.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@codemirror/view",
+      "version": "6.42.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/cli",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/config-conventional",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/config-validator",
+      "version": "20.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/ensure",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/execute-rule",
+      "version": "20.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/format",
+      "version": "20.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/is-ignored",
+      "version": "20.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/lint",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/load",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/message",
+      "version": "20.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/parse",
+      "version": "20.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/read",
+      "version": "20.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/resolve-extends",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/rules",
+      "version": "20.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/to-lines",
+      "version": "20.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/top-level",
+      "version": "20.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@commitlint/types",
+      "version": "20.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@conventional-changelog/git-client",
+      "version": "2.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@csstools/color-helpers",
+      "version": "6.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@csstools/css-calc",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@csstools/css-color-parser",
+      "version": "4.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@csstools/css-parser-algorithms",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@csstools/css-syntax-patches-for-csstree",
+      "version": "1.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@csstools/css-tokenizer",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@derhuerst/http-basic",
+      "version": "8.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/core",
+      "version": "1.10.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/core",
+      "version": "1.11.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/core",
+      "version": "1.4.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/runtime",
+      "version": "1.10.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/runtime",
+      "version": "1.11.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/runtime",
+      "version": "1.4.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/wasi-threads",
+      "version": "1.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/wasi-threads",
+      "version": "1.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emnapi/wasi-threads",
+      "version": "1.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emotion/hash",
+      "version": "0.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@emotion/unitless",
+      "version": "0.7.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-loong64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-s390x",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-ia32",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.21.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.27.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@eslint-community/eslint-utils",
+      "version": "4.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@eslint-community/regexpp",
+      "version": "4.12.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@eslint/eslintrc",
+      "version": "2.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@eslint/js",
+      "version": "8.57.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@exodus/bytes",
+      "version": "1.15.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/darwin-arm64",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/darwin-x64",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/linux-arm64-gnu",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/linux-arm64-musl",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/linux-x64-gnu",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/linux-x64-musl",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/win32-arm64-msvc",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fallow-cli/win32-x64-msvc",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@floating-ui/core",
+      "version": "1.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@floating-ui/dom",
+      "version": "1.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@floating-ui/react-dom",
+      "version": "2.1.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@floating-ui/utils",
+      "version": "0.2.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/archivo-black",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/eb-garamond",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/ibm-plex-mono",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/inter",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/jetbrains-mono",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/lato",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/league-gothic",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/montserrat",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/noto-sans-jp",
+      "version": "5.2.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/nunito",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/open-sans",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/oswald",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/outfit",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/playfair-display",
+      "version": "5.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/poppins",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/roboto",
+      "version": "5.2.10",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/source-code-pro",
+      "version": "5.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@fontsource/space-mono",
+      "version": "5.2.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@google-cloud/paginator",
+      "version": "5.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@google-cloud/projectify",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@google-cloud/promisify",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@google-cloud/storage",
+      "version": "7.19.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@google-cloud/workflows",
+      "version": "4.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@google/genai",
+      "version": "1.52.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@grpc/grpc-js",
+      "version": "1.14.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@grpc/proto-loader",
+      "version": "0.8.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@hono/node-server",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@humanwhocodes/config-array",
+      "version": "0.13.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@humanwhocodes/module-importer",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@humanwhocodes/object-schema",
+      "version": "2.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/colour",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-darwin-arm64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-darwin-x64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-freebsd-wasm32",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-s390x",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linux-arm",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linux-arm64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linux-ppc64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linux-riscv64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linux-s390x",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linux-x64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linuxmusl-arm64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-linuxmusl-x64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-webcontainers-wasm32",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-win32-ia32",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@isaacs/cliui",
+      "version": "8.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@isaacs/fs-minipass",
+      "version": "4.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.5.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@js-sdsl/ordered-map",
+      "version": "4.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/common",
+      "version": "1.5.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/css",
+      "version": "1.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/highlight",
+      "version": "1.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/html",
+      "version": "1.3.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/javascript",
+      "version": "1.5.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/lr",
+      "version": "1.4.10",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@lezer/markdown",
+      "version": "1.6.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@marijn/find-cluster-break",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@mcp-b/global",
+      "version": "6.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@mcp-b/transports",
+      "version": "6.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@mcp-b/webmcp-polyfill",
+      "version": "6.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@mcp-b/webmcp-ts-sdk",
+      "version": "6.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@modelcontextprotocol/core",
+      "version": "2.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@modelcontextprotocol/server",
+      "version": "2.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@napi-rs/wasm-runtime",
+      "version": "0.2.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@napi-rs/wasm-runtime",
+      "version": "1.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@noble/hashes",
+      "version": "1.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@nodable/entities",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@nodelib/fs.scandir",
+      "version": "2.1.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@nodelib/fs.stat",
+      "version": "2.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@nodelib/fs.walk",
+      "version": "1.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-android-arm-eabi",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-android-arm64",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-darwin-arm64",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-darwin-x64",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-freebsd-x64",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-arm-gnueabihf",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-arm-musleabihf",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-arm64-gnu",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-arm64-musl",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-ppc64-gnu",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-riscv64-gnu",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-riscv64-musl",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-s390x-gnu",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-x64-gnu",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-linux-x64-musl",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-openharmony-arm64",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-wasm32-wasi",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-win32-arm64-msvc",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-win32-ia32-msvc",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-parser/binding-win32-x64-msvc",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-project/types",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-android-arm-eabi",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-android-arm64",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-darwin-arm64",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-darwin-x64",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-freebsd-x64",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-arm-gnueabihf",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-arm-musleabihf",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-arm64-gnu",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-arm64-musl",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-ppc64-gnu",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-riscv64-gnu",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-riscv64-musl",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-s390x-gnu",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-x64-gnu",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-linux-x64-musl",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-openharmony-arm64",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-wasm32-wasi",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-win32-arm64-msvc",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-win32-ia32-msvc",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxc-resolver/binding-win32-x64-msvc",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-android-arm-eabi",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-android-arm64",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-darwin-arm64",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-darwin-x64",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-freebsd-x64",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-arm-gnueabihf",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-arm-musleabihf",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-arm64-gnu",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-arm64-musl",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-ppc64-gnu",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-riscv64-gnu",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-riscv64-musl",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-s390x-gnu",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-x64-gnu",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-linux-x64-musl",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-openharmony-arm64",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-win32-arm64-msvc",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-win32-ia32-msvc",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxfmt/binding-win32-x64-msvc",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-android-arm-eabi",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-android-arm64",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-darwin-arm64",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-darwin-x64",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-freebsd-x64",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-arm-gnueabihf",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-arm-musleabihf",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-arm64-gnu",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-arm64-musl",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-ppc64-gnu",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-riscv64-gnu",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-riscv64-musl",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-s390x-gnu",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-x64-gnu",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-linux-x64-musl",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-openharmony-arm64",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-win32-arm64-msvc",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-win32-ia32-msvc",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@oxlint/binding-win32-x64-msvc",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-cms",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-csr",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-ecc",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-pfx",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-pkcs8",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-pkcs9",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-rsa",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-schema",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-x509",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/asn1-x509-attr",
+      "version": "2.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/utils",
+      "version": "2.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@peculiar/x509",
+      "version": "1.14.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@phosphor-icons/react",
+      "version": "2.1.10",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@pkgjs/parseargs",
+      "version": "0.11.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@posthog/browser-common",
+      "version": "0.14.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@posthog/core",
+      "version": "1.69.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@posthog/types",
+      "version": "1.427.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/aspromise",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/base64",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/codegen",
+      "version": "2.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/eventemitter",
+      "version": "1.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/fetch",
+      "version": "1.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/float",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/path",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/pool",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@protobufjs/utf8",
+      "version": "1.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@puppeteer/browsers",
+      "version": "3.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/async-validator",
+      "version": "5.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/color-picker",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/context",
+      "version": "1.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/mini-decimal",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/mutate-observer",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/portal",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/qrcode",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/tour",
+      "version": "1.15.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rc-component/trigger",
+      "version": "2.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@remix-run/router",
+      "version": "1.23.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.0.0-beta.27",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-android-arm-eabi",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-android-arm-eabi",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-android-arm64",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-android-arm64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-darwin-arm64",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-darwin-arm64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-darwin-x64",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-darwin-x64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-freebsd-arm64",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-freebsd-arm64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-freebsd-x64",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-freebsd-x64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm-gnueabihf",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm-gnueabihf",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm-musleabihf",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm-musleabihf",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm64-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm64-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm64-musl",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-arm64-musl",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-loong64-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-loong64-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-loong64-musl",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-ppc64-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-ppc64-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-ppc64-musl",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-riscv64-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-riscv64-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-riscv64-musl",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-riscv64-musl",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-s390x-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-s390x-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-x64-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-x64-musl",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-linux-x64-musl",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-openbsd-x64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-openharmony-arm64",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-openharmony-arm64",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-arm64-msvc",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-arm64-msvc",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-ia32-msvc",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-ia32-msvc",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-gnu",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-gnu",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "version": "4.52.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@rollup/rollup-win32-x64-msvc",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/browser",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/browser-utils",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/bundler-plugins",
+      "version": "10.75.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-darwin",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-linux-arm",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-linux-arm64",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-linux-i686",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-linux-x64",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-win32-arm64",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-win32-i686",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/cli-win32-x64",
+      "version": "2.58.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/conventions",
+      "version": "0.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/core",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/core",
+      "version": "10.75.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/feedback",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/react",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/replay",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/replay-canvas",
+      "version": "10.73.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sentry/vite-plugin",
+      "version": "5.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@simple-libs/child-process-utils",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@simple-libs/stream-utils",
+      "version": "1.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@smithy/core",
+      "version": "3.35.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@smithy/credential-provider-imds",
+      "version": "4.5.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@smithy/fetch-http-handler",
+      "version": "5.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@smithy/node-http-handler",
+      "version": "4.12.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@smithy/signature-v4",
+      "version": "5.7.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@smithy/types",
+      "version": "4.19.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@sparticuz/chromium",
+      "version": "153.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@standard-schema/spec",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@swc/helpers",
+      "version": "0.5.21",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/node",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/node",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-android-arm64",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-android-arm64",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-darwin-arm64",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-darwin-arm64",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-darwin-x64",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-darwin-x64",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-freebsd-x64",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-freebsd-x64",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm-gnueabihf",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm-gnueabihf",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm64-gnu",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm64-gnu",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm64-musl",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-arm64-musl",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-x64-gnu",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-x64-gnu",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-x64-musl",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-linux-x64-musl",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-wasm32-wasi",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-wasm32-wasi",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-win32-arm64-msvc",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-win32-arm64-msvc",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-win32-x64-msvc",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/oxide-win32-x64-msvc",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/postcss",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tailwindcss/vite",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tanstack/react-virtual",
+      "version": "3.14.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tanstack/virtual-core",
+      "version": "3.17.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/api",
+      "version": "2.12.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/plugin-clipboard-manager",
+      "version": "2.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/plugin-deep-link",
+      "version": "2.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/plugin-notification",
+      "version": "2.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/plugin-process",
+      "version": "2.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/plugin-shell",
+      "version": "2.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tauri-apps/plugin-updater",
+      "version": "2.14.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tootallnate/once",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tybys/wasm-util",
+      "version": "0.10.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@tybys/wasm-util",
+      "version": "0.10.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/babel__core",
+      "version": "7.20.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/babel__generator",
+      "version": "7.27.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/babel__template",
+      "version": "7.4.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/babel__traverse",
+      "version": "7.28.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/bun",
+      "version": "1.3.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/caseless",
+      "version": "0.12.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/chai",
+      "version": "5.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/css-tree",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/deep-eql",
+      "version": "4.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/dom-mediacapture-transform",
+      "version": "0.1.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/dom-webcodecs",
+      "version": "0.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/esrecurse",
+      "version": "4.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/estree",
+      "version": "1.0.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/fontkit",
+      "version": "2.0.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/hoist-non-react-statics",
+      "version": "3.3.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/jsdom",
+      "version": "28.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/json-schema",
+      "version": "7.0.15",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/node",
+      "version": "10.17.60",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/node",
+      "version": "25.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/node",
+      "version": "25.9.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/prop-types",
+      "version": "15.7.15",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/react",
+      "version": "18.3.24",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/react",
+      "version": "19.2.14",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/react-beautiful-dnd",
+      "version": "13.1.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "18.3.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "19.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/react-redux",
+      "version": "7.1.34",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/request",
+      "version": "2.48.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/retry",
+      "version": "0.12.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/semver",
+      "version": "7.7.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/tar",
+      "version": "6.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/tough-cookie",
+      "version": "4.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/trusted-types",
+      "version": "2.0.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/whatwg-mimetype",
+      "version": "3.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/ws",
+      "version": "8.18.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@types/ws",
+      "version": "8.18.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/scope-manager",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/type-utils",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/types",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/typescript-estree",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/utils",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript-eslint/visitor-keys",
+      "version": "6.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-aix-ppc64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-darwin-arm64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-darwin-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-freebsd-arm64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-freebsd-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-arm",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-arm64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-loong64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-mips64el",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-ppc64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-riscv64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-s390x",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-linux-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-netbsd-arm64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-netbsd-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-openbsd-arm64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-openbsd-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-sunos-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-win32-arm64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@typescript/typescript-win32-x64",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@ungap/structured-clone",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "4.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/coverage-v8",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/expect",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/mocker",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/pretty-format",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/runner",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/snapshot",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/spy",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@vitest/utils",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@w3c/webmcp-polyfill",
+      "version": "0.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "@webgpu/types",
+      "version": "0.1.70",
+      "vulnerabilities": []
+    },
+    {
+      "name": "abort-controller",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "acorn",
+      "version": "8.15.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "acorn",
+      "version": "8.16.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "acorn",
+      "version": "8.17.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "acorn-jsx",
+      "version": "5.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "acorn-walk",
+      "version": "8.3.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "adm-zip",
+      "version": "0.6.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "agent-base",
+      "version": "6.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "agent-base",
+      "version": "7.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ajv",
+      "version": "6.12.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-2g4f-4pwh-qvx6",
+          "modified": "2026-09-10T03:50:33.716487Z"
+        }
+      ]
+    },
+    {
+      "name": "ajv",
+      "version": "8.20.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ansi-regex",
+      "version": "6.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ansi-styles",
+      "version": "4.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ansi-styles",
+      "version": "6.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "antd",
+      "version": "5.27.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "any-promise",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "anynum",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "argparse",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "array-ify",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "array-union",
+      "version": "2.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "arrify",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "asn1js",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "assertion-error",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ast-types",
+      "version": "0.16.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ast-v8-to-istanbul",
+      "version": "1.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "astral-regex",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "async-retry",
+      "version": "1.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "asynckit",
+      "version": "0.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "attr-accept",
+      "version": "2.2.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "autoprefixer",
+      "version": "10.4.21",
+      "vulnerabilities": []
+    },
+    {
+      "name": "aws-cdk-lib",
+      "version": "2.260.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "axios",
+      "version": "1.21.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "b4a",
+      "version": "1.8.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "balanced-match",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bare-events",
+      "version": "2.8.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bare-fs",
+      "version": "4.7.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bare-os",
+      "version": "3.9.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bare-path",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bare-stream",
+      "version": "2.13.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bare-url",
+      "version": "2.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "base64-arraybuffer",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "base64-js",
+      "version": "1.5.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.10.27",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-w5vr-8v7q-w6rv",
+          "modified": "2026-09-08T21:10:57.707771Z"
+        }
+      ]
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "version": "2.11.35",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bidi-js",
+      "version": "1.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bignumber.js",
+      "version": "9.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "boolbase",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "boolean",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bowser",
+      "version": "2.14.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "brace-expansion",
+      "version": "1.1.12",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-3jxr-9vmj-r5cp",
+          "modified": "2026-09-10T03:51:10.092354Z"
+        },
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "modified": "2026-09-30T00:00:03.836613Z"
+        },
+        {
+          "id": "GHSA-f886-m6hf-6m8v",
+          "modified": "2026-09-10T03:51:00.342356Z"
+        },
+        {
+          "id": "GHSA-mh99-v99m-4gvg",
+          "modified": "2026-09-10T03:50:12.282849Z"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "modified": "2026-09-30T00:00:03.849541Z"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "modified": "2026-09-30T00:00:04.402763Z"
+        },
+        {
+          "id": "GHSA-rgw5-rvv9-x895",
+          "modified": "2026-09-10T03:51:14.535270Z"
+        }
+      ]
+    },
+    {
+      "name": "brace-expansion",
+      "version": "2.0.2",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-3jxr-9vmj-r5cp",
+          "modified": "2026-09-10T03:51:10.092354Z"
+        },
+        {
+          "id": "GHSA-6j4f-fj2g-mc7p",
+          "modified": "2026-09-30T00:00:03.836613Z"
+        },
+        {
+          "id": "GHSA-f886-m6hf-6m8v",
+          "modified": "2026-09-10T03:51:00.342356Z"
+        },
+        {
+          "id": "GHSA-mh99-v99m-4gvg",
+          "modified": "2026-09-10T03:50:12.282849Z"
+        },
+        {
+          "id": "GHSA-q2hr-2g5m-vwhr",
+          "modified": "2026-09-30T00:00:03.849541Z"
+        },
+        {
+          "id": "GHSA-qhr7-859c-m2p7",
+          "modified": "2026-09-30T00:00:04.402763Z"
+        },
+        {
+          "id": "GHSA-rgw5-rvv9-x895",
+          "modified": "2026-09-10T03:51:14.535270Z"
+        }
+      ]
+    },
+    {
+      "name": "brace-expansion",
+      "version": "2.1.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "brace-expansion",
+      "version": "5.0.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "braces",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "brotli",
+      "version": "1.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "browserslist",
+      "version": "4.26.2",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-73wf-gq98-2v4g",
+          "modified": "2026-09-10T03:51:15.295037Z"
+        },
+        {
+          "id": "GHSA-c83g-rgw3-j3cx",
+          "modified": "2026-09-10T03:50:54.622936Z"
+        }
+      ]
+    },
+    {
+      "name": "browserslist",
+      "version": "4.29.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "buffer-equal-constant-time",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "buffer-from",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "buffer-image-size",
+      "version": "0.6.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bun-types",
+      "version": "1.3.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bundle-name",
+      "version": "4.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bundle-require",
+      "version": "5.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "bytestreamjs",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cac",
+      "version": "6.7.14",
+      "vulnerabilities": []
+    },
+    {
+      "name": "call-bind-apply-helpers",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "callsites",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001792",
+      "vulnerabilities": []
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001823",
+      "vulnerabilities": []
+    },
+    {
+      "name": "case",
+      "version": "1.6.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "caseless",
+      "version": "0.12.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "chai",
+      "version": "6.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "chalk",
+      "version": "4.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "chokidar",
+      "version": "4.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "chownr",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "chromium-bidi",
+      "version": "157.0.8090-0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "citty",
+      "version": "0.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "classnames",
+      "version": "2.5.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cliui",
+      "version": "8.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cliui",
+      "version": "9.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "clone",
+      "version": "2.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cn",
+      "version": "0.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "color-convert",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "color-name",
+      "version": "1.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "combined-stream",
+      "version": "1.0.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "commander",
+      "version": "4.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "compare-func",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "compare-versions",
+      "version": "6.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "compute-scroll-into-view",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "concat-map",
+      "version": "0.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "concat-stream",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "confbox",
+      "version": "0.1.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "consola",
+      "version": "3.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "constructs",
+      "version": "10.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "conventional-changelog-angular",
+      "version": "8.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "conventional-changelog-conventionalcommits",
+      "version": "9.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "conventional-commits-parser",
+      "version": "6.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "convert-source-map",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "copy-to-clipboard",
+      "version": "3.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "core-js",
+      "version": "3.49.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cosmiconfig",
+      "version": "9.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cosmiconfig-typescript-loader",
+      "version": "6.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "crelt",
+      "version": "1.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.0.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-ghv9-86vm-4v8m",
+          "modified": "2026-12-01T03:15:04.449598Z"
+        },
+        {
+          "id": "GHSA-m6qr-m48x-3xhh",
+          "modified": "2026-12-04T00:30:03.094090Z"
+        },
+        {
+          "id": "GHSA-w3gc-668g-rf8f",
+          "modified": "2026-12-05T18:47:40.252503Z"
+        }
+      ]
+    },
+    {
+      "name": "css-box-model",
+      "version": "1.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "css-line-break",
+      "version": "2.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "css-select",
+      "version": "5.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "css-tree",
+      "version": "3.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "css-what",
+      "version": "6.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "cssom",
+      "version": "0.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "csstype",
+      "version": "3.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "csstype",
+      "version": "3.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "data-uri-to-buffer",
+      "version": "4.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "data-urls",
+      "version": "7.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "date-fns",
+      "version": "2.30.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dayjs",
+      "version": "1.11.18",
+      "vulnerabilities": []
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "decimal.js",
+      "version": "10.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "deep-is",
+      "version": "0.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "deepmerge",
+      "version": "4.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "default-browser",
+      "version": "5.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "default-browser-id",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "define-data-property",
+      "version": "1.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "define-lazy-prop",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "define-properties",
+      "version": "1.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "delayed-stream",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "detect-node",
+      "version": "2.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "devtools-protocol",
+      "version": "0.0.1696802",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dfa",
+      "version": "1.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dir-glob",
+      "version": "3.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dockview",
+      "version": "8.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dockview-core",
+      "version": "8.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dockview-react",
+      "version": "8.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "doctrine",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dom-serializer",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "domelementtype",
+      "version": "2.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "domhandler",
+      "version": "5.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dompurify",
+      "version": "3.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "domutils",
+      "version": "3.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dot-prop",
+      "version": "5.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dotenv",
+      "version": "17.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "dunder-proto",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "duplexify",
+      "version": "4.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eastasianwidth",
+      "version": "0.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ecdsa-sig-formatter",
+      "version": "1.0.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "electron-to-chromium",
+      "version": "1.5.223",
+      "vulnerabilities": []
+    },
+    {
+      "name": "electron-to-chromium",
+      "version": "1.5.478",
+      "vulnerabilities": []
+    },
+    {
+      "name": "emoji-regex",
+      "version": "10.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "emoji-regex",
+      "version": "8.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "emoji-regex",
+      "version": "9.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "end-of-stream",
+      "version": "1.4.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "enhanced-resolve",
+      "version": "5.18.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "enhanced-resolve",
+      "version": "5.24.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "entities",
+      "version": "4.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "entities",
+      "version": "7.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "entities",
+      "version": "8.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "env-paths",
+      "version": "2.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "error-ex",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es-define-property",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es-errors",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es-module-lexer",
+      "version": "2.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es-object-atoms",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es-set-tostringtag",
+      "version": "2.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es-toolkit",
+      "version": "1.46.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "es6-error",
+      "version": "4.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "esbuild",
+      "version": "0.21.5",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-67mh-4wv8-2f99",
+          "modified": "2026-09-10T03:50:22.418128Z"
+        }
+      ]
+    },
+    {
+      "name": "esbuild",
+      "version": "0.25.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "esbuild",
+      "version": "0.27.7",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-g7r4-m6w7-qqqr",
+          "modified": "2026-09-10T03:50:49.427692Z"
+        }
+      ]
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "escalade",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "escape-string-regexp",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eslint",
+      "version": "8.57.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eslint-plugin-react-hooks",
+      "version": "4.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eslint-plugin-react-refresh",
+      "version": "0.4.21",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eslint-scope",
+      "version": "7.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eslint-scope",
+      "version": "9.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "3.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "espree",
+      "version": "9.6.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "esprima",
+      "version": "4.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "esquery",
+      "version": "1.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "esrecurse",
+      "version": "4.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "estraverse",
+      "version": "5.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "estree-walker",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "esutils",
+      "version": "2.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "event-target-shim",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "events-universal",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "expect-type",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "extend",
+      "version": "3.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fake-indexeddb",
+      "version": "6.2.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fallow",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fallow-type-aware",
+      "version": "3.34.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-deep-equal",
+      "version": "3.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-fifo",
+      "version": "1.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-glob",
+      "version": "3.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-json-stable-stringify",
+      "version": "2.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-levenshtein",
+      "version": "2.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-string-truncated-width",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-string-width",
+      "version": "3.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-uri",
+      "version": "3.1.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-wrap-ansi",
+      "version": "0.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-xml-builder",
+      "version": "1.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fast-xml-parser",
+      "version": "5.12.0",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-7cfw-w2rf-f3jc",
+          "modified": "2026-12-01T23:45:03.935975Z"
+        }
+      ]
+    },
+    {
+      "name": "fastq",
+      "version": "1.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fd-package-json",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fetch-blob",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fflate",
+      "version": "0.4.8",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-px8p-9vwx-vf98",
+          "modified": "2026-09-10T03:50:52.758792Z"
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg-static",
+      "version": "5.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ffprobe-static",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "file-entry-cache",
+      "version": "6.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "file-selector",
+      "version": "2.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fill-range",
+      "version": "7.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "find-up",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fix-dts-default-cjs-exports",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "flat-cache",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "flatted",
+      "version": "3.3.3",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-25h7-pfq9-p65f",
+          "modified": "2026-09-10T03:50:36.276174Z"
+        },
+        {
+          "id": "GHSA-rf6f-7fwh-wjgh",
+          "modified": "2026-10-05T16:00:04.586755Z"
+        }
+      ]
+    },
+    {
+      "name": "follow-redirects",
+      "version": "1.16.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fontkit",
+      "version": "2.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "foreground-child",
+      "version": "3.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "form-data",
+      "version": "2.5.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "form-data",
+      "version": "4.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "formatly",
+      "version": "0.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "formdata-polyfill",
+      "version": "4.0.10",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fraction.js",
+      "version": "4.3.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fs-extra",
+      "version": "11.3.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fs.realpath",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "fsevents",
+      "version": "2.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "function-bind",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gaxios",
+      "version": "6.7.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gaxios",
+      "version": "7.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gcp-metadata",
+      "version": "6.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gcp-metadata",
+      "version": "8.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gensync",
+      "version": "1.0.0-beta.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "get-caller-file",
+      "version": "2.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "get-east-asian-width",
+      "version": "1.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "get-intrinsic",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "get-proto",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "get-tsconfig",
+      "version": "4.14.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "giget",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "git-raw-commits",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "glob",
+      "version": "10.5.0",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "modified": "2026-11-30T16:00:17.656153Z"
+        },
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "modified": "2026-12-05T18:48:25.055365Z"
+        }
+      ]
+    },
+    {
+      "name": "glob",
+      "version": "13.0.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-3g3m-2fjr-6pw4",
+          "modified": "2026-11-30T16:00:17.656153Z"
+        },
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "modified": "2026-12-05T18:48:25.055365Z"
+        },
+        {
+          "id": "GHSA-qxr8-q827-836c",
+          "modified": "2026-12-01T01:45:03.942946Z"
+        }
+      ]
+    },
+    {
+      "name": "glob",
+      "version": "7.2.3",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "modified": "2026-12-05T18:48:25.055365Z"
+        }
+      ]
+    },
+    {
+      "name": "glob-parent",
+      "version": "5.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "glob-parent",
+      "version": "6.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "global-agent",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "global-directory",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "globals",
+      "version": "13.24.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "globalthis",
+      "version": "1.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "globby",
+      "version": "11.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "google-auth-library",
+      "version": "10.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "google-auth-library",
+      "version": "10.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "google-auth-library",
+      "version": "9.15.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "google-gax",
+      "version": "5.0.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "google-logging-utils",
+      "version": "0.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "google-logging-utils",
+      "version": "1.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gopd",
+      "version": "1.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "graceful-fs",
+      "version": "4.2.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "graphemer",
+      "version": "1.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gsap",
+      "version": "3.14.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gsap",
+      "version": "3.15.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gtoken",
+      "version": "7.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "gtoken",
+      "version": "8.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "happy-dom",
+      "version": "21.0.3",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-834v-8h66-3h79",
+          "modified": "2026-10-23T22:15:03.526440Z"
+        }
+      ]
+    },
+    {
+      "name": "happy-dom",
+      "version": "21.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "has-flag",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "has-property-descriptors",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "has-symbols",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "has-tostringtag",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "hasown",
+      "version": "2.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "hoist-non-react-statics",
+      "version": "3.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "hono",
+      "version": "4.13.16",
+      "vulnerabilities": []
+    },
+    {
+      "name": "html-encoding-sniffer",
+      "version": "6.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "html-entities",
+      "version": "2.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "html-escaper",
+      "version": "2.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "html-escaper",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "html-parse-stringify",
+      "version": "4.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "html2canvas",
+      "version": "1.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "htmlparser2",
+      "version": "10.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "http-proxy-agent",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "http-proxy-agent",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "http-response-object",
+      "version": "3.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "https-proxy-agent",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "https-proxy-agent",
+      "version": "7.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "i18next",
+      "version": "26.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ignore",
+      "version": "5.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "import-fresh",
+      "version": "3.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "import-meta-resolve",
+      "version": "4.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "imurmurhash",
+      "version": "0.1.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "inflight",
+      "version": "1.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ini",
+      "version": "6.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-arrayish",
+      "version": "0.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-docker",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-extglob",
+      "version": "2.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-fullwidth-code-point",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-glob",
+      "version": "4.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-inside-container",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-number",
+      "version": "7.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-obj",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-path-inside",
+      "version": "3.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-plain-obj",
+      "version": "4.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-potential-custom-element-name",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-stream",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-unsafe",
+      "version": "2.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "is-wsl",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "istanbul-lib-coverage",
+      "version": "3.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "istanbul-lib-report",
+      "version": "3.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "istanbul-reports",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jackspeak",
+      "version": "3.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jiti",
+      "version": "2.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jiti",
+      "version": "2.6.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jiti",
+      "version": "2.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "joycon",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "js-tokens",
+      "version": "10.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "js-tokens",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "js-yaml",
+      "version": "4.1.0",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-2883-xcg3-v3hh",
+          "modified": "2026-09-08T21:30:05.575808Z"
+        },
+        {
+          "id": "GHSA-52cp-r559-cp3m",
+          "modified": "2026-09-10T03:50:12.263307Z"
+        },
+        {
+          "id": "GHSA-5p4m-2wfm-xmqj",
+          "modified": "2026-09-10T03:50:53.407436Z"
+        },
+        {
+          "id": "GHSA-h67p-54hq-rp68",
+          "modified": "2026-09-10T03:50:49.729923Z"
+        },
+        {
+          "id": "GHSA-mh29-5h37-fv8m",
+          "modified": "2026-09-10T03:50:58.469126Z"
+        }
+      ]
+    },
+    {
+      "name": "js-yaml",
+      "version": "4.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jsdom",
+      "version": "29.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jsesc",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-bigint",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-buffer",
+      "version": "3.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-parse-even-better-errors",
+      "version": "2.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-schema-traverse",
+      "version": "0.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-schema-traverse",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-source-map",
+      "version": "0.6.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-stable-stringify-without-jsonify",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json-stringify-safe",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json2mq",
+      "version": "0.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "json5",
+      "version": "2.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jsonfile",
+      "version": "6.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jsonschema",
+      "version": "1.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jwa",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "jws",
+      "version": "4.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "keyv",
+      "version": "4.5.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "knip",
+      "version": "6.12.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-darwin-arm64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-darwin-x64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-freebsd-arm64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-freebsd-x64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-linux-arm64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-linux-x64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-openbsd-arm64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-openbsd-x64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-windows-arm64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lefthook-windows-x64",
+      "version": "2.1.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "levn",
+      "version": "0.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.32.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lilconfig",
+      "version": "3.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lines-and-columns",
+      "version": "1.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "linkedom",
+      "version": "0.18.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "load-script",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "load-tsconfig",
+      "version": "0.2.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "locate-path",
+      "version": "6.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lodash.camelcase",
+      "version": "4.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lodash.merge",
+      "version": "4.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lodash.truncate",
+      "version": "4.4.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "long",
+      "version": "5.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "loose-envify",
+      "version": "1.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lru-cache",
+      "version": "10.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lru-cache",
+      "version": "11.3.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lru-cache",
+      "version": "11.5.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "lru-cache",
+      "version": "5.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "magic-string",
+      "version": "0.30.19",
+      "vulnerabilities": []
+    },
+    {
+      "name": "magic-string",
+      "version": "0.30.21",
+      "vulnerabilities": []
+    },
+    {
+      "name": "magicast",
+      "version": "0.5.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "make-dir",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "matcher",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "math-intrinsics",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mdn-data",
+      "version": "2.27.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mediabunny",
+      "version": "1.66.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "memoize-one",
+      "version": "5.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "meow",
+      "version": "13.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "merge2",
+      "version": "1.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "micromatch",
+      "version": "4.0.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mime",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mime-db",
+      "version": "1.52.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mime-types",
+      "version": "2.1.35",
+      "vulnerabilities": []
+    },
+    {
+      "name": "minimatch",
+      "version": "10.2.5",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "modified": "2026-12-01T18:15:04.042668Z"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "modified": "2026-11-04T17:01:25.850114Z"
+        }
+      ]
+    },
+    {
+      "name": "minimatch",
+      "version": "10.2.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "modified": "2026-12-01T18:15:04.042668Z"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "modified": "2026-11-04T17:01:25.850114Z"
+        }
+      ]
+    },
+    {
+      "name": "minimatch",
+      "version": "3.1.2",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-23c5-xmqv-rm74",
+          "modified": "2026-09-10T03:50:59.274637Z"
+        },
+        {
+          "id": "GHSA-3ppc-4f35-3m26",
+          "modified": "2026-09-10T03:50:33.812431Z"
+        },
+        {
+          "id": "GHSA-7r86-cg39-jmmj",
+          "modified": "2026-09-10T03:50:34.376990Z"
+        }
+      ]
+    },
+    {
+      "name": "minimatch",
+      "version": "9.0.3",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-23c5-xmqv-rm74",
+          "modified": "2026-09-10T03:50:59.274637Z"
+        },
+        {
+          "id": "GHSA-3ppc-4f35-3m26",
+          "modified": "2026-09-10T03:50:33.812431Z"
+        },
+        {
+          "id": "GHSA-7r86-cg39-jmmj",
+          "modified": "2026-09-10T03:50:34.376990Z"
+        },
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "modified": "2026-12-01T18:15:04.042668Z"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "modified": "2026-11-04T17:01:25.850114Z"
+        }
+      ]
+    },
+    {
+      "name": "minimatch",
+      "version": "9.0.9",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-c859-jr93-m5j4",
+          "modified": "2026-12-01T18:15:04.042668Z"
+        },
+        {
+          "id": "GHSA-g3hv-75wg-m249",
+          "modified": "2026-11-04T17:01:25.850114Z"
+        }
+      ]
+    },
+    {
+      "name": "minimist",
+      "version": "1.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "minipass",
+      "version": "4.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "minipass",
+      "version": "7.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "minizlib",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mitt",
+      "version": "3.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mlly",
+      "version": "1.8.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "modern-tar",
+      "version": "0.8.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "mz",
+      "version": "2.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.11",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-28wg-ghj8-5hjv",
+          "modified": "2026-09-10T03:50:51.191256Z"
+        },
+        {
+          "id": "GHSA-2v37-7h3g-55p8",
+          "modified": "2026-09-10T03:50:51.243328Z"
+        },
+        {
+          "id": "GHSA-xwg4-73v4-xw9w",
+          "modified": "2026-09-01T19:30:08.615560Z"
+        }
+      ]
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.18",
+      "vulnerabilities": []
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "node-domexception",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "node-fetch",
+      "version": "2.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "node-fetch",
+      "version": "3.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "node-releases",
+      "version": "2.0.21",
+      "vulnerabilities": []
+    },
+    {
+      "name": "node-releases",
+      "version": "2.0.63",
+      "vulnerabilities": []
+    },
+    {
+      "name": "normalize-range",
+      "version": "0.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "nth-check",
+      "version": "2.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "object-assign",
+      "version": "4.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "object-hash",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "object-keys",
+      "version": "1.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "obug",
+      "version": "2.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "once",
+      "version": "1.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "onnxruntime-common",
+      "version": "1.21.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "onnxruntime-node",
+      "version": "1.21.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "open",
+      "version": "10.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "optionator",
+      "version": "0.9.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "oxc-parser",
+      "version": "0.128.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "oxc-resolver",
+      "version": "11.19.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "oxfmt",
+      "version": "0.41.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "oxlint",
+      "version": "1.64.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "p-limit",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "p-locate",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "p-retry",
+      "version": "4.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "package-json-from-dist",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pako",
+      "version": "0.2.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "parent-module",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "parse-cache-control",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "parse-json",
+      "version": "5.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "parse5",
+      "version": "8.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-exists",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-expression-matcher",
+      "version": "1.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-is-absolute",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-scurry",
+      "version": "1.11.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-scurry",
+      "version": "2.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "path-type",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pathe",
+      "version": "2.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pend",
+      "version": "1.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "picomatch",
+      "version": "2.3.1",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-3v7f-55p6-f55p",
+          "modified": "2026-09-10T03:50:36.949634Z"
+        },
+        {
+          "id": "GHSA-c2c7-rcm5-vvqj",
+          "modified": "2026-09-10T03:51:00.292614Z"
+        }
+      ]
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pirates",
+      "version": "4.0.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pkg-types",
+      "version": "1.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pkijs",
+      "version": "3.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.28",
+      "vulnerabilities": []
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-6g55-p6wh-862q",
+          "modified": "2026-09-10T03:51:10.752909Z"
+        },
+        {
+          "id": "GHSA-fxqj-rqcc-2cmp",
+          "modified": "2026-09-10T03:50:53.572374Z"
+        },
+        {
+          "id": "GHSA-qx2v-qp2m-jg93",
+          "modified": "2026-09-10T03:51:02.916463Z"
+        },
+        {
+          "id": "GHSA-r28c-9q8g-f849",
+          "modified": "2026-09-10T03:50:52.854537Z"
+        }
+      ]
+    },
+    {
+      "name": "postcss-load-config",
+      "version": "6.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "postcss-selector-parser",
+      "version": "7.1.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "postcss-value-parser",
+      "version": "4.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "posthog-js",
+      "version": "1.455.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "preact",
+      "version": "10.29.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "prelude-ls",
+      "version": "1.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "progress",
+      "version": "2.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "prop-types",
+      "version": "15.8.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "proto3-json-serializer",
+      "version": "3.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "protobufjs",
+      "version": "7.6.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "proxy-from-env",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "proxy-from-env",
+      "version": "2.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pump",
+      "version": "3.0.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "punycode",
+      "version": "2.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "puppeteer",
+      "version": "25.13.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "puppeteer-core",
+      "version": "25.13.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pvtsutils",
+      "version": "1.3.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "pvutils",
+      "version": "1.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "query-selector-shadow-dom",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "queue-microtask",
+      "version": "1.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "raf-schd",
+      "version": "4.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-cascader",
+      "version": "3.34.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-checkbox",
+      "version": "3.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-collapse",
+      "version": "3.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-dialog",
+      "version": "9.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-drawer",
+      "version": "7.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-dropdown",
+      "version": "4.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-field-form",
+      "version": "2.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-image",
+      "version": "7.12.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-input",
+      "version": "1.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-input-number",
+      "version": "9.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-mentions",
+      "version": "2.20.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-menu",
+      "version": "9.16.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-motion",
+      "version": "2.9.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-notification",
+      "version": "5.6.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-overflow",
+      "version": "1.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-pagination",
+      "version": "5.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-picker",
+      "version": "4.11.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-progress",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-rate",
+      "version": "2.13.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-resize-observer",
+      "version": "1.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-segmented",
+      "version": "2.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-select",
+      "version": "14.16.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-slider",
+      "version": "11.1.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-steps",
+      "version": "6.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-switch",
+      "version": "4.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-table",
+      "version": "7.53.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-tabs",
+      "version": "15.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-textarea",
+      "version": "1.10.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-tooltip",
+      "version": "6.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-tree",
+      "version": "5.13.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-tree-select",
+      "version": "5.27.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-upload",
+      "version": "4.9.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-util",
+      "version": "5.44.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rc-virtual-list",
+      "version": "3.19.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react",
+      "version": "19.2.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-beautiful-dnd",
+      "version": "13.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-dom",
+      "version": "19.2.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-dropzone",
+      "version": "14.3.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-fast-compare",
+      "version": "3.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-i18next",
+      "version": "17.0.14",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-is",
+      "version": "16.13.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-is",
+      "version": "17.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-player",
+      "version": "2.16.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-redux",
+      "version": "7.2.9",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-refresh",
+      "version": "0.17.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "react-router",
+      "version": "6.30.6",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-337j-9hxr-rhxg",
+          "modified": "2026-09-10T03:50:51.309163Z"
+        },
+        {
+          "id": "GHSA-7m2v-44vx-v55w",
+          "modified": "2026-12-01T18:45:08.397982Z"
+        },
+        {
+          "id": "GHSA-wrjc-x8rr-h8h6",
+          "modified": "2026-09-10T03:51:12.418370Z"
+        },
+        {
+          "id": "GHSA-x8j4-g9rr-8j87",
+          "modified": "2026-12-01T18:45:08.400829Z"
+        }
+      ]
+    },
+    {
+      "name": "react-router-dom",
+      "version": "6.30.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "readable-stream",
+      "version": "3.6.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "readdirp",
+      "version": "4.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "recast",
+      "version": "0.23.11",
+      "vulnerabilities": []
+    },
+    {
+      "name": "redux",
+      "version": "4.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "reflect-metadata",
+      "version": "0.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "require-directory",
+      "version": "2.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "require-from-string",
+      "version": "2.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "reselect",
+      "version": "5.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "resize-observer-polyfill",
+      "version": "1.5.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "resolve-from",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "resolve-from",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "resolve-pkg-maps",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "restructure",
+      "version": "3.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "retry",
+      "version": "0.13.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "retry-request",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "retry-request",
+      "version": "8.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "reusify",
+      "version": "1.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rimraf",
+      "version": "3.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rimraf",
+      "version": "5.0.10",
+      "vulnerabilities": []
+    },
+    {
+      "name": "roarr",
+      "version": "2.15.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "rollup",
+      "version": "4.52.2",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-mw96-cpmx-2vgc",
+          "modified": "2026-09-10T03:50:35.380273Z"
+        }
+      ]
+    },
+    {
+      "name": "rollup",
+      "version": "4.60.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "run-applescript",
+      "version": "7.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "run-parallel",
+      "version": "1.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "saxes",
+      "version": "6.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "scheduler",
+      "version": "0.23.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "scheduler",
+      "version": "0.27.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "scroll-into-view-if-needed",
+      "version": "3.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "selfsigned",
+      "version": "5.5.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "semver",
+      "version": "6.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "semver",
+      "version": "7.7.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "semver",
+      "version": "7.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "semver",
+      "version": "7.8.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "semver-compare",
+      "version": "1.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "serialize-error",
+      "version": "7.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "sharp",
+      "version": "0.35.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "siginfo",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "signal-exit",
+      "version": "4.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "sisteransi",
+      "version": "1.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "slash",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "slice-ansi",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "smol-toml",
+      "version": "1.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "source-map",
+      "version": "0.6.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "source-map",
+      "version": "0.7.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.2.1",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-68fv-2mgg-jv7q",
+          "modified": "2026-10-05T23:45:07.974936Z"
+        }
+      ]
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "sprintf-js",
+      "version": "1.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "stackback",
+      "version": "0.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "std-env",
+      "version": "4.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "stream-events",
+      "version": "1.0.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "stream-shift",
+      "version": "1.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "streamx",
+      "version": "2.25.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "string-convert",
+      "version": "0.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "string-width",
+      "version": "4.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "string-width",
+      "version": "5.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "string-width",
+      "version": "7.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "string_decoder",
+      "version": "1.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "strip-ansi",
+      "version": "7.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "strip-json-comments",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "strip-json-comments",
+      "version": "5.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "strnum",
+      "version": "2.5.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "stubs",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "style-mod",
+      "version": "4.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "stylis",
+      "version": "4.3.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "sucrase",
+      "version": "3.35.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "supports-color",
+      "version": "7.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "symbol-tree",
+      "version": "3.2.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "table",
+      "version": "6.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tailwindcss",
+      "version": "4.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tailwindcss",
+      "version": "4.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tapable",
+      "version": "2.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tapable",
+      "version": "2.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tar",
+      "version": "7.5.22",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-25mm-r35j-6hgm",
+          "modified": "2026-12-01T19:45:12.860725Z"
+        },
+        {
+          "id": "GHSA-3wwj-8j6r-q339",
+          "modified": "2026-12-02T01:45:50.627948Z"
+        },
+        {
+          "id": "GHSA-4pf9-5fpx-xmr6",
+          "modified": "2026-12-02T01:45:49.665652Z"
+        },
+        {
+          "id": "GHSA-6wwr-g865-f46r",
+          "modified": "2026-12-02T01:45:49.561022Z"
+        },
+        {
+          "id": "GHSA-72fp-85cc-g945",
+          "modified": "2026-12-02T01:45:49.560272Z"
+        },
+        {
+          "id": "GHSA-7c32-79xj-j3jp",
+          "modified": "2026-12-02T01:45:50.015916Z"
+        },
+        {
+          "id": "GHSA-9239-v992-p74f",
+          "modified": "2026-12-05T18:48:25.160105Z"
+        },
+        {
+          "id": "GHSA-98v3-7xjr-fg83",
+          "modified": "2026-12-02T01:45:49.916508Z"
+        },
+        {
+          "id": "GHSA-9hmx-4f52-v64x",
+          "modified": "2026-12-02T18:45:12.088525Z"
+        },
+        {
+          "id": "GHSA-ffhw-4r4q-5cwv",
+          "modified": "2026-12-02T01:45:50.622427Z"
+        },
+        {
+          "id": "GHSA-gvrf-jx37-rjv5",
+          "modified": "2026-12-02T01:45:50.373833Z"
+        },
+        {
+          "id": "GHSA-hqgx-p3r3-2cfg",
+          "modified": "2026-12-02T01:45:49.511568Z"
+        },
+        {
+          "id": "GHSA-jmj2-9c5q-vw73",
+          "modified": "2026-12-02T01:45:50.777856Z"
+        },
+        {
+          "id": "GHSA-mhqm-9wj8-w7r4",
+          "modified": "2026-12-02T01:45:50.782426Z"
+        },
+        {
+          "id": "GHSA-mpg7-vg3p-wc3m",
+          "modified": "2026-12-02T01:45:50.774107Z"
+        },
+        {
+          "id": "GHSA-p96f-8xj2-g85p",
+          "modified": "2026-12-02T01:45:51.026968Z"
+        },
+        {
+          "id": "GHSA-ph3c-p786-j4rp",
+          "modified": "2026-12-02T01:45:51.636926Z"
+        },
+        {
+          "id": "GHSA-qv2w-fc3h-pm27",
+          "modified": "2026-12-02T01:45:51.640327Z"
+        },
+        {
+          "id": "GHSA-rgjp-p5j7-w36x",
+          "modified": "2026-12-02T01:45:31.472509Z"
+        },
+        {
+          "id": "GHSA-wpwg-r92p-fjjh",
+          "modified": "2026-12-02T02:00:05.507557Z"
+        },
+        {
+          "id": "GHSA-xm6h-2993-3ch9",
+          "modified": "2026-12-02T18:45:12.084552Z"
+        }
+      ]
+    },
+    {
+      "name": "tar",
+      "version": "7.5.24",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-25mm-r35j-6hgm",
+          "modified": "2026-12-01T19:45:12.860725Z"
+        },
+        {
+          "id": "GHSA-3wwj-8j6r-q339",
+          "modified": "2026-12-02T01:45:50.627948Z"
+        },
+        {
+          "id": "GHSA-4pf9-5fpx-xmr6",
+          "modified": "2026-12-02T01:45:49.665652Z"
+        },
+        {
+          "id": "GHSA-6wwr-g865-f46r",
+          "modified": "2026-12-02T01:45:49.561022Z"
+        },
+        {
+          "id": "GHSA-72fp-85cc-g945",
+          "modified": "2026-12-02T01:45:49.560272Z"
+        },
+        {
+          "id": "GHSA-7c32-79xj-j3jp",
+          "modified": "2026-12-02T01:45:50.015916Z"
+        },
+        {
+          "id": "GHSA-9239-v992-p74f",
+          "modified": "2026-12-05T18:48:25.160105Z"
+        },
+        {
+          "id": "GHSA-98v3-7xjr-fg83",
+          "modified": "2026-12-02T01:45:49.916508Z"
+        },
+        {
+          "id": "GHSA-9hmx-4f52-v64x",
+          "modified": "2026-12-02T18:45:12.088525Z"
+        },
+        {
+          "id": "GHSA-ffhw-4r4q-5cwv",
+          "modified": "2026-12-02T01:45:50.622427Z"
+        },
+        {
+          "id": "GHSA-gvrf-jx37-rjv5",
+          "modified": "2026-12-02T01:45:50.373833Z"
+        },
+        {
+          "id": "GHSA-hqgx-p3r3-2cfg",
+          "modified": "2026-12-02T01:45:49.511568Z"
+        },
+        {
+          "id": "GHSA-jmj2-9c5q-vw73",
+          "modified": "2026-12-02T01:45:50.777856Z"
+        },
+        {
+          "id": "GHSA-mhqm-9wj8-w7r4",
+          "modified": "2026-12-02T01:45:50.782426Z"
+        },
+        {
+          "id": "GHSA-mpg7-vg3p-wc3m",
+          "modified": "2026-12-02T01:45:50.774107Z"
+        },
+        {
+          "id": "GHSA-p96f-8xj2-g85p",
+          "modified": "2026-12-02T01:45:51.026968Z"
+        },
+        {
+          "id": "GHSA-qv2w-fc3h-pm27",
+          "modified": "2026-12-02T01:45:51.640327Z"
+        },
+        {
+          "id": "GHSA-rgjp-p5j7-w36x",
+          "modified": "2026-12-02T01:45:31.472509Z"
+        },
+        {
+          "id": "GHSA-wpwg-r92p-fjjh",
+          "modified": "2026-12-02T02:00:05.507557Z"
+        },
+        {
+          "id": "GHSA-xm6h-2993-3ch9",
+          "modified": "2026-12-02T18:45:12.084552Z"
+        }
+      ]
+    },
+    {
+      "name": "tar-fs",
+      "version": "3.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tar-stream",
+      "version": "3.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "teeny-request",
+      "version": "10.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "teeny-request",
+      "version": "9.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "teex",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "text-decoder",
+      "version": "1.2.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "text-segmentation",
+      "version": "1.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "text-table",
+      "version": "0.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "thenify",
+      "version": "3.3.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "thenify-all",
+      "version": "1.6.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "throttle-debounce",
+      "version": "5.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tiny-inflate",
+      "version": "1.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tiny-invariant",
+      "version": "1.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tinybench",
+      "version": "2.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tinyexec",
+      "version": "0.3.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tinyexec",
+      "version": "1.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.16",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tinypool",
+      "version": "2.1.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tinyrainbow",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tldts",
+      "version": "7.0.30",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tldts-core",
+      "version": "7.0.30",
+      "vulnerabilities": []
+    },
+    {
+      "name": "to-regex-range",
+      "version": "5.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "toggle-selection",
+      "version": "1.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tough-cookie",
+      "version": "6.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tr46",
+      "version": "0.0.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tr46",
+      "version": "6.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tree-kill",
+      "version": "1.2.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ts-api-utils",
+      "version": "1.4.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ts-interface-checker",
+      "version": "0.1.13",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tslib",
+      "version": "1.14.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tslib",
+      "version": "2.8.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tslib",
+      "version": "2.8.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tsup",
+      "version": "8.5.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tsx",
+      "version": "4.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "tsyringe",
+      "version": "4.10.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "type-check",
+      "version": "0.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "type-fest",
+      "version": "0.13.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "type-fest",
+      "version": "0.20.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typed-query-selector",
+      "version": "2.12.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typedarray",
+      "version": "0.0.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "typescript",
+      "version": "7.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ufo",
+      "version": "1.6.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "uhyphen",
+      "version": "0.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "unbash",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "undici",
+      "version": "7.30.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "undici",
+      "version": "8.13.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "undici-types",
+      "version": "7.21.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "undici-types",
+      "version": "7.24.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "unicode-properties",
+      "version": "1.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "unicode-trie",
+      "version": "2.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "universalify",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "update-browserslist-db",
+      "version": "1.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "update-browserslist-db",
+      "version": "1.3.4",
+      "vulnerabilities": []
+    },
+    {
+      "name": "uri-js",
+      "version": "4.4.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "use-memo-one",
+      "version": "1.1.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "utrie",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "uuid",
+      "version": "8.3.2",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-w5hq-g745-h8pq",
+          "modified": "2026-09-10T03:51:03.663336Z"
+        }
+      ]
+    },
+    {
+      "name": "uuid",
+      "version": "9.0.1",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-w5hq-g745-h8pq",
+          "modified": "2026-09-10T03:51:03.663336Z"
+        }
+      ]
+    },
+    {
+      "name": "vite",
+      "version": "5.4.20",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-4w7w-66w2-5vf9",
+          "modified": "2026-09-10T03:50:42.779400Z"
+        },
+        {
+          "id": "GHSA-587h-7wmj-h5pm",
+          "modified": "2026-10-20T20:00:04.608979Z"
+        },
+        {
+          "id": "GHSA-698v-4r3x-3vcv",
+          "modified": "2026-10-20T18:45:09.467993Z"
+        },
+        {
+          "id": "GHSA-93m4-6634-74q7",
+          "modified": "2026-09-10T03:50:29.574857Z"
+        },
+        {
+          "id": "GHSA-9jrq-w75r-8gcw",
+          "modified": "2026-10-21T17:00:26.569382Z"
+        },
+        {
+          "id": "GHSA-fx2h-pf6j-xcff",
+          "modified": "2026-10-27T15:15:07.885624Z"
+        },
+        {
+          "id": "GHSA-r825-w8mm-5pxw",
+          "modified": "2026-10-20T20:00:04.608907Z"
+        },
+        {
+          "id": "GHSA-rq7h-c2jc-7f22",
+          "modified": "2026-10-21T17:00:06.336868Z"
+        },
+        {
+          "id": "GHSA-v6wh-96g9-6wx3",
+          "modified": "2026-09-10T03:50:50.705036Z"
+        }
+      ]
+    },
+    {
+      "name": "vite",
+      "version": "6.4.6",
+      "vulnerabilities": []
+    },
+    {
+      "name": "vitest",
+      "version": "4.1.12",
+      "vulnerabilities": []
+    },
+    {
+      "name": "w3c-keyname",
+      "version": "2.2.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "w3c-xmlserializer",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "walk-up-path",
+      "version": "4.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "wawoff2",
+      "version": "2.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "web-streams-polyfill",
+      "version": "3.3.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "web-vitals",
+      "version": "6.2.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "web-vitals-soft-navs",
+      "version": "6.2.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "webdriver-bidi-protocol",
+      "version": "1.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "webidl-conversions",
+      "version": "3.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "webidl-conversions",
+      "version": "8.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "webmcp-types",
+      "version": "0.1.10",
+      "vulnerabilities": []
+    },
+    {
+      "name": "whatwg-mimetype",
+      "version": "3.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "whatwg-mimetype",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "whatwg-url",
+      "version": "16.0.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "whatwg-url",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "why-is-node-running",
+      "version": "2.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "word-wrap",
+      "version": "1.2.5",
+      "vulnerabilities": []
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "7.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "8.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "wrap-ansi",
+      "version": "9.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "wrappy",
+      "version": "1.0.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "ws",
+      "version": "8.22.0",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-37g9-w4hg-h9qr",
+          "modified": "2026-12-01T18:30:04.110817Z"
+        }
+      ]
+    },
+    {
+      "name": "ws",
+      "version": "8.22.1",
+      "vulnerabilities": [
+        {
+          "id": "GHSA-37g9-w4hg-h9qr",
+          "modified": "2026-12-01T18:30:04.110817Z"
+        }
+      ]
+    },
+    {
+      "name": "wsl-utils",
+      "version": "0.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "xml-name-validator",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "xml-naming",
+      "version": "0.3.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "xmlchars",
+      "version": "2.2.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "y18n",
+      "version": "5.0.8",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yallist",
+      "version": "3.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yallist",
+      "version": "5.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yaml",
+      "version": "1.10.3",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yaml",
+      "version": "2.9.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yargs",
+      "version": "17.7.2",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yargs",
+      "version": "18.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yargs-parser",
+      "version": "21.1.1",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yargs-parser",
+      "version": "22.0.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yauzl",
+      "version": "3.4.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "yocto-queue",
+      "version": "0.1.0",
+      "vulnerabilities": []
+    },
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "zustand",
+      "version": "4.5.7",
+      "vulnerabilities": []
+    },
+    {
+      "name": "zustand",
+      "version": "5.0.13",
+      "vulnerabilities": []
+    }
+  ],
+  "activationAllowed": false
+}
