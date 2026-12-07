@@ -2595,6 +2595,9 @@ with sync_playwright() as p:
         # Persist the imported draft before dispatch: opening a module saves dirty drafts and advances revision.
         cloud.get_by_role("button",name="Сохранить проект",exact=True).click()
         expect(view).to_have_count(0)
+        expect(cloud.locator(".nexus-header-status")).to_have_attribute("data-state","saved")
+        open_library(cloud)
+        expect(cloud.locator(".nexus-project-card").filter(has_text=name).locator(":scope > button")).to_have_attribute("aria-pressed","true")
         open_studio(cloud, "Montage Combine")
         expect(view.locator('input[type="text"][placeholder="Narrative Movie 4K"]')).to_have_value("CloudFixture")
         return open_cloud_panel()
