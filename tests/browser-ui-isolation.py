@@ -1440,19 +1440,33 @@ with sync_playwright() as p:
     expect(voice.get_by_role("heading",name="Nexus Voice",exact=True)).to_be_visible()
     voice_nav=voice.get_by_role("navigation",name="Nexus Voice navigation")
     expect(voice_nav.get_by_role("button")).to_have_count(5)
-    for label,target in [
-        ("Обзор / Overview","overview"),
-        ("Аккаунты / Accounts","accounts"),
-        ("Дикторы / Voice Library","library"),
-        ("Сценарий / Script","script"),
-        ("Генерация и аудио / Generation & Audio","generation"),
-    ]:
-        voice_nav.get_by_role("button",name=label,exact=True).click()
-        expect(voice.locator("#nexus-voice-"+target)).to_be_focused()
+    voice_sections={
+        "overview":("Обзор / Overview","Nexus Voice Control Center"),
+        "accounts":("Аккаунты / Accounts","Voice accounts"),
+        "library":("Дикторы / Voice Library","Voice library"),
+        "script":("Сценарий / Script","Voice script"),
+        "generation":("Генерация и аудио / Generation & Audio","Voice generation and audio output"),
+    }
+    def voice_panel(target, keyboard=False):
+        label,region=voice_sections[target]
+        tab=voice_nav.get_by_role("button",name=label,exact=True)
+        if keyboard:
+            tab.focus()
+            tab.press("Enter")
+        else:
+            tab.click()
+        expect(tab).to_have_attribute("aria-pressed","true")
+        expect(voice_nav.locator('button[aria-pressed="true"]')).to_have_count(1)
+        expect(tab).to_be_focused()
+        expect(voice.get_by_role("region",name=region,exact=True)).to_be_visible()
+    for target in voice_sections:
+        voice_panel(target,keyboard=True)
+    voice_panel("overview")
     center=voice.get_by_role("region",name="Nexus Voice Control Center")
     expect(center).to_be_visible()
     expect(center.locator("li").filter(has_text="Generation mode")).to_contain_text("Не готово")
     expect(center.locator("li").filter(has_text="Key entered")).to_contain_text("Не готово")
+    voice_panel("script")
     narration=voice.get_by_label("Nexus Voice narration script")
     original_narration=narration.input_value()
     stats=voice.get_by_role("group",name="Nexus Voice script statistics")
@@ -1464,17 +1478,21 @@ with sync_playwright() as p:
     expect(center.locator("li").filter(has_text="Текст / Script")).to_contain_text("OK")
     narration.fill("a"*4001)
     expect(center.locator("li").filter(has_text="Текст / Script")).to_contain_text("OK")
+    voice_panel("generation")
     expect(voice.get_by_text("Сегментов: 2",exact=False)).to_be_visible()
     voice.get_by_role("button",name="Сгенерировать master_voiceover.mp3",exact=False).click()
     expect(voice.locator("audio")).to_have_count(0)
     print("NEXUS_VOICE_LONG_SCRIPT_ISOLATION_PASS")
+    voice_panel("script")
     narration.fill(original_narration)
+    voice_panel("generation")
     output=voice.get_by_role("region",name="Voice generation and audio output")
     expect(output.get_by_text("Аудио ещё не создано / No audio generated yet.",exact=True)).to_be_visible()
     output.get_by_role("button",name="Сгенерировать master_voiceover.mp3",exact=False).click()
     expect(output.locator("audio")).to_have_count(0)
     expect(output.get_by_text("Аудио ещё не создано / No audio generated yet.",exact=True)).to_be_visible()
     print("NEXUS_VOICE_PREMIUM_UI_PASS")
+    voice_panel("accounts")
     expect(page.get_by_placeholder("sk_... (введите ElevenLabs API Key #1)")).to_be_disabled()
     expect(page.get_by_placeholder("sk_... (введите ElevenLabs API Key #2)")).to_be_disabled()
     for slot in range(1,5):
@@ -1492,18 +1510,26 @@ with sync_playwright() as p:
     expect(voice.locator("progress")).to_have_count(0)
     expect(voice.get_by_text("10,000",exact=False)).to_have_count(0)
     print("NEXUS_VOICE_CREDIT_MONITOR_ISOLATION_PASS")
+    voice_panel("library")
+    engine=voice.locator("#voice_engine_select")
+    original_engine=engine.input_value()
+    engine.select_option("elevenlabs")
     search=voice.get_by_role("textbox",name="Search voices")
     expect(search).to_be_visible()
-    expect(voice.get_by_text("Студийные пресеты",exact=True)).to_be_visible()
+    expect(voice.get_by_text("Каталог не загружен",exact=True)).to_be_visible()
+    expect(voice.get_by_role("button",name="Загрузить голоса",exact=True)).to_be_disabled()
     search.fill("zz-no-matching-voice-fixture-279")
     expect(voice.get_by_role("status",name="Matching voice count")).to_have_text("Подходящих голосов: 0")
-    expect(voice.get_by_text("Подходящих голосов нет. Измените фильтры или поисковый запрос.",exact=True)).to_be_visible()
+    expect(voice.get_by_text("Выберите язык и пол, подключите аккаунт и нажмите «Загрузить голоса».",exact=True)).to_be_visible()
     print("NEXUS_VOICE_STRICT_FILTER_UI_PASS")
     expect(voice.get_by_title("Добавить / убрать из Избранного")).to_have_count(0)
     expect(voice.get_by_role("region",name="Original voice preview player")).to_have_count(0)
     search.fill("")
     demo_buttons=voice.locator('button[title="Оригинальное демо отсутствует"], button[title="Оригинальное демо ElevenLabs"]')
-    assert demo_buttons.count() > 0, 'Preview isolation requires at least one demo button'
+    # An ungranted ElevenLabs account must expose no catalog or preview controls.
+    expect(demo_buttons).to_have_count(0)
+    expect(voice.get_by_role('region',name='Original voice preview player')).to_have_count(0)
+    engine.select_option('edgetts')
     for demo_index in range(demo_buttons.count()):
         expect(demo_buttons.nth(demo_index)).to_be_disabled()
     print("NEXUS_VOICE_PREVIEW_ISOLATION_PASS")
@@ -1515,12 +1541,11 @@ with sync_playwright() as p:
     expect(favorites).not_to_be_checked()
     expect(center.locator("li").filter(has_text="Voice selected")).to_contain_text("Не готово")
     print("NEXUS_VOICE_SMART_LIBRARY_ISOLATION_PASS")
-    engine=voice.locator("#voice_engine_select")
-    original_engine=engine.input_value()
     for provider in ("elevenlabs","edgetts"):
         engine.select_option(provider)
         expect(center.locator("li").filter(has_text="Generation mode")).to_contain_text("Не готово")
         expect(center.locator("li").filter(has_text="Voice selected")).to_contain_text("Не готово")
+        voice_panel("generation")
         output.get_by_role("button",name="Сгенерировать master_voiceover.mp3",exact=False).click()
         expect(output.locator("audio")).to_have_count(0)
         expect(voice.get_by_role("region",name="Original voice preview player")).to_have_count(0)
@@ -1528,6 +1553,7 @@ with sync_playwright() as p:
     print("NEXUS_VOICE_MULTI_PROVIDER_ISOLATION_PASS")
 
 
+    voice_panel("library")
     page.locator("#voice_lang_select").select_option("English UK")
     page.locator("#voice_gender_select").select_option("female")
     page.get_by_role("button",name="Сохранить проект").click()
@@ -1557,6 +1583,7 @@ with sync_playwright() as p:
 
     print("CI322_COVER_TYPOGRAPHY_RELOAD_PASS")
     open_studio(page, "Voice Studio")
+    voice_panel("library")
     expect(page.locator("#voice_lang_select")).to_have_value("English UK")
     expect(page.locator("#voice_gender_select")).to_have_value("female")
     open_studio(page, "Image Art Editor")
