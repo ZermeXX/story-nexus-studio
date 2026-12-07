@@ -133,6 +133,32 @@ try {
             }
             await page.setViewportSize({width:1600,height:1000});
           }
+          if(studio==='Ambient'&&format==='ambient'){
+            const panel=page.getByRole('region',{name:'Scoped timeline and mastering'});
+            await panel.getByRole('button',{name:'Add timeline slot',exact:true}).click();
+            await panel.getByLabel('Slot title 1',{exact:true}).fill('CI synthetic scene');
+            await panel.getByLabel('Slot filename 1',{exact:true}).fill('synthetic.mp4');
+            await panel.getByLabel('Slot duration 1',{exact:true}).fill('10800');
+            await panel.getByRole('button',{name:'Add insert to slot 1',exact:true}).click();
+            await panel.getByLabel('Insert filename 1.1',{exact:true}).fill('insert.mp4');
+            if(await panel.getByLabel('Insert filename 1.1',{exact:true}).inputValue()!=='insert.mp4')throw Error('Insert edit failed');
+            await panel.getByRole('button',{name:'Remove insert 1.1',exact:true}).click();
+            if(await panel.getByLabel('Insert filename 1.1',{exact:true}).count())throw Error('Insert removal failed');
+            const render=page.getByRole('region',{name:'Scoped render settings'});
+            await render.getByLabel('Render crf',{exact:true}).fill('20');
+            await render.getByLabel('Render audio bitrate',{exact:true}).selectOption('256');
+            await render.getByText('Embedded audio',{exact:true}).click();
+            await panel.getByLabel('Export Drive folder ID',{exact:true}).fill('CI_LOCAL_ONLY');
+            const pending=page.waitForEvent('download',{timeout:10000});
+            await panel.getByRole('button',{name:'Download loop manifest JSON',exact:true}).click();
+            const download=await pending;
+            await download.saveAs('screenshots/ambient-test-manifest.json');
+            const manifest=JSON.parse(await (await import('node:fs/promises')).readFile('screenshots/ambient-test-manifest.json','utf8'));
+            if(manifest.timeline_slots[0].slot_duration_sec!==10800||manifest.timeline_slots[0].inserts.length!==0||manifest.export_settings.crf!==20||manifest.export_settings.audio_bitrate!=='256k')throw Error('Downloaded manifest mismatch');
+            await panel.getByLabel('integrated_lufs',{exact:true}).fill('-16');
+            if(await panel.getByLabel('integrated_lufs',{exact:true}).inputValue()!=='-16')throw Error('Mastering edit failed');
+            await writeFile('screenshots/ambient-functional.json',JSON.stringify({scene:true,insertAdded:true,insertRemoved:true,download:true,videoQuality:20,audioBitrate:256,targetLoudness:-16},null,2));
+          }
           const layout=await page.evaluate(()=>{
             const el=document.querySelector('.nexus-workspace-content > fieldset');
             const rect=el?.getBoundingClientRect();
