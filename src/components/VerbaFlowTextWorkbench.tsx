@@ -1654,7 +1654,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                 </div>
 
                 {/* ДВУХКОЛОНОЧНЫЙ РЕДАКТОР: ИСХОДНИК / РЕЗУЛЬТАТ */}
-                <div className="grid min-w-0 grid-cols-1 2xl:grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid min-w-0 grid-cols-1 lg:grid-cols-2 items-start gap-3 sm:gap-4">
                   <div className="min-w-0 rounded-xl bg-[#131B2E]/70 border border-white/[0.08] p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-slate-200">
@@ -1704,6 +1704,19 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                         <span>Копировать</span>
                       </button>
                     </div>
+                    <textarea
+                      ref={editorResultRef}
+                      rows={16}
+                      aria-label="Nexus Script working text"
+                      onSelect={e => updateEditorSelection(e.currentTarget)}
+                      value={workingText}
+                      onChange={e => setWorkingText(e.target.value)}
+                      spellCheck={true}
+                      placeholder="Здесь появится переработанный сценарий..."
+                      className="block w-full min-w-0 resize-y bg-[#090D16] border border-white/[0.08] focus:border-emerald-400/60 rounded-xl p-3.5 text-sm text-slate-100 leading-relaxed outline-none custom-scrollbar"
+                    />
+                    <details className="rounded-lg border border-indigo-400/20 p-2">
+                      <summary className="cursor-pointer text-sm text-indigo-200">Импорт, экспорт и хронометраж</summary>
                     <div role="group" aria-label="Nexus Script import export" className="flex w-full min-w-0 flex-wrap items-center gap-2 rounded-lg border border-indigo-400/20 p-2">
                       <label className="block w-full min-w-0 text-xs text-slate-300">Импорт TXT / MD / JSON
                         <input aria-label="Import working script" type="file" accept=".txt,.md,.json" className="block w-full min-w-0 max-w-full text-xs" onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (file) void importEditorFile(file); }} />
@@ -1733,6 +1746,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                       </div>
                       <p className="text-xs text-slate-400">Оценка рабочего текста без пауз; не изменяет длительность сцен или настройки озвучки.</p>
                     </div>
+                    </details>
                     <button type="button" onClick={() => setEditorFocusMode(true)} className="min-h-[44px] rounded border border-indigo-400/30 px-3 text-xs text-indigo-200">Полноэкранный редактор</button>
                     <dialog ref={editorFocusRef} aria-label="Nexus Script focus editor" onClose={() => setEditorFocusMode(false)} className="fixed inset-0 m-auto h-[95dvh] w-[96vw] max-w-none max-h-none rounded-xl border border-indigo-400/30 bg-[#090D16] p-3 text-slate-100 backdrop:bg-black/80">
                       <div className="flex h-full min-h-0 flex-col gap-2">
@@ -1761,17 +1775,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
                         <button type="button" disabled={!editorMatchCount} onClick={() => { if (editorFind && window.confirm('Заменить все совпадения в рабочем тексте?')) setWorkingText(text => text.split(editorFind).join(editorReplacement)); }} className="min-h-[44px] rounded border border-indigo-400/30 px-3 text-xs text-indigo-200 disabled:opacity-40">Заменить всё</button>
                       </div>
                     </div>
-                    <textarea
-                      ref={editorResultRef}
-                      rows={16}
-                      aria-label="Nexus Script working text"
-                      onSelect={e => updateEditorSelection(e.currentTarget)}
-                      value={workingText}
-                      onChange={e => setWorkingText(e.target.value)}
-                      spellCheck={true}
-                      placeholder="Здесь появится переработанный сценарий..."
-                      className="block w-full min-w-0 resize-y bg-[#090D16] border border-white/[0.08] focus:border-emerald-400/60 rounded-xl p-3.5 text-sm text-slate-100 leading-relaxed outline-none custom-scrollbar"
-                    />
+
                   </div>
                 </div>
               </motion.div>
