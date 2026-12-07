@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "paidBudgetUsd": 0,
+  "sourcePins": {
+    "autoclip": "86d8808b87e2e6afb5f7a03bb27e022d2558ab12",
+    "hyperframes": "3d855cb6693311d16892ce15bd5b56c9e86fada9"
+  },
+  "audit": {
+    "autoclip": {
+      "license": "MIT",
+      "reviewed": [
+        "LICENSE",
+        "requirements.txt",
+        "pyproject.toml",
+        "backend/services/studio/render.py",
+        "backend/core/llm_telemetry.py"
+      ],
+      "risks": [
+        "render imports model-backed text processing",
+        "cloud SDKs",
+        "telemetry",
+        "unpinned transitive dependencies"
+      ],
+      "python": ">=3.11"
+    },
+    "hyperframes": {
+      "license": "Apache-2.0",
+      "reviewed": [
+        "LICENSE",
+        "package.json",
+        "packages/cli/package.json",
+        "packages/cli/src/docker/Dockerfile.render",
+        "packages/cli/src/commands/render/execute.ts",
+        "packages/cli/src/commands/telemetry.ts"
+      ],
+      "risks": [
+        "latest image package",
+        "browser downloads",
+        "untrusted HTML",
+        "cloud commands",
+        "telemetry",
+        "GPL FFmpeg distribution obligations"
+      ],
+      "node": ">=22.19.0"
+    }
+  },
+  "policy": {
+    "network": "deny at OS boundary",
+    "secrets": "none",
+    "mounts": "read-only job inputs; separate output; no host socket",
+    "execution": "non-root isolated worker; browser sandbox retained; fixed argv; no shell",
+    "telemetry": false,
+    "cloudFallback": false,
+    "autoDownload": false,
+    "autoPublish": false
+  },
+  "phases": [
+    "review transitive locks and licenses; SBOM and vulnerability scan",
+    "build pinned offline worker images with verified hashes",
+    "validate synthetic FFmpeg clip and trusted HTML composition",
+    "test denied network, path traversal, symlinks, cancellation, CPU/RAM/disk limits",
+    "add disabled typed local job adapter and UI only after approval"
+  ],
+  "acceptance": {
+    "externalRequests": 0,
+    "paidRequests": 0,
+    "validateOutput": "ffprobe; duration, dimensions, streams; atomic output",
+    "runtimeTested": false,
+    "fullSourceAudit": false,
+    "hardwareBenchmarked": false
+  }
+}
