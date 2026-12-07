@@ -4,6 +4,7 @@
  */
 
 import express from 'express';
+import {freeOnly} from './src/lib/v11/free-only.server';
 import {registerV11ConnectionApi} from './src/lib/v11/connection-api.server';
 import { registerEdgeTtsApi } from './src/lib/edge-tts-api.server';
 import http from 'http';
@@ -31,6 +32,7 @@ async function startServer() {
   const httpServer = http.createServer(app);
   const PORT = 3000;
 
+  app.use(freeOnly);
   app.use(express.json({ limit: '15mb' }));
   registerEdgeTtsApi(app);
   registerV11ConnectionApi(app);
