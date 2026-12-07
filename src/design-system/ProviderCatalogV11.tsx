@@ -1,0 +1,7 @@
+import {useState} from 'react';
+import {providerRegistry} from '../lib/v11/provider-registry';
+export function ProviderCatalogV11({language}:{language:'ru'|'en'}){
+ const [query,setQuery]=useState('');const t=(en:string,ru:string)=>language==='ru'?ru:en;
+ const rows=providerRegistry.filter(p=>p.provider_id.toLowerCase().includes(query.trim().toLowerCase()));
+ return <section aria-label="Connection Hub 2.0" className="rounded-xl border border-slate-500/30 p-4 space-y-3"><h3 className="font-semibold">Connection Hub 2.0</h3><p>{t('Free-only policy · $0 API budget · no active routes','Только бесплатный режим · бюджет API $0 · нет активных маршрутов')}</p><p>{t('Candidate inventory; tariffs and licenses not verified','Каталог кандидатов; тарифы и лицензии не проверены')}</p><label className="grid gap-2">{t('Search providers','Поиск поставщиков')}<input value={query} onChange={e=>setQuery(e.currentTarget.value)} /></label><p role="status">{rows.length} / {providerRegistry.length}</p><div className="max-h-80 overflow-auto"><table className="w-full text-sm"><thead><tr><th scope="col">{t('Provider','Поставщик')}</th><th scope="col">{t('Quota','Квота')}</th><th scope="col">{t('Status','Статус')}</th></tr></thead><tbody>{rows.map(p=><tr key={p.provider_id}><td>{p.provider_id}</td><td>{t('Unknown','Неизвестна')}</td><td>{t('Disabled','Отключён')}</td></tr>)}</tbody></table></div></section>;
+}
