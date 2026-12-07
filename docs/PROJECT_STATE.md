@@ -23,3 +23,7 @@ AutoClip и Hyperframes заморожены, не устанавливать и
 ## 2026-12-07 — Nexus Script progress
 
 UI branch feature/ui-v9-restore-preview: commit 243fa5036e0d7d6914a1af6cfc75ca8b4e57799e, Premium Neon Preview 47842507462 success; artifact 16067814809 inspected. Desktop 1600×3970 versus baseline 1600×4448; editors aligned, import/export collapsed. Mobile 390×844 still does not show editor. Full-page screenshot navigation overlap remains unverified in ordinary viewport. Follow-up commit 5a0f20c9e77595494b10e1b75c0b3ee2fce6b6d7 collapses analytics and find/replace; CI and functional verification pending. Next: inspect new screenshots and test buttons, import/export, undo/redo, search, mobile scroll. No other studios or stable branch changes intended; no release.
+
+## Nexus Script — third review
+
+5a0f20c9: Preview 47843661443 success, artifact 16070787550 inspected (1600×3803 desktop, 390×844 mobile). Regression 47843661352 failed at obsolete analytics region locator; advanced editor checks not reached. Header/module geometry passed at 320/390/768/1280/1920. Mobile editor remains below fold; ordinary viewport overlap not yet verified. c6383a91026b1f6ac815dd12bd06320361845cdb updates tests to open collapsed controls and uses two-column mobile tool grid. CI and screenshots pending. No release. Next verify actual functionality and viewport screenshots before further changes.
