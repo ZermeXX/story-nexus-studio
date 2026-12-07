@@ -61,9 +61,15 @@ jobs:
           python tests/browser-storage-smoke.py | tee /tmp/ci321-storage.log
           mkdir -p /tmp/aether-browser-smoke/story-nexus-studio
           cp -r dist/. /tmp/aether-browser-smoke/story-nexus-studio/
-          python tests/browser-ui-isolation.py | tee /tmp/ci321-ui.log
-          python tests/ci321-audit.py /tmp/ci321-unit.log /tmp/ci321-storage.log /tmp/ci321-ui.log /tmp/ci323-narrative.log
-          python tests/browser-connection-hub.py
+          # Independent browser suites must all run; any failure still fails this step.
+          ui_status=0
+          audit_status=0
+          hub_status=0
+          python tests/browser-ui-isolation.py | tee /tmp/ci321-ui.log || ui_status=$?
+          python tests/ci321-audit.py /tmp/ci321-unit.log /tmp/ci321-storage.log /tmp/ci321-ui.log /tmp/ci323-narrative.log || audit_status=$?
+          python tests/browser-connection-hub.py || hub_status=$?
+          printf 'Browser suite exit codes: UI=%s audit=%s hub=%s\n' "$ui_status" "$audit_status" "$hub_status"
+          test "$ui_status" -eq 0 && test "$audit_status" -eq 0 && test "$hub_status" -eq 0
       - name: Synthetic loop renderer integration
         run: |
           set -euo pipefail

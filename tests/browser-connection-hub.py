@@ -20,6 +20,12 @@ with sync_playwright() as p:
     def close_hub():
         dialog.get_by_role("button",name="Закрыть",exact=True).click()
         expect(dialog).to_have_count(0)
+    def voice_panel(label,region):
+        studio=page.get_by_role("group",name="Native Voice Studio")
+        tab=studio.get_by_role("navigation",name="Nexus Voice navigation").get_by_role("button",name=label,exact=True)
+        tab.click()
+        expect(tab).to_have_attribute("aria-pressed","true")
+        expect(studio.get_by_role("region",name=region,exact=True)).to_be_visible()
     open_hub()
     panel=page.get_by_role("region",name="Nexus Connection Hub")
     key=panel.get_by_label("Connection credential")
@@ -118,6 +124,7 @@ with sync_playwright() as p:
     page.route("https://api.elevenlabs.io/ci302-preview.mp3",lambda r:r.fulfill(body=mp3,content_type="audio/mpeg",headers=cors))
     expect(selector).to_have_value("")
     selector.select_option(index=1)
+    voice_panel("Дикторы / Voice Library","Voice library")
     page.locator("#voice_lang_select").select_option("all")
     page.get_by_label("Пол диктора").select_option("all")
     voice=page.locator("#voice_id_select")
@@ -139,7 +146,9 @@ with sync_playwright() as p:
     selector.select_option(index=1)
     expect(voice.locator("option[value=ci302-fixture]")).to_have_count(1,timeout=15000)
     voice.select_option("ci302-fixture")
+    voice_panel("Сценарий / Script","Voice script")
     page.get_by_label("Nexus Voice narration script").fill("History preserves remarkable discoveries.")
+    voice_panel("Генерация и аудио / Generation & Audio","Voice generation and audio output")
     page.get_by_role("button",name="Сгенерировать master_voiceover.mp3",exact=False).click()
     stored=page.get_by_label("Stored master voiceover")
     try:
