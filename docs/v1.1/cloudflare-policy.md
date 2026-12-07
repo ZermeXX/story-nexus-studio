@@ -1,0 +1,2 @@
+# Cloudflare candidate, 2026-12-07
+Official pricing https://developers.cloudflare.com/workers-ai/platform/pricing/ confirms 10000 neurons/day on Workers Free, reset midnight UTC, hard stop on Free, paid overage on Paid. Some models require billing. Candidate llama-3.2-1b-instruct. Account plan, model license and upper bound accounting still unverified. Rehearsal only, no live transport, no credentials, no activation. Browser test checks built HTML connect-src; not a full transitive dependency audit.

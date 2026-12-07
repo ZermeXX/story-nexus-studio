@@ -15,3 +15,7 @@ jobs:
       - run: bun run typecheck
       - run: bun test
       - run: bun run build
+
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser-v11-csp.py

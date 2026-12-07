@@ -1,0 +1,6 @@
+import {test,expect} from 'bun:test';
+import express from 'express';
+import {registerV11ConnectionApi} from '../src/lib/v11/connection-api.server';
+import {SqliteQuota} from '../src/lib/v11/sqlite-quota.server';
+import {mockRoute} from '../src/lib/v11/mock-gateway.server';
+test('HTTP bearer required',async()=>{const old=process.env.NEXUS_GATEWAY_TOKEN,key='a'.repeat(64);process.env.NEXUS_GATEWAY_TOKEN=key;const q=new SqliteQuota(':memory:',[mockRoute]);const app=express();registerV11ConnectionApi(app,q);const s=app.listen(0,'127.0.0.1');try{await new Promise<void>(r=>s.listening?r():s.once('listening',r));const a=s.address();if(!a||typeof a==='string')throw Error('address');const url='http://127.0.0.1:'+a.port+'/api/v1.1/mock';const headers={'content-type':'application/json','x-nexus-local-test':'1'};expect((await fetch(url,{method:'POST',headers})).status).toBe(403);expect((await fetch(url,{method:'POST',headers:{...headers,authorization:'Bearer '+key}})).status).toBe(200);expect((await fetch(url,{method:'POST',headers:{...headers,authorization:'Bearer '+key,'sec-fetch-site':'cross-site'}})).status).toBe(403);}finally{s.close();q.close();if(old===undefined)delete process.env.NEXUS_GATEWAY_TOKEN;else process.env.NEXUS_GATEWAY_TOKEN=old;}});
