@@ -1428,7 +1428,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   const [bwContrastFilter, setBwContrastFilter] = useState<boolean>(false);
   const [showYoutubeOverlay, setShowYoutubeOverlay] = useState<boolean>(true);
   const [youtubeDurationBadge, setYoutubeDurationBadge] = useState<string>(
-    (manifestDurationBadge || '').trim() || '3:00:00'
+    (manifestDurationBadge || '').trim() || (isolatedEditing ? '' : '3:00:00')
   );
   const [youtubeChannelName] = useState<string>('Aether Documentary 4K');
   const [youtubeVideoHeading, setYoutubeVideoHeading] = useState<string>(
@@ -1437,13 +1437,13 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
 
   useEffect(() => {
     const next = (manifestDurationBadge || '').trim();
-    if (next) setYoutubeDurationBadge(next);
-  }, [manifestDurationBadge]);
+    if (next || isolatedEditing) setYoutubeDurationBadge(next);
+  }, [manifestDurationBadge, isolatedEditing]);
 
   const derivedDurationSec =
-    parseDurationLabelToSeconds(manifestDurationBadge || youtubeDurationBadge) || 10800;
+    parseDurationLabelToSeconds(manifestDurationBadge || youtubeDurationBadge) || (isolatedEditing ? 0 : 10800);
   const effectiveEndScreenSafeZone =
-    (endScreenSafeZone || '').trim() || computeEndScreenWindow(derivedDurationSec);
+    (endScreenSafeZone || '').trim() || (derivedDurationSec > 0 ? computeEndScreenWindow(derivedDurationSec) : '—');
 
   useEffect(() => {
     if (youtubeMockTitle) setYoutubeVideoHeading(youtubeMockTitle);
@@ -1649,7 +1649,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
         ctx.font = `600 ${Math.round(20 * scale)}px Inter, sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillText(
-          fallbackLabel
+          isolatedEditing ? 'Выберите локальный фон или кадр' : fallbackLabel
             ? `${fallbackLabel} — нажмите «Flux.1 AI Horde (2×2)»`
             : 'Нажмите «Flux.1 AI Horde (2×2)» или выберите кадр ниже',
           w / 2,
@@ -3298,9 +3298,9 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                   : 'bg-[#080c14]/70 border-white/[0.08] text-white/75 hover:text-white'
               }`}
             >
-              <span className="flex items-center gap-1.5 truncate">
+              <span className="flex items-center gap-1.5 min-w-0">
                 <Columns className="w-4 h-4 shrink-0" />
-                <span className="truncate">👁️ Сравнить A / B / C в ленте</span>
+                <span className="whitespace-normal break-words text-left">👁️ Сравнить A / B / C в ленте</span>
               </span>
               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/30">
                 {compareFeedEnabled ? 'FEED' : '1x'}
