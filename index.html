@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; worker-src 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; frame-src 'none'; form-action 'self'; object-src 'none'; base-uri 'self'; worker-src 'none'">
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="%BASE_URL%crown-favicon.ico" />
     <link rel="icon" type="image/png" sizes="512x512" href="%BASE_URL%crown-favicon.png" />
@@ -14,9 +14,6 @@
     <meta property="og:description" content="Студия видеопродакшна с ИИ для Histoviva и The Whisker Trio: сценарии, озвучка, визуальные ресурсы, обложки, монтаж, Ambient, SEO и Shorts. Версия V1.0." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Bebas+Neue&family=Bodoni+Moda:wght@600;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:wght@600;700&family=Cormorant+Infant:wght@600;700&family=Crimson+Pro:wght@600;700;800&family=EB+Garamond:wght@600;700;800&family=Exo+2:wght@700;800;900&family=Forum&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Marcellus&family=Montserrat:wght@700;800;900&family=Orbitron:wght@600;700;800;900&family=Oswald:wght@600;700&family=Philosopher:wght@700&family=Playfair+Display:wght@600;700;800;900&family=Righteous&family=Rubik:wght@700;800;900&family=Russo+One&family=Rye&family=Share+Tech+Mono&family=Space+Grotesk:wght@600;700&family=Special+Elite&family=Teko:wght@600;700&family=Uncial+Antiqua&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <style>
 #crown-splash{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 65%,#211047,#080c18 65%);color:#fff;font:16px system-ui;transition:opacity .35s}
 #crown-splash img{width:min(80vw,720px);max-height:65vh;object-fit:contain;mix-blend-mode:screen;animation:crown-glow 2s ease-in-out infinite alternate}

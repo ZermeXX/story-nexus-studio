@@ -1,0 +1,1 @@
+Run 47823202430: Node also lacks ts.sys; switch to Python stdlib lexical inventory, explicitly incomplete. CSP now restricts scripts, images, fonts, media, frames and default resources; external font links removed. Local blob media allowed; workers remain disabled. Potential UI regressions and missing premium-neon assets require testing. No artifact available from failed run.

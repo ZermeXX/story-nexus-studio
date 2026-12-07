@@ -20,7 +20,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser-v11-csp.py
 
-      - run: node --experimental-strip-types scripts/v11-dependency-audit.ts
+      - run: python scripts/v11-dependency-audit.py
       - uses: actions/upload-artifact@v4
         with:
           name: v11-dependency-audit
