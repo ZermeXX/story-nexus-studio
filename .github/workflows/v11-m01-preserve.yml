@@ -1,0 +1,35 @@
+name: V1.1 preserve verified M01 artifact
+on:
+  push:
+    branches: [feature/v1.1-connection-hub]
+    paths: ['.github/workflows/v11-m01-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    if: github.ref == 'refs/heads/feature/v1.1-connection-hub'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download original artifact and verify exact bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/ZermeXX/story-nexus-studio/actions/artifacts/16066053905/zip > /tmp/m01.zip
+          echo 'c07eecc04880e16ea80002812f9560ddbf8f74d2a6d6acfe22869db8f56f5d5c  /tmp/m01.zip' | sha256sum -c -
+          mkdir -p docs/v1.1/m01-results
+          unzip -j /tmp/m01.zip licenses.json osv-results.json sbom.cdx.json -d docs/v1.1/m01-results
+          cd docs/v1.1/m01-results
+          sha256sum -c <<'EOF'
+          c369365edd8d966dee44891f5b148a901dd08e9d58eef95c7d44e36df55d6111  licenses.json
+          ade2226c621dbe66250d607fd74707fab6d6160961d7c648660ff0fd2c375719  osv-results.json
+          c7ac0accff0375c3ead7acff8e191710fcaa11f7b945a2a00b6d10cb117ca222  sbom.cdx.json
+          EOF
+      - name: Commit only verified reports
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/v1.1/m01-results/{licenses.json,osv-results.json,sbom.cdx.json}
+          git commit -m 'docs(v1.1): preserve exact OSV artifact 16066053905'
+          git push origin HEAD:refs/heads/feature/v1.1-connection-hub
