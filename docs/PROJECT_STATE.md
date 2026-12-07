@@ -87,3 +87,7 @@ Regression 47861255081 completed/success; Live Edge skipped. Reopened actual art
 ## Histoviva — mandatory AV synchronization architecture
 
 Approved requirement recorded in [histoviva-av-sync.md](v1.1/histoviva-av-sync.md). Existing narrative scene projection, voice assembly, subtitle validation and renderer audit reviewed; extend existing contract, not Ambient timeline. Word alignment and local end-to-end assembly remain unimplemented/unverified; WhisperX candidate blocked pending license/dependency/resource audit. Documentation only; current Ambient acceptance remains active, accepted Script unchanged. No installation, service activation or release.
+
+## Histoviva — production standard
+
+[Production standard](v1.1/histoviva-production-standard.md) extends the existing [AV sync architecture](v1.1/histoviva-av-sync.md) with research, script, voice, shot cards, visual provenance, QC and delivery. Reviewed actual Voice segmentation, Art metadata and Montage scene contract; no duplicate registry/renderer. Architecture CI 47866796791 completed/success. Documentation only; Ambient acceptance remains the active stage. No implementation, installation or release.
