@@ -1333,7 +1333,7 @@ export const VerbaFlowTextWorkbench: React.FC<VerbaFlowTextWorkbenchProps> = ({
       <div className="grid min-w-0 grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-5 items-start">
         {/* ЛЕВЫЙ ПЕРЕКЛЮЧАТЕЛЬ ПОДМОДУЛЕЙ (горизонтальный свайп на <1024px, вертикальный на lg+) */}
         <aside className="xl:col-span-3 space-y-2.5 min-w-0">
-          <div className="rounded-xl bg-[#131B2E]/75 border border-indigo-400/20 p-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5" role="group" aria-label="Nexus Script tools">
+          <div className="rounded-xl bg-[#131B2E]/75 border border-indigo-400/20 p-2 grid grid-cols-2 xl:grid-cols-1 gap-1.5" role="group" aria-label="Nexus Script tools">
             {SUBMODULES.map(mod => {
               const isActive = activeSubmodule === mod.id;
               return (
