@@ -924,6 +924,14 @@ with sync_playwright() as p:
         expect(cover.locator("[data-cover-active]")).to_have_text("Вариант "+slot)
         expect(cover.locator('[data-cover-slot][aria-selected="true"]')).to_have_count(1)
     print("CI322_COVER_HEADER_BROWSER_PASS")
+    def open_cover_all_tools():
+        all_tools=cover.locator('[data-v10-tabs="cover"]').get_by_role("button",name="Все",exact=True)
+        all_tools.click()
+        expect(all_tools).to_have_attribute("aria-pressed","true")
+        expect(cover.locator("[data-cover-export-panel]")).to_be_visible()
+        expect(cover.locator("[data-cover-local-tools]")).to_be_visible()
+        expect(cover.locator("[data-cover-gallery]")).to_be_visible()
+    open_cover_all_tools()
     # Preview mode, real canvas and export controls survive responsive layout changes.
     preview=cover.locator("[data-cover-preview-panel]")
     export_panel=cover.locator("[data-cover-export-panel]")
@@ -980,7 +988,7 @@ with sync_playwright() as p:
     }""")
     try:
         page.get_by_label("Native thumbnail background").set_input_files({"name":"refresh-failure.png","mimeType":"image/png","buffer":png})
-        expect(page.get_by_text("Image recovery failed",exact=True)).to_be_visible()
+        expect(page.get_by_text("Не удалось восстановить изображения",exact=True)).to_be_visible()
         assert page.evaluate("""async urls=>{for(const url of Object.values(urls)){try{if(!(await fetch(url)).ok)return false;}catch{return false;}}return true;}""",old_urls)
         for slot,url in old_urls.items():
             expect(page.get_by_alt_text("Сохранённое изображение "+slot)).to_have_attribute("src",url)
@@ -1018,7 +1026,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Remove native thumbnail C")).to_be_visible()
     print("CI322_COVER_DECODE_INVALIDATION_PASS")
     page.get_by_role("button",name="Remove native thumbnail C").click()
-    expect(page.get_by_text("Native image removed: C",exact=True)).to_be_visible()
+    expect(page.get_by_text("Изображение удалено: C",exact=True)).to_be_visible()
     expect(page.get_by_alt_text("Сохранённое изображение C")).to_have_count(0)
     expect(page.get_by_role("button",name="Remove native thumbnail C")).to_have_count(0)
     expect(page.get_by_alt_text("Сохранённое изображение A")).to_be_visible()
@@ -1079,10 +1087,10 @@ with sync_playwright() as p:
     print("CI322_COVER_EXPORT_LIMIT_PASS")
 
     page.get_by_role("button",name="Attach active thumbnail to project release").click()
-    expect(page.get_by_text("Project release thumbnail saved",exact=True)).to_be_visible()
-    release=page.get_by_alt_text("Stored project release thumbnail")
+    expect(page.get_by_text("Обложка проекта сохранена",exact=True)).to_be_visible()
+    release=page.get_by_alt_text("Сохранённая обложка проекта")
     expect(release).to_be_visible()
-    page.wait_for_function("() => {const i=document.querySelector('img[alt=\"Stored project release thumbnail\"]');return i?.naturalWidth===3840 && i?.naturalHeight===2160}")
+    page.wait_for_function("() => {const i=document.querySelector('img[alt=\"Сохранённая обложка проекта\"]');return i?.naturalWidth===3840 && i?.naturalHeight===2160}")
     print("PROJECT_RELEASE_ATTACHMENT_PASS")
     # Hold a real PNG encoder callback, close Cover, reopen it, then deliver the old result.
     page.evaluate("""() => {
@@ -1107,10 +1115,12 @@ with sync_playwright() as p:
         page.wait_for_function("window.ci322PendingExports.length===1")
         expect(cover.locator("[data-cover-export-state]")).to_have_text("Экспорт…")
         expect(cover.get_by_role("button",name="720p JPEG (1280×720)",exact=True)).to_be_disabled()
-        open_library(page)
+        # Opening the library alongside the studio does not unmount it.
+        edit_project_settings()
         expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_have_count(0)
         open_studio(page, "Thumbnail Studio")
         expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_be_visible()
+        open_cover_all_tools()
         page.evaluate("""async () => {
             window.ci322PendingExports.shift()();
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -1527,10 +1537,11 @@ with sync_playwright() as p:
     page.reload()
     expect(library_button(page)).to_be_visible()
     assert_isolated_preferences(page.evaluate('window.__storageAudit'))
-    open_library(page)
-    expect(page.get_by_label("Сценарий VerbaFlow")).to_have_value("Native history narration")
+    edit_project_settings()
+    expect(page.get_by_label("Сценарий VerbaFlow",exact=True)).to_have_value("Native history narration")
     open_studio(page, "Thumbnail Studio")
     expect(cover).to_be_visible()
+    open_cover_all_tools()
     for slot,profile in cover_profiles.items():
         check_cover_profile(slot,profile)
     for slot in badge_fills: check_badge_fill(slot)
@@ -1555,13 +1566,13 @@ with sync_playwright() as p:
     expect(page.get_by_alt_text("Сохранённое изображение B")).to_be_visible()
     expect(page.get_by_alt_text("Сохранённое изображение art")).to_be_visible()
     print("NATIVE_THUMBNAIL_REMOVAL_RELOAD_PASS")
-    expect(page.get_by_alt_text("Stored project release thumbnail")).to_be_visible()
+    expect(page.get_by_alt_text("Сохранённая обложка проекта")).to_be_visible()
     print("PROJECT_RELEASE_ATTACHMENT_RELOAD_PASS")
     page.get_by_role("button",name="Применить к Обложке A").click()
     expect(page.get_by_text("Изображение сохранено: art, A",exact=True)).to_be_visible()
     # Real success notification: viewport bounds, hover/focus pause, automatic and manual dismissal.
-    toast=page.get_by_role("region",name="Success",exact=True)
-    dismiss=toast.get_by_role("button",name="Dismiss notification")
+    toast=page.get_by_role("region",name="Успешно",exact=True)
+    dismiss=toast.get_by_role("button",name="Закрыть уведомление")
     expect(toast).to_be_visible()
     dismiss.focus()
     for width,height in [(320,640),(390,844),(768,1024),(1280,800)]:
