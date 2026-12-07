@@ -1,0 +1,4 @@
+# V1.1 isolated foundation
+Base: 443df8d91be75465dcad82fd1e665a50fc43a3db. No production deployment or merge. Candidate inventory: 111 identifiers extracted from upstream shared/types.ts; not a verified tariff registry. All disabled. No credentials or external calls.
+
+Connection Hub 2.0 will expose read-only candidate status, then a server-side authenticated gateway. Quota Guard must enforce atomic daily/monthly reservations, account/model scope, reset timezone, verified zero-price and provider hard-stop, actual usage reconciliation and deny unknown pricing. The pure preflight is not a production enforcement boundary. FreeLLMAPI must be private; no browser secrets. Google Skills must be pinned and reviewed before installation. No paid fallback. Existing seven studios and V1.0 remain untouched. Import audited CSV/JSON and verify licenses before enabling any route.
