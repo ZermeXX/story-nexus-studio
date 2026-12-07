@@ -43,15 +43,15 @@ export function ArtWorkspace({children, language, onLanguageChange}: React.Props
   }
   return <div ref={root} data-art-workspace className="space-y-3 w-full max-w-full min-w-0">
     <style>{`
-      [data-art-workspace][data-art-collapsed="true"] [data-art-inspector] { display:none; }
+      [data-art-workspace][data-art-collapsed="true"] section[data-art-inspector] { display:none; }
       [data-art-workspace][data-art-collapsed="true"] [data-art-viewport] { grid-column:1 / -1; }
-      [data-art-workspace][data-art-compact="true"] [data-art-inspector] > [data-art-tool] { display:none; }
-      [data-art-workspace][data-art-compact="true"][data-art-active="mask"] [data-art-inspector] > [data-art-tool="mask"],
-      [data-art-workspace][data-art-compact="true"][data-art-active="geometry"] [data-art-inspector] > [data-art-tool="geometry"],
-      [data-art-workspace][data-art-compact="true"][data-art-active="transform"] [data-art-inspector] > [data-art-tool="geometry"],
-      [data-art-workspace][data-art-compact="true"][data-art-active="effects"] [data-art-inspector] > [data-art-tool="effects"],
-      [data-art-workspace][data-art-compact="true"][data-art-active="timeline"] [data-art-inspector] > [data-art-tool="timeline"] { display:block; }
-      [data-art-workspace][data-art-compact="true"]:is([data-art-active="import"],[data-art-active="export"]) [data-art-inspector] { display:none; }
+      [data-art-workspace][data-art-compact="true"] section[data-art-inspector] > [data-art-tool] { display:none; }
+      [data-art-workspace][data-art-compact="true"][data-art-active="mask"] section[data-art-inspector] > [data-art-tool="mask"],
+      [data-art-workspace][data-art-compact="true"][data-art-active="geometry"] section[data-art-inspector] > [data-art-tool="geometry"],
+      [data-art-workspace][data-art-compact="true"][data-art-active="transform"] section[data-art-inspector] > [data-art-tool="geometry"],
+      [data-art-workspace][data-art-compact="true"][data-art-active="effects"] section[data-art-inspector] > [data-art-tool="effects"],
+      [data-art-workspace][data-art-compact="true"][data-art-active="timeline"] section[data-art-inspector] > [data-art-tool="timeline"] { display:block; }
+      [data-art-workspace][data-art-compact="true"]:is([data-art-active="import"],[data-art-active="export"]) section[data-art-inspector] { display:none; }
       [data-art-workspace][data-art-compact="true"]:is([data-art-active="import"],[data-art-active="export"]) [data-art-viewport] {grid-column:1 / -1;}
       [data-art-workspace][data-art-compact="true"]:not([data-art-active="export"]) [data-art-tool="export"] {display:none;}
       @media(min-width:1280px){[data-art-workspace] [data-art-viewport]{position:sticky;top:160px;align-self:start;max-height:calc(100dvh - 176px);overflow:auto;scrollbar-gutter:stable;}}

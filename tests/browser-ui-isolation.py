@@ -1153,7 +1153,12 @@ with sync_playwright() as p:
     expect(gallery.locator("[data-cover-gallery-target]")).to_have_text("Вариант C")
     expect(gallery.get_by_text("Оригинальный кадр 16:9",exact=True).first).to_be_visible()
     def stored_bytes(slot):
-        return page.get_by_alt_text("Сохранённое изображение "+slot).evaluate("""async el=>Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer()))""")
+        image=page.get_by_alt_text("Сохранённое изображение "+slot,exact=True)
+        expect(image).to_be_visible()
+        # Wait for the committed image and read that exact URL. A replacement during
+        # the read is retried; an unreadable stable URL must still fail the test.
+        snapshot=page.wait_for_function("""slot=>{const el=document.querySelector('img[alt="Сохранённое изображение '+slot+'"]');return el?.complete&&el.naturalWidth>0?el.src:false}""",arg=slot).json_value()
+        return image.evaluate("""async (el,first)=>{let url=first;for(let i=0;i<5;i++){try{const response=await fetch(url);if(!response.ok)throw Error('Image fetch failed');const bytes=Array.from(new Uint8Array(await response.arrayBuffer()));if(el.src===url)return bytes;}catch(error){if(el.src===url)throw error;}url=el.src;}throw Error('Image URL did not stabilize');}""",snapshot)
     before_a=stored_bytes("A")
     before_b=stored_bytes("B")
     before_c=stored_bytes("C")
@@ -2048,7 +2053,10 @@ with sync_playwright() as p:
     expect(library.locator('[data-art-asset-kind="derivative"]')).to_have_count(1)
     assert page.evaluate(async_catalog,catalog_key)==after
     print("CI320_ART_STORAGE_COMPATIBILITY_PASS")
+    expect(page.locator("[data-art-workspace]")).to_have_attribute("data-art-compact","true")
+    expect(page.locator("section[data-art-inspector]")).to_be_hidden()
     inspector=library.locator('[data-art-asset-kind="original"] [data-art-inspector]')
+    expect(inspector.locator("summary")).to_be_visible()
     inspector.locator("summary").click()
     inspector.locator("[data-art-provenance-type]").select_option("archival")
     inspector.locator('[data-art-provenance-field="author"]').fill("CI320 author")

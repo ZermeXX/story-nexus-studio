@@ -1,4 +1,4 @@
-import {useEffect,useState,useRef} from 'react';
+import {useEffect,useLayoutEffect,useState,useRef} from 'react';
 import type {ProjectStorage} from '../utils/projectStorage';
 import type {ProjectScope} from '../utils/workspaceProjectContext';
 export type ImageSlot='A'|'B'|'C'|'art';
@@ -9,20 +9,25 @@ export function ProjectImagePanel({storage,scope,onUrls,acquireWrite,releaseWrit
  const [loading,setLoading]=useState(true);
  const owned=useRef<ProjectImageUrls>({});
  const live=useRef(false);
+ const retired=useRef(new Set<string>());
+ // Revoke replaced URLs only after React commits the new image sources.
+ useLayoutEffect(()=>{
+  const active=new Set(Object.values(urls));
+  for(const url of retired.current){if(!active.has(url)){URL.revokeObjectURL(url);retired.current.delete(url);}}
+ },[urls]);
  useEffect(()=>{
   live.current=true;let cancelled=false;setLoading(true);
   void (async()=>{const next:ProjectImageUrls={};try{
    for(const slot of ['A','B','C','art'] as const){const asset=await storage.getAsset(scope.workspaceId,scope.projectId,'project-image:'+slot);if(asset)next[slot]=URL.createObjectURL(asset.blob);}
    const release=await storage.getAsset(scope.workspaceId,scope.projectId,'release-thumbnail');if(release)next.release=URL.createObjectURL(release.blob);
    if(cancelled){Object.values(next).forEach(URL.revokeObjectURL);return;}
-   const previous=owned.current;owned.current=next;setUrls(next);onUrls(next);
-   Object.values(previous).forEach(URL.revokeObjectURL);
+   const previous=owned.current;Object.values(previous).forEach(url=>retired.current.add(url));owned.current=next;setUrls(next);onUrls(next);
   }catch{Object.values(next).forEach(URL.revokeObjectURL);if(!cancelled)setMessage('Не удалось восстановить изображения');}finally{if(!cancelled)setLoading(false);}})();
   return()=>{cancelled=true;};
  },[storage,scope.workspaceId,scope.projectId,refresh]);
  useEffect(()=>{
   live.current=true;
-  return()=>{live.current=false;Object.values(owned.current).forEach(URL.revokeObjectURL);owned.current={};};
+  return()=>{live.current=false;Object.values(owned.current).forEach(URL.revokeObjectURL);retired.current.forEach(URL.revokeObjectURL);retired.current.clear();owned.current={};};
  },[storage,scope.workspaceId,scope.projectId]);
  async function attach(slot:ImageSlot,file:File){
   if(!acquireWrite())return;setMessage('');
@@ -33,7 +38,7 @@ export function ProjectImagePanel({storage,scope,onUrls,acquireWrite,releaseWrit
    await storage.replaceProjectImage(scope.workspaceId,scope.projectId,slot,file);
    if(!live.current)return;
    const previous=owned.current[slot],next={...owned.current,[slot]:URL.createObjectURL(file)};
-   owned.current=next;setUrls(next);onUrls(next);if(previous)URL.revokeObjectURL(previous);
+   if(previous)retired.current.add(previous);owned.current=next;setUrls(next);onUrls(next);
    setMessage('Изображение сохранено: '+slot);
   }catch{if(live.current)setMessage('Изображение отклонено');}finally{releaseWrite();}
  }
