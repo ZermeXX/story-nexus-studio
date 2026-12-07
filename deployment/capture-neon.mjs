@@ -222,6 +222,83 @@ try {
       }
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
+
+  // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
+  const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
+  const cover=await coverContext.newPage();
+  const external=[];
+  await coverContext.route('**/*',route=>{
+    const u=new URL(route.request().url());
+    if(['http:','https:'].includes(u.protocol)&&u.origin!=='http://127.0.0.1:4173'){external.push(u.origin);return route.abort();}
+    return route.continue();
+  });
+  const evidence={external,slots:[],mobile:[]};
+  try{
+    await cover.goto('http://127.0.0.1:4173/story-nexus-studio/');
+    await cover.getByLabel('Isolated workspace',{exact:true}).selectOption('histoviva');
+    await cover.getByLabel('Project format',{exact:true}).selectOption('video');
+    await cover.getByLabel('New project name',{exact:true}).fill('Cover isolated acceptance');
+    await cover.getByRole('button',{name:/Create isolated project|Создать независимый проект/}).click();
+    await cover.locator('.nexus-header-context strong').filter({hasText:'Cover isolated acceptance'}).waitFor();
+    const open=()=>cover.locator('button[title="Nexus Cover"]').click();
+    await open();
+    const title=cover.getByLabel('Верхняя строка заголовка',{exact:true});
+    const slot=id=>cover.locator('[data-cover-slot="'+id+'"]');
+    const canvas=cover.locator('[data-cover-main-canvas]').first();
+    const image=await cover.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=180;const g=c.getContext('2d');g.fillStyle='#2875ac';g.fillRect(0,0,320,180);g.fillStyle='#d9a335';g.fillRect(80,40,160,100);return c.toDataURL('image/png').split(',')[1];});
+    for(const id of ['A','B','C']){
+      await slot(id).click();
+      await cover.getByLabel('Native thumbnail background',{exact:true}).setInputFiles({name:'fixture-'+id+'.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+      await cover.waitForFunction(id=>document.querySelector('[data-cover-slot="'+id+'"]')?.getAttribute('data-cover-source')==='own',id);
+      await title.fill('CI COVER '+id);
+      if(await title.inputValue()!=='CI COVER '+id)throw Error('Title edit failed '+id);
+      evidence.slots.push(id);
+    }
+    await slot('A').click();
+    const effect=cover.getByRole('button',{name:/Кино-контраст YouTube/});
+    await effect.click();
+    const panel=cover.locator('[data-v10-panel="effects"]');
+    if(!(await panel.innerText()).includes('128%'))throw Error('Contrast preset not reflected');
+    evidence.effect=true;
+    const compare=cover.locator('[data-cover-compare-toggle]');
+    await compare.click();
+    await cover.locator('[data-cover-feed-card="desktop-A"]').waitFor({state:'visible'});
+    await cover.screenshot({path:'screenshots/cover-functional-compare.png'});
+    await compare.click();
+    await canvas.waitFor({state:'visible'});
+    const downloadPromise=cover.waitForEvent('download',{timeout:20000});
+    await cover.getByRole('button',{name:'720p PNG (1280×720)',exact:true}).click();
+    const download=await downloadPromise;
+    await download.saveAs('screenshots/cover-functional-export.png');
+    const png=await (await import('node:fs/promises')).readFile('screenshots/cover-functional-export.png');
+    if(png.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||png.readUInt32BE(16)!==1280||png.readUInt32BE(20)!==720)throw Error('PNG export invalid');
+    evidence.png={width:1280,height:720,bytes:png.length};
+    const save=cover.getByRole('button',{name:/^Quick save$|^Быстрое сохранение$/});
+    if(await save.isEnabled())await save.click();
+    await cover.waitForFunction(()=>document.querySelector('.nexus-header-status')?.getAttribute('data-state')==='saved');
+    await cover.reload();
+    await cover.locator('.nexus-project-card').filter({hasText:'Cover isolated acceptance'}).locator('button').first().click();
+    await open();
+    for(const id of ['A','B','C']){
+      await slot(id).click();
+      if(await title.inputValue()!=='CI COVER '+id||await slot(id).getAttribute('data-cover-source')!=='own')throw Error('Reload persistence failed '+id);
+    }
+    evidence.reload=true;
+    for(const width of [1600,390]){
+      await cover.setViewportSize({width,height:width===390?844:1000});
+      await title.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+      await cover.waitForTimeout(200);
+      const hit=await title.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;});
+      evidence.mobile.push({width,hit});
+      await cover.screenshot({path:'screenshots/cover-editor-'+width+'.png'});
+      if(!hit)throw Error('Cover title obscured '+width);
+    }
+    if(external.length)throw Error('External HTTP attempted: '+external.join(','));
+    evidence.passed=true;
+  }finally{
+    await writeFile('screenshots/cover-functional.json',JSON.stringify(evidence,null,2));
+    await coverContext.close();
+  }
 }catch(e){results.push({status:'failed',error:String(e)});}
 finally{await writeFile('screenshots/scroll-checks.json',JSON.stringify(scrollChecks,null,2));await writeFile('screenshots/compact.json',JSON.stringify(compact,null,2));await writeFile('screenshots/responsive.json',JSON.stringify(responsive,null,2));await browser.close();await writeFile('screenshots/report.json',JSON.stringify(results,null,2));}
 if(results.length!==13||results.some(r=>r.status==='failed')||scrollChecks.length!==6||scrollChecks.some(r=>!r.passed)||responsive.length!==39||responsive.some(r=>r.overflow>0))process.exitCode=1;
