@@ -67,3 +67,7 @@ Script accepted baseline 1577c78e unchanged. Artifact 16074931285 Ambient deskto
 ## Nexus Ambient — third review checkpoint
 
 [[47859690223,"in_progress",null],[47859690314,"in_progress",null]]. New screenshots not yet retrieved. Source confirms raw technical field keys displayed in render and timeline controls. Commit c1562cce9d604d756341ece133184fae496bdc2a replaces visible labels with plain English, retains aria-labels, data keys and handlers. Individual browser scene/insert/download actions still unverified. Next obtain artifacts and test these actions locally in CI. No release or service activation.
+
+## Nexus Ambient — fourth review
+
+[[47859690223,"completed","success"],[47859690314,"completed","success"],[47860001995,"completed","success"],[47860002317,"in_progress",null]]. Actual artifacts 16076558297 and 16078891259 extracted: full desktop 1600×3660, down 140px from 3800; desktop render grid and clearer labels visually confirmed. Mobile screenshots obtained. Test-only commit 2bb2ce5f9fad19d4ba8fa1cd41ec12ef918aac64 adds local synthetic scene, insert add/edit/remove, CRF/audio bitrate, actual download and JSON assertions, then mastering edit (custom mastering unsupported by export). No live service or upload invoked by added test. New test results pending; no acceptance yet. Existing workflow includes unrelated live audio artifact; no new service activation requested. No release.
