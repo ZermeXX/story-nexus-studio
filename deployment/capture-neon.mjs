@@ -1,3 +1,4 @@
+// Re-run existing preview acceptance after local font integration.
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 await mkdir('screenshots',{recursive:true});
