@@ -272,6 +272,7 @@ try {
                   artProof.exports.push(record);
                   if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||record.width!==w||record.height!==h)throw Error('Art production PNG dimensions');
                 }
+                if(artProof.geometry.some(m=>m.dock.length!==7||m.dock.some(c=>c.error||!c.hit)))throw Error('Art dock actionability failed');
                 artProof.passed=true;
               }catch(e){artProof.error=String(e);throw e;}finally{
                 await writeFile('screenshots/art-production.json',JSON.stringify(artProof,null,2));
