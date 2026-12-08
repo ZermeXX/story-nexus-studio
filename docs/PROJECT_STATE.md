@@ -115,3 +115,7 @@ At 2026-12-08 checkpoint, CI 47971287434 and regression 47971287479 still runnin
 ## Cover — functional success, font isolation gate remains
 
 CI 47971287434 failure solely at external HTTP assertion (two fonts.googleapis.com attempts); 47971287479 regression success, Live Edge skipped. Artifact 16128191522 confirms A/B/C import, title edits, contrast, compare, reload, PNG 1280x720 121988 bytes, title hit tests 1600/390. No Cover acceptance. Pinned upstream Google Fonts inventory at 1179807583d55291a13604e30b6affd988d08bb4 lists 32 families, 31 OFL.txt and one apache/specialelite/LICENSE.txt. See [font inventory](v1.1/font-localization-inventory.json) for upstream blob IDs and requested weights. License text, binary SHA256, glyph coverage and visual parity still unverified. No runtime migration, no changes to accepted studios, no publication.
+
+## Font license text checkpoint
+
+Retrieved all 32 original license texts from pinned Google Fonts revision 1179807583d55291a13604e30b6affd988d08bb4. Identified 31 SIL OFL 1.1 and Special Elite Apache 2.0 from text, not directory alone. Preserve original copyright and license notices, verify Apache NOTICE applicability and per-binary metadata. Inventory updated. No font bytes, SHA-256, cmap/weight checks, runtime migration or new CI completed. Cover remains blocked on network isolation; Art not started. No stable or accepted studio changes.
