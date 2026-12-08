@@ -296,6 +296,64 @@ try {
     }catch(e){results.push({name,status:'failed',error:String(e)});}
   }
 
+  // Standalone OPFS pilot: disposable context and synthetic bytes, no application storage.
+  const pilotContext=await browser.newContext({serviceWorkers:'block'});
+  const pilotPage=await pilotContext.newPage();
+  const pilotOrigin='http://127.0.0.1:4173';
+  const pilotExternal=[];
+  const pilot={cases:[],external:pilotExternal};
+  try{
+    await pilotContext.route('**/*',route=>{
+      const u=new URL(route.request().url());
+      if(u.origin===pilotOrigin&&u.pathname==='/opfs-pilot-local')return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated OPFS pilot</title>'});
+      pilotExternal.push(u.origin);return route.abort();
+    });
+    await pilotPage.goto(pilotOrigin+'/opfs-pilot-local');
+    const result=await pilotPage.evaluate(async()=>{
+      const MiB=1024*1024, size=2*MiB;
+      if(!isSecureContext||!navigator.storage?.getDirectory)throw Error('OPFS unavailable');
+      const root=await navigator.storage.getDirectory(), name='histoviva-pilot-'+crypto.randomUUID();
+      const dir=await root.getDirectoryHandle(name,{create:true});
+      const cases=[], before=await navigator.storage.estimate();
+      const hashes=[];
+      const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+      let count=0;
+      try{
+        if(typeof before.quota!=='number'||before.quota-(before.usage??0)<500*MiB)throw Error('Insufficient reported headroom for bounded pilot');
+        for(const target of [30,90,100,200]){
+          const started=performance.now();
+          for(;count<target;count++){
+            const bytes=new Uint8Array(size);
+            for(let i=0;i<size;i+=65536)crypto.getRandomValues(bytes.subarray(i,Math.min(size,i+65536)));
+            const hash=await digest(bytes);
+            const handle=await dir.getFileHandle('fixture-'+count+'.bin',{create:true});
+            const writer=await handle.createWritable();
+            try{await writer.write(bytes);await writer.close();}catch(e){await writer.abort().catch(()=>{});throw e;}
+            hashes.push(hash);
+          }
+          const writeMs=performance.now()-started, readStart=performance.now();
+          let verified=0, actualBytes=0;
+          for(let i=0;i<target;i++){
+            const file=await (await dir.getFileHandle('fixture-'+i+'.bin')).getFile();
+            if(file.size!==size||await digest(await file.arrayBuffer())!==hashes[i])throw Error('OPFS integrity mismatch '+i);
+            actualBytes+=file.size;verified++;
+          }
+          cases.push({target,verified,actualBytes,writeMs,readMs:performance.now()-readStart,estimate:await navigator.storage.estimate(),heap:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize}:null});
+        }
+        const abortHandle=await dir.getFileHandle('abort.bin',{create:true});
+        const writer=await abortHandle.createWritable();await writer.write(new Uint8Array(1024));await writer.abort();
+        if((await abortHandle.getFile()).size!==0)throw Error('Aborted write visible');
+        return {before,cases,abortVerified:true};
+      }finally{await root.removeEntry(name,{recursive:true});}
+    });
+    Object.assign(pilot,result);
+    pilot.cleanup=await pilotPage.evaluate(async()=>{const root=await navigator.storage.getDirectory();let count=0;for await(const _ of root.values())count++;return {entries:count,estimate:await navigator.storage.estimate()};});
+    if(pilot.cleanup.entries!==0||pilotExternal.length)throw Error('Pilot cleanup or network isolation failed');
+    pilot.passed=true;
+  }catch(e){pilot.error=String(e);}
+  finally{await writeFile('screenshots/art-opfs-pilot.json',JSON.stringify(pilot,null,2));await pilotContext.close();}
+  if(!pilot.passed)throw Error('OPFS pilot failed: '+pilot.error);
+
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
   const cover=await coverContext.newPage();
