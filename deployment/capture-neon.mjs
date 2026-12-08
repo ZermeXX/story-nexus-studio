@@ -233,6 +233,20 @@ try {
                     return {width:innerWidth,canvasWidth:r.width,canvasHeight:r.height,backingWidth:el.width,backingHeight:el.height,top:r.top,bottom:r.bottom,viewportTop:vr.top,viewportBottom:vr.bottom,scrollTop:v.scrollTop,scrollHeight:v.scrollHeight,clientHeight:v.clientHeight,points};
                   });
                   artProof.geometry.push(m);
+                  const dock=page.locator('[data-art-viewport] [role="toolbar"]').first();
+                  const buttons=dock.getByRole('button');
+                  const dockChecks=[];
+                  for(let i=0;i<await buttons.count();i++){
+                    const btn=buttons.nth(i);
+                    const label=await btn.innerText();
+                    let error=null;
+                    try{await btn.click({trial:true,timeout:3000});}catch(e){error=String(e);}
+                    const metrics=await btn.evaluate(el=>{const r=el.getBoundingClientRect(),d=el.closest('[role="toolbar"]');return {hit:el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),scrollLeft:d.scrollLeft,clientWidth:d.clientWidth,scrollWidth:d.scrollWidth};});
+                    dockChecks.push({label,error,...metrics});
+                  }
+                  m.dock=dockChecks;
+                  await page.screenshot({path:'screenshots/art-dock-'+width+'.png'});
+                  await canvas.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
                   await page.screenshot({path:'screenshots/art-canvas-'+width+'.png'});
                 }
                 await page.setViewportSize({width:1600,height:1000});
@@ -353,6 +367,44 @@ try {
   }catch(e){pilot.error=String(e);}
   finally{await writeFile('screenshots/art-opfs-pilot.json',JSON.stringify(pilot,null,2));await pilotContext.close();}
   if(!pilot.passed)throw Error('OPFS pilot failed: '+pilot.error);
+
+  // Image persistence pilot: isolated origin, no app or catalog writes.
+  const imgContext=await browser.newContext({serviceWorkers:'block'});
+  const imgPage=await imgContext.newPage(), imageProof={external:[],files:[],reload:false};
+  const imageUrl='http://127.0.0.1:4173/opfs-image-pilot';
+  try{
+    await imgContext.route('**/*',route=>{if(route.request().url()===imageUrl)return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Image persistence pilot</title>'});imageProof.external.push(route.request().url());return route.abort();});
+    await imgPage.goto(imageUrl);
+    imageProof.files=await imgPage.evaluate(async()=>{
+      const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('image-pilot',{create:true});
+      const estimate=await navigator.storage.estimate();
+      if((estimate.quota??0)-(estimate.usage??0)<128*1024*1024)throw Error('Insufficient pilot headroom');
+      const out=[];let total=0;
+      for(let i=0;i<100;i++){
+        const c=document.createElement('canvas');c.width=i%10===0?3840:1920;c.height=i%10===0?2160:1080;
+        const g=c.getContext('2d');g.fillStyle='#183950';g.fillRect(0,0,c.width,c.height);g.fillStyle='#e0ac45';g.fillRect(i*7,60,240,160);g.fillStyle='white';g.font='64px sans-serif';g.fillText('Fixture '+i,100,400);
+        const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG encode failed');
+        total+=blob.size;if(total>64*1024*1024)throw Error('Pilot byte cap exceeded');
+        const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+        const name='fixture-'+i+'.png',handle=await dir.getFileHandle(name,{create:true}),writer=await handle.createWritable();await writer.write(blob);await writer.close();
+        out.push({name,width:c.width,height:c.height,bytes:blob.size,sha256});c.width=1;c.height=1;
+      }
+      return out;
+    });
+    await imgPage.reload();
+    imageProof.verified=await imgPage.evaluate(async records=>{
+      const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('image-pilot');let verified=0;
+      for(const r of records){const file=await (await dir.getFileHandle(r.name)).getFile();const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+        const bitmap=await createImageBitmap(file);try{if(sha!==r.sha256||file.size!==r.bytes||bitmap.width!==r.width||bitmap.height!==r.height)throw Error('Image reload mismatch '+r.name);verified++;}finally{bitmap.close();}}
+      return verified;
+    },imageProof.files);
+    imageProof.reload=true;
+    imageProof.cleanup=await imgPage.evaluate(async()=>{const root=await navigator.storage.getDirectory();await root.removeEntry('image-pilot',{recursive:true});let n=0;for await(const _ of root.values())n++;return n;});
+    if(imageProof.verified!==100||imageProof.cleanup!==0||imageProof.external.length)throw Error('Image pilot integrity/cleanup');
+    imageProof.passed=true;
+  }catch(e){imageProof.error=String(e);}
+  finally{await writeFile('screenshots/art-opfs-images.json',JSON.stringify(imageProof,null,2));await imgContext.close();}
+  if(!imageProof.passed)throw Error('OPFS image pilot failed: '+imageProof.error);
 
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
