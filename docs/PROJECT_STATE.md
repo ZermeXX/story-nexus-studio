@@ -123,3 +123,7 @@ Retrieved all 32 original license texts from pinned Google Fonts revision 117980
 ## Pinned font acquisition tool
 
 UI commit 80709655a0896d8bf5668d11e1523302649ac087 adds deployment/font-audit.py, deployment/font-inventory.json and read-only font-audit workflow. Pinned upstream acquisition, Git blob and size verification, SHA256 report, requested normal weights, Russian/Ukrainian cmap checks, license copies and candidate CSS. CI evidence pending. FontTools 4.55.3 is a CI-only dependency, not yet supply-chain audited. No font assets committed, no index.html change, no visual parity or network acceptance yet. No release or AI calls. Cover remains unaccepted.
+
+## Font artifact and security gate
+
+CI 47972964488 success, artifact 16128946572 downloaded and independently SHA256 checked: 75 entries, 43 TTF and 32 licenses, zero mismatches against report. Preview 47972964053 failure, regression 47972964042 success, Live Edge skipped. Report records requested weights and Cyrillic gaps. FontTools 4.55.3 affected by GHSA-768j-98cg-p3fv / CVE-2025-66034 (varLib CLI path, not invoked by TTFont audit). UI commit cb2af1baa114820271b7a8d7d81e2af886813eca pins patched 4.60.2; rerun required. No runtime assets or CSS installed; no acceptance or publication. Source https://github.com/advisories/GHSA-768j-98cg-p3fv
