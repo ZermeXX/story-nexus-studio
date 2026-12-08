@@ -193,6 +193,32 @@ try {
               compact.push({workspace,studio,tool:await rail.nth(i).innerText(),...await page.evaluate(()=>({pageHeight:document.documentElement.scrollHeight,studioHeight:Math.round(document.querySelector('.nexus-workspace-content > fieldset').getBoundingClientRect().height)}))});
             }
             await rail.first().click();
+            if(workspace==='histoviva'){
+              const evidence=[];
+              for(const width of [1600,390]){
+                await page.setViewportSize({width,height:width===390?844:1000});
+                const checks=[];
+                for(const id of ['import','geometry','transform','mask','effects','timeline','export']){
+                  const button=page.locator('[data-art-nav="'+id+'"]');
+                  await button.click();
+                  const target=page.locator('[data-art-tool="'+id+'"]').first();
+                  await target.waitFor({state:'visible'});
+                  const buttonState=await button.getAttribute('aria-pressed');
+                  await target.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+                  const geometry=await target.evaluate(el=>{const r=el.getBoundingClientRect();const x=Math.max(1,Math.min(innerWidth-1,r.left+r.width/2));const y=Math.max(1,Math.min(innerHeight-1,r.top+Math.min(20,r.height/2)));return {top:r.top,width:r.width,height:r.height,hit:el.contains(document.elementFromPoint(x,y)),overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};});
+                  checks.push({id,buttonState,...geometry});
+                  await page.screenshot({path:'screenshots/art-access-'+width+'-'+id+'.png'});
+                }
+                const viewport=page.locator('[data-art-viewport]').first();
+                await viewport.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+                await page.screenshot({path:'screenshots/art-viewport-'+width+'.png'});
+                evidence.push({width,checks,viewport:await viewport.evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,width:r.width,height:r.height,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight};})});
+              }
+              await writeFile('screenshots/art-accessibility.json',JSON.stringify(evidence,null,2));
+              await page.setViewportSize({width:1600,height:1000});
+              await rail.first().click();
+              if(evidence.some(e=>e.checks.some(c=>c.buttonState!=='true'||c.overflow>0||!c.hit)))throw Error('Art tool reachability failed');
+            }
           }
           const previewSelector={Cover:'[data-cover-preview-panel]',Montage:'[data-v10-montage-preview]',Art:'[data-art-viewport]'}[studio];
           if(previewSelector){
