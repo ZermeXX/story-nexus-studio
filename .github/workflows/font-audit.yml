@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python -m pip install fonttools==4.55.3
+      - run: python -m pip install fonttools==4.60.2
       - run: python deployment/font-audit.py
       - uses: actions/upload-artifact@v4
         if: always()
