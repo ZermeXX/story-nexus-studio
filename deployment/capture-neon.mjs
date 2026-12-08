@@ -204,9 +204,12 @@ try {
                   const target=page.locator('[data-art-tool="'+id+'"]').first();
                   await target.waitFor({state:'visible'});
                   const buttonState=await button.getAttribute('aria-pressed');
-                  await target.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+                  await target.evaluate(el=>el.scrollIntoView({block:'start',inline:'nearest'}));
                   const geometry=await target.evaluate(el=>{const r=el.getBoundingClientRect();const x=Math.max(1,Math.min(innerWidth-1,r.left+r.width/2));const y=Math.max(1,Math.min(innerHeight-1,r.top+Math.min(20,r.height/2)));return {top:r.top,width:r.width,height:r.height,hit:el.contains(document.elementFromPoint(x,y)),overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth)};});
-                  checks.push({id,buttonState,...geometry});
+                  const controls=target.locator('button:visible:not([disabled]), input:visible:not([disabled]), select:visible:not([disabled]), textarea:visible:not([disabled])');
+                  const reachable=await controls.count()>0;
+                  if(reachable)await controls.first().click({trial:true,timeout:5000});
+                  checks.push({id,buttonState,...geometry,reachable});
                   await page.screenshot({path:'screenshots/art-access-'+width+'-'+id+'.png'});
                 }
                 const viewport=page.locator('[data-art-viewport]').first();
@@ -217,7 +220,7 @@ try {
               await writeFile('screenshots/art-accessibility.json',JSON.stringify(evidence,null,2));
               await page.setViewportSize({width:1600,height:1000});
               await rail.first().click();
-              if(evidence.some(e=>e.checks.some(c=>c.buttonState!=='true'||c.overflow>0||!c.hit)))throw Error('Art tool reachability failed');
+              if(evidence.some(e=>e.checks.some(c=>c.buttonState!=='true'||c.overflow>0||!c.hit||!c.reachable)))throw Error('Art tool reachability failed');
             }
           }
           const previewSelector={Cover:'[data-cover-preview-panel]',Montage:'[data-v10-montage-preview]',Art:'[data-art-viewport]'}[studio];
