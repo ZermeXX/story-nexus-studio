@@ -407,6 +407,74 @@ try {
   finally{await writeFile('screenshots/art-opfs-images.json',JSON.stringify(imageProof,null,2));await imgContext.close();}
   if(!imageProof.passed)throw Error('OPFS image pilot failed: '+imageProof.error);
 
+  // Disposable migration protocol prototype; never touches application DB or catalog.
+  const recoveryContext=await browser.newContext({serviceWorkers:'block'});
+  const recoveryPage=await recoveryContext.newPage();
+  const recoveryUrl='http://127.0.0.1:4173/art-recovery-pilot';
+  const recovery={cases:[],external:[]};
+  try {
+    await recoveryContext.route('**/*',r=>{if(r.request().url()===recoveryUrl)return r.fulfill({contentType:'text/html',body:'<!doctype html><title>Migration recovery test</title>'});recovery.external.push(r.request().url());return r.abort();});
+    await recoveryPage.goto(recoveryUrl);
+    for(const stage of ['before-write','aborted-write','after-close','after-commit','tampered-file','missing-file','rollback']){
+      await recoveryPage.evaluate(async stage=>{
+        const db=await new Promise((res,rej)=>{const q=indexedDB.open('art-recovery-fixture',1);q.onupgradeneeded=()=>q.result.createObjectStore('catalog');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});
+        const put=value=>new Promise((res,rej)=>{const t=db.transaction('catalog','readwrite');t.objectStore('catalog').put(value,stage);t.oncomplete=res;t.onabort=()=>rej(t.error);});
+        const bytes=new Uint8Array([1,9,3,7,stage.length]);
+        const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+        const record={id:stage,sha256:hash,legacy:new Blob([bytes]),locator:'idb',pending:true};
+        try{
+          await put(record);
+          if(stage==='before-write')return;
+          const root=await navigator.storage.getDirectory(),handle=await root.getFileHandle(stage+'.bin',{create:true}),writer=await handle.createWritable();
+          await writer.write(bytes);
+          if(stage==='aborted-write'){await writer.abort();return;}
+          await writer.close();
+          const read=await (await handle.getFile()).arrayBuffer();
+          const check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',read)),x=>x.toString(16).padStart(2,'0')).join('');
+          if(check!==hash)throw Error('Precommit integrity');
+          if(stage==='after-close')return;
+          await put({...record,locator:'opfs',pending:false});
+          if(stage==='tampered-file'){const w=await handle.createWritable();await w.write(new Uint8Array([0]));await w.close();}
+          if(stage==='missing-file')await root.removeEntry(stage+'.bin');
+        }finally{db.close();}
+      },stage);
+      await recoveryPage.reload();
+      const result=await recoveryPage.evaluate(async stage=>{
+        const db=await new Promise((res,rej)=>{const q=indexedDB.open('art-recovery-fixture',1);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});
+        const get=()=>new Promise((res,rej)=>{const t=db.transaction('catalog'),q=t.objectStore('catalog').get(stage);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});
+        const put=v=>new Promise((res,rej)=>{const t=db.transaction('catalog','readwrite');t.objectStore('catalog').put(v,stage);t.oncomplete=res;t.onabort=()=>rej(t.error);});
+        const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+        const root=await navigator.storage.getDirectory();
+        try{
+          let r=await get();
+          if(!r||await digest(r.legacy)!==r.sha256)throw Error('Legacy data lost');
+          let valid=false;
+          try{valid=await digest(await (await root.getFileHandle(stage+'.bin')).getFile())===r.sha256;}catch(e){if(e.name!=='NotFoundError')throw e;}
+          if(r.pending||!valid||stage==='rollback'){r={...r,locator:'idb',pending:false};await put(r);try{await root.removeEntry(stage+'.bin');}catch(e){if(e.name!=='NotFoundError')throw e;}}
+          const expected=stage==='after-commit'?'opfs':'idb';
+          if(r.locator!==expected)throw Error('Wrong recovery state');
+          // Repeat recovery decision and ensure authoritative state remains readable.
+          const again=await get();if(again.pending||again.locator!==expected)throw Error('Recovery not settled');
+          const source=again.locator==='opfs'?await (await root.getFileHandle(stage+'.bin')).getFile():again.legacy;
+          if(await digest(source)!==again.sha256)throw Error('Recovered bytes invalid');
+          // Bounded backup fixture and tamper rejection; no production backup format change.
+          const backup={id:again.id,sha256:again.sha256,bytes:Array.from(new Uint8Array(await source.arrayBuffer()))};
+          const restore=async b=>{if(b.id!==stage||b.bytes.length>1024||await digest(new Blob([new Uint8Array(b.bytes)]))!==b.sha256)throw Error('Invalid backup');return new Blob([new Uint8Array(b.bytes)]);};
+          if(await digest(await restore(JSON.parse(JSON.stringify(backup))))!==again.sha256)throw Error('Restore mismatch');
+          let rejected=false;try{await restore({...backup,bytes:[0]});}catch{rejected=true;}
+          if(!rejected)throw Error('Tamper accepted');
+          return {stage,locator:again.locator,legacyRetained:true,backupRoundtrip:true,tamperRejected:rejected};
+        }finally{db.close();}
+      },stage);
+      recovery.cases.push(result);
+    }
+    recovery.cleanup=await recoveryPage.evaluate(async()=>{const root=await navigator.storage.getDirectory();for await(const name of root.keys())await root.removeEntry(name,{recursive:true});await new Promise((res,rej)=>{const q=indexedDB.deleteDatabase('art-recovery-fixture');q.onsuccess=res;q.onerror=()=>rej(q.error);q.onblocked=()=>rej(Error('Cleanup blocked'));});let entries=0;for await(const _ of root.keys())entries++;return entries;});
+    if(recovery.cases.length!==7||recovery.external.length||recovery.cleanup!==0)throw Error('Recovery pilot incomplete');
+    recovery.passed=true;
+  }catch(e){recovery.error=String(e);}
+  finally{await writeFile('screenshots/art-opfs-recovery.json',JSON.stringify(recovery,null,2));await recoveryContext.close();}
+  if(!recovery.passed)throw Error('Recovery pilot failed: '+recovery.error);
+
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
   const cover=await coverContext.newPage();
