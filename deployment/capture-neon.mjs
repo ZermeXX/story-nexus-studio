@@ -221,6 +221,49 @@ try {
               await page.setViewportSize({width:1600,height:1000});
               await rail.first().click();
               if(evidence.some(e=>e.checks.some(c=>c.buttonState!=='true'||c.overflow>0||!c.hit||!c.reachable)))throw Error('Art tool reachability failed');
+              const artProof={geometry:[],exports:[],};
+              try{
+                const canvas=page.locator('[data-art-viewport] canvas').first();
+                for(const width of [1600,390]){
+                  await page.setViewportSize({width,height:width===390?844:1000});
+                  await canvas.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+                  const m=await canvas.evaluate(el=>{
+                    const r=el.getBoundingClientRect(),v=el.closest('[data-art-viewport]'),vr=v.getBoundingClientRect();
+                    const points=[.1,.5,.9].flatMap(x=>[.1,.5,.9].map(y=>{const px=r.left+r.width*x,py=r.top+r.height*y;return {x:px,y:py,hit:document.elementFromPoint(px,py)===el};}));
+                    return {width:innerWidth,canvasWidth:r.width,canvasHeight:r.height,backingWidth:el.width,backingHeight:el.height,top:r.top,bottom:r.bottom,viewportTop:vr.top,viewportBottom:vr.bottom,scrollTop:v.scrollTop,scrollHeight:v.scrollHeight,clientHeight:v.clientHeight,points};
+                  });
+                  artProof.geometry.push(m);
+                  await page.screenshot({path:'screenshots/art-canvas-'+width+'.png'});
+                }
+                await page.setViewportSize({width:1600,height:1000});
+                const root=page.locator('[data-art-workspace]');
+                await root.locator('[data-art-language="ru"]').click();
+                const fixture=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const g=c.getContext('2d');g.fillStyle='#183950';g.fillRect(0,0,640,360);g.fillStyle='#e0ac45';g.fillRect(80,60,240,160);g.fillStyle='#57b9a7';g.beginPath();g.arc(470,220,65,0,Math.PI*2);g.fill();return c.toDataURL('image/png').split(',')[1];});
+                const old=await root.locator('[data-art-document-version]').getAttribute('data-art-source-revision');
+                await root.locator('input[type="file"][accept="image/*"]').setInputFiles({name:'art-export-fixture.png',mimeType:'image/png',buffer:Buffer.from(fixture,'base64')});
+                await page.waitForFunction(old=>document.querySelector('[data-art-document-version]')?.getAttribute('data-art-source-revision')!==old,old);
+                for(const [w,h] of [[1920,1080],[3840,2160]]){
+                  await root.locator('[data-art-nav="geometry"]').click();
+                  const preset=root.locator('[data-art-tool="geometry"]').getByRole('button',{name:new RegExp(w+'\\s*×\\s*'+h)});
+                  await preset.first().click();
+                  await root.locator('[data-art-nav="export"]').click();
+                  const pending=page.waitForEvent('download',{timeout:60000});
+                  await root.getByRole('button',{name:'Скачать PNG (Lossless)',exact:true}).click();
+                  const download=await pending;
+                  const path='screenshots/art-export-'+w+'x'+h+'.png';
+                  await download.saveAs(path);
+                  const bytes=await (await import('node:fs/promises')).readFile(path);
+                  const sha256=(await import('node:crypto')).createHash('sha256').update(bytes).digest('hex');
+                  const record={width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20),bytes:bytes.length,sha256};
+                  artProof.exports.push(record);
+                  if(bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||record.width!==w||record.height!==h)throw Error('Art production PNG dimensions');
+                }
+                artProof.passed=true;
+              }catch(e){artProof.error=String(e);throw e;}finally{
+                await writeFile('screenshots/art-production.json',JSON.stringify(artProof,null,2));
+                await page.setViewportSize({width:1600,height:1000});
+                await rail.first().click();
+              }
             }
           }
           const previewSelector={Cover:'[data-cover-preview-panel]',Montage:'[data-v10-montage-preview]',Art:'[data-art-viewport]'}[studio];
