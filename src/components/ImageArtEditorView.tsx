@@ -3231,7 +3231,7 @@ export const ImageArtEditorView: React.FC<ImageArtEditorViewProps> = ({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-                  className="pointer-events-auto max-w-full overflow-x-auto no-scrollbar backdrop-blur-xl bg-[#090D16]/88 border border-white/10 rounded-2xl shadow-2xl px-2 py-1.5 flex flex-nowrap items-center justify-start sm:justify-center gap-1.5"
+                  className="pointer-events-auto max-w-full overflow-x-auto no-scrollbar backdrop-blur-xl bg-[#090D16]/88 border border-white/10 rounded-2xl shadow-2xl px-2 py-1.5 flex flex-nowrap items-center justify-start gap-1.5"
                   role="toolbar"
                   aria-label={tr("Быстрые инструменты холста Арт-Редактора", "Art editor canvas quick tools")}
                 >
