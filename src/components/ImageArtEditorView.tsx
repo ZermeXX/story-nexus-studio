@@ -2304,7 +2304,7 @@ export const ImageArtEditorView: React.FC<ImageArtEditorViewProps> = ({
               {tr("🖼️ Арт-Редактор & Удаление фона", "🖼️ Art Editor & Background Removal")}
             </h2>
             <span className="text-[11px] font-mono text-cyan-300/80">
-              Canvas Engine
+              {tr('Движок холста','Canvas Engine')}
             </span>
           </div>
           <p className="text-xs text-white/60">
@@ -3410,9 +3410,9 @@ export const ImageArtEditorView: React.FC<ImageArtEditorViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-              <span>{tr("Перетащите сюда файл изображения (Drag & Drop) или загрузите кнопкой сверху", "Drag and drop an image here or use the upload button above")}</span>
+              <span>{tr("Перетащите сюда изображение или загрузите его кнопкой сверху", "Drag and drop an image here or use the upload button above")}</span>
               <span className="font-mono">
-                {tr("Поворот:","Rotation:")} {rotationDeg}° {flipH ? '• Flip H' : ''} {flipV ? '• Flip V' : ''}
+                {tr("Поворот:","Rotation:")} {rotationDeg}° {flipH ? tr('• Отражение по горизонтали','• Flip H') : ''} {flipV ? tr('• Отражение по вертикали','• Flip V') : ''}
               </span>
             </div>
           </div>
