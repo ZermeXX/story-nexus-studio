@@ -1,0 +1,70 @@
+@font-face { font-family: "Abril Fatface"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/abrilfatface/AbrilFatface-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Anton"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/anton/Anton-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/barlowcondensed/BarlowCondensed-Bold.ttf") format('truetype'); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf") format('truetype'); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf") format('truetype'); }
+@font-face { font-family: "Bebas Neue"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/bebasneue/BebasNeue-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/bodonimoda/BodoniModa[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/bodonimoda/BodoniModa[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/bodonimoda/BodoniModa[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Cinzel Decorative"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/cinzeldecorative/CinzelDecorative-Black.ttf") format('truetype'); }
+@font-face { font-family: "Cinzel Decorative"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/cinzeldecorative/CinzelDecorative-Bold.ttf") format('truetype'); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/cinzel/Cinzel[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/cinzel/Cinzel[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/cinzel/Cinzel[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/cinzel/Cinzel[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/cormorantgaramond/CormorantGaramond[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/cormorantgaramond/CormorantGaramond[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cormorant Infant"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/cormorantinfant/CormorantInfant[wght].ttf") format('truetype'); }
+@font-face { font-family: "Cormorant Infant"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/cormorantinfant/CormorantInfant[wght].ttf") format('truetype'); }
+@font-face { font-family: "Crimson Pro"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/crimsonpro/CrimsonPro[wght].ttf") format('truetype'); }
+@font-face { font-family: "Crimson Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/crimsonpro/CrimsonPro[wght].ttf") format('truetype'); }
+@font-face { font-family: "Crimson Pro"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/crimsonpro/CrimsonPro[wght].ttf") format('truetype'); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/ebgaramond/EBGaramond[wght].ttf") format('truetype'); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/ebgaramond/EBGaramond[wght].ttf") format('truetype'); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/ebgaramond/EBGaramond[wght].ttf") format('truetype'); }
+@font-face { font-family: "Exo 2"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/exo2/Exo2[wght].ttf") format('truetype'); }
+@font-face { font-family: "Exo 2"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/exo2/Exo2[wght].ttf") format('truetype'); }
+@font-face { font-family: "Exo 2"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/exo2/Exo2[wght].ttf") format('truetype'); }
+@font-face { font-family: "Forum"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/forum/Forum-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/inter/Inter[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("./ofl/inter/Inter[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/inter/Inter[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/inter/Inter[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/inter/Inter[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/inter/Inter[opsz,wght].ttf") format('truetype'); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/jetbrainsmono/JetBrainsMono[wght].ttf") format('truetype'); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./ofl/jetbrainsmono/JetBrainsMono[wght].ttf") format('truetype'); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/jetbrainsmono/JetBrainsMono[wght].ttf") format('truetype'); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/jetbrainsmono/JetBrainsMono[wght].ttf") format('truetype'); }
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/librebaskerville/LibreBaskerville[wght].ttf") format('truetype'); }
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/librebaskerville/LibreBaskerville[wght].ttf") format('truetype'); }
+@font-face { font-family: "Marcellus"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/marcellus/Marcellus-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/montserrat/Montserrat[wght].ttf") format('truetype'); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/montserrat/Montserrat[wght].ttf") format('truetype'); }
+@font-face { font-family: "Montserrat"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/montserrat/Montserrat[wght].ttf") format('truetype'); }
+@font-face { font-family: "Orbitron"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/orbitron/Orbitron[wght].ttf") format('truetype'); }
+@font-face { font-family: "Orbitron"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/orbitron/Orbitron[wght].ttf") format('truetype'); }
+@font-face { font-family: "Orbitron"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/orbitron/Orbitron[wght].ttf") format('truetype'); }
+@font-face { font-family: "Orbitron"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/orbitron/Orbitron[wght].ttf") format('truetype'); }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/oswald/Oswald[wght].ttf") format('truetype'); }
+@font-face { font-family: "Oswald"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/oswald/Oswald[wght].ttf") format('truetype'); }
+@font-face { font-family: "Philosopher"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/philosopher/Philosopher-Bold.ttf") format('truetype'); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/playfairdisplay/PlayfairDisplay[wght].ttf") format('truetype'); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/playfairdisplay/PlayfairDisplay[wght].ttf") format('truetype'); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/playfairdisplay/PlayfairDisplay[wght].ttf") format('truetype'); }
+@font-face { font-family: "Playfair Display"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/playfairdisplay/PlayfairDisplay[wght].ttf") format('truetype'); }
+@font-face { font-family: "Righteous"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/righteous/Righteous-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Rubik"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/rubik/Rubik[wght].ttf") format('truetype'); }
+@font-face { font-family: "Rubik"; font-style: normal; font-weight: 800; font-display: swap; src: url("./ofl/rubik/Rubik[wght].ttf") format('truetype'); }
+@font-face { font-family: "Rubik"; font-style: normal; font-weight: 900; font-display: swap; src: url("./ofl/rubik/Rubik[wght].ttf") format('truetype'); }
+@font-face { font-family: "Russo One"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/russoone/RussoOne-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Rye"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/rye/Rye-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Share Tech Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/sharetechmono/ShareTechMono-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/spacegrotesk/SpaceGrotesk[wght].ttf") format('truetype'); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/spacegrotesk/SpaceGrotesk[wght].ttf") format('truetype'); }
+@font-face { font-family: "Special Elite"; font-style: normal; font-weight: 400; font-display: swap; src: url("./apache/specialelite/SpecialElite-Regular.ttf") format('truetype'); }
+@font-face { font-family: "Teko"; font-style: normal; font-weight: 600; font-display: swap; src: url("./ofl/teko/Teko[wght].ttf") format('truetype'); }
+@font-face { font-family: "Teko"; font-style: normal; font-weight: 700; font-display: swap; src: url("./ofl/teko/Teko[wght].ttf") format('truetype'); }
+@font-face { font-family: "Uncial Antiqua"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/uncialantiqua/UncialAntiqua-Regular.ttf") format('truetype'); }
+@font-face { font-family: "UnifrakturMaguntia"; font-style: normal; font-weight: 400; font-display: swap; src: url("./ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf") format('truetype'); }
