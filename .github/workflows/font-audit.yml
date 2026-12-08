@@ -1,0 +1,20 @@
+name: Pinned font audit
+on:
+  push:
+    branches: [feature/ui-v9-restore-preview]
+    paths: [deployment/font-audit.py, deployment/font-inventory.json, .github/workflows/font-audit.yml]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install fonttools==4.55.3
+      - run: python deployment/font-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pinned-font-audit
+          path: font-audit/

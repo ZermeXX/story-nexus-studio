@@ -1,0 +1,958 @@
+{
+  "upstream": "https://github.com/google/fonts",
+  "revision": "1179807583d55291a13604e30b6affd988d08bb4",
+  "status": "license_text_identified",
+  "families": [
+    {
+      "name": "Abril Fatface",
+      "requested": "regular",
+      "directory": "ofl/abrilfatface",
+      "files": [
+        {
+          "path": "ofl/abrilfatface/AbrilFatface-Regular.ttf",
+          "git_blob_sha": "e761f7b9c3c77290511fd87c296c8a3077d5db44",
+          "size": 67364
+        },
+        {
+          "path": "ofl/abrilfatface/METADATA.pb",
+          "git_blob_sha": "0bf6d8eda50579cc8e4c59a8f2193b084e284b7b",
+          "size": 915
+        },
+        {
+          "path": "ofl/abrilfatface/OFL.txt",
+          "git_blob_sha": "f2bc42418bb3dff2b0ccfc90308cb46845e03b5e",
+          "size": 4415
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Anton",
+      "requested": "regular",
+      "directory": "ofl/anton",
+      "files": [
+        {
+          "path": "ofl/anton/Anton-Regular.ttf",
+          "git_blob_sha": "4d65707db9d8663ccfa99cd28cd3a4e0025be178",
+          "size": 170812
+        },
+        {
+          "path": "ofl/anton/METADATA.pb",
+          "git_blob_sha": "94031053754c858d706c6bb84236aeb587b5ea6e",
+          "size": 914
+        },
+        {
+          "path": "ofl/anton/OFL.txt",
+          "git_blob_sha": "93feddee37145696e123ea65a6772cab09663f9e",
+          "size": 4484
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Barlow Condensed",
+      "requested": "wght@600;700;800",
+      "directory": "ofl/barlowcondensed",
+      "files": [
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Black.ttf",
+          "git_blob_sha": "9afd142246dc003dd340653580df49a454aeb172",
+          "size": 110828
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-BlackItalic.ttf",
+          "git_blob_sha": "b62bf4ca1652203b401941b749672d9ac15bdbb3",
+          "size": 112592
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+          "git_blob_sha": "9e480f467d703009e3abfce290b2ec2b7d24e188",
+          "size": 109912
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-BoldItalic.ttf",
+          "git_blob_sha": "26e8dc259f1727505dfaf7418ddeda8c51f7a7b9",
+          "size": 112196
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf",
+          "git_blob_sha": "d5a6c7505459f142b20d65d3579e1b840462b75f",
+          "size": 110296
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-ExtraBoldItalic.ttf",
+          "git_blob_sha": "fbb716a1922dcc8c5a939394609c1d55a6d5d292",
+          "size": 113004
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-ExtraLight.ttf",
+          "git_blob_sha": "f9f862c33c697c7b8f87de4ddf42fb0e2b942496",
+          "size": 101172
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-ExtraLightItalic.ttf",
+          "git_blob_sha": "f6463bd28578ffe7189872e8295727cac8deb858",
+          "size": 107832
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Italic.ttf",
+          "git_blob_sha": "a21a34af919e5cbf86b16c1d2aae9ef820fe6e7f",
+          "size": 109856
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Light.ttf",
+          "git_blob_sha": "d6ab6a8151541c4a86293f64339b8e8d5c07a03a",
+          "size": 101996
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-LightItalic.ttf",
+          "git_blob_sha": "66b45cee46b01effa74e0dc9158f28a9b3bc3a21",
+          "size": 108540
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Medium.ttf",
+          "git_blob_sha": "eee49eb632153608c0bef5809ceab2418dd617a8",
+          "size": 103360
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-MediumItalic.ttf",
+          "git_blob_sha": "cc94dccd943786d502204285467d9a15b0daa711",
+          "size": 110340
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
+          "git_blob_sha": "ecbe0cc84118decc6a16216ad53d83d39888b175",
+          "size": 102480
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf",
+          "git_blob_sha": "9df66576492bee4bd0559066825472808fa98adc",
+          "size": 109428
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-SemiBoldItalic.ttf",
+          "git_blob_sha": "09b6d41487efb1ba6034e7e21a4ccdf30bd5d589",
+          "size": 112272
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-Thin.ttf",
+          "git_blob_sha": "3b5efe54b95d0f8bb256ed71a6d46cb5c97ab668",
+          "size": 100364
+        },
+        {
+          "path": "ofl/barlowcondensed/BarlowCondensed-ThinItalic.ttf",
+          "git_blob_sha": "eeb101502efe11603828d7510ecfc4765f5a59ad",
+          "size": 107076
+        },
+        {
+          "path": "ofl/barlowcondensed/METADATA.pb",
+          "git_blob_sha": "2733f0be684f600b180f46a4ddcec36de88746d2",
+          "size": 5579
+        },
+        {
+          "path": "ofl/barlowcondensed/OFL.txt",
+          "git_blob_sha": "2f22ba6ca4dbc12145ae40b14c3368f387cba0e2",
+          "size": 4377
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Bebas Neue",
+      "requested": "regular",
+      "directory": "ofl/bebasneue",
+      "files": [
+        {
+          "path": "ofl/bebasneue/BebasNeue-Regular.ttf",
+          "git_blob_sha": "c328c6e08b20a20a1de47d823e007ee73812a438",
+          "size": 61400
+        },
+        {
+          "path": "ofl/bebasneue/METADATA.pb",
+          "git_blob_sha": "f2322f8dc6cc10ddd45c5ff8ff88c898a475fba5",
+          "size": 637
+        },
+        {
+          "path": "ofl/bebasneue/OFL.txt",
+          "git_blob_sha": "da9571488f44176ef90d7f10c0f402c8be74db67",
+          "size": 4337
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Bodoni Moda",
+      "requested": "wght@600;700;800",
+      "directory": "ofl/bodonimoda",
+      "files": [
+        {
+          "path": "ofl/bodonimoda/BodoniModa-Italic[opsz,wght].ttf",
+          "git_blob_sha": "174375b9265ac430071f6f1f20de8dbe088c61c1",
+          "size": 176300
+        },
+        {
+          "path": "ofl/bodonimoda/BodoniModa[opsz,wght].ttf",
+          "git_blob_sha": "c5d582f8003ae692761dd8e9ce69de23cb9fea53",
+          "size": 162104
+        },
+        {
+          "path": "ofl/bodonimoda/METADATA.pb",
+          "git_blob_sha": "6ec929b365c8ee7508d97ee756ff463b98ea6308",
+          "size": 1460
+        },
+        {
+          "path": "ofl/bodonimoda/OFL.txt",
+          "git_blob_sha": "973cec73f0874f3b7821a44ff43e4a4c88e44844",
+          "size": 4400
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Cinzel Decorative",
+      "requested": "wght@700;900",
+      "directory": "ofl/cinzeldecorative",
+      "files": [
+        {
+          "path": "ofl/cinzeldecorative/CinzelDecorative-Black.ttf",
+          "git_blob_sha": "e5294b9ec9c5914fc9b775dc401e6a737d059272",
+          "size": 62692
+        },
+        {
+          "path": "ofl/cinzeldecorative/CinzelDecorative-Bold.ttf",
+          "git_blob_sha": "7bb0f359939a39da4e0857a3c15a321d780d04e6",
+          "size": 62300
+        },
+        {
+          "path": "ofl/cinzeldecorative/CinzelDecorative-Regular.ttf",
+          "git_blob_sha": "2308d3465b2363164b4a7ee58b1a107fa7a90ff2",
+          "size": 60408
+        },
+        {
+          "path": "ofl/cinzeldecorative/METADATA.pb",
+          "git_blob_sha": "37b7ed9424199f3c415ee8becc30ab5a4532436f",
+          "size": 1210
+        },
+        {
+          "path": "ofl/cinzeldecorative/OFL.txt",
+          "git_blob_sha": "efe1168f1c8de9d560f84355f9b8d699536118d5",
+          "size": 4393
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Cinzel",
+      "requested": "wght@600;700;800;900",
+      "directory": "ofl/cinzel",
+      "files": [
+        {
+          "path": "ofl/cinzel/Cinzel[wght].ttf",
+          "git_blob_sha": "d218a0b9c8879fd5a708872cc0ef357e507b35ca",
+          "size": 125468
+        },
+        {
+          "path": "ofl/cinzel/METADATA.pb",
+          "git_blob_sha": "bbd524e830eccdc94b173a8f366262b5db613b22",
+          "size": 588
+        },
+        {
+          "path": "ofl/cinzel/OFL.txt",
+          "git_blob_sha": "afdfd1412be934fe7cc40a5a2c5e06e354c44dcf",
+          "size": 4383
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Cormorant Garamond",
+      "requested": "wght@600;700",
+      "directory": "ofl/cormorantgaramond",
+      "files": [
+        {
+          "path": "ofl/cormorantgaramond/CormorantGaramond-Italic[wght].ttf",
+          "git_blob_sha": "0d914e7663b7a1429d06ec60a5c5bb026031a2ef",
+          "size": 715644
+        },
+        {
+          "path": "ofl/cormorantgaramond/CormorantGaramond[wght].ttf",
+          "git_blob_sha": "d992a83ce525c330fad3a19087746bcb2dc038ee",
+          "size": 1195560
+        },
+        {
+          "path": "ofl/cormorantgaramond/METADATA.pb",
+          "git_blob_sha": "8f70e35f9d11ed3e25b316aadf1eee3c635218eb",
+          "size": 1423
+        },
+        {
+          "path": "ofl/cormorantgaramond/OFL.txt",
+          "git_blob_sha": "507d70f4565352dbfcf2dfc9b42eb092b57c0be8",
+          "size": 4387
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Cormorant Infant",
+      "requested": "wght@600;700",
+      "directory": "ofl/cormorantinfant",
+      "files": [
+        {
+          "path": "ofl/cormorantinfant/CormorantInfant-Italic[wght].ttf",
+          "git_blob_sha": "116bbaac3bb484c57d845226c915211cf6ffff36",
+          "size": 717948
+        },
+        {
+          "path": "ofl/cormorantinfant/CormorantInfant[wght].ttf",
+          "git_blob_sha": "730de4f57be13167cf36c8a157fb9b366dc0c300",
+          "size": 1174156
+        },
+        {
+          "path": "ofl/cormorantinfant/METADATA.pb",
+          "git_blob_sha": "7785b4c7900da17b5e00a59fd514d2409b96e3e5",
+          "size": 1395
+        },
+        {
+          "path": "ofl/cormorantinfant/OFL.txt",
+          "git_blob_sha": "507d70f4565352dbfcf2dfc9b42eb092b57c0be8",
+          "size": 4387
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Crimson Pro",
+      "requested": "wght@600;700;800",
+      "directory": "ofl/crimsonpro",
+      "files": [
+        {
+          "path": "ofl/crimsonpro/CrimsonPro-Italic[wght].ttf",
+          "git_blob_sha": "d8fb3a3c3ad32ca5608969654feb002df9dd78f9",
+          "size": 253176
+        },
+        {
+          "path": "ofl/crimsonpro/CrimsonPro[wght].ttf",
+          "git_blob_sha": "b8c1f6da0acbf2cb6d0af49ce89557288c829daa",
+          "size": 246324
+        },
+        {
+          "path": "ofl/crimsonpro/METADATA.pb",
+          "git_blob_sha": "1ec1b43b5316cbda8833d5a0cf18aa579d3eee1f",
+          "size": 973
+        },
+        {
+          "path": "ofl/crimsonpro/OFL.txt",
+          "git_blob_sha": "6a7d97cd277b519a8bd3d38fcc56b5a133ac8354",
+          "size": 4393
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "EB Garamond",
+      "requested": "wght@600;700;800",
+      "directory": "ofl/ebgaramond",
+      "files": [
+        {
+          "path": "ofl/ebgaramond/EBGaramond-Italic[wght].ttf",
+          "git_blob_sha": "f9ad996001c8ee72fd43b4b8e67c8924b7f615b1",
+          "size": 754468
+        },
+        {
+          "path": "ofl/ebgaramond/EBGaramond[wght].ttf",
+          "git_blob_sha": "52d34b86ec20977f222ce37e8158e6b3002c0a31",
+          "size": 851176
+        },
+        {
+          "path": "ofl/ebgaramond/METADATA.pb",
+          "git_blob_sha": "0b771182c0dc4c62e24ef5c8de2c2c696921ce05",
+          "size": 1457
+        },
+        {
+          "path": "ofl/ebgaramond/OFL.txt",
+          "git_blob_sha": "c1ec5e1818415eab6f8fca95a230af477d64eb61",
+          "size": 4398
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Exo 2",
+      "requested": "wght@700;800;900",
+      "directory": "ofl/exo2",
+      "files": [
+        {
+          "path": "ofl/exo2/Exo2-Italic[wght].ttf",
+          "git_blob_sha": "912ba6554cc506e532ecb59d0c72406ac7deaed1",
+          "size": 302556
+        },
+        {
+          "path": "ofl/exo2/Exo2[wght].ttf",
+          "git_blob_sha": "9cb20188a07687580312d2099e6c79ca8ecb7b58",
+          "size": 303940
+        },
+        {
+          "path": "ofl/exo2/METADATA.pb",
+          "git_blob_sha": "2ffca9e0dd7056cd3dc7fb4f8be4c7edaf6523a1",
+          "size": 1234
+        },
+        {
+          "path": "ofl/exo2/OFL.txt",
+          "git_blob_sha": "5bec9840d2e0df42d80d6fac55279d1d5e5b9199",
+          "size": 4386
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Forum",
+      "requested": "regular",
+      "directory": "ofl/forum",
+      "files": [
+        {
+          "path": "ofl/forum/Forum-Regular.ttf",
+          "git_blob_sha": "961dffbbcc699392519a525e13df9a652ae33f1a",
+          "size": 303316
+        },
+        {
+          "path": "ofl/forum/METADATA.pb",
+          "git_blob_sha": "2c4ca499774d8d7ed2fbbbd2b087b95f6d2efc01",
+          "size": 941
+        },
+        {
+          "path": "ofl/forum/OFL.txt",
+          "git_blob_sha": "468795ec6381e10ac31b6bb7e62d361344e8c701",
+          "size": 4399
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Inter",
+      "requested": "wght@400;500;600;700;800;900",
+      "directory": "ofl/inter",
+      "files": [
+        {
+          "path": "ofl/inter/Inter-Italic[opsz,wght].ttf",
+          "git_blob_sha": "c177578428248f08eedcc60e292acc6f414c2167",
+          "size": 906596
+        },
+        {
+          "path": "ofl/inter/Inter[opsz,wght].ttf",
+          "git_blob_sha": "047c92f6e2212473dc436020afed689527076d44",
+          "size": 876576
+        },
+        {
+          "path": "ofl/inter/METADATA.pb",
+          "git_blob_sha": "9a5009c284ba006a87487226247dcd8c6897d655",
+          "size": 1345
+        },
+        {
+          "path": "ofl/inter/OFL.txt",
+          "git_blob_sha": "21f6aff961064c2e429f570995e446bcdd555422",
+          "size": 4377
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "JetBrains Mono",
+      "requested": "wght@400;500;600;700",
+      "directory": "ofl/jetbrainsmono",
+      "files": [
+        {
+          "path": "ofl/jetbrainsmono/JetBrainsMono-Italic[wght].ttf",
+          "git_blob_sha": "5210f7350c95eef62d53de85b5953f4d5ff022ec",
+          "size": 191556
+        },
+        {
+          "path": "ofl/jetbrainsmono/JetBrainsMono[wght].ttf",
+          "git_blob_sha": "aa310be8b717fe3774f9444dd89d5f4101cc6d10",
+          "size": 187208
+        },
+        {
+          "path": "ofl/jetbrainsmono/METADATA.pb",
+          "git_blob_sha": "630bb7b106bea370aefc0eb0b1a5f5ca910c548c",
+          "size": 3205
+        },
+        {
+          "path": "ofl/jetbrainsmono/OFL.txt",
+          "git_blob_sha": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+          "size": 4399
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Libre Baskerville",
+      "requested": "wght@400;700",
+      "directory": "ofl/librebaskerville",
+      "files": [
+        {
+          "path": "ofl/librebaskerville/LibreBaskerville-Italic[wght].ttf",
+          "git_blob_sha": "22a7e0fa0ed2724dd8b592f3f8c0de85f3d3fda1",
+          "size": 167456
+        },
+        {
+          "path": "ofl/librebaskerville/LibreBaskerville[wght].ttf",
+          "git_blob_sha": "eae4eba83203138da3a3a7603b598b7ebc5a5238",
+          "size": 171900
+        },
+        {
+          "path": "ofl/librebaskerville/METADATA.pb",
+          "git_blob_sha": "9c847fad4415a29778e51ae74cea46bcf512de8a",
+          "size": 1464
+        },
+        {
+          "path": "ofl/librebaskerville/OFL.txt",
+          "git_blob_sha": "92b1e6ca1cfa6f9dfe4ec67468596606fc334c4f",
+          "size": 4542
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Marcellus",
+      "requested": "regular",
+      "directory": "ofl/marcellus",
+      "files": [
+        {
+          "path": "ofl/marcellus/METADATA.pb",
+          "git_blob_sha": "ba299db5ceeb3bd373a54f8147ca2e4524640957",
+          "size": 810
+        },
+        {
+          "path": "ofl/marcellus/Marcellus-Regular.ttf",
+          "git_blob_sha": "7310fa9163c45811c33647d7ce6a2ecf2134d396",
+          "size": 46004
+        },
+        {
+          "path": "ofl/marcellus/OFL.txt",
+          "git_blob_sha": "69d64891eb9009249ef055523940db7b78d740bc",
+          "size": 4430
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Montserrat",
+      "requested": "wght@700;800;900",
+      "directory": "ofl/montserrat",
+      "files": [
+        {
+          "path": "ofl/montserrat/METADATA.pb",
+          "git_blob_sha": "26ff69860a1f09f65fc2b8b542238b9dd3c8da08",
+          "size": 6727
+        },
+        {
+          "path": "ofl/montserrat/Montserrat-Italic[wght].ttf",
+          "git_blob_sha": "c8b8441744f2092ea8cbeb7b6f881e53bfe9c623",
+          "size": 762376
+        },
+        {
+          "path": "ofl/montserrat/Montserrat[wght].ttf",
+          "git_blob_sha": "c97aca18592834d8706549c279cb8d5ac5d85f69",
+          "size": 744936
+        },
+        {
+          "path": "ofl/montserrat/OFL.txt",
+          "git_blob_sha": "fe576a2ee1f96353b05d030c0b7620d525cc53a8",
+          "size": 4400
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Orbitron",
+      "requested": "wght@600;700;800;900",
+      "directory": "ofl/orbitron",
+      "files": [
+        {
+          "path": "ofl/orbitron/METADATA.pb",
+          "git_blob_sha": "bc491e70186b9c36a081c6bb25b95b10d6b4f9ad",
+          "size": 679
+        },
+        {
+          "path": "ofl/orbitron/OFL.txt",
+          "git_blob_sha": "91ede459e18c22d3f2ba7c27d925b49cc945abe4",
+          "size": 4426
+        },
+        {
+          "path": "ofl/orbitron/Orbitron[wght].ttf",
+          "git_blob_sha": "1fc54ce7116a6ec549f37358466bcc92f9a72c33",
+          "size": 38576
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Oswald",
+      "requested": "wght@600;700",
+      "directory": "ofl/oswald",
+      "files": [
+        {
+          "path": "ofl/oswald/METADATA.pb",
+          "git_blob_sha": "ed3535d82f80934e2b40c106563a897a430ca2fa",
+          "size": 4396
+        },
+        {
+          "path": "ofl/oswald/OFL.txt",
+          "git_blob_sha": "4d4e319b6114be0174e6de5d8090408f78dc65b8",
+          "size": 4483
+        },
+        {
+          "path": "ofl/oswald/Oswald[wght].ttf",
+          "git_blob_sha": "d1a3b9cb1325bf20b3a06ef9849d21c411212a3b",
+          "size": 172088
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Philosopher",
+      "requested": "wght@700",
+      "directory": "ofl/philosopher",
+      "files": [
+        {
+          "path": "ofl/philosopher/METADATA.pb",
+          "git_blob_sha": "e0f0eb0eac697204c60afd68226bfbd1c576ae99",
+          "size": 2136
+        },
+        {
+          "path": "ofl/philosopher/OFL.txt",
+          "git_blob_sha": "1c8aca9309c1f203caecfd73b211eb41ca4a40a5",
+          "size": 4393
+        },
+        {
+          "path": "ofl/philosopher/Philosopher-Bold.ttf",
+          "git_blob_sha": "1e6eaab6e26202f5938aedb8f5d1ea522795f614",
+          "size": 110068
+        },
+        {
+          "path": "ofl/philosopher/Philosopher-BoldItalic.ttf",
+          "git_blob_sha": "0aad4b3d5ecc3ba277b25d04c7b28d5e9428d379",
+          "size": 118380
+        },
+        {
+          "path": "ofl/philosopher/Philosopher-Italic.ttf",
+          "git_blob_sha": "a4c831dcfa7d3386f60d723d53826b74f460c04c",
+          "size": 118000
+        },
+        {
+          "path": "ofl/philosopher/Philosopher-Regular.ttf",
+          "git_blob_sha": "cec1b938c0ce77e6ef12ec0bd0ca4748965a9be7",
+          "size": 111676
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Playfair Display",
+      "requested": "wght@600;700;800;900",
+      "directory": "ofl/playfairdisplay",
+      "files": [
+        {
+          "path": "ofl/playfairdisplay/METADATA.pb",
+          "git_blob_sha": "0b7ab921aa2c6d0eb6ecd37ff797650c547ebeb2",
+          "size": 1208
+        },
+        {
+          "path": "ofl/playfairdisplay/OFL.txt",
+          "git_blob_sha": "13153890847ba9bde8a852596d1515261156e474",
+          "size": 4449
+        },
+        {
+          "path": "ofl/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+          "git_blob_sha": "94fae1f2853dd325b1a3602370780d154ffc8c89",
+          "size": 278688
+        },
+        {
+          "path": "ofl/playfairdisplay/PlayfairDisplay[wght].ttf",
+          "git_blob_sha": "7a09eb71f10622fd083134ac9ed46f59b21bee18",
+          "size": 300724
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Righteous",
+      "requested": "regular",
+      "directory": "ofl/righteous",
+      "files": [
+        {
+          "path": "ofl/righteous/METADATA.pb",
+          "git_blob_sha": "8f11456da829dffd6edb8e3add6cca8416f8cd27",
+          "size": 635
+        },
+        {
+          "path": "ofl/righteous/OFL.txt",
+          "git_blob_sha": "22f3d202eb01975fbcd48a25f3ad82ab624986cb",
+          "size": 4432
+        },
+        {
+          "path": "ofl/righteous/Righteous-Regular.ttf",
+          "git_blob_sha": "07fc0b45132b1d7039c202e6d09c91b1a137ec26",
+          "size": 43104
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Rubik",
+      "requested": "wght@700;800;900",
+      "directory": "ofl/rubik",
+      "files": [
+        {
+          "path": "ofl/rubik/METADATA.pb",
+          "git_blob_sha": "2ad6ac8f33447102519c86577de2d01d8c4509bf",
+          "size": 1310
+        },
+        {
+          "path": "ofl/rubik/OFL.txt",
+          "git_blob_sha": "03af63b533942ef3bb9919f81138fde8824d4554",
+          "size": 4384
+        },
+        {
+          "path": "ofl/rubik/Rubik-Italic[wght].ttf",
+          "git_blob_sha": "2d9fcc4cf00e21f231277467b50eb80a2779a356",
+          "size": 354984
+        },
+        {
+          "path": "ofl/rubik/Rubik[wght].ttf",
+          "git_blob_sha": "a59aeb632df494345a542697c357f608875481b0",
+          "size": 359804
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Russo One",
+      "requested": "regular",
+      "directory": "ofl/russoone",
+      "files": [
+        {
+          "path": "ofl/russoone/METADATA.pb",
+          "git_blob_sha": "782ee0d715aafe826b39e9dfdba5029e3d5201e5",
+          "size": 850
+        },
+        {
+          "path": "ofl/russoone/OFL.txt",
+          "git_blob_sha": "7a9a50091e7b1a84aa9253c4920a3d339cc00478",
+          "size": 4390
+        },
+        {
+          "path": "ofl/russoone/RussoOne-Regular.ttf",
+          "git_blob_sha": "ba837270804167268bcd395a8a063ac26a77b72c",
+          "size": 39124
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Rye",
+      "requested": "regular",
+      "directory": "ofl/rye",
+      "files": [
+        {
+          "path": "ofl/rye/METADATA.pb",
+          "git_blob_sha": "1adf376cfe498eddb3a81e9d969fd9f5130fa3eb",
+          "size": 581
+        },
+        {
+          "path": "ofl/rye/OFL.txt",
+          "git_blob_sha": "e9c1c5aa564f5a3bfbcf898acc7f857afcc2658c",
+          "size": 4393
+        },
+        {
+          "path": "ofl/rye/Rye-Regular.ttf",
+          "git_blob_sha": "f539f0960133f00d4ad13d06bd58891130ca555a",
+          "size": 183244
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Share Tech Mono",
+      "requested": "regular",
+      "directory": "ofl/sharetechmono",
+      "files": [
+        {
+          "path": "ofl/sharetechmono/METADATA.pb",
+          "git_blob_sha": "46a4885a277d5cb15ea477d8d98eb002405fabe5",
+          "size": 614
+        },
+        {
+          "path": "ofl/sharetechmono/OFL.txt",
+          "git_blob_sha": "2ff09c1b7647c10aaa9c8a1eccd4970b5f1ae177",
+          "size": 4429
+        },
+        {
+          "path": "ofl/sharetechmono/ShareTechMono-Regular.ttf",
+          "git_blob_sha": "1611474a4cc94c3cb51664597cae92a6f3c68857",
+          "size": 43272
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Space Grotesk",
+      "requested": "wght@600;700",
+      "directory": "ofl/spacegrotesk",
+      "files": [
+        {
+          "path": "ofl/spacegrotesk/METADATA.pb",
+          "git_blob_sha": "5086d39302540c03bae9512d54554c90cbbca616",
+          "size": 1509
+        },
+        {
+          "path": "ofl/spacegrotesk/OFL.txt",
+          "git_blob_sha": "cb512b9af44ff61e75e1aad387b7424cdfab36a3",
+          "size": 4495
+        },
+        {
+          "path": "ofl/spacegrotesk/SpaceGrotesk[wght].ttf",
+          "git_blob_sha": "a1b2e6c26093066510a31147e7aec9abdc8d6c5e",
+          "size": 136676
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Special Elite",
+      "requested": "regular",
+      "directory": "apache/specialelite",
+      "files": [
+        {
+          "path": "apache/specialelite/LICENSE.txt",
+          "git_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "size": 11358
+        },
+        {
+          "path": "apache/specialelite/METADATA.pb",
+          "git_blob_sha": "a4abbb3273d58278219eaef5ccd0438cec2bfd42",
+          "size": 656
+        },
+        {
+          "path": "apache/specialelite/SpecialElite-Regular.ttf",
+          "git_blob_sha": "6654876f95f11cb2b55c7c4254727ef68dbea74c",
+          "size": 166180
+        }
+      ],
+      "license": "Apache-2.0",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Teko",
+      "requested": "wght@600;700",
+      "directory": "ofl/teko",
+      "files": [
+        {
+          "path": "ofl/teko/METADATA.pb",
+          "git_blob_sha": "3c092163c13c6530303ffabbd2aab71dfc006917",
+          "size": 899
+        },
+        {
+          "path": "ofl/teko/OFL.txt",
+          "git_blob_sha": "11fd1f04d16d1f3d65bb3e7de7dab7daeb7fab42",
+          "size": 4385
+        },
+        {
+          "path": "ofl/teko/Teko[wght].ttf",
+          "git_blob_sha": "1a9168e40358ab6ce3886270f8b0f091d13a6974",
+          "size": 292108
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "Uncial Antiqua",
+      "requested": "regular",
+      "directory": "ofl/uncialantiqua",
+      "files": [
+        {
+          "path": "ofl/uncialantiqua/METADATA.pb",
+          "git_blob_sha": "0d7530757b0f1ae1fac47fa9456b80745b81d8c3",
+          "size": 831
+        },
+        {
+          "path": "ofl/uncialantiqua/OFL.txt",
+          "git_blob_sha": "4171fd7daad5cc50d032d6a11ec2503917561e36",
+          "size": 4437
+        },
+        {
+          "path": "ofl/uncialantiqua/UncialAntiqua-Regular.ttf",
+          "git_blob_sha": "4e801dc5faa225e11cab23ebe99c7daa47e0a76d",
+          "size": 63404
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    },
+    {
+      "name": "UnifrakturMaguntia",
+      "requested": "regular",
+      "directory": "ofl/unifrakturmaguntia",
+      "files": [
+        {
+          "path": "ofl/unifrakturmaguntia/METADATA.pb",
+          "git_blob_sha": "930fd3648e8d831fab71dfab3fd5515da8733415",
+          "size": 787
+        },
+        {
+          "path": "ofl/unifrakturmaguntia/OFL.txt",
+          "git_blob_sha": "2794d29c2d604ba1b2fc485f1819b5400d51d8d2",
+          "size": 4511
+        },
+        {
+          "path": "ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf",
+          "git_blob_sha": "6429ce25445be1568534f5bd7f2b42f42fb6ff17",
+          "size": 88508
+        }
+      ],
+      "license": "OFL-1.1",
+      "licenseTextRetrieved": true
+    }
+  ],
+  "limitations": [
+    "License texts retrieved for all 32 families and version identifiers checked; per-binary notices and Apache NOTICE applicability still require verification",
+    "Git blob SHA is not SHA-256 of font bytes",
+    "Binary hashes, weight axes and glyph coverage not verified",
+    "No binaries installed; no runtime change"
+  ],
+  "migration": [
+    "Review license text and metadata per family",
+    "Fetch pinned original files in isolated build, verify Git blob hashes and record SHA-256",
+    "Verify cmap Cyrillic coverage and weight axes; preserve fallback for unsupported glyphs",
+    "Generate local CSS preserving requested family and weights; retain notices",
+    "Compare accepted studio screenshots and run strict network test before adoption"
+  ]
+}
