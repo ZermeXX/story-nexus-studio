@@ -13,7 +13,7 @@ type Tool = typeof tools[number][0];
 type Language = 'ru' | 'en';
 
 export function ArtToolRail({language, active, onSelect}: {language: Language; active: Tool; onSelect: (tool: Tool) => void}) {
-  return <nav aria-label={language === 'ru' ? 'Инструменты Nexus Art' : 'Nexus Art tools'} className="flex flex-wrap gap-2 min-w-0 xl:flex-col xl:items-stretch">
+  return <nav aria-label={language === 'ru' ? 'Инструменты Nexus Art' : 'Nexus Art tools'} className="flex flex-wrap gap-2 min-w-0">
     {tools.map(([id,ru,en]) => <button key={id} type="button" data-art-nav={id} aria-pressed={active === id}
       onClick={() => onSelect(id)} className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 ${active === id ? 'border-cyan-400 text-cyan-200 bg-cyan-500/15' : 'border-white/10 text-white/80 bg-white/5'}`}>{language === 'ru' ? ru : en}</button>)}
   </nav>;
@@ -39,7 +39,7 @@ export function ArtWorkspace({children, language, onLanguageChange}: React.Props
     if (root.current) { root.current.dataset.artActive = tool; root.current.dataset.artCollapsed = 'false'; }
     const target = root.current?.querySelector<HTMLElement>(`[data-art-tool="${tool}"]`);
     target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'nearest', inline:'nearest'});
+    target?.scrollIntoView({block:'start', inline:'nearest'});
   }
   return <div ref={root} data-art-workspace className="space-y-4 w-full max-w-full min-w-0 overflow-x-clip">
     <style>{`
@@ -58,11 +58,10 @@ export function ArtWorkspace({children, language, onLanguageChange}: React.Props
       [data-art-workspace] [data-art-shell] { border-radius:var(--art-panel-radius); }
       [data-art-workspace] [data-art-nav] { overflow-wrap:anywhere; }
       [data-art-workspace] button:focus-visible { outline:2px solid #67e8f9; outline-offset:2px; }
-      @media(min-width:1280px) {
-        [data-art-workspace] { display:grid; grid-template-columns: minmax(104px, 132px) minmax(0,1fr); gap:12px; }
-        [data-art-workspace] > [data-art-shell] { grid-row:1 / 3; align-self:start; margin:0; }
-        [data-art-workspace] > :not(style):not([data-art-shell]) { grid-column:2; margin:0; }
-      }
+      [data-art-workspace] [data-art-tool] { scroll-margin-top:150px; }
+      [data-art-workspace] [data-art-viewport] { scroll-padding-top:12px; }
+      @media(max-width:900px) { [data-art-workspace] [data-art-tool] { scroll-margin-top:12px; } }
+      @media(min-width:1280px) { [data-art-workspace] [data-art-shell] nav { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); } }
     `}</style>
     <div data-art-shell className="aether-surface rounded-2xl border border-cyan-400/20 p-3 space-y-3 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
