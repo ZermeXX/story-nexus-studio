@@ -241,7 +241,9 @@ try {
     await cover.getByRole('button',{name:/Create isolated project|Создать независимый проект/}).click();
     await cover.locator('.nexus-header-context strong').filter({hasText:'Cover isolated acceptance'}).waitFor();
     const open=()=>cover.locator('button[title="Nexus Cover"]').click();
+    const tool=label=>cover.locator('[data-v10-tabs="cover"]').getByRole('button',{name:label,exact:true}).click();
     await open();
+    await tool('Типографика');
     const title=cover.getByLabel('Верхняя строка заголовка',{exact:true});
     const slot=id=>cover.locator('[data-cover-slot="'+id+'"]');
     const canvas=cover.locator('[data-cover-main-canvas]').first();
@@ -255,17 +257,20 @@ try {
       evidence.slots.push(id);
     }
     await slot('A').click();
+    await tool('Эффекты');
     const effect=cover.getByRole('button',{name:/Кино-контраст YouTube/});
     await effect.click();
     const panel=cover.locator('[data-v10-panel="effects"]');
     if(!(await panel.innerText()).includes('128%'))throw Error('Contrast preset not reflected');
     evidence.effect=true;
+    await tool('Все');
     const compare=cover.locator('[data-cover-compare-toggle]');
     await compare.click();
     await cover.locator('[data-cover-feed-card="desktop-A"]').waitFor({state:'visible'});
     await cover.screenshot({path:'screenshots/cover-functional-compare.png'});
     await compare.click();
     await canvas.waitFor({state:'visible'});
+    await tool('Экспорт');
     const downloadPromise=cover.waitForEvent('download',{timeout:20000});
     await cover.getByRole('button',{name:'720p PNG (1280×720)',exact:true}).click();
     const download=await downloadPromise;
@@ -279,6 +284,7 @@ try {
     await cover.reload();
     await cover.locator('.nexus-project-card').filter({hasText:'Cover isolated acceptance'}).locator('button').first().click();
     await open();
+    await tool('Типографика');
     for(const id of ['A','B','C']){
       await slot(id).click();
       if(await title.inputValue()!=='CI COVER '+id||await slot(id).getAttribute('data-cover-source')!=='own')throw Error('Reload persistence failed '+id);
@@ -295,7 +301,7 @@ try {
     }
     if(external.length)throw Error('External HTTP attempted: '+external.join(','));
     evidence.passed=true;
-  }finally{
+  }catch(e){evidence.error=String(e);throw e;}finally{
     await writeFile('screenshots/cover-functional.json',JSON.stringify(evidence,null,2));
     await coverContext.close();
   }
