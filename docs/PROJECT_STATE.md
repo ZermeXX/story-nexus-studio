@@ -119,3 +119,7 @@ CI 47971287434 failure solely at external HTTP assertion (two fonts.googleapis.c
 ## Font license text checkpoint
 
 Retrieved all 32 original license texts from pinned Google Fonts revision 1179807583d55291a13604e30b6affd988d08bb4. Identified 31 SIL OFL 1.1 and Special Elite Apache 2.0 from text, not directory alone. Preserve original copyright and license notices, verify Apache NOTICE applicability and per-binary metadata. Inventory updated. No font bytes, SHA-256, cmap/weight checks, runtime migration or new CI completed. Cover remains blocked on network isolation; Art not started. No stable or accepted studio changes.
+
+## Pinned font acquisition tool
+
+UI commit 80709655a0896d8bf5668d11e1523302649ac087 adds deployment/font-audit.py, deployment/font-inventory.json and read-only font-audit workflow. Pinned upstream acquisition, Git blob and size verification, SHA256 report, requested normal weights, Russian/Ukrainian cmap checks, license copies and candidate CSS. CI evidence pending. FontTools 4.55.3 is a CI-only dependency, not yet supply-chain audited. No font assets committed, no index.html change, no visual parity or network acceptance yet. No release or AI calls. Cover remains unaccepted.
