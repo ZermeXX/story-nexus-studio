@@ -127,3 +127,8 @@ UI commit 80709655a0896d8bf5668d11e1523302649ac087 adds deployment/font-audit.py
 ## Font artifact and security gate
 
 CI 47972964488 success, artifact 16128946572 downloaded and independently SHA256 checked: 75 entries, 43 TTF and 32 licenses, zero mismatches against report. Preview 47972964053 failure, regression 47972964042 success, Live Edge skipped. Report records requested weights and Cyrillic gaps. FontTools 4.55.3 affected by GHSA-768j-98cg-p3fv / CVE-2025-66034 (varLib CLI path, not invoked by TTFont audit). UI commit cb2af1baa114820271b7a8d7d81e2af886813eca pins patched 4.60.2; rerun required. No runtime assets or CSS installed; no acceptance or publication. Source https://github.com/advisories/GHSA-768j-98cg-p3fv
+
+
+## Cover — local font integration checkpoint
+
+UI HEAD 861c2fe6598c6d49ab9f62c933c5fb5d214bf8d4 vendors original fonts, licenses, report and local CSS; index.html references %BASE_URL%fonts/fonts.css instead of Google Fonts. Prior CI 47981378073 audit and 47981378165 regression succeeded at cb2af1baa114820271b7a8d7d81e2af886813eca; Live Edge skipped. New HEAD queried for push, pull_request and workflow_dispatch runs and combined status: no entries returned. New visual regression, zero external requests, PNG export and desktop/mobile screenshots not verified. Cover remains unaccepted; Art not started. No stable changes, release or external AI activation in this checkpoint. Next obtain CI for actual UI HEAD and inspect evidence; do not waive isolation or visual parity gates.
