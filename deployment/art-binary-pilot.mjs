@@ -34,7 +34,13 @@ export async function runArtBinaryPilot(browser){
     const archive=await A.createArtBinaryPilot(p,items,ids),v1=await A.createArtBackup(p,items,ids);
     const decoded=await A.readArtBinaryPilot(archive,p);
     const signature=async(a)=>({id:a.id,name:a.file.name,type:a.file.type,lastModified:a.file.lastModified,size:a.file.size,sha256:await A.assetDigest(a.file),category:a.category,metadata:a.metadata});
-    const signatures=async(xs)=>JSON.stringify(await Promise.all(xs.map(signature)));
+    // Metadata is a JSON object, not an ordered sequence of keys. Preserve all
+    // values and array order; only normalize object key insertion order.
+    const canonical=v=>Array.isArray(v)?v.map(canonical):v!==null&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+    const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+    const historySame=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&same([...a].sort(),[...b].sort());
+    const signatures=async(xs)=>JSON.stringify(canonical(await Promise.all(xs.map(signature))));
+    const compare=async(actual,expected)=>{const a=await signature(actual),e=await signature(expected);return {passed:same(a,e),actual:a,expected:e};};
     const expected=await signatures(items);
     const header=await archive.slice(0,12).arrayBuffer(),len=new DataView(header).getUint32(8);
     const manifest=JSON.parse(await archive.slice(12,12+len).text()),payload=archive.slice(12+len);
@@ -45,9 +51,9 @@ export async function runArtBinaryPilot(browser){
      return new Blob([h,encoded,bytes]);
     };
     await test('production gate remains disabled',async()=>A.ART_OPFS_ENABLED===false);
-    await test('original roundtrip SHA256 and metadata',async()=>JSON.stringify(await signature(decoded.items[0]))===JSON.stringify(await signature(original)));
-    await test('derivative roundtrip and lineage',async()=>JSON.stringify(await signature(decoded.items[1]))===JSON.stringify(await signature(derivative))&&decoded.items[1].metadata.parentAssetId===original.id);
-    await test('legacy without metadata',async()=>decoded.items[2].metadata===undefined&&JSON.stringify(await signature(decoded.items[2]))===JSON.stringify(await signature(legacy)));
+    await test('original roundtrip SHA256 and metadata',async()=>compare(decoded.items[0],original));
+    await test('derivative roundtrip and lineage',async()=>same(await signature(decoded.items[1]),await signature(derivative))&&decoded.items[1].metadata.parentAssetId===original.id);
+    await test('legacy without metadata',async()=>decoded.items[2].metadata===undefined&&same(await signature(decoded.items[2]),await signature(legacy)));
     await test('provenance and ID history',async()=>await signatures(decoded.items)===expected&&JSON.stringify(decoded.usedIds)===JSON.stringify(ids));
     await test('V1 compatibility',async()=>{const old=await A.readArtBackup(new Blob([JSON.stringify(v1)]),p);return await signatures(old.items)===expected&&JSON.stringify(old.usedIds)===JSON.stringify(ids)&&v1.version===1;});
     await test('wrong owner',()=>reject(()=>A.readArtBinaryPilot(archive,A.createProject('histoviva','Other project')),/ownership mismatch/));
@@ -66,12 +72,14 @@ export async function runArtBinaryPilot(browser){
      await store.restoreBackup(p,blob,()=>true);
      const reopened=await A.AssetStore.open();
      try{const actual=await reopened.list(p),backup=await reopened.exportBackup(p);
-      return {passed:await signatures(actual)===expected&&JSON.stringify(backup.content.usedIds)===JSON.stringify(ids),count:actual.length,ids:backup.content.usedIds};
+      return {passed:await signatures(actual)===expected&&historySame(backup.content.usedIds,ids),count:actual.length,ids:backup.content.usedIds};
      }finally{reopened.close();}
     });
     await test('repeat restore refused without change',async()=>{
+     const before=await store.exportBackup(p);
      const refusal=await reject(()=>store.restoreBackup(p,new Blob([JSON.stringify(v1)]),()=>true),/Restore requires unused catalog/);
-     return {passed:refusal.passed&&await signatures(await store.list(p))===expected,error:refusal.error};
+     const after=await store.exportBackup(p);
+     return {passed:refusal.passed&&await signatures(await store.list(p))===expected&&historySame(after.content.usedIds,ids)&&same(before,after),error:refusal.error,backupUnchanged:same(before,after),ids:after.content.usedIds};
     });
     return {checks,archiveBytes:archive.size,rawBytes:payload.size,v1Bytes:new Blob([JSON.stringify(v1)]).size,manifestBytes:len};
    }finally{store.close();storage.close();}
