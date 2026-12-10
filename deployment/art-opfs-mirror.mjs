@@ -55,7 +55,7 @@ export async function runArtMirrorPilot(browser){
    await root.removeEntry('nexus-art-mirror-v1',{recursive:true});
    return checks;
   });
-  if(report.checks.length!==12||report.external.length)throw Error('Incomplete mirror pilot '+report.checks.length);
+  if(report.checks.length!==13||report.external.length)throw Error('Incomplete mirror pilot '+report.checks.length);
   report.passed=true;
  }catch(e){report.error=String(e);}
  finally{await ctx.close();await writeFile('screenshots/art-opfs-mirror.json',JSON.stringify(report,null,2));}
