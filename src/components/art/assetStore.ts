@@ -127,15 +127,42 @@ export class AssetStore {
   validateMirror(scope,item,item.opfsMirror);
   await verifyAssetIntegrity(item);
   const mirror:ArtOpfsMirror={...item.opfsMirror,state:'rollback'};
-  const match=(a:MirroredAsset)=>a.id===item.id&&a.opfsMirror?.token===mirror.token;
-  await this.change(scope,items=>items.map(a=>match(a)?{...a,opfsMirror:mirror}:a));
+  await this.transitionMirrorRollbackLocked(scope,item,mirror,false);
   await new ArtOpfsBytes(await navigator.storage.getDirectory()).rollback(scope,item,mirror);
-  await this.change(scope,items=>items.map(a=>{
-   if(!match(a))return a;
-   const {opfsMirror:_,...original}=a as MirroredAsset;
-   return original;
-  }));
+  await this.transitionMirrorRollbackLocked(scope,item,mirror,true);
  }
+ /** Narrow recovery transaction: no arbitrary updater, no new asset/ID, no
+  * replacement of original bytes or metadata, and no new reservation.
+  * Caller holds the same global Web Lock; finalization follows exact cleanup.
+  */
+ private async transitionMirrorRollbackLocked(project:ProjectRecord,item:MirroredAsset,mirror:ArtOpfsMirror,finish:boolean):Promise<void>{
+  if(!ART_OPFS_ENABLED)throw new Error('Art OPFS disabled');
+  validateMirror(project,item,mirror);
+  if(mirror.state!=='rollback')throw new Error('Rollback transition required');
+  const key=assetScope(project);
+  return new Promise((resolve,reject)=>{
+   const tx=this.db.transaction('catalogs','readwrite'),catalog=tx.objectStore('catalogs'),r=catalog.get(key);
+   let failure:unknown;
+   r.onsuccess=()=>{try{
+    const previous:MirroredAsset[]=r.result??[];
+    const matches=previous.filter(a=>a.id===item.id);
+    if(matches.length!==1)throw new Error('Rollback asset conflict');
+    const live=matches[0],m=live.opfsMirror;
+    if(!m)throw new Error('Rollback journal missing');
+    validateMirror(project,live,m);
+    if(m.token!==mirror.token||m.scope!==mirror.scope||m.sha256!==mirror.sha256||m.bytes!==mirror.bytes||(finish&&m.state!=='rollback'))throw new Error('Rollback journal conflict');
+    const next=previous.map(a=>{
+     if(a!==live)return a;
+     if(!finish)return {...a,opfsMirror:{...m,state:'rollback' as const}};
+     const {opfsMirror:_,...original}=a;return original;
+    });
+    if(next.length!==previous.length||next.reduce((n,a)=>n+chargedBytes(a),0)>previous.reduce((n,a)=>n+chargedBytes(a),0))throw new Error('Rollback cannot increase reservation');
+    catalog.put(next,key);
+   }catch(e){failure=e;tx.abort();}};
+   tx.oncomplete=()=>resolve();tx.onabort=()=>reject(failure??tx.error??new Error('Rollback transaction aborted'));
+  });
+ }
+
  private async recoverMirrorsLocked(storage:ProjectStorage){
   const scopes=await new Promise<string[]>((resolve,reject)=>{
    const tx=this.db.transaction('catalogs','readonly'),r=tx.objectStore('catalogs').getAllKeys();
