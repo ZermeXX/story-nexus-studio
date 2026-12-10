@@ -81,13 +81,28 @@ export async function runArtStoreOverQuota(browser){
        const retry=await open();
        return {passed:error?.name===expected&&unchanged&&!retry&&(await get()).opfsMirror?.state==='verified'&&await retained()&&await unknownOK(),error,unchanged,retry,initialState,injected:true};
       }
+      // Ordinary writes must remain blocked even when rollback is allowed.
+      let ordinaryDenied=null,ordinaryError=null;
+      if(name.startsWith('over-cap')){
+       try{await store.add(project,{...item,id:'forbidden-extra'});ordinaryDenied=false;}
+       catch(e){ordinaryError=String(e);ordinaryDenied=ordinaryError.includes('global quota');}
+      }
       let error;
       if(name==='over-cap explicit rollback'){try{await store.rollbackOpfsMirror(project,item.id);}catch(e){error={name:e.name,message:String(e)};}}
       else error=await open();
       const after=await get(),originalRetained=await retained(),unknownRetained=await unknownOK(),mirrorExists=await exists();
       let second=null;
       if(!error)second=await open();
-      return {passed:!error&&!second&&!after.opfsMirror&&!mirrorExists&&originalRetained&&unknownRetained,error,second,initialState,afterState:after.opfsMirror?.state??null,mirrorExists,originalRetained,unknownRetained,cap,bytes,unknownSize};
+      const noExtra=!(await store.list(project)).some(a=>a.id==='forbidden-extra');
+      let restageDenied=null,restageError=null,stageCalls=0;
+      if(name.startsWith('over-cap')&&!error){
+       proto.stage=async function(...args){stageCalls++;return stage.apply(this,args);};
+       try{await store.stageOpfsMirror(project,item.id);restageDenied=false;}catch(e){restageError=String(e);restageDenied=restageError.includes('global quota');}
+       proto.stage=stage;
+      }
+      const final=await get();
+      const guarded=!name.startsWith('over-cap')||(ordinaryDenied===true&&noExtra&&restageDenied===true&&stageCalls===0&&!final.opfsMirror);
+      return {passed:!error&&!second&&!after.opfsMirror&&!mirrorExists&&originalRetained&&unknownRetained&&guarded,error,second,initialState,afterState:after.opfsMirror?.state??null,mirrorExists,originalRetained,unknownRetained,ordinaryDenied,ordinaryError,noExtra,restageDenied,restageError,stageCalls,cap,bytes,unknownSize};
      }finally{proto.stage=stage;proto.read=read;store.close();storage.close();}
     },name);
     passed=detail.passed===true;
