@@ -483,6 +483,7 @@ try {
   await (await import('./art-opfs-store-crash.mjs')).runArtStoreCrashIntegration();
   await (await import('./art-opfs-store-overquota.mjs')).runArtStoreOverQuota(browser);
   await (await import('./art-opfs-store-rollback-faults.mjs')).runArtStoreRollbackFaults(browser);
+  await (await import('./art-binary-pilot.mjs')).runArtBinaryPilot(browser);
 
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
