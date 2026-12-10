@@ -68,6 +68,9 @@ export async function runArtCrashPilot(){
       await new Promise((ok,no)=>{const t=db.transaction('catalog','readwrite');t.objectStore('catalog').put(r,'fixture');t.oncomplete=ok;t.onabort=()=>no(t.error);});changed++;
      }
      if(r.locator==='idb')try{await root.removeEntry('fixture.png');changed++;}catch(e){if(e.name!=='NotFoundError')throw e;}
+     // Only this disposable, exclusively reopened fixture owns this exact swap name.
+     // Verify legacy integrity above before removing the interrupted write artifact.
+     if(r.locator==='idb')try{await root.removeEntry('fixture.png.crswap');changed++;}catch(e){if(e.name!=='NotFoundError')throw e;}
      const blob=r.locator==='opfs'?await(await root.getFileHandle('fixture.png')).getFile():r.legacy;
      const sha256=await hash(blob);if(sha256!==r.sha256)throw Error('Recovered digest');
      const bitmap=await createImageBitmap(blob);try{if(bitmap.width!==1920||bitmap.height!==1080)throw Error('Decoded dimensions');}finally{bitmap.close();}
