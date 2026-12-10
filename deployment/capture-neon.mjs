@@ -476,6 +476,7 @@ try {
   if(!recovery.passed)throw Error('Recovery pilot failed: '+recovery.error);
 
   await (await import('./art-opfs-restart.mjs')).runArtRestartPilot();
+  await (await import('./art-opfs-crash.mjs')).runArtCrashPilot();
 
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
