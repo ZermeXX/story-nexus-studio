@@ -13,11 +13,13 @@ export async function runArtStoreMirrorIntegration(browser){
    export {ProjectStorage,openProjectDatabase} from './src/utils/projectStorage';
    export {createProject} from './src/design-system/projectRegistry';
    export {createAssetMetadata,assetDigest} from './src/components/art/assetMetadata';
-  `,resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'StoreFixture',platform:'browser',plugins:[{name:'isolated-test-gate',setup(build){build.onLoad({filter:/[\\/]artOpfsBytes\\.ts$/},async args=>{
+  `,resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'StoreFixture',platform:'browser',plugins:[{name:'isolated-test-gate',setup(build){build.onLoad({filter:/artOpfsBytes[.]ts$/},async args=>{
    const source=await readFile(args.path,'utf8'),marker='export const ART_OPFS_ENABLED:boolean=false;';
    if(source.split(marker).length!==2)throw Error('Default gate changed');
-   return {contents:source.replace(marker,'export const ART_OPFS_ENABLED:boolean=true;'),loader:'ts'};
+   report.testGateTransformCount=(report.testGateTransformCount??0)+1;
+   return {contents:source.replace(marker,'export const ART_OPFS_ENABLED:boolean=true;'),loader:'ts',resolveDir:args.path.slice(0,args.path.lastIndexOf('/'))};
   });}}]});
+  if(report.testGateTransformCount!==1)throw Error('Expected exactly one isolated gate transformation, got '+(report.testGateTransformCount??0));
   await ctx.route('**/*',r=>{if(r.request().url()===url)return r.fulfill({contentType:'text/html',body:'<!doctype html><title>ArtStore isolated integration</title>'});report.external.push(r.request().url());return r.abort();});
   const page=await ctx.newPage();await page.goto(url);await page.addScriptTag({content:bundle.outputFiles[0].text});
   await page.exposeFunction('recordArtStoreCheck',x=>report.checks.push(x));
