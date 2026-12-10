@@ -1,3 +1,4 @@
+import {ART_OPFS_ENABLED,ArtOpfsBytes,prepareArtMirror,validateMirror,type ArtOpfsMirror} from './artOpfsBytes';
 import {openProjectDatabase,ProjectStorage} from '../../utils/projectStorage';
 import {createArtBackup,readArtBackup,type ArtBackup} from './artBackup';
 import {inspectVisualAsset} from './visualAssets';
@@ -22,6 +23,55 @@ export class AssetStore {
    await this.change(project,update);
    try{const confirmed=await storage.getProject(project.workspaceId,project.projectId);if(!confirmed||confirmed.archived||confirmed.revision!==project.revision)throw new Error('Project revision conflict after write');}catch(e){await this.change(project,()=>previous,()=>true,true);throw e;}
   }finally{storage.close();}
+  });
+ }
+ /** Dormant mirror-only migration. Original File and all existing quotas remain authoritative.
+  * Do not enable until deletion/recovery lifecycle and device acceptance are complete.
+  */
+ async stageOpfsMirror(project:ProjectRecord,id:string){
+  if(!ART_OPFS_ENABLED)throw new Error('Art OPFS disabled');
+  return this.exclusive(async()=>{
+   const storage=new ProjectStorage(await openProjectDatabase());
+   try{
+    const check=async()=>{const p=await storage.getProject(project.workspaceId,project.projectId);if(!p||p.archived||p.revision!==project.revision)throw new Error('Project revision conflict');};
+    await check();
+    const item=(await this.list(project)).find(a=>a.id===id) as (VisualAsset&{opfsMirror?:ArtOpfsMirror})|undefined;
+    if(!item||item.opfsMirror)throw new Error('Asset missing or already journaled');
+    const mirror=await prepareArtMirror(project,item);
+    const bytes=new ArtOpfsBytes(await navigator.storage.getDirectory());
+    await check();
+    await this.change(project,items=>items.map(a=>a.id===id?{...a,opfsMirror:mirror}:a));
+    // On any failure leave pending/verified journal and retained File for explicit recovery.
+    await bytes.stage(project,item,mirror);
+    await check();
+    await this.change(project,items=>items.map(a=>a.id===id?{...a,opfsMirror:{...mirror,state:'verified'}}:a));
+    await check();
+   }finally{storage.close();}
+  });
+ }
+ async rollbackOpfsMirror(project:ProjectRecord,id:string){
+  if(!ART_OPFS_ENABLED)throw new Error('Art OPFS disabled');
+  return this.exclusive(async()=>{
+   const storage=new ProjectStorage(await openProjectDatabase());
+   try{
+    const check=async()=>{const p=await storage.getProject(project.workspaceId,project.projectId);if(!p||p.archived||p.revision!==project.revision)throw new Error('Project revision conflict');};
+    await check();
+    const item=(await this.list(project)).find(a=>a.id===id) as (VisualAsset&{opfsMirror?:ArtOpfsMirror})|undefined;
+    if(!item)throw new Error('Asset missing');
+    if(!item.opfsMirror)return;
+    validateMirror(project,item,item.opfsMirror);
+    await verifyAssetIntegrity(item);
+    const mirror:ArtOpfsMirror={...item.opfsMirror,state:'rollback'};
+    await check();
+    await this.change(project,items=>items.map(a=>a.id===id?{...a,opfsMirror:mirror}:a));
+    await new ArtOpfsBytes(await navigator.storage.getDirectory()).rollback(project,item,mirror);
+    await check();
+    await this.change(project,items=>items.map(a=>{
+     if(a.id!==id)return a;
+     const {opfsMirror:_,...original}=a as VisualAsset&{opfsMirror?:ArtOpfsMirror};
+     return original;
+    }));
+   }finally{storage.close();}
   });
  }
  /** Read-only lifecycle snapshot, including archived projects; never exposes deleted catalogs. */
