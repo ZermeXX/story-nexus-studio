@@ -20,7 +20,39 @@ export class AssetStore {
  static async open():Promise<AssetStore>{return new Promise((resolve,reject)=>{const r=indexedDB.open('nexus-art-assets-v1',3);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('catalogs'))r.result.createObjectStore('catalogs');if(!r.result.objectStoreNames.contains('pendingDeletes'))r.result.createObjectStore('pendingDeletes');if(r.result.objectStoreNames.contains('usedIds'))return;const ids=r.result.createObjectStore('usedIds');const cursor=r.transaction!.objectStore('catalogs').openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(c){ids.put([...new Set((c.value as VisualAsset[]).map(a=>a.id))],c.key);c.continue();}};};r.onblocked=()=>reject(new Error('Asset database upgrade blocked'));r.onerror=()=>reject(r.error);r.onsuccess=()=>{r.result.onversionchange=()=>r.result.close();const store=new AssetStore(r.result);store.recoverPendingDeletes().then(()=>resolve(store),e=>{store.close();reject(e);});};});}
  close(){this.db.close();}
  list(project:ProjectRecord):Promise<VisualAsset[]>{const key=assetScope(project);return new Promise((resolve,reject)=>{const tx=this.db.transaction('catalogs','readonly');const r=tx.objectStore('catalogs').get(key);tx.oncomplete=()=>resolve(r.result??[]);tx.onabort=()=>reject(tx.error);});}
- private change(project:ProjectRecord,update:(items:VisualAsset[])=>VisualAsset[],authorized:()=>boolean=()=>true,restore=false,extraIds:readonly string[]=[]):Promise<void>{const key=assetScope(project);return new Promise((resolve,reject)=>{const tx=this.db.transaction(['catalogs','usedIds'],'readwrite'),s=tx.objectStore('catalogs'),ids=tx.objectStore('usedIds'),r=s.get(key),history=ids.get(key);let error:unknown; history.onsuccess=()=>{try{if(!authorized())throw new Error('Authorization expired');const previous:VisualAsset[]=r.result??[];const next=update(previous);const used=new Set<string>(history.result??[]);for(const a of previous)used.add(a.id);const active=new Set(previous.map(a=>a.id));for(const a of next){if(!restore&&!active.has(a.id)&&used.has(a.id))throw new Error('Asset ID already used');used.add(a.id);}for(const id of extraIds)used.add(id);if(extraIds.length&&used.size>100000)throw new Error('Invalid ID history');ids.put([...used],key);const all=s.openCursor();let total=next.reduce((n,a)=>n+chargedBytes(a),0);all.onsuccess=()=>{try{const c=all.result;if(c){if(c.key!==key)total+=(c.value as VisualAsset[]).reduce((n,a)=>n+chargedBytes(a),0);c.continue();}else{if(total>128*1024*1024)throw new Error('global quota');if(!authorized())throw new Error('Authorization expired');const write=s.put(next,key);write.onsuccess=()=>{if(!authorized()){error=new Error('Authorization expired');tx.abort();}};}}catch(e){error=e;tx.abort();}};}catch(e){error=e;tx.abort();}};tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error??tx.error??new Error('Art transaction aborted'));});}
+ // Measure only the Art namespace, under the existing catalog lock. Known
+ // payloads are already reserved; charge any excess and every unknown file.
+ private async unreservedMirrorBytes():Promise<number>{
+  const rows=await new Promise<{key:IDBValidKey;items:MirroredAsset[]}[]>((resolve,reject)=>{
+   const tx=this.db.transaction('catalogs','readonly'),r=tx.objectStore('catalogs').openCursor(),out:{key:IDBValidKey;items:MirroredAsset[]}[]=[];
+   r.onsuccess=()=>{const c=r.result;if(c){out.push({key:c.key,items:c.value});c.continue();}};
+   tx.oncomplete=()=>resolve(out);tx.onabort=()=>reject(tx.error);
+  });
+  const known=new Map<string,number>();
+  for(const row of rows)for(const a of row.items){
+   if(!a.opfsMirror)continue;
+   const m=a.opfsMirror;chargedBytes(a);
+   const scope=JSON.parse(String(row.key));
+   if(!Array.isArray(scope)||scope.length!==2||m.scope!==row.key||m.assetId!==a.id||! /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(m.token))throw new Error('Invalid OPFS reservation scope');
+   const key=scope[1]+'/'+m.token+'.bin';
+   if(known.has(key))throw new Error('Duplicate OPFS reservation');
+   known.set(key,m.bytes);
+  }
+  const root=await navigator.storage.getDirectory();let dir:FileSystemDirectoryHandle;
+  try{dir=await root.getDirectoryHandle('nexus-art-mirror-v1');}catch(e){if(e instanceof DOMException&&e.name==='NotFoundError')return 0;throw e;}
+  let extra=0,entries=0;
+  const scan=async(d:FileSystemDirectoryHandle,prefix:string,depth:number):Promise<void>=>{
+   if(depth>16)throw new Error('OPFS accounting depth');
+   for await(const [name,h] of d.entries()){
+    if(++entries>100000)throw new Error('OPFS accounting entry limit');
+    const path=prefix+name;
+    if(h.kind==='directory')await scan(h as FileSystemDirectoryHandle,path+'/',depth+1);
+    else{const size=(await(h as FileSystemFileHandle).getFile()).size;extra+=Math.max(0,size-(known.get(path)??0));if(!Number.isSafeInteger(extra))throw new Error('OPFS accounting overflow');}
+   }
+  };
+  await scan(dir,'',0);return extra;
+ }
+ private async change(project:ProjectRecord,update:(items:VisualAsset[])=>VisualAsset[],authorized:()=>boolean=()=>true,restore=false,extraIds:readonly string[]=[]):Promise<void>{const key=assetScope(project);const extra=ART_OPFS_ENABLED?await this.unreservedMirrorBytes():0;return new Promise((resolve,reject)=>{const tx=this.db.transaction(['catalogs','usedIds'],'readwrite'),s=tx.objectStore('catalogs'),ids=tx.objectStore('usedIds'),r=s.get(key),history=ids.get(key);let error:unknown; history.onsuccess=()=>{try{if(!authorized())throw new Error('Authorization expired');const previous:VisualAsset[]=r.result??[];const next=update(previous);const used=new Set<string>(history.result??[]);for(const a of previous)used.add(a.id);const active=new Set(previous.map(a=>a.id));for(const a of next){if(!restore&&!active.has(a.id)&&used.has(a.id))throw new Error('Asset ID already used');used.add(a.id);}for(const id of extraIds)used.add(id);if(extraIds.length&&used.size>100000)throw new Error('Invalid ID history');ids.put([...used],key);const all=s.openCursor();let total=next.reduce((n,a)=>n+chargedBytes(a),0);all.onsuccess=()=>{try{const c=all.result;if(c){if(c.key!==key)total+=(c.value as VisualAsset[]).reduce((n,a)=>n+chargedBytes(a),0);c.continue();}else{if(total+extra>128*1024*1024)throw new Error('global quota');if(!authorized())throw new Error('Authorization expired');const write=s.put(next,key);write.onsuccess=()=>{if(!authorized()){error=new Error('Authorization expired');tx.abort();}};}}catch(e){error=e;tx.abort();}};}catch(e){error=e;tx.abort();}};tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error??tx.error??new Error('Art transaction aborted'));});}
  private exclusive<T>(work:()=>Promise<T>):Promise<T>{if(!navigator.locks)return Promise.reject(new Error('Asset write lock unavailable'));return navigator.locks.request('nexus-art-catalog-write',work);}
  private async checkedChange(project:ProjectRecord,update:(items:VisualAsset[])=>VisualAsset[]){
   return this.exclusive(async()=>{
@@ -114,7 +146,19 @@ export class AssetStore {
    const project=await storage.getProject(workspaceId,projectId);
    if(!project)continue; // absent projects handled by existing deletion journal
    const scope={...project,archived:false};
-   for(const a of await this.list(scope) as MirroredAsset[])if(a.opfsMirror&&a.opfsMirror.state!=='verified')await this.rollbackMirrorLocked(scope,a);
+   for(const a of await this.list(scope) as MirroredAsset[]){
+    const m=a.opfsMirror;if(!m)continue;
+    if(m.state!=='verified'){await this.rollbackMirrorLocked(scope,a);continue;}
+    validateMirror(scope,a,m);
+    await verifyAssetIntegrity(a);
+    try{await new ArtOpfsBytes(await navigator.storage.getDirectory()).read(scope,a,m);}
+    catch(e){
+     // Only confirmed missing/corrupt bytes justify deleting a registered copy.
+     // Permission or transient read errors fail closed.
+     if(!(e instanceof DOMException&&e.name==='NotFoundError')&&!(e instanceof Error&&['OPFS size mismatch','OPFS digest mismatch'].includes(e.message)))throw e;
+     await this.rollbackMirrorLocked(scope,a);
+    }
+   }
   }
  }
  /** Read-only lifecycle snapshot, including archived projects; never exposes deleted catalogs. */
