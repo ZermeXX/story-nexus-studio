@@ -15,7 +15,11 @@ export async function runArtBackup100Pilot(browser){
   `,resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'ArtFixture',platform:'browser'});
   await context.route('**/*',r=>{if(r.request().url()===url)return r.fulfill({contentType:'text/html',body:'<!doctype html><title>Isolated backup pilot</title>'});report.external.push(r.request().url());return r.abort();});
   const page=await context.newPage();await page.goto(url);await page.addScriptTag({content:bundle.outputFiles[0].text});
+  report.phases=[];
+  await page.exposeFunction('recordBackupPilotPhase',event=>{report.phases.push(event);});
   const proof=await page.evaluate(async()=>{
+   const phase=async name=>window.recordBackupPilotPhase({name});
+   await phase('seed');
    const A=window.ArtFixture,cap=64*1024*1024;
    const owner=A.createProject('histoviva','Backup pilot'),other=A.createProject('histoviva','Other owner');
    const root=await navigator.storage.getDirectory();
@@ -66,19 +70,29 @@ export async function runArtBackup100Pilot(browser){
     }
     return c;
    };
+   await phase('validate initial backup');
    const valid=await validate(parsed,owner);
+   await phase('negative cases');
    const rejected=[];
-   const reject=async(name,fn,expected)=>{let error;try{await fn();}catch(e){error=String(e);}if(!error||!error.includes(expected))throw Error('Expected rejection '+name+' got '+error);rejected.push({name,error});};
+   const reject=async(name,fn,expected)=>{let error;try{await fn();}catch(e){error=String(e);}if(!error||!error.includes(expected))throw Error('Expected rejection '+name+' got '+error);rejected.push({name,error});await window.recordBackupPilotPhase({name:'negative case rejected',case:name,error});};
    const modified=async fn=>{const m=JSON.parse(JSON.stringify(parsed));fn(m.content);m.sha256=await digestJSON(m.content);return m;};
    await reject('wrong project',()=>validate(parsed,other),'Owner mismatch');
    await reject('manifest checksum',()=>validate({...parsed,sha256:'0'.repeat(64)},owner),'Manifest checksum');
    await reject('duplicate ID',async()=>validate(await modified(c=>{c.assets[99]=c.assets[0];}),owner),'Invalid entry');
    await reject('missing original',async()=>validate(await modified(c=>{c.assets[99].metadata.parentAssetId='missing';}),owner),'Missing original');
    await reject('path traversal',async()=>validate(await modified(c=>{c.assets[0].name='../asset-0.png';}),owner),'Invalid entry');
-   const saved=await read(backup,'asset-0.png');await write(backup,'asset-0.png',new Blob([new Uint8Array([0])]));
+   // OPFS File objects are snapshots and may become unreadable after replacement.
+   // Materialize the bounded original bytes before intentionally corrupting the fixture.
+   await phase('materialize corruption fixture');
+   const saved=new Blob([await (await read(backup,'asset-0.png')).arrayBuffer()],{type:'image/png'});
+   if(await A.assetDigest(saved)!==entries[0].sha256)throw Error('Saved fixture digest');
+   await write(backup,'asset-0.png',new Blob([new Uint8Array([0])]));
    await reject('damaged bytes',()=>validate(parsed,owner),'Asset checksum');
+   await phase('repair corruption fixture');
    await write(backup,'asset-0.png',saved);
+   if(await A.assetDigest(await read(backup,'asset-0.png'))!==entries[0].sha256)throw Error('Repair fixture digest');
    // Real v1 implementation remains unchanged and enforces its original ownership and quota.
+   await phase('legacy v1');
    const legacy=await A.createArtBackup(owner,items,items.map(x=>x.id));
    const legacyResult=await A.readArtBackup(new Blob([JSON.stringify(legacy)]),owner);
    if(legacyResult.items.length!==2||legacyResult.usedIds.length!==2)throw Error('v1 roundtrip');
@@ -86,6 +100,7 @@ export async function runArtBackup100Pilot(browser){
    await reject('v1 wrong owner',()=>A.validateArtBackup(legacy,other),'Backup ownership mismatch');
    await reject('v1 count cap',()=>A.validateArtBackup({...legacy,content:{...legacy.content,assets:Array(31).fill(legacy.content.assets[0])}},owner),'Backup quota');
    // Restore after full validation into empty disposable storage; original source remains unchanged.
+   await phase('restore 100 images');
    const restored=await root.getDirectoryHandle('restored',{create:true});
    await validate(parsed,owner);
    for(const e of valid.assets){await write(restored,e.name,await read(backup,e.name));}
@@ -100,6 +115,7 @@ export async function runArtBackup100Pilot(browser){
     if(await A.assetDigest(f)!==e.sha256||await A.assetDigest(await read(source,e.name))!==e.sha256||v.width!==e.width||v.height!==e.height)throw Error('Restore readback');
     verified++;if(e.metadata.kind==='original')originals++;else derivatives++;
    }
+   await phase('final readback');
    if(verified!==100||originals!==50||derivatives!==50||rejected.length!==8||new Set(entries.map(e=>e.sha256)).size!==100)throw Error('Incomplete pilot');
    return {verified,originals,derivatives,total,owner:{workspaceId:owner.workspaceId,projectId:owner.projectId},metadataPreserved:true,usedIdsPreserved:restoredManifest.content.usedIds.length===101,legacyVersion:legacy.version,legacyVerified:2,rejected,manifest:restoredManifest};
   });
