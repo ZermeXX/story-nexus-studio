@@ -480,6 +480,7 @@ try {
   await (await import('./art-opfs-backup100.mjs')).runArtBackup100Pilot(browser);
   await (await import('./art-opfs-mirror.mjs')).runArtMirrorPilot(browser);
   await (await import('./art-opfs-store-integration.mjs')).runArtStoreMirrorIntegration(browser);
+  await (await import('./art-opfs-store-crash.mjs')).runArtStoreCrashIntegration();
 
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
