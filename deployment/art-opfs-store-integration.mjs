@@ -84,6 +84,34 @@ export async function runArtStoreMirrorIntegration(browser){
     if(a.opfsMirror)await store.rollbackOpfsMirror(newer,'conflict');
     // Test origin quota refusal without changing application limits.
     await store.add(newer,await make('quota'));
+    // Real catalog quota test: fill the logical byte budget using legitimate File
+    // sizes in disposable projects, then reserve a mirror. No limit override.
+    const cap=128*1024*1024;
+    const used=(await store.list(newer)).reduce((n,a)=>n+a.file.size+(a.thumbnail?.length??0)*2,0);
+    const padding=cap-used-file.size+1;
+    const fillers=[];
+    let remaining=padding;
+    while(remaining>0){
+     const owner=A.createProject('histoviva','Quota filler');await storage.createProject(owner);
+     const size=Math.min(32*1024*1024,remaining);
+     // Legacy fixture has no metadata; the existing store accepts legacy Files.
+     await store.add(owner,{id:'padding',file:new File([new Uint8Array(size)],'padding.png',{type:'image/png'}),category:'image'});
+     fillers.push(owner);remaining-=size;
+    }
+    let stageCalls=0;
+    A.ArtOpfsBytes.prototype.stage=async function(...args){stageCalls++;return originalStage.apply(this,args);};
+    try{
+     await check('physical reservation refuses before OPFS write',await reject(()=>store.stageOpfsMirror(newer,'quota'),'global quota')&&stageCalls===0);
+     const q=await get(newer,'quota');
+     await check('failed reservation leaves no journal',!q.opfsMirror&&await retained(q));
+     await store.clear(fillers[fillers.length-1]);
+     await store.stageOpfsMirror(newer,'quota');
+     const qm=(await get(newer,'quota')).opfsMirror;
+     await check('reservation succeeds after freeing quota',qm?.state==='verified'&&await exists(newer,qm));
+     await store.rollbackOpfsMirror(newer,'quota');
+     await check('reservation rollback releases journal and file',!(await get(newer,'quota')).opfsMirror&&!await exists(newer,qm));
+    }finally{A.ArtOpfsBytes.prototype.stage=originalStage;for(const owner of fillers)await store.clear(owner);}
+
     await window.recordArtStoreCheck({name:'quota fixture prepared',passed:true});
     window.artQuotaFixture={project:newer,store,storage,root,retained,get,exists};
    }finally{A.ArtOpfsBytes.prototype.stage=originalStage;}
@@ -93,9 +121,9 @@ export async function runArtStoreMirrorIntegration(browser){
   try{
    await page.evaluate(async()=>{
     const f=window.artQuotaFixture;let error;
-    try{await f.store.stageOpfsMirror(f.project,'quota');}catch(e){error=String(e);}
-    await window.recordArtStoreCheck({name:'browser quota refusal',passed:!!error,detail:error??'Unexpected success'});
-    if(!error)await window.recordArtStoreBlocker({name:'browser quota refusal',detail:'Write unexpectedly succeeded'});
+    try{await f.store.stageOpfsMirror(f.project,'quota');}catch(e){error={name:e.name,message:String(e)};}
+    await window.recordArtStoreCheck({name:'browser quota refusal',passed:error?.name==='QuotaExceededError',detail:error??'Unexpected success'});
+    if(error?.name!=='QuotaExceededError')await window.recordArtStoreBlocker({name:'browser quota refusal',detail:error??'Unexpected success'});
    });
   }finally{await cdp.send('Storage.overrideQuotaForOrigin',{origin:new URL(url).origin});await cdp.detach();}
   await page.evaluate(async()=>{
@@ -103,8 +131,7 @@ export async function runArtStoreMirrorIntegration(browser){
    await window.recordArtStoreCheck({name:'quota original retained',passed:ok});
    if(!ok)throw Error('Quota lost original');
    if(a.opfsMirror)await f.store.rollbackOpfsMirror(f.project,'quota');
-   // Physical accounting is an explicit activation gate, not a claimed implementation.
-   await window.recordArtStoreBlocker({name:'physical application quota accounting',detail:'Existing 128 MiB global accounting only counts IndexedDB files and thumbnails; mirror reservation and physical bytes are not yet accounted.'});
+   // Application reservation gate is exercised above at the unchanged global cap.
    f.store.close();f.storage.close();
   });
   report.completed=true;
