@@ -122,9 +122,34 @@ export async function runArtStoreCrashIntegration(){
     });
    });
    record('physical audit detects untracked bytes',reconcile.unknownBytes===37&&reconcile.physical===reconcile.files.reduce((n,f)=>n+f.bytes,0),reconcile);
-   // Production accounting must refuse an additional mirror when physical unknown bytes
-   // would exceed the unchanged cap. Test currently diagnoses the missing capability.
-   record('production physical unknown-byte accounting',false,{reason:'No production reconciliation of unknown OPFS payloads in current AssetStore; diagnostic audit alone cannot establish reservation safety',...reconcile});
+   const quota=await page.evaluate(async()=>{
+    const A=window.CrashStore,f=window.fixture,root=await navigator.storage.getDirectory();
+    const dir=await(await root.getDirectoryHandle('nexus-art-mirror-v1')).getDirectoryHandle(f.project.projectId);
+    const cap=128*1024*1024,unknown=37,original=f.item.file.size;
+    // Without unknown bytes the proposed mirror fits exactly. With them it must fail.
+    let left=cap-original*2;const fillers=[];
+    let calls=0;const stage=A.ArtOpfsBytes.prototype.stage;
+    try{
+     while(left>0){
+      const p=A.createProject('histoviva','Quota boundary fixture');await f.storage.createProject(p);
+      const size=Math.min(32*1024*1024,left);
+      await f.store.add(p,{id:'padding',file:new File([new Uint8Array(size)],'padding.png',{type:'image/png'}),category:'image'});
+      fillers.push(p);left-=size;
+     }
+     A.ArtOpfsBytes.prototype.stage=async function(...args){calls++;return stage.apply(this,args);};
+     let error;try{await f.store.stageOpfsMirror(f.project,'fixture');}catch(e){error=String(e);}
+     const a=(await f.store.list(f.project))[0],unknownFile=await(await dir.getFileHandle('unknown-fixture.bin')).getFile();
+     const denied=error?.includes('global quota')&&calls===0&&!a.opfsMirror&&await A.assetDigest(a.file)===f.item.metadata.sha256&&unknownFile.size===unknown;
+     // Remove ONLY our explicitly created test filler; unknown OPFS remains.
+     await f.store.clear(fillers[fillers.length-1]);
+     await f.store.stageOpfsMirror(f.project,'fixture');
+     const m=(await f.store.list(f.project))[0].opfsMirror;
+     const accepted=m?.state==='verified'&&calls===1&&(await(await dir.getFileHandle(m.token+'.bin')).getFile()).size===original;
+     await f.store.rollbackOpfsMirror(f.project,'fixture');
+     return {denied,accepted,error,calls,cap,unknown,original,unknownRetained:(await(await dir.getFileHandle('unknown-fixture.bin')).getFile()).size===unknown};
+    }finally{A.ArtOpfsBytes.prototype.stage=stage;for(const p of fillers)await f.store.clear(p);}
+   });
+   record('production physical unknown-byte accounting',quota.denied&&quota.accepted&&quota.unknownRetained,quota);
    const second=await ctx.newPage();await second.goto(url);await second.addScriptTag({content:bundle.outputFiles[0].text});
    await page.evaluate(async()=>{
     const A=window.CrashStore,f=window.fixture;
@@ -141,7 +166,7 @@ export async function runArtStoreCrashIntegration(){
    await page.evaluate(()=>{window.fixture.store.close();window.fixture.storage.close();});
   }finally{try{await ctx?.close();}finally{await rm(profile,{recursive:true,force:true});}}
   report.completed=true;
-  report.passed=report.checks.length===9&&report.checks.every(c=>c.passed)&&report.blockers.length===0&&report.external.length===0;
+  report.passed=report.checks.length===10&&report.checks.every(c=>c.passed)&&report.blockers.length===0&&report.external.length===0;
  }catch(e){report.error=String(e);}
  finally{await writeFile('screenshots/art-opfs-store-crash.json',JSON.stringify(report,null,2));}
  if(!report.passed)throw Error('ArtStore crash integration gate: '+(report.error??report.blockers.map(b=>b.name).join(', ')));
