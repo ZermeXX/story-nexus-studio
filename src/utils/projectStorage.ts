@@ -184,7 +184,7 @@ export class ProjectStorage {
  createProject(input:ProjectRecord,payload?:ProjectPayload):Promise<void>{
   const p=projectMetadata(input);
   if(p.revision!==1)throw new Error('Initial revision must be 1');
-  const content=payload===undefined?undefined:projectPayload(payload);
+  const content=payload===undefined?undefined:projectPayload(payload,p.workspaceId);
   return transaction(this.db,['projects','metadata'],'readwrite',(tx,done)=>{tx.objectStore('metadata').add({key:'project-identity:'+p.projectId,deleted:false});
    tx.objectStore('projects').add({...p,...(content===undefined?{}:{payload:content})});done(undefined);});
  }
@@ -194,7 +194,7 @@ export class ProjectStorage {
   if(b.format!=='story-nexus-project'||b.version!==1||typeof b.sha256!=='string'||await assetDigest(new Blob([JSON.stringify(content)]))!==b.sha256)throw new Error('Invalid backup version or checksum');
   const source=projectMetadata(content.project);
   if(source.workspaceId!==workspaceId)throw new Error('Workspace mismatch');
-  const payload=content.payload===null?undefined:projectPayload(content.payload);
+  const payload=content.payload===null?undefined:projectPayload(content.payload,source.workspaceId);
   if(!Array.isArray(content.assets)||content.assets.length>1000)throw new Error('Invalid asset list');
   const copy=createProject(workspaceId,source.name+' — imported',projectFormat(source));
   const assets:(ProjectAsset & {projectId:string;sha256:string})[]=[];const ids=new Set<string>();let total=0;
@@ -220,7 +220,7 @@ export class ProjectStorage {
    r.onsuccess=()=>{try{
     const project=projectMetadata(r.result);
     if(project.workspaceId!==workspaceId||project.revision!==expectedRevision)throw new Error('Ownership or revision conflict');
-    const payload=r.result.payload===undefined?null:projectPayload(r.result.payload);
+    const payload=r.result.payload===undefined?null:projectPayload(r.result.payload,project.workspaceId);
     const a=tx.objectStore('project_assets').index('projectId').getAll(projectId);
     a.onsuccess=()=>done({project,payload,assets:a.result});
    }catch(e){fail(e);}};
@@ -246,7 +246,7 @@ export class ProjectStorage {
     const source=projectMetadata(r.result);
     if(source.workspaceId!==workspaceId||source.revision!==expectedRevision)throw new Error('Ownership or revision conflict');
     const copy=createProject(workspaceId,name,projectFormat(source));
-    const payload=r.result.payload===undefined?undefined:projectPayload(r.result.payload);
+    const payload=r.result.payload===undefined?undefined:projectPayload(r.result.payload,source.workspaceId);
     const a=assets.index('projectId').getAll(projectId);
     a.onsuccess=()=>{try{
      tx.objectStore('metadata').add({key:'project-identity:'+copy.projectId,deleted:false});
@@ -309,7 +309,7 @@ export class ProjectStorage {
  getSnapshot(workspaceId:WorkspaceId,projectId:string):Promise<{project:ProjectRecord;payload:ProjectPayload|null}|null>{
   return transaction(this.db,['projects'],'readonly',(tx,done,fail)=>{
    const r=tx.objectStore('projects').get(projectId);
-   r.onsuccess=()=>{try{const p=r.result;done(p?.workspaceId===workspaceId?{project:projectMetadata(p),payload:p.payload===undefined?null:projectPayload(p.payload)}:null);}catch(e){fail(e);}};
+   r.onsuccess=()=>{try{const p=r.result;done(p?.workspaceId===workspaceId?{project:projectMetadata(p),payload:p.payload===undefined?null:projectPayload(p.payload,workspaceId)}:null);}catch(e){fail(e);}};
   });
  }
  getProject(workspaceId:WorkspaceId,projectId:string):Promise<ProjectRecord|null>{
@@ -327,14 +327,15 @@ export class ProjectStorage {
  }
  saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload):Promise<ProjectRecord>{
   const p=projectMetadata(input);
-  const content=payload===undefined?undefined:projectPayload(payload);
+  const content=payload===undefined?undefined:projectPayload(payload,p.workspaceId);
   return transaction(this.db,['projects','project_revisions'],'readwrite',(tx,done,fail)=>{
    const s=tx.objectStore('projects');const r=s.get(p.projectId);
    r.onsuccess=()=>{try{
     const old=projectMetadata(r.result);
     if(old.workspaceId!==p.workspaceId||old.revision!==expectedRevision||p.revision!==expectedRevision||old.createdAt!==p.createdAt||old.archived||p.archived)throw new Error('Ownership or revision conflict');
     const next=projectMetadata({...p,revision:old.revision+1,updatedAt:Math.max(Date.now(),old.updatedAt)});
-    const previous=r.result.payload===undefined?undefined:projectPayload(r.result.payload);
+    const previous=r.result.payload===undefined?undefined:projectPayload(r.result.payload,p.workspaceId);
+    if(previous?.schemaVersion===2&&content?.schemaVersion===1)throw new Error('Histoviva payload downgrade refused');
     tx.objectStore('project_revisions').add({...old,...(previous===undefined?{}:{payload:previous})});
     const current=content??previous;s.put({...next,...(current===undefined?{}:{payload:current})});done(next);
    }catch(e){fail(e);}};
@@ -343,7 +344,7 @@ export class ProjectStorage {
  getPayload(workspaceId:WorkspaceId,projectId:string):Promise<ProjectPayload|null>{
   return transaction(this.db,['projects'],'readonly',(tx,done,fail)=>{
    const r=tx.objectStore('projects').get(projectId);
-   r.onsuccess=()=>{try{done(r.result?.workspaceId===workspaceId&&r.result.payload!==undefined?projectPayload(r.result.payload):null);}catch(e){fail(e);}};
+   r.onsuccess=()=>{try{done(r.result?.workspaceId===workspaceId&&r.result.payload!==undefined?projectPayload(r.result.payload,workspaceId):null);}catch(e){fail(e);}};
   });
  }
  setActiveProject(workspaceId:WorkspaceId,projectId:string):Promise<void>{
