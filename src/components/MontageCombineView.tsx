@@ -1,3 +1,5 @@
+import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
+import type {HistovivaShot} from '../utils/histovivaShots';
 import {cloudDispatchInputs,DEFAULT_CLOUD_OUTPUT,CLOUD_NAMES,type CloudOutput} from '../lib/cloudOutput';
 /**
  * @license
@@ -137,6 +139,7 @@ export interface ShortsExportManifestBlock {
 }
 
 export interface NarrativeSceneItem {
+  shots?: HistovivaShot[];
   scene_index: number;
   scene_id: string;
   title?: string;
@@ -1349,6 +1352,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       Array.isArray(initialCombineDraft?.narrative_scenes) &&
       (isolatedEditing || initialCombineDraft.narrative_scenes.length > 0)
     ) {
+      assertLegacyCompatible(initialCombineDraft);
       return initialCombineDraft.narrative_scenes as NarrativeSceneItem[];
     }
     return Array.from({ length: 12 }, (_, idx) => ({
@@ -3096,6 +3100,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     sc: NarrativeSceneItem,
     idx: number
   ): ExportedNarrativeSceneItem => {
+    assertLegacyCompatible(sc);
     const resolvedVideoFile = actualVisualName(sc as unknown as Record<string, unknown>);
     const resolvedVoiceoverFile = (
       sc.voiceover_file ||
@@ -3208,6 +3213,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   const buildNormalizedManifestForScenes = (
     scenesInput: NarrativeSceneItem[]
   ): NarrativeMontageManifest => {
+    assertLegacyCompatible(scenesInput);
     const exportedScenes = scenesInput.map((sc, idx) => buildExportedSceneObject(sc, idx));
     const computedDuration = Math.round(calcTotalDurationSec(scenesInput) * 10) / 10;
     const computedDriftDiff =
