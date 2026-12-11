@@ -1,0 +1,4857 @@
+{
+  "schema": 1,
+  "ui": "7e81f16b7b44d4d607cedd4f55a1d83ff4b8980c",
+  "head": "ae47fd3687d9dd91c19b850e2e816216c3c2f288",
+  "trees": [
+    "db130b7b8449a732d8eee33d6a40af42deab0894",
+    "c9437229326115b89c35da9be2f04887925e66fc"
+  ],
+  "counts": {
+    "same": 136,
+    "changed": 48,
+    "ui-only": 99,
+    "head-only": 90
+  },
+  "classification": "path-based triage only; not merge authorization",
+  "rows": [
+    {
+      "path": ".env.example",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "7a550fe79a56f6953f6afc76b0a10864d8956e25",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "7a550fe79a56f6953f6afc76b0a10864d8956e25",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/ai-fix-web.yml",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "e8057325587cd3250e0140f7a8e3da4755dc5a60",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "e8057325587cd3250e0140f7a8e3da4755dc5a60",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/ci283-dependency-validation.yml",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "ec4a166120b1cc8fe7a0a82bf91fc3de49525be3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "ec4a166120b1cc8fe7a0a82bf91fc3de49525be3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/ci285-edge-dependency-validation.yml",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "f684a9b6f401ff488c53252e893150934a28b13e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f684a9b6f401ff488c53252e893150934a28b13e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/ci286-edge-functional.yml",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "c7e46d964e047403467e5b6b4dadc645756048f6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "c7e46d964e047403467e5b6b4dadc645756048f6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "category": "ci-test",
+      "status": "changed",
+      "ui": {
+        "sha": "76ae38e524fe3d887e386a92416e9ebb39b0711f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "44799db2e4017cb4c33f18decffe05a4f0afda39",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/font-audit.yml",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "45784f3ea6066ff3cd6684b56a0fc857f83b526b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": ".github/workflows/histoviva-art-storage-pressure.yml",
+      "category": "histoviva",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "16f671a02162ba0b7fdd2ce9f4fddeedf6ffba41",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/histoviva-inventory-browser.yml",
+      "category": "histoviva",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "eefebd40105527b1049f5b7459a2feb9a902e968",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/premium-neon.yml",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "1a7b0ca381137f5b3ecec355662c79ba0adbdaca",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "1a7b0ca381137f5b3ecec355662c79ba0adbdaca",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/studio-regression.yml",
+      "category": "ci-test",
+      "status": "changed",
+      "ui": {
+        "sha": "f25f3b1b782b511c4d9457762b8022673e5d6779",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bc2a9e611db94ec47c282dbfbcb5961ec9bf9e7e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/v11-isolated.yml",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "f9e88775d04dd2675ccc900e8aacf2702f2c08a5",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/v11-m01-details.yml",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a901e990919d5febd1090fdf8ce219882858750e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".github/workflows/v11-m01-osv.yml",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a4b15e2ffcd28a8286f15c6206cfd060f9c3018e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": ".gitignore",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "5a86d2a8aeff6b6a27008e3e5f15000b27897f78",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "eb80147de24eb6d6f51781353195b9a121ef39d3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "AGENTS.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "aa086c4c24b41ba57eae9cae5ba68c321ee56869",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "README.md",
+      "category": "documentation",
+      "status": "changed",
+      "ui": {
+        "sha": "329f53a4009dee051828ce3c730fec7f74b394d9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "db496c042db20e39715764454c135c439cbc5f3f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "README.ru.md",
+      "category": "documentation",
+      "status": "changed",
+      "ui": {
+        "sha": "6a80e7936cb516e2206aa2404b09a74be3d71c56",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9e95a98d7829061dc09814385e023803713dc9d6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "bun.lock",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "1dcf4123b5a4bf15c747da75b2f117ec694a7d9e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "1dcf4123b5a4bf15c747da75b2f117ec694a7d9e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "deployment/README.md.",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "6d5f04bfabbe1c09ff8200f5f70459390b8bd271",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "6d5f04bfabbe1c09ff8200f5f70459390b8bd271",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "deployment/V10-CROWN-STABLE.md",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "83434b7f69eb9e23f76da41472c96f81766e6a7b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "83434b7f69eb9e23f76da41472c96f81766e6a7b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "deployment/art-binary-benchmark.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "e281dec80172ded4a445f2295a8295bb463cbf95",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-binary-pilot.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "8fe65f0cedb9653e042f260a3d7e99899c1381bb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-binary-restore.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "8d1f85fae6a2ff320c3185360d9cc9de96d2c60e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-backup100.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "59f7b401a2bad614530da3c971beb3047ddb3462",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-crash.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "4c3622a7690646b7fa7bd93dbdb24162fd6b0f0f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-mirror.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "fa1c3c34193d5da3c1507437d353afaae40ed69a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-restart.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "b38bce64b3181be22593e5e6954425c35ce2e3b3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-store-crash.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "468374fdb367e8c444428b6cdfca156c2db0a3ff",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-store-integration.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "c02f7c6ac0aae8359b3d5f945c0046b74c0bc29d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-store-overquota.mjs",
+      "category": "security-provider",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9383d54f197b0444dc03424bcf44ae168e6bbca0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/art-opfs-store-rollback-faults.mjs",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9982e5c6b1ba7281ac45ae6d4f12b959a9fd6eaa",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/capture-neon.mjs",
+      "category": "ci-test",
+      "status": "changed",
+      "ui": {
+        "sha": "f5ea0f89442258b15231bd8fed658ddd89b23358",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "e979ef706beb68d3290ad5754fa54375dd232304",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "deployment/font-audit.py",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "22e7cb66c5286991ddb4c2331b67483193986364",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/font-inventory.json",
+      "category": "ci-test",
+      "status": "ui-only",
+      "ui": {
+        "sha": "c220c99e979b3cf4efd133dc1266d7dac0ec8a98",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/histoviva-contract.mjs",
+      "category": "histoviva",
+      "status": "ui-only",
+      "ui": {
+        "sha": "952e6e8315e9f0336c356a3b3e4b3891385a0925",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/histoviva-voice-input.mjs",
+      "category": "histoviva",
+      "status": "ui-only",
+      "ui": {
+        "sha": "e7eb715b3bf0a83515a1fec5b76fc6656537d951",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "deployment/premium-neon-layout.css",
+      "category": "ci-test",
+      "status": "changed",
+      "ui": {
+        "sha": "7d5a4aa6f0156b3b498a736d4c58cae6ec16ab98",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "77cb42e0cc09ba407bba365ac69c82982ca0f8c3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "deployment/premium_neon_installer_v1_2.zip",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "cfcae495fde5c36f916f797149704da5548f73f8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "cfcae495fde5c36f916f797149704da5548f73f8",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "deployment/prepare-premium-neon.py",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a4e0de2fb430303e9b95b6dbac95b33e612d5f3b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/PROJECT_RULES.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "7afc7df2804fd4af83124ced3d9be55b67c23d1c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/PROJECT_STATE.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "76b6ced66da1e28cbe3077f2b3903d545b6abac8",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/RELEASE_V1.0.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "5ba13c888ba327e34f60708c1f936a8d3d653155",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/ROADMAP_V1.1.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "0d900fa6a5e4993f1a78c79a829fed217e016594",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci307-architecture-audit.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "d1047542a165ba55eeb0029a19280a8e2e0aec9d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d1047542a165ba55eeb0029a19280a8e2e0aec9d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci308-functional-baseline.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "73789d8a2ec3acf6a97a5ced1d275b569c50b610",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "73789d8a2ec3acf6a97a5ced1d275b569c50b610",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci309-premium-workspace.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "25d85c19ddc314ee82379736bbb0dd5005e4fe68",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "25d85c19ddc314ee82379736bbb0dd5005e4fe68",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci310-advanced-ui.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "0019c555af5c5a19e095f3c66035c475fa831511",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0019c555af5c5a19e095f3c66035c475fa831511",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci311-localization.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "845cee621722caadbb4316b40450bbf906411fb4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "845cee621722caadbb4316b40450bbf906411fb4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci312-ui-acceptance.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "b52fcae4574f4ed914a8fe814be2d0a9eef895dc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b52fcae4574f4ed914a8fe814be2d0a9eef895dc",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci313-nondestructive-architecture.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "cc7904bf683430993336cbe50d19ab7fe1ba6164",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "cc7904bf683430993336cbe50d19ab7fe1ba6164",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci314-document.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "f39fe8ffdea8c7d21f1a234e1bdac29030e55e86",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f39fe8ffdea8c7d21f1a234e1bdac29030e55e86",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci315-history.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "bb3cce27f0d27df1bbaef4463d041d78606af12a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bb3cce27f0d27df1bbaef4463d041d78606af12a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci316-history-acceptance.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "1911abc54d7517d248257fc00baa2b3f29eec820",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "1911abc54d7517d248257fc00baa2b3f29eec820",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci316-regression-repair.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "9af567f4edc73bf162584107101e5eb1c7696bd9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9af567f4edc73bf162584107101e5eb1c7696bd9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci317-library.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "80095d4f86ac22661a7deaade378c2dd18db3875",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "80095d4f86ac22661a7deaade378c2dd18db3875",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci318-library-safety.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "bf80523131676d86d35b9dfa6bfeff5eaf885cf4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bf80523131676d86d35b9dfa6bfeff5eaf885cf4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci319-persistence-ui.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "b946712767799d4f513bb572d8d50a9e515d4557",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b946712767799d4f513bb572d8d50a9e515d4557",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci319-preflight.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "bb1813862c052359b15cc881129f2fc58b1691bd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bb1813862c052359b15cc881129f2fc58b1691bd",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci319-storage-foundation.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "da2ffa98e07d37fb7fbe293ad4dc950bc7a390be",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "da2ffa98e07d37fb7fbe293ad4dc950bc7a390be",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci319-workspace-safety.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "4a3f639bbf506009edf3bd054bad9b9cf0fb9009",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4a3f639bbf506009edf3bd054bad9b9cf0fb9009",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci320-lifecycle-spec.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "5abf6e8d17f41fa53ed8bc949c9c101f3e62f690",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5abf6e8d17f41fa53ed8bc949c9c101f3e62f690",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-art-ci321-lifecycle-backup.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "7a5b88078a5572460445ca00fc2e8aa7cda26d10",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "7a5b88078a5572460445ca00fc2e8aa7cda26d10",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-connection-hub-ci292.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "5e717f45c98513507c806d2fef07c6bef240d854",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5e717f45c98513507c806d2fef07c6bef240d854",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-cloud-scope.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "d22473d6680400627f7fb8014f93a4317458cab3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d22473d6680400627f7fb8014f93a4317458cab3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-cloud-security-acceptance.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "da8a49fa8b10af616acf3bf4039a463e1fe22faa",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "da8a49fa8b10af616acf3bf4039a463e1fe22faa",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-cloud-ui.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "6e529387c9d567188b728a7f2c84939f501ab8da",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "6e529387c9d567188b728a7f2c84939f501ab8da",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-phase1.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "0329c14dbc54dfac723f8197e2fcc4fdac7329ff",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0329c14dbc54dfac723f8197e2fcc4fdac7329ff",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-phase2.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "98f7355bc7a104d39777078b12e2246caa2a1c1c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "98f7355bc7a104d39777078b12e2246caa2a1c1c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-phase3.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "e4f06f89026b45a65bb60866163a824e488ba1e4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "e4f06f89026b45a65bb60866163a824e488ba1e4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-montage-ci323-renderer-audit.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "74aad804386544accd75311927dc347628d845c7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "74aad804386544accd75311927dc347628d845c7",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/nexus-voice-ci290-release-audit.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "f266f7a45c9d0a2bd27e09445ed8889688b7220b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f266f7a45c9d0a2bd27e09445ed8889688b7220b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/tools/art-storage-pressure.mjs",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "50bff4c221c762e693405833a4dbdbbbc191a9fc",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/tools/histoviva-inventory-browser.mjs",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "d3ac72c8a46035a43337473eaea361f57a61f991",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/tools/histoviva-inventory.html",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "aec1d2863a9aac50d92bf0ec4227741108e1283b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/audit-ci-fix-2.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c90f64a318559f3b651049375bd6eedbc2ac1b33",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/audit-ci-fix.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "087bb4802736f7fe8521568426514d26b450c99a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/audit-review-13.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "440865077479e979c54e5392d772f654558d8249",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/audit-review-14.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "6e49145c5b4c5acb8a9bf3ec8b94f3fca9edc71e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/audit-review-15.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "3214c41c3ebb6768af7bc177a7ae8f0b495ecb6d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/browser-audit.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "bbfaa86b23a0ae54d0115d88ef6da83c03e12af9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/classified-244.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "74aecaadf9cb882eb935df5a894ebe2e1519d24c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/cloudflare-budget.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "b63b2adcd0e14098dadcb6edbc5d8bbc5cb1b765",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/cloudflare-policy.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "7f9a1198affce3493b1877326105cc495f6308c6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/connection-hub.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "e34238c7187f3293428343df1cd5a84a42687b3e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/dependency-audit.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c0293cfc4f7f16f1dc7558f3cfeffb9fa568c792",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/first-adapter.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "e4e8a89c77dc429a19da3df7d9d9c5ed8e539633",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/font-localization-inventory.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c220c99e979b3cf4efd133dc1266d7dac0ec8a98",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/free-only-audit.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "3ef5369064ad342ceb50e43aa1d6db52c19e4deb",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/histoviva-av-sync.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c3cf56615c4b8b206ac379e09362137d91d267b8",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/histoviva-production-standard.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "b6416412e7731cf5ab9dcc673082c66763f0a2aa",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/local-video-integration-plan.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "56796d59ab387877e0e4852b589e28481f8c94f4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/m01-remediation-plan.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "95006cf4fbc05f26a3a7c7e57297963b9acb9c27",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/m01-results/licenses.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "e1b833c206c8c3236227ebb0aac11c6911ff39d6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/m01-results/osv-results.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "3c57468077f967a07c3175b77916c5318abfcd79",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/m01-results/sbom.cdx.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "d067af07d1d01d03449b2cafc26b4cfc6066c6ad",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/m01-supply-chain-audit.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "790237a5295a03c89ce64b9c472d5974b36cb05e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/mock-gateway.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "dd635b59ae5ca515cbe745c2407af45886f77c64",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/model-licenses.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "ee08320d95b2f95a6bba984a0153fb84db492abb",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/native-media-architecture.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "3fc4263016749e678860d58bbb793c715db9ca1a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/native-media-roadmap.md",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "f4fe8ff350d9bb991fc13861960368a5f4377841",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v1.1/nexus-v11-candidates.json",
+      "category": "documentation",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "864f74d673275c5d78506ab07258f48587afe38f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v9-master-roadmap-ci291.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "4cafcdfa9064881b2310c3110564409b620189fe",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4cafcdfa9064881b2310c3110564409b620189fe",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "docs/v9-master-roadmap-ci306.md",
+      "category": "documentation",
+      "status": "same",
+      "ui": {
+        "sha": "68e4322526c6d3b25fcf532b26d6d8ed8369f8a2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "68e4322526c6d3b25fcf532b26d6d8ed8369f8a2",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "firebase-applet-config.json",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "a4cf537d0446d90d3782565443652de230ea4c93",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "a4cf537d0446d90d3782565443652de230ea4c93",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "histoviva_emblem_gold_v2.png",
+      "category": "histoviva",
+      "status": "same",
+      "ui": {
+        "sha": "5e269fb43dffe2cc794d408363474d8f2272cae2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5e269fb43dffe2cc794d408363474d8f2272cae2",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "index.html",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "0d5787fa71e2bb515022c476fb6f5f0812b08d27",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "744bc3f66f64f7b0578304a775f4e5ecc6a9db2f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "metadata.json",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "f5fa1f04622ebb3ca9de2e739257f3e3fbf3e68f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f5fa1f04622ebb3ca9de2e739257f3e3fbf3e68f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "package.json",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "1c0798a99e869381684d1ac9bea06b9ee92c0d24",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "1c0798a99e869381684d1ac9bea06b9ee92c0d24",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/assets/aistudio/Paste_November_02__2026_-_5_18AM_e10ba09b",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "0520ff4a551aac19af6b67e89fc288edd6bc7a51",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0520ff4a551aac19af6b67e89fc288edd6bc7a51",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/crown-favicon.ico",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "9c2b140b1d9b5deeefc5453e70f7298d169c9ed5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9c2b140b1d9b5deeefc5453e70f7298d169c9ed5",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/crown-favicon.png",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "842e4b82c6a6129fac69a64c7e1e09fa6a0d4fbc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "842e4b82c6a6129fac69a64c7e1e09fa6a0d4fbc",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/crown-studio-logo.png",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "d02129c19ed5a81a696880dd280d2bd3d44dc109",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d02129c19ed5a81a696880dd280d2bd3d44dc109",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/fonts/apache/specialelite/LICENSE.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/apache/specialelite/SpecialElite-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "6654876f95f11cb2b55c7c4254727ef68dbea74c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/fonts.css",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "188c53506fe234b1b09f116725babf36c178cd4c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/abrilfatface/AbrilFatface-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "e761f7b9c3c77290511fd87c296c8a3077d5db44",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/abrilfatface/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "f2bc42418bb3dff2b0ccfc90308cb46845e03b5e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/anton/Anton-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "4d65707db9d8663ccfa99cd28cd3a4e0025be178",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/anton/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "93feddee37145696e123ea65a6772cab09663f9e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-Black.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9afd142246dc003dd340653580df49a454aeb172",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9e480f467d703009e3abfce290b2ec2b7d24e188",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d5a6c7505459f142b20d65d3579e1b840462b75f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-ExtraLight.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "f9f862c33c697c7b8f87de4ddf42fb0e2b942496",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-Light.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d6ab6a8151541c4a86293f64339b8e8d5c07a03a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-Medium.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "eee49eb632153608c0bef5809ceab2418dd617a8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "ecbe0cc84118decc6a16216ad53d83d39888b175",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9df66576492bee4bd0559066825472808fa98adc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/BarlowCondensed-Thin.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "3b5efe54b95d0f8bb256ed71a6d46cb5c97ab668",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/barlowcondensed/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "2f22ba6ca4dbc12145ae40b14c3368f387cba0e2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/bebasneue/BebasNeue-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "c328c6e08b20a20a1de47d823e007ee73812a438",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/bebasneue/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "da9571488f44176ef90d7f10c0f402c8be74db67",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/bodonimoda/BodoniModa[opsz,wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "c5d582f8003ae692761dd8e9ce69de23cb9fea53",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/bodonimoda/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "973cec73f0874f3b7821a44ff43e4a4c88e44844",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cinzel/Cinzel[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d218a0b9c8879fd5a708872cc0ef357e507b35ca",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cinzel/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "afdfd1412be934fe7cc40a5a2c5e06e354c44dcf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cinzeldecorative/CinzelDecorative-Black.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "e5294b9ec9c5914fc9b775dc401e6a737d059272",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cinzeldecorative/CinzelDecorative-Bold.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "7bb0f359939a39da4e0857a3c15a321d780d04e6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cinzeldecorative/CinzelDecorative-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "2308d3465b2363164b4a7ee58b1a107fa7a90ff2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cinzeldecorative/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "efe1168f1c8de9d560f84355f9b8d699536118d5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cormorantgaramond/CormorantGaramond[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d992a83ce525c330fad3a19087746bcb2dc038ee",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cormorantgaramond/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "507d70f4565352dbfcf2dfc9b42eb092b57c0be8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cormorantinfant/CormorantInfant[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "730de4f57be13167cf36c8a157fb9b366dc0c300",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/cormorantinfant/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "507d70f4565352dbfcf2dfc9b42eb092b57c0be8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/crimsonpro/CrimsonPro[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "b8c1f6da0acbf2cb6d0af49ce89557288c829daa",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/crimsonpro/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "6a7d97cd277b519a8bd3d38fcc56b5a133ac8354",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/ebgaramond/EBGaramond[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "52d34b86ec20977f222ce37e8158e6b3002c0a31",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/ebgaramond/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "c1ec5e1818415eab6f8fca95a230af477d64eb61",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/exo2/Exo2[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9cb20188a07687580312d2099e6c79ca8ecb7b58",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/exo2/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "5bec9840d2e0df42d80d6fac55279d1d5e5b9199",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/forum/Forum-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "961dffbbcc699392519a525e13df9a652ae33f1a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/forum/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "468795ec6381e10ac31b6bb7e62d361344e8c701",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/inter/Inter[opsz,wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "047c92f6e2212473dc436020afed689527076d44",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/inter/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "21f6aff961064c2e429f570995e446bcdd555422",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/jetbrainsmono/JetBrainsMono[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "aa310be8b717fe3774f9444dd89d5f4101cc6d10",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/jetbrainsmono/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/librebaskerville/LibreBaskerville[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "eae4eba83203138da3a3a7603b598b7ebc5a5238",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/librebaskerville/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "92b1e6ca1cfa6f9dfe4ec67468596606fc334c4f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/marcellus/Marcellus-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "7310fa9163c45811c33647d7ce6a2ecf2134d396",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/marcellus/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "69d64891eb9009249ef055523940db7b78d740bc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/montserrat/Montserrat[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "c97aca18592834d8706549c279cb8d5ac5d85f69",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/montserrat/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "fe576a2ee1f96353b05d030c0b7620d525cc53a8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/orbitron/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "91ede459e18c22d3f2ba7c27d925b49cc945abe4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/orbitron/Orbitron[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "1fc54ce7116a6ec549f37358466bcc92f9a72c33",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/oswald/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "4d4e319b6114be0174e6de5d8090408f78dc65b8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/oswald/Oswald[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d1a3b9cb1325bf20b3a06ef9849d21c411212a3b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/philosopher/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "1c8aca9309c1f203caecfd73b211eb41ca4a40a5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/philosopher/Philosopher-Bold.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "1e6eaab6e26202f5938aedb8f5d1ea522795f614",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/philosopher/Philosopher-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "cec1b938c0ce77e6ef12ec0bd0ca4748965a9be7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/playfairdisplay/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "13153890847ba9bde8a852596d1515261156e474",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/playfairdisplay/PlayfairDisplay[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "7a09eb71f10622fd083134ac9ed46f59b21bee18",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/righteous/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "22f3d202eb01975fbcd48a25f3ad82ab624986cb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/righteous/Righteous-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "07fc0b45132b1d7039c202e6d09c91b1a137ec26",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/rubik/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "03af63b533942ef3bb9919f81138fde8824d4554",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/rubik/Rubik[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "a59aeb632df494345a542697c357f608875481b0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/russoone/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "7a9a50091e7b1a84aa9253c4920a3d339cc00478",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/russoone/RussoOne-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "ba837270804167268bcd395a8a063ac26a77b72c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/rye/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "e9c1c5aa564f5a3bfbcf898acc7f857afcc2658c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/rye/Rye-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "f539f0960133f00d4ad13d06bd58891130ca555a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/sharetechmono/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "2ff09c1b7647c10aaa9c8a1eccd4970b5f1ae177",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/sharetechmono/ShareTechMono-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "1611474a4cc94c3cb51664597cae92a6f3c68857",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/spacegrotesk/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "cb512b9af44ff61e75e1aad387b7424cdfab36a3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/spacegrotesk/SpaceGrotesk[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "a1b2e6c26093066510a31147e7aec9abdc8d6c5e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/teko/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "11fd1f04d16d1f3d65bb3e7de7dab7daeb7fab42",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/teko/Teko[wght].ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "1a9168e40358ab6ce3886270f8b0f091d13a6974",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/uncialantiqua/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "4171fd7daad5cc50d032d6a11ec2503917561e36",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/uncialantiqua/UncialAntiqua-Regular.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "4e801dc5faa225e11cab23ebe99c7daa47e0a76d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/unifrakturmaguntia/OFL.txt",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "2794d29c2d604ba1b2fc485f1819b5400d51d8d2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "6429ce25445be1568534f5bd7f2b42f42fb6ff17",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/fonts/report.json",
+      "category": "fonts",
+      "status": "ui-only",
+      "ui": {
+        "sha": "9ffd50c707f2853a5f8abb0e9c0b739a9264a4f8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "public/premium-neon/approved/banner-art.webp",
+      "category": "art-storage",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c9690d9d2314a2540cadb98174fbc2531fb1d58f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/premium-neon/approved/banner-combine.webp",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a3861e1b54edf493b15982ba6c802e2d381e2ce7",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/premium-neon/approved/banner-loop.webp",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "03d74d943a899993e014cf577196a2a9cf89e45c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/premium-neon/approved/banner-seo.webp",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "bf24e6bcf02d91a7e66e64f9e60aeb19783cc7a7",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/premium-neon/approved/banner-thumb.webp",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c9057171be3d4d94ce56bcec8d0982141f9679a4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/premium-neon/approved/banner-verbaflow.webp",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "5a83e5bc91c9f662bc0a294cad7ab39b92e5e438",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "public/premium-neon/approved/banner-voice.webp",
+      "category": "voice",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "2f767aedc587306b8f2d4645930d1d9112ded258",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "scripts/m01-details.py",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "47a74e0aeca2346858ba1ae785e7debdccfeb4d9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "scripts/m01-osv.py",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a738377fb2ead3f1a409384a26a47624065cb0dc",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "scripts/v11-classify-historical.py",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "9cd53f10ab749c1f2c6830673d08941713201714",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "scripts/v11-dependency-audit.py",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "ec7ddef8fbe09a918fd888fac752c1a37d326052",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "scripts/v11-dependency-audit.ts",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "6b6708c4f728fa3c354ac3e4bea53434ab4ea312",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "server.ts",
+      "category": "security-provider",
+      "status": "changed",
+      "ui": {
+        "sha": "6159b4259e9d683369a531d07f2ffdbb2bc23b5b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d723dc15790a0d16cc3f14e766a6f755030ee263",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/App.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "96cc538b81ae24a46e4a358e641f62cfdcd6ff34",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "241308cd276bac81eabcdd2be33c7145f388673c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/AmbientShaderBackdrop.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "91dc8f0f53882efa68f93e49f82c7a2153558a90",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "91dc8f0f53882efa68f93e49f82c7a2153558a90",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/CloudOutputSettings.tsx",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "6344ae9004d847c8252bb8e57d3878ad666dba7c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/CloudVoicePanel.tsx",
+      "category": "voice",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "2b29d72dbf791abce879220fd53c230b6cc5600f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/CompactFontSelector.tsx",
+      "category": "fonts",
+      "status": "same",
+      "ui": {
+        "sha": "6a5553398f8508a088503cf1b20d3b5c76d3a409",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "6a5553398f8508a088503cf1b20d3b5c76d3a409",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/GoogleDriveDirectUploader.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "13df551e14e0334798775f4032df115e28b09b1b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d063f6eaf7029f9d02adceb1f7f1eb2ce49fbfbc",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/ImageArtEditorView.tsx",
+      "category": "art-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "f5883a8ad58aa485876d1d5b49f51cd7b2e43064",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "c187fef8386e49e7b6ff895dd00f6a1f81059bc7",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/LoopBuilderHeader.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "5f551548574cab90e1fd8538b05cf1538b31cf0a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5f551548574cab90e1fd8538b05cf1538b31cf0a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/LoopDurationControls.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "b8c6363b687cb3920a68168e06aef136e3dd996a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b8c6363b687cb3920a68168e06aef136e3dd996a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/MontageCombineView.tsx",
+      "category": "montage",
+      "status": "changed",
+      "ui": {
+        "sha": "e702534ae344096cf6cf3cb5800d65eae1da7109",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "a70410b503e69dd5481ab5108b5eb936a4ecd477",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/MotionMetrics.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "f0fce901d605cf1855f014adb8333d119ca8702d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f0fce901d605cf1855f014adb8333d119ca8702d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/NarrativeCloudPanel.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "e362d7fcbb4ff297bb4d7c34d58ac8be50393e5a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "28fea3d38490449c8555c38f64a79dfa9a8e988a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/PaidVoicePanel.tsx",
+      "category": "voice",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c38bd43a83da8c59aafd9ebc10c4fb92b7f08b72",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/RenderQCDashboard.tsx",
+      "category": "montage",
+      "status": "same",
+      "ui": {
+        "sha": "0d204b2a938f3a1288232f4c02e739a8dd3ba178",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0d204b2a938f3a1288232f4c02e739a8dd3ba178",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/StudioTerminal.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "4c8ea1d78003b69e35c14472c40480212e5ca393",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4c8ea1d78003b69e35c14472c40480212e5ca393",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/ThumbnailStudioView.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "cda6335b15f662dff0f468177498c28807fc0b73",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5b636df7737143a7a81443cfd0b40a16f2faa9f5",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/VerbaFlowTextWorkbench.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "efa7d0e0f88f9a87c9e3ca368dc83cb5aa70872b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8c730c0fd6ee1ae57537b662f3771e478ad95cac",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/VoiceStudioView.tsx",
+      "category": "voice",
+      "status": "changed",
+      "ui": {
+        "sha": "022f296c15882be1812f921da2b76f4e08897436",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5e3b7f19a62da29037f37a7b6512589f4b7ec7a5",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/YouTubeSeoView.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "f47ae62d3395fb3f3af5e746d65c65b144c08aea",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "11c0a0d7f51d63c2b66e88e3a1a63f78f1739af1",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/ArtWorkspace.tsx",
+      "category": "art-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "004f1c3b732ee56ea9c0508645bad5ee95e9bd5c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "eb94d8a79a982a44e89d0f8c7281cce6b288b730",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/AssetInspector.tsx",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "bafbe7d8d153471d15c0a6e3f1166417238201f6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bafbe7d8d153471d15c0a6e3f1166417238201f6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/VisualAssetLibrary.tsx",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "8593cd4138385020003c41eb93c3453aa34590f4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8593cd4138385020003c41eb93c3453aa34590f4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/artBackup.ts",
+      "category": "art-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "49c1b63a00e0db190bb0cdc92954c0eebae2499a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "545c1205de16e9a86c31f900de50bb5e82482815",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/artBinaryPilot.ts",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "d2f73173a355c3ce9748ec57d3026a9ca3f3ceca",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "src/components/art/artDocument.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "d8346500590617a54fed7c65121aa8f2e3dd952b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d8346500590617a54fed7c65121aa8f2e3dd952b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/artHistory.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "ecd751be111af267f5123415181b478e4bb96e8a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "ecd751be111af267f5123415181b478e4bb96e8a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/artOpfsBytes.ts",
+      "category": "art-storage",
+      "status": "ui-only",
+      "ui": {
+        "sha": "141ba7ae2087d882eb7fb33e6164b7836a2b665b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "src/components/art/assetHeader.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "ef0c16d5d75aaf33425d9fc1156dbd8021533d86",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "ef0c16d5d75aaf33425d9fc1156dbd8021533d86",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/assetMetadata.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "8e8201e07c5c1cf3b2d4956db803a78a465019a6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8e8201e07c5c1cf3b2d4956db803a78a465019a6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/assetStore.ts",
+      "category": "art-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "b735c0f8654c6567736667e8466fe15008571fa9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "2145a27ba259685fefff503189c4b5d5a9416279",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/maskHistory.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "79108ae6e0e033822e8690edfac8650090b728d9",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "79108ae6e0e033822e8690edfac8650090b728d9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/components/art/visualAssets.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "edf47812addfcedf1a012ea9bb3db47933dbf5d2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "edf47812addfcedf1a012ea9bb3db47933dbf5d2",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ConnectionHubPanel.tsx",
+      "category": "security-provider",
+      "status": "changed",
+      "ui": {
+        "sha": "72e6556dea4661391993cbf5cd1408601395d5b5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "e671b58f91d61b74cbe1ba76892db04626619b3f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ContextHelp.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "d192ce78a5e2c498549447fd697f3348788d4c41",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "504444f478b1982e6b7a3ef4a748f3c28a2b95e9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/IsolatedProjectEditor.tsx",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "1fe5506c5968a98c31214a84b923b52964a3beed",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "854834e9dd28d56c5e92d0c7032e6387fc752154",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/NeonDashboard.tsx",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "31de44ffb523e2f0c6a9b74de5660da714ae6d89",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/NexusConfirmDialog.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "5aa90dd87f60ca7ba3bffb6ae8d0f4f1ecd69931",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5aa90dd87f60ca7ba3bffb6ae8d0f4f1ecd69931",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/NexusToast.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "ecf91b6119360ca306f06ec0e21aa77535ed1342",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "ecf91b6119360ca306f06ec0e21aa77535ed1342",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ProjectContextPreview.tsx",
+      "category": "project-storage",
+      "status": "same",
+      "ui": {
+        "sha": "5327e3821336575d4ce784a14dbf03708a583d5b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5327e3821336575d4ce784a14dbf03708a583d5b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ProjectImagePanel.tsx",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "92978ea4a980e76cc726d26b542f73ef068e4959",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f6fff609afaa98bd208e725e94f8368e129594d3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ProviderCatalogV11.tsx",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c4ca51cf3cebb8b245cc561cc00a9cf8f0f2326e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ScopedRenderSettings.tsx",
+      "category": "montage",
+      "status": "changed",
+      "ui": {
+        "sha": "f8fcfa698c4e1c12b7bd9dd76e572a7f270a98fd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0494784b0800d702b1d4d9213f77684cffeec475",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/ScopedTimelinePanel.tsx",
+      "category": "montage",
+      "status": "changed",
+      "ui": {
+        "sha": "f832d91261ccba8871e6174368be0c3035bf9cdb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bebf5f8c2740c37607caabf5d2f15d91b0f0bf88",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/StudioShell.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "556631348bae634343d00dcc7da8553d7aed9864",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "556631348bae634343d00dcc7da8553d7aed9864",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/components.tsx",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "cff8699fb4896a4c13233670836226c85b28ec15",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "cff8699fb4896a4c13233670836226c85b28ec15",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/helpLibrary.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "656cc05a49458a55dcd9c3593e1af47d85a3274c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "656cc05a49458a55dcd9c3593e1af47d85a3274c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/projectRegistry.ts",
+      "category": "project-storage",
+      "status": "same",
+      "ui": {
+        "sha": "400265ae0578641f16f1d6166c4aa477883c69eb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "400265ae0578641f16f1d6166c4aa477883c69eb",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/tokens.css",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "b190fd997b3b519cd356d3f04ec709fd9dc0499e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b190fd997b3b519cd356d3f04ec709fd9dc0499e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/uiLanguage.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "75975a920086254d78aac002648f2c69dd2be67b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "75975a920086254d78aac002648f2c69dd2be67b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/design-system/workspaces.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "c96880452577a9d313351f4905cc3db148892bc1",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "c96880452577a9d313351f4905cc3db148892bc1",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/googleDriveAuth.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "551699825caff40e0d70c6dbf4a97c4dff894c3a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "551699825caff40e0d70c6dbf4a97c4dff894c3a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/index.css",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "ab882b0bc65696540a5c73c60a965aa9c52ab98a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "78c1e7789b10f4991ea3f31095885b608c6b450b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/cloud-voice.ts",
+      "category": "voice",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "d642a5d8ac555eb0863f57f1eee7f15d1f9ffeb3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/cloudOutput.ts",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "7ff53f0a4b35ca1fb277295c7ff8e8ce0bb1f31f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/connection-diagnostics.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "d857bdd968f077303fe3b2564596c56590f40693",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d857bdd968f077303fe3b2564596c56590f40693",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/connection-hub.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "713d1d6b6b0334ba1ca46abf2c6772ffb91023cc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "713d1d6b6b0334ba1ca46abf2c6772ffb91023cc",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/connection-voice.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "fbad67eaa3dff2cd494881afe71eb36a342e688d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "fbad67eaa3dff2cd494881afe71eb36a342e688d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/edge-tts-api.server.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "22db501eb6579fca302cbf6418d062395d0f1b19",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "22db501eb6579fca302cbf6418d062395d0f1b19",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/edge-tts-backend.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "2a1ad7676da4605a4236850f1ecfd40ca49b1f28",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "2a1ad7676da4605a4236850f1ecfd40ca49b1f28",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/edge-tts-client.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "8093ac1d754e175b656d7ad4e1228683f5780d4e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8093ac1d754e175b656d7ad4e1228683f5780d4e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/edge-tts-transport.server.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "9cceb781a799709af34249b53a10cbcef756dd5c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9cceb781a799709af34249b53a10cbcef756dd5c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/browser-egress.ts",
+      "category": "other",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a980ef28737b59a743fe7353e21505c99c8d9565",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/cloudflare-adapter.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "224532ffc1436b952f1aa7e415503274b9520d7e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/cloudflare-budget.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "1f08b875b7e8ce3b46c617bbca640503889842ba",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/cloudflare-http.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "0f6a89406b4e82a551cab2483a48a9f4118b57d4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/connection-api.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "7631cef2afee315872be7faa7f5829bedee1a6f8",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/free-only.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "7ac4e392ec8b957c745b7fc016223b6c3e569f35",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/gateway-auth.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "ab6b9cb5bbb73a86f6d9e86e63400daae7c782e9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/mock-gateway.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "c28d3867758e05aa212f618fcac992ef7304505f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/provider-registry.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "46b2b920a030de02d717154bf5b6eba2864c51fe",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/quota-guard.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "ca1eb02cf159d636678080d4431115c2ff5e4f86",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/quota-ledger.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "14be5777114991bbed9d4ef340f7e52411632793",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/v11/sqlite-quota.server.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "e080a756e87b2af80dd7cabea15e75b80722db8d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/voice-assembly.ts",
+      "category": "voice",
+      "status": "same",
+      "ui": {
+        "sha": "9173cf40637a60056ed4fc891c7f955fcc6336d4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9173cf40637a60056ed4fc891c7f955fcc6336d4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/voice-long-script.test.ts",
+      "category": "voice",
+      "status": "same",
+      "ui": {
+        "sha": "8da3d5d543fa8cbaa15b1fc54bb7d40d30b8b032",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8da3d5d543fa8cbaa15b1fc54bb7d40d30b8b032",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/voice-mp3-encoder.ts",
+      "category": "voice",
+      "status": "same",
+      "ui": {
+        "sha": "16889cce9d33b2a191c38b893132e8198793fb12",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "16889cce9d33b2a191c38b893132e8198793fb12",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/voice-provider.ts",
+      "category": "voice",
+      "status": "same",
+      "ui": {
+        "sha": "73308c58672658bc6eee5f84e5174db512338aeb",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "73308c58672658bc6eee5f84e5174db512338aeb",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/voice-segmentation.ts",
+      "category": "voice",
+      "status": "same",
+      "ui": {
+        "sha": "0580cec1b8b1de713c59be7ab4c091b9711c7b5a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0580cec1b8b1de713c59be7ab4c091b9711c7b5a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/lib/voice-sequential.ts",
+      "category": "voice",
+      "status": "same",
+      "ui": {
+        "sha": "dd67d48fa29a579b2f786a4207f030437c092f48",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "dd67d48fa29a579b2f786a4207f030437c092f48",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/main.tsx",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "5cf96a2de38dd46bc70f78672ce850510acd7e81",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b778b202c3f6af565b2ed158ea2cd85b633442cf",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/aetherPersistence.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "57ac4a78521af3f930d3755afcaf5394cd598565",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "cda0313f06eff6e0ab584ef4964e75c1a3356e87",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/credentialSafety.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "fadee357d23ba088ca3acc8b5dcd6a08606ca4cd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "fadee357d23ba088ca3acc8b5dcd6a08606ca4cd",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/englishExport.ts",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "bfe8ce97559ea23ca6b9177676aa0b3fa38a4256",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "1f7ed7db5ab34139220be29e067d7af709fe5c50",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/fontCatalog.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "281a3ff8ad155454e36aea1c2edb46aba1e84063",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "281a3ff8ad155454e36aea1c2edb46aba1e84063",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/histovivaLegacyGate.ts",
+      "category": "histoviva",
+      "status": "ui-only",
+      "ui": {
+        "sha": "5d3b0c6efaa07e2aab3f8c38ef23a0754c14a4cd",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "src/utils/histovivaShotAssets.ts",
+      "category": "histoviva",
+      "status": "ui-only",
+      "ui": {
+        "sha": "489b9a243b742c2c2ea342151e52214c71f260d6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "src/utils/histovivaShots.ts",
+      "category": "histoviva",
+      "status": "ui-only",
+      "ui": {
+        "sha": "165feed7c21aeded040b8fc902cf042a671d22fc",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "src/utils/histovivaVoiceInput.ts",
+      "category": "histoviva",
+      "status": "ui-only",
+      "ui": {
+        "sha": "59d98a3013d0c0966c41ab11369934c05612c340",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": null
+    },
+    {
+      "path": "src/utils/legacyExtras.ts",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "4e0d7629e91b6ccb044b632e981a8872d5a26f86",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "80eaf403dc82596edbca0858e9699bc4f311c306",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/legacyMigration.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "bc2fc75c51c9791679810718908fe2e48a1b79d8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "21abcf8e8dd03987dccd7168c972b209ad47ffb9",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/logSanitizer.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "597c862a7cbab82d1051a954d49d60deab69b553",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "597c862a7cbab82d1051a954d49d60deab69b553",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/loopProductionPreflight.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "abdf778ec27f26d7bc60a4b6d33e434591250425",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "abdf778ec27f26d7bc60a4b6d33e434591250425",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/loopRendererAdapter.ts",
+      "category": "montage",
+      "status": "same",
+      "ui": {
+        "sha": "cf63879e7941f7cb2036a73644894f122dac1dc6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "cf63879e7941f7cb2036a73644894f122dac1dc6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/manifestDispatch.ts",
+      "category": "montage",
+      "status": "changed",
+      "ui": {
+        "sha": "c6a8f5885eb2f3755b5af39d1e1b2a3d0a6d132d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "27230ada6a6bf70b9aea60b05d31931f67b56334",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/manifestV21.ts",
+      "category": "montage",
+      "status": "changed",
+      "ui": {
+        "sha": "7c7926d47101e503b6fd9dfce1bfafed379e064e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "1a7487cc3bc1cc2cd8052bea5d848432915a4789",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/migrationAssets.ts",
+      "category": "project-storage",
+      "status": "same",
+      "ui": {
+        "sha": "36081f8294d4d42055ab8c3f48dfc995af33e20d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "36081f8294d4d42055ab8c3f48dfc995af33e20d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/montageSecurity.ts",
+      "category": "montage",
+      "status": "same",
+      "ui": {
+        "sha": "8247b36dede9225d89da36cb4f56c7bd4ca29c38",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8247b36dede9225d89da36cb4f56c7bd4ca29c38",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/narrativeCloudScope.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "fc99e7e6f1aabfaecbe44be188a61436e37e8f3c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "fc99e7e6f1aabfaecbe44be188a61436e37e8f3c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/narrativeRemoteDispatch.ts",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "16daa09626f4b8ae4f5add0964a4c4babf9527d2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5f1270c146cbfe669cf5f269982890ec8fa8962e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/narrativeRenderIntegrity.ts",
+      "category": "montage",
+      "status": "changed",
+      "ui": {
+        "sha": "01589787c6ab981d50a255d0dbcd8821456254e3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "fc330696c5a4aa672a2570badc391109bdcd2f65",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/narrativeSceneProjection.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "1ae53a9580f783f0da603130c9b472a0e342caee",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "6c4e2712a0cf11fcea93fd7a892676d9257a19e7",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/nativeCombineBinding.ts",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "3de09f71534585384ff5f1ad2a15b5f181a2d8c1",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b1f720d4b92ea24f3ea3d234a846679845b14188",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/projectPayload.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "99f6b9da6b8d4f0f815efb97b3e23214470714de",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "2424176075a4da48fb85f24f3c4a7fb02cd39c9a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/projectStorage.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "696544e082a324f4f9ca5cd534337d654201f0f4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0b956b5f5095671702bd4e4e7673808166d85174",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/scopedModulePersistence.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "10635c6d5b01df7e591299335e370cf5b9d53978",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9aea32ee4ca7f57d395328bdc1538f65f6d37b0d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/strictPreflightDispatch.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "14e1f1d0e7653ef84b7119b5e4df251bc58a9c75",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "14e1f1d0e7653ef84b7119b5e4df251bc58a9c75",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/subtitleIntegrity.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "55fac7935d85e72f3be80a1a64a1bc789c1be768",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "55fac7935d85e72f3be80a1a64a1bc789c1be768",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/thumbnailPresetsAndEffects.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "812cbfb60b6a50c56e527d96bcb8087ce73fc67b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "812cbfb60b6a50c56e527d96bcb8087ce73fc67b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/timelineSynchronization.ts",
+      "category": "montage",
+      "status": "same",
+      "ui": {
+        "sha": "4a5d6db77b295644d225192de42b910c71a4635d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4a5d6db77b295644d225192de42b910c71a4635d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/validateSlotInserts.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "8feeac610993ecae9bd2b2ce80926e9ba31f66d3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8feeac610993ecae9bd2b2ce80926e9ba31f66d3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/verbaFlowLinguistics.ts",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "4ac31d34029cb240bf3d832bd9bdb85b6c097246",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4ac31d34029cb240bf3d832bd9bdb85b6c097246",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "src/utils/workspaceProjectContext.ts",
+      "category": "project-storage",
+      "status": "changed",
+      "ui": {
+        "sha": "7678eeb71147a808a5a2911bb7cf686ee2fea019",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f02680960eb2a1e256054925aef36e6b468f5568",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tasks/fix-counters.md",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "0a53c93c86ca319fb10ecaa7cf8af7d8f297b5d4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "0a53c93c86ca319fb10ecaa7cf8af7d8f297b5d4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/art-asset-header.test.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "e556ac20ab7708355e3f20b1cc795a2428dcc667",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "e556ac20ab7708355e3f20b1cc795a2428dcc667",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/art-asset-lifecycle.test.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "3f51b6af6baa0864da043492b3207dee9f364ee2",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "3f51b6af6baa0864da043492b3207dee9f364ee2",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/art-document.test.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "c0eebf34115594b622a01edbd9136a70bf79367b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "c0eebf34115594b622a01edbd9136a70bf79367b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/art-history.test.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "8474454edd70611010f9008f705a975c208cb1d3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8474454edd70611010f9008f705a975c208cb1d3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/art-mask-history.test.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "7faaf3fd3dd4c728788116378cc5587cc8be7da3",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "7faaf3fd3dd4c728788116378cc5587cc8be7da3",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/art-visual-assets.test.ts",
+      "category": "art-storage",
+      "status": "same",
+      "ui": {
+        "sha": "714c4812a90de33434d02b25fe8c334038e16e9c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "714c4812a90de33434d02b25fe8c334038e16e9c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/blomp-s3-output.test.ts",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "8a985eb649c0aa33d85ea500d7c63ba722b6e854",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-connection-hub.py",
+      "category": "security-provider",
+      "status": "changed",
+      "ui": {
+        "sha": "7e2b53e3eabc68221018ebc99bd1b5bf9d91cd8b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "258a7551914bec1e61348d4472d0dfa8648fd3ca",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-edge-functional.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "44482fabc7a657eae172491d9a7f5547e58233bf",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "44482fabc7a657eae172491d9a7f5547e58233bf",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-growth.py",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "99c6063195cc3f7b4fd84756bcf5b2cbb8b0dc84",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-storage-smoke.py",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "f87aedf7af96ef4e166fe0ca4f3d557394dd6fde",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "f87aedf7af96ef4e166fe0ca4f3d557394dd6fde",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-storage-smoke.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "bd7a740f05a799edb23d7de1a5b984dbd999dfb7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "bd7a740f05a799edb23d7de1a5b984dbd999dfb7",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-studio-functional.py",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "80dd9142a8d4375095b637dff0e332cfe656bc56",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "80dd9142a8d4375095b637dff0e332cfe656bc56",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-studio-functional.tsx",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "b2ab75478e85c2079cdb0d837d0168af69a1c501",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b2ab75478e85c2079cdb0d837d0168af69a1c501",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-ui-isolation.py",
+      "category": "ci-test",
+      "status": "changed",
+      "ui": {
+        "sha": "16a6c518b2ce51ff3a293e74e923afc6ba3ea5b7",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "029a42e5320fbb5bbcec77ac781e560206e33b42",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/browser-v11-csp.py",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "9cf1608c88d779fe041e031728f82269c7a9171f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/ci-ensure-ffmpeg.sh",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "766b6281d4bf31ec0f825531de8c4e5511ff3558",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "766b6281d4bf31ec0f825531de8c4e5511ff3558",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/ci321-audit.py",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "196000403940ffd1af55893d15ba8dade7ba9d03",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "196000403940ffd1af55893d15ba8dade7ba9d03",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/connection-diagnostics.test.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "b0fbc6497c9ab5f8c99368d61f62e53e5e9e398e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b0fbc6497c9ab5f8c99368d61f62e53e5e9e398e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/connection-hub.test.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "6dc9316f9883901544ccf5cafd78c5da512832b5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "6dc9316f9883901544ccf5cafd78c5da512832b5",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/connection-voice.test.ts",
+      "category": "security-provider",
+      "status": "same",
+      "ui": {
+        "sha": "dd71c037f7b22821a0068ebd497fdb3c1aa1141c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "dd71c037f7b22821a0068ebd497fdb3c1aa1141c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/credential-safety.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "9d64748d843bd07b489f4559e31e92b4b159c00b",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "9d64748d843bd07b489f4559e31e92b4b159c00b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/design-system.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "964a34bb3a4b32fba89f7fd92dda3692eac57d4d",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "964a34bb3a4b32fba89f7fd92dda3692eac57d4d",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/export-loop-fixture.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "b2eb23bf528918bc5bd4a4dc9879830264e3bab5",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "b2eb23bf528918bc5bd4a4dc9879830264e3bab5",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/fixtures/v11-quota-worker.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "3d25e2ee91e84073ca0ecfd4f38c7ffb48010295",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/indexeddb-runtime.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "d5434892c9cd0e9d6b6650ef16f029364b037a1a",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d5434892c9cd0e9d6b6650ef16f029364b037a1a",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/legacy-migration.test.ts",
+      "category": "ci-test",
+      "status": "changed",
+      "ui": {
+        "sha": "140f03caac2554d78125e4e8d7e83c47c6410894",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "6a97f29b99d942514a5e7790de6b35dbacfde62b",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/manifest-roundtrip.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "d541d90891826a529716355c9514c4560371f8c4",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d541d90891826a529716355c9514c4560371f8c4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/manifest-v8.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "eee5f0cf1c294513c0cbe7cf0c2e19f6bc65646c",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "eee5f0cf1c294513c0cbe7cf0c2e19f6bc65646c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/manifest-v81.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "88dae27453ca80782a3e594965cc2413455ec29f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "88dae27453ca80782a3e594965cc2413455ec29f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/montage-security.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "5b5d5fe2634b6c879a2d2f317cce683cb5f9a3e6",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "5b5d5fe2634b6c879a2d2f317cce683cb5f9a3e6",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/narrative-cloud-scope.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "a5402fb12729c5eaa87f055b711c58101696b355",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "a5402fb12729c5eaa87f055b711c58101696b355",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/narrative-remote-dispatch.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "8daf24609b03499009f04c48a99fbeb2abc66515",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "8daf24609b03499009f04c48a99fbeb2abc66515",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/narrative-render-integrity.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "2e9d9e2e764eef593f3c4610eef7a1d60ac8c156",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "2e9d9e2e764eef593f3c4610eef7a1d60ac8c156",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/premium_neon_browser.py",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "f59f88c30de05847ace556a2c7c35ddc960757b4",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/project-payload.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "28bb7d27c5e45cef1ac618830d6a13cf4e98156f",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "28bb7d27c5e45cef1ac618830d6a13cf4e98156f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/project-registry.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "4d158322fe25e0e2c921f427a5bd7761ba84493e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4d158322fe25e0e2c921f427a5bd7761ba84493e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/studio-shell.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "4c52e5303f88867f5117453f2f5865684f782949",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "4c52e5303f88867f5117453f2f5865684f782949",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/subtitle-integrity.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "dd3ac8eb79e680e70f1c853c2592a082568d25df",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "dd3ac8eb79e680e70f1c853c2592a082568d25df",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-auth-http.test.ts",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "fc1dc4e47047815c6bbb9fdc89d8ae74f49ead86",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-browser-egress.test.ts",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "8095253d7d8936fc3dfe08528b20c67b7ce15a13",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-cloudflare-budget.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "49b1b30d6d0edee38e7607ea13ad30f96dad4805",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-cloudflare-http.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "8fbfec35d80e0a2a78af90eeaee7bc3e3815631f",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-cloudflare-timeout.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "43d4ad0478c447e92635581534f8c3424f90e0bb",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-cloudflare.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "a6eea523eeb0ec52a181837f57f391f44e08965c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-free-only.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "048e6292cadc3baa89a9268fe4a7315ca599df79",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-gateway-auth.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "99218188a56c324923b9a8635b9a51c323fe5748",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-multiprocess.test.ts",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "9dc15199fb5e1f90e588e7088a8b167e25ee5288",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-quota-guard.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "d794570f676670d419a73f1626d2d13fae5c087c",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-quota-ledger.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "30343aebcab3abcb39e0705c8f4a1ecab9d1d316",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-server-isolation.test.ts",
+      "category": "ci-test",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "835a38e6684819b60c1bf42e90c168ea0649f923",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/v11-sqlite-quota.test.ts",
+      "category": "security-provider",
+      "status": "head-only",
+      "ui": null,
+      "head": {
+        "sha": "09105996102abdc03687797fa9ca7859deedfa5e",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/voice-metadata.test.ts",
+      "category": "voice",
+      "status": "changed",
+      "ui": {
+        "sha": "87d8d244c2b59512f55f257b7d7dcea5ac16958e",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "95ce3810a5936c1910c5ab57515ecb6d5936f265",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/workspace-project-context.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "2019df41771b57434d212035a61cbf03ceb668d0",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "2019df41771b57434d212035a61cbf03ceb668d0",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tests/workspaces.test.ts",
+      "category": "ci-test",
+      "status": "same",
+      "ui": {
+        "sha": "d0e1eff648a2f2a53b52f3c9996b2435d25fb5b8",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "d0e1eff648a2f2a53b52f3c9996b2435d25fb5b8",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "tsconfig.json",
+      "category": "other",
+      "status": "same",
+      "ui": {
+        "sha": "55b05766f256ed1aa986d9316a223bd731e4ea60",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "55b05766f256ed1aa986d9316a223bd731e4ea60",
+        "mode": "100644",
+        "type": "blob"
+      }
+    },
+    {
+      "path": "vite.config.ts",
+      "category": "other",
+      "status": "changed",
+      "ui": {
+        "sha": "9ce1ebafdc82717afc8bf9bc6d4cc1a45f4dafef",
+        "mode": "100644",
+        "type": "blob"
+      },
+      "head": {
+        "sha": "11a6d14c7ecaf70ae1ef341ac566897bf80c8236",
+        "mode": "100644",
+        "type": "blob"
+      }
+    }
+  ]
+}
