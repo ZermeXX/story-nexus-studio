@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectStorage} from '../utils/projectStorage';
 import type {ProjectIdentity} from '../lib/connection-hub';
@@ -34,8 +35,12 @@ export function NarrativeCloudPanel({scope,prepare,storage}:{scope:ProjectIdenti
   session.current=s;lock.current=true;setBusy(true);setMessage('');
   let submitted=false;
   try{
+   const verifyScope=async()=>{const snapshot=await storage.getSnapshot(scope.workspaceId,scope.projectId);if(!snapshot||snapshot.project.archived||String(snapshot.project.revision)!==scope.revision||!snapshot.payload)throw Error('Project revision or payload conflict');assertLegacyCompatible(snapshot.payload);};
+   await verifyScope();if(!current(s))return;
+   assertLegacyCompatible(JSON.parse(payload));
    await verifyNarrativeDriveFolder(scope,root,driveSecret,s.controller.signal);
    if(!current(s))return;
+   await verifyScope();if(!current(s))return;
    const record={requestId:s.requestId,rendererSha:NARRATIVE_RENDER_SHA};
    await storage.narrativeTracking(scope,'write',record,()=>current(s));
    if(!current(s))return;
