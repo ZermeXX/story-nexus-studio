@@ -47,20 +47,25 @@ export async function runArtBinaryRestore(browser){
  if(name==='transaction authorization abort'){let calls=0;passed=await refusal(()=>store.restoreBinaryBackup(p,archive,()=>++calls<=3),/Authorization expired/)&&await empty();detail.calls=calls;}
  if(name==='damaged payload'){const bytes=new Uint8Array(await archive.slice(-1).arrayBuffer());bytes[0]^=1;const bad=new Blob([archive.slice(0,-1),bytes]);passed=bad.size===archive.size&&await refusal(()=>store.restoreBinaryBackup(p,bad,()=>true),/Asset checksum mismatch/)&&await empty();}
  if(name==='postcommit authorization compensation'||name==='revision during write'){
-  const originalPut=IDBObjectStore.prototype.put;let hits=0,commits=0,revisionTask,committedSnapshot;
+  const originalPut=IDBObjectStore.prototype.put;let hits=0,commits=0,revisionTask,committedSnapshot,commitSignal;
   const key=JSON.stringify([p.workspaceId,p.projectId]);
   IDBObjectStore.prototype.put=function(value,k){
    const req=originalPut.apply(this,arguments);
    if(this.name==='catalogs'&&k===key&&Array.isArray(value)&&value.length===items.length){
-    hits++;this.transaction.addEventListener('complete',()=>{commits++;},{once:true});
+    hits++;const tx=this.transaction;commitSignal=new Promise(resolve=>{tx.addEventListener('complete',()=>{commits++;resolve(true);},{once:true});tx.addEventListener('abort',()=>resolve(false),{once:true});});
     if(name==='revision during write')revisionTask=storage.saveProject({...p,name:'Changed during restore'},p.revision);
    }
    return req;
   };
   const originalGet=A.ProjectStorage.prototype.getProject;
   A.ProjectStorage.prototype.getProject=async function(...args){
-   if(revisionTask&&args[0]===p.workspaceId&&args[1]===p.projectId)await revisionTask;
-   if(commits===1&&committedSnapshot===undefined)committedSnapshot=(await store.list(p)).length;
+   if(args[0]===p.workspaceId&&args[1]===p.projectId&&commitSignal){
+    // The production oncomplete handler can resolve its promise before our
+    // complete listener runs. Wait for the actual event, not listener order.
+    const committed=await commitSignal;
+    if(revisionTask)await revisionTask;
+    if(committed&&commits===1&&committedSnapshot===undefined)committedSnapshot=(await store.list(p)).length;
+   }
    return originalGet.apply(this,args);
   };
   let denied=false;
@@ -68,10 +73,11 @@ export async function runArtBinaryRestore(browser){
   finally{IDBObjectStore.prototype.put=originalPut;A.ProjectStorage.prototype.getProject=originalGet;}
   const current=await storage.getProject(p.workspaceId,p.projectId),b=await store.exportBackup(current);
   const historyPreserved=JSON.stringify([...b.content.usedIds].sort())===JSON.stringify([...ids].sort());
-  const reopened=await A.AssetStore.open();try{const again=await reopened.exportBackup(current);const refused=await refusal(()=>reopened.restoreBinaryBackup(current,archive,()=>true),/Restore requires unused catalog/);
-   passed=denied&&hits===1&&commits===1&&committedSnapshot===items.length&&b.content.assets.length===0&&historyPreserved&&JSON.stringify(b)===JSON.stringify(again)&&refused&&current.revision===p.revision+(name==='revision during write'?1:0);
+  let reopenedUnchanged=false,retryRefused=false;
+  const reopened=await A.AssetStore.open();try{const again=await reopened.exportBackup(current);retryRefused=await refusal(()=>reopened.restoreBinaryBackup(current,archive,()=>true),/Restore requires unused catalog/);reopenedUnchanged=JSON.stringify(b)===JSON.stringify(again);
+   passed=denied&&hits===1&&commits===1&&committedSnapshot===items.length&&b.content.assets.length===0&&historyPreserved&&reopenedUnchanged&&retryRefused&&current.revision===p.revision+(name==='revision during write'?1:0);
   }finally{reopened.close();}
-  detail={hits,commits,committedSnapshot,historyPreserved,revision:current.revision,originalRevision:p.revision};
+  detail={hits,commits,committedSnapshot:committedSnapshot??null,historyPreserved,denied,compensatedCount:b.content.assets.length,reopenedUnchanged,retryRefused,revision:current.revision,originalRevision:p.revision};
  }
  const sourceUnchanged=hash===await A.assetDigest(archive)&&JSON.stringify(await Promise.all(items.map(a=>A.assetDigest(a.file))))===JSON.stringify(items.map(a=>a.metadata.sha256));
  store.close();storage.close();return {passed:passed&&sourceUnchanged&&A.ART_OPFS_ENABLED===false,sourceUnchanged,...detail};
