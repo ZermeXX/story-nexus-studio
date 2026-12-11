@@ -45,6 +45,7 @@ export function projectPayload(input:unknown,workspace?:WorkspaceId):ProjectPayl
  const p=input as ProjectPayload;
  if((p.schemaVersion!==1&&p.schemaVersion!==2)||[p.script,p.seoScript,p.thumbnailTitle,p.thumbnailBadge,p.chapters].some(v=>typeof v!=='string'))throw new Error('Invalid payload schema');
  if(p.schemaVersion===2&&(workspace!=='histoviva'||!Array.isArray(p.production?.narrative_scenes)))throw new Error('Histoviva v2 requires narrative scenes and Histoviva workspace');
+ if(p.schemaVersion===1&&workspace==='histoviva'&&Array.isArray(p.production?.narrative_scenes)&&p.production.narrative_scenes.some(s=>s&&s.shots!==undefined))throw new Error('Histoviva shots require payload v2');
  let production:ProjectPayload['production'];
  if(p.production!==undefined){
   const q=p.production;
