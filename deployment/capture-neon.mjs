@@ -486,6 +486,7 @@ try {
   await (await import('./art-binary-pilot.mjs')).runArtBinaryPilot(browser);
   await (await import('./art-binary-benchmark.mjs')).runArtBinaryBenchmark(browser);
   await (await import('./art-binary-restore.mjs')).runArtBinaryRestore(browser);
+  await (await import('./histoviva-contract.mjs')).runHistovivaContract(browser);
 
   // Cover-only acceptance in a fresh browser context; deny external HTTP(S).
   const coverContext=await browser.newContext({viewport:{width:1600,height:1000},acceptDownloads:true,serviceWorkers:'block'});
