@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from './histovivaLegacyGate';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -365,6 +366,7 @@ export function sanitizeSlugForFilename(name: string): string {
 }
 
 export function parseV21ManifestObject(raw: Record<string, unknown>): ParsedV21ManifestConfig {
+  assertLegacyCompatible(raw);
   const presets =
     raw.studio_ui_presets && typeof raw.studio_ui_presets === 'object'
       ? (raw.studio_ui_presets as Record<string, unknown>)
