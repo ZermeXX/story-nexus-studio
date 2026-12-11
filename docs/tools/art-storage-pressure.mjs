@@ -3,12 +3,18 @@ import {createRequire} from 'node:module';
 import {execFileSync} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {performance} from 'node:perf_hooks';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {build}=require(process.env.ESBUILD_MODULE||'esbuild');
 const source=resolve('ui-source'),out=resolve('art-storage-pressure');
 const expected='03a469b3c7d83c032bb646f438e60e7421248129';
 const origin='http://127.0.0.1:4173',url=origin+'/art-pressure-fixture';
+// Chromium BucketContext caches quota allowance for up to 30s. Let the real clock
+// expire cached grants after each CDP change; do not alter native IDB behavior.
+const settleMs=35000;
+async function settleQuota(){const start=performance.now();await sleep(settleMs);return Math.round(performance.now()-start);}
 const report={passed:false,completed:false,checks:[],blockers:[],external:[],pageErrors:[],sourceCommit:null,sourceUnchanged:false,method:'Actual Chromium origin quota override via CDP; native IndexedDB errors, no injected storage failure; synthetic files; not physical disk or mobile acceptance.'};
 await mkdir(out,{recursive:true});
 const git=(...args)=>execFileSync('git',['-C',source,...args],{encoding:'utf8'}).trim();
@@ -67,6 +73,9 @@ try{
    await cdp.send('Storage.overrideQuotaForOrigin',{origin,quotaSize:limit});overrideSet=true;
    row.constrained=await cdp.send('Storage.getUsageAndQuota',{origin});
    assert.equal(row.constrained.overrideActive,true);assert.equal(row.constrained.quota,limit);assert.ok(limit-row.baseline.usage<row.fixture.bytes);
+   row.waitAfterOverrideMs=await settleQuota();
+   row.effectiveBeforeWrite=await cdp.send('Storage.getUsageAndQuota',{origin});
+   assert.equal(row.effectiveBeforeWrite.overrideActive,true);assert.equal(row.effectiveBeforeWrite.quota,limit);
    row.rejection=await page.evaluate(async()=>{
     const {store,operate}=window.fixture;
     const observed=[],original=IDBDatabase.prototype.transaction;
@@ -86,6 +95,7 @@ try{
     const targetBackup=await store.exportBackup(target);
     return {targetUnchanged:JSON.stringify(targetBackup)===before,sentinelUnchanged:await snapshot(store,sentinel)===otherBefore,ids:targetBackup.content.usedIds,assetCount:targetBackup.content.assets.length,sourceUnchanged:fileHash===await A.assetDigest(large.file)&&(!archive||archiveHash===await A.assetDigest(archive))};
    });
+   row.usageAfterWrite=await cdp.send('Storage.getUsageAndQuota',{origin});
    assert.equal(row.rejection.error?.name,'QuotaExceededError');
    assert.ok(row.rejection.observed.some(e=>e.event==='abort'&&e.name==='QuotaExceededError'));
    assert.ok(!row.rejection.observed.some(e=>e.event==='complete'));
@@ -94,6 +104,8 @@ try{
    assert.deepEqual(row.afterFailure.ids,mode==='add'?['retained-original']:[]);
    await cdp.send('Storage.overrideQuotaForOrigin',{origin});overrideSet=false;
    row.reset=await cdp.send('Storage.getUsageAndQuota',{origin});assert.equal(row.reset.overrideActive,false);
+   row.waitAfterResetMs=await settleQuota();
+   row.effectiveBeforeRetry=await cdp.send('Storage.getUsageAndQuota',{origin});assert.equal(row.effectiveBeforeRetry.overrideActive,false);
    row.retry=await page.evaluate(async()=>{
     const {A,store,storage,target,sentinel,large,archive,before,otherBefore,fileHash,archiveHash,snapshot,operate}=window.fixture;
     store.close();const reopened=await A.AssetStore.open();
