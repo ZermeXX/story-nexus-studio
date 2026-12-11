@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from './histovivaLegacyGate';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -21,6 +22,7 @@ export function serializeCompactDispatchJson(
   compactManifest: unknown,
   limit: number = GITHUB_DISPATCH_JSON_LIMIT
 ): SerializedDispatchJson {
+  assertLegacyCompatible(compactManifest);
   const payload = JSON.stringify(compactManifest);
   if (typeof payload !== 'string') throw new Error('Invalid dispatch payload');
   const bytes = new TextEncoder().encode(payload).length;

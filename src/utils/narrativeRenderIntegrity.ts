@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from './histovivaLegacyGate';
 import { preserveSrt } from './subtitleIntegrity';
 type Obj=Record<string,unknown>;
 const obj=(v:unknown):Obj=>v&&typeof v==='object'&&!Array.isArray(v)?v as Obj:{};
@@ -12,6 +13,7 @@ export function validNarrativeStart(value:unknown):boolean {
  return parts.reduce((n,p)=>n*60+Number(p),0)<=864000;
 }
 export function validateScenarioInput(raw:Obj):void {
+ assertLegacyCompatible(raw);
  const nested=obj(raw.timeline);
  const list=[raw.timeline,raw.scenes,raw.timeline_slots,raw.slots,raw.items,nested.scenes,nested.timeline_slots,nested.slots].find(Array.isArray) as unknown[]|undefined;
  if(!list)return;
@@ -38,6 +40,7 @@ export function safeMediaName(value:string):boolean {
 }
 /** Reference-only preflight; actual existence requires a scoped inventory/runner. */
 export function narrativeAssetIssues(manifest:unknown,inventory?:ReadonlySet<string>):string[] {
+ assertLegacyCompatible(manifest);
  const m=obj(manifest),scenes=Array.isArray(m.timeline)?m.timeline:Array.isArray(m.scenes)?m.scenes:[];
  const errors:string[]=[];
  for(const [i,value] of scenes.entries()){

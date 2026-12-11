@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from './histovivaLegacyGate';
 import {collectAssetNames} from './migrationAssets';
 import {createProject,projectFormat,projectMetadata,type ProjectRecord} from '../design-system/projectRegistry';
 import {projectPayload,type ProjectPayload} from './projectPayload';
@@ -187,6 +188,7 @@ export type ProductionDraftSeed=Omit<AetherWorkspaceDraft,'project'|'render_sett
  render_settings:Partial<AetherWorkspaceDraft['render_settings']>;
 };
 export function previewProjectProduction(projectInput:ProjectRecord,payloadInput:ProjectPayload):{draft:ProductionDraftSeed;omitted:string[]}{
+ assertLegacyCompatible(payloadInput);
  const project=projectMetadata(projectInput),payload=projectPayload(payloadInput);
  if(project.archived)throw new Error('Archived project cannot enter production');
  const scan=(x:unknown):void=>{if(typeof x==='string')string(x);else if(x&&typeof x==='object')Object.values(x).forEach(scan);};
@@ -250,6 +252,7 @@ export function openProjectProductionCopy(local:Storage,project:ProjectRecord,pa
 /** Reconcile the supported production fields into the original saved revision.
  * Keep library-only settings and scene summaries; never import global module state. */
 export function previewProductionReturn(raw:string,projectInput:ProjectRecord,originalInput:ProjectPayload,seoRaw?:string|null,voiceRaw?:string|null,thumbnailsRaw?:string|null):{payload:ProjectPayload;omitted:string[]}{
+ assertLegacyCompatible(originalInput);
  const project=projectMetadata(projectInput),original=projectPayload(originalInput);
  if(project.archived)throw new Error('Archived project cannot be updated');
  const preview=previewLegacyDraft(raw,project.workspaceId,{...(seoRaw==null?{}:{seo:JSON.parse(seoRaw)}),...(voiceRaw==null?{}:{voice:JSON.parse(voiceRaw)}),...(thumbnailsRaw==null?{}:{thumbnails:JSON.parse(thumbnailsRaw)})});

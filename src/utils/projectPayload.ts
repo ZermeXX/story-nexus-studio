@@ -1,5 +1,6 @@
 import {legacyExtras,type LegacyExtras} from './legacyExtras';
 import {narrativeScenes} from './narrativeSceneProjection';
+import type {WorkspaceId} from '../design-system/workspaces';
 import type {NarrativeSceneItem} from '../components/MontageCombineView';
 import type { TimelineSlot } from '../App';
 function projectTimeline(input:unknown):TimelineSlot[] {
@@ -30,7 +31,7 @@ function mastering(input:unknown):AudioMasteringConfig {
 }
 // Initial typed content slice. Legacy arbitrary objects are deliberately not imported.
 export interface ProjectPayload {
- schemaVersion:1;
+ schemaVersion:1|2;
  script:string;
  seoScript:string;
  thumbnailTitle:string;
@@ -39,10 +40,12 @@ export interface ProjectPayload {
  legacyExtras?:LegacyExtras;
  production?: { fps:24|30|60; codec:'libx264'|'libx265'; resolution:'720p'|'1080p'|'2k'|'4k'; loopHours:number; narrative_scenes?:NarrativeSceneItem[]; audio_mastering?:AudioMasteringConfig; timeline_slots?:TimelineSlot[]; render?: {crf:number; audioBitrate:192|256|320; actCrossfadeSec:number; internalCrossfadeSec:number; finalBlackEnabled:boolean; finalBlackSec:number; bitratePreset:'standard'|'cinema'|'eco'; transitionMode:'crossfade'|'pingpong'; useEmbeddedAudio:boolean}; scenes:{id:string;durationSec:number;text:string}[] };
 }
-export function projectPayload(input:unknown):ProjectPayload {
+export function projectPayload(input:unknown,workspace?:WorkspaceId):ProjectPayload {
  if(!input||typeof input!=='object')throw new Error('Invalid payload');
  const p=input as ProjectPayload;
- if(p.schemaVersion!==1||[p.script,p.seoScript,p.thumbnailTitle,p.thumbnailBadge,p.chapters].some(v=>typeof v!=='string'))throw new Error('Invalid payload schema');
+ if((p.schemaVersion!==1&&p.schemaVersion!==2)||[p.script,p.seoScript,p.thumbnailTitle,p.thumbnailBadge,p.chapters].some(v=>typeof v!=='string'))throw new Error('Invalid payload schema');
+ if(p.schemaVersion===2&&(workspace!=='histoviva'||!Array.isArray(p.production?.narrative_scenes)))throw new Error('Histoviva v2 requires narrative scenes and Histoviva workspace');
+ if(p.schemaVersion===1&&workspace==='histoviva'&&Array.isArray(p.production?.narrative_scenes)&&p.production.narrative_scenes.some(s=>s&&s.shots!==undefined))throw new Error('Histoviva shots require payload v2');
  let production:ProjectPayload['production'];
  if(p.production!==undefined){
   const q=p.production;
@@ -50,10 +53,20 @@ export function projectPayload(input:unknown):ProjectPayload {
   const t=q.render;
   if(t!==undefined && (!t || !Number.isFinite(t.crf)||t.crf<0||t.crf>51||![192,256,320].includes(t.audioBitrate)||[t.actCrossfadeSec,t.internalCrossfadeSec,t.finalBlackSec].some(v=>!Number.isFinite(v)||v<0)||typeof t.finalBlackEnabled!=='boolean'||typeof t.useEmbeddedAudio!=='boolean'||!['standard','cinema','eco'].includes(t.bitratePreset)||!['crossfade','pingpong'].includes(t.transitionMode)))throw new Error('Invalid render settings');
   const render=t===undefined?{}:{render:{crf:t.crf,audioBitrate:t.audioBitrate,actCrossfadeSec:t.actCrossfadeSec,internalCrossfadeSec:t.internalCrossfadeSec,finalBlackEnabled:t.finalBlackEnabled,finalBlackSec:t.finalBlackSec,bitratePreset:t.bitratePreset,transitionMode:t.transitionMode,useEmbeddedAudio:t.useEmbeddedAudio}};
-  production={...render,...(q.narrative_scenes===undefined?{}:{narrative_scenes:narrativeScenes(q.narrative_scenes)}),...(q.timeline_slots===undefined?{}:{timeline_slots:projectTimeline(q.timeline_slots)}),...(q.audio_mastering===undefined?{}:{audio_mastering:mastering(q.audio_mastering)}),fps:q.fps,codec:q.codec,resolution:q.resolution,loopHours:q.loopHours,scenes:q.scenes.map(s=>{
+  production={...render,...(q.narrative_scenes===undefined?{}:{narrative_scenes:narrativeScenes(q.narrative_scenes,p.schemaVersion)}),...(q.timeline_slots===undefined?{}:{timeline_slots:projectTimeline(q.timeline_slots)}),...(q.audio_mastering===undefined?{}:{audio_mastering:mastering(q.audio_mastering)}),fps:q.fps,codec:q.codec,resolution:q.resolution,loopHours:q.loopHours,scenes:q.scenes.map(s=>{
    if(!s||typeof s.id!=='string'||typeof s.text!=='string'||!Number.isFinite(s.durationSec)||s.durationSec<=0)throw new Error('Invalid scene');
    return {id:s.id,text:s.text,durationSec:s.durationSec};
   })};
  }
- return {...(p.legacyExtras===undefined?{}:{legacyExtras:legacyExtras(p.legacyExtras)}),...(production===undefined?{}:{production}),schemaVersion:1,script:p.script,seoScript:p.seoScript,thumbnailTitle:p.thumbnailTitle,thumbnailBadge:p.thumbnailBadge,chapters:p.chapters};
+ return {...(p.legacyExtras===undefined?{}:{legacyExtras:legacyExtras(p.legacyExtras)}),...(production===undefined?{}:{production}),schemaVersion:p.schemaVersion,script:p.script,seoScript:p.seoScript,thumbnailTitle:p.thumbnailTitle,thumbnailBadge:p.thumbnailBadge,chapters:p.chapters};
+}
+
+// Explicit, lossless migration of the existing projected v1 payload. Existing
+// scene timing remains legacy data, never promoted to an aligned shot interval.
+export function migrateHistovivaPayload(input:unknown,workspace:WorkspaceId):ProjectPayload {
+ if(workspace!=='histoviva')throw new Error('Histoviva migration requires Histoviva workspace');
+ const p=projectPayload(input,workspace);
+ if(p.schemaVersion===2)return p;
+ if(!p.production?.narrative_scenes)throw new Error('Migration requires narrative scenes');
+ return projectPayload({...p,schemaVersion:2,production:{...p.production,narrative_scenes:p.production.narrative_scenes.map(s=>({...s,shots:[]}))}},workspace);
 }
