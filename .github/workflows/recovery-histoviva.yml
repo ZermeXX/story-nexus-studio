@@ -57,6 +57,22 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
           node deployment/recovery-histoviva.mjs
+      - name: Full offline unit regression
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          bun test 2>&1 | tee /tmp/recovery-unit.log
+      - name: Seven studio desktop and mobile verification
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/recovery-web/story-nexus-studio
+          cp -r dist/. /tmp/recovery-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-web >/tmp/recovery-studios.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/recovery-seven-studios.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,5 +80,7 @@ jobs:
           path: |
             screenshots/
             /tmp/recovery-web.log
+            /tmp/recovery-unit.log
+            /tmp/recovery-studios.log
           if-no-files-found: warn
           retention-days: 7
