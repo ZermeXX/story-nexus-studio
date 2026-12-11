@@ -1,0 +1,45 @@
+name: Histoviva Art Storage Pressure
+on:
+  push:
+    branches: [feature/v1.1-connection-hub]
+    paths:
+      - docs/tools/art-storage-pressure.mjs
+      - .github/workflows/histoviva-art-storage-pressure.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pressure:
+    if: github.ref == 'refs/heads/feature/v1.1-connection-hub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 03a469b3c7d83c032bb646f438e60e7421248129
+          path: ui-source
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned test tools only
+        run: |
+          npm install --prefix /tmp/art-pressure-ci --no-save --package-lock=false playwright@1.56.1 esbuild@0.25.12
+          /tmp/art-pressure-ci/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser origin quota acceptance
+        env:
+          PLAYWRIGHT_MODULE: /tmp/art-pressure-ci/node_modules/playwright
+          ESBUILD_MODULE: /tmp/art-pressure-ci/node_modules/esbuild
+        run: |
+          node --check docs/tools/art-storage-pressure.mjs
+          node docs/tools/art-storage-pressure.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-art-storage-pressure
+          path: art-storage-pressure/
+          if-no-files-found: error
+          retention-days: 14
