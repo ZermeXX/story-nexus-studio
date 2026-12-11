@@ -1,3 +1,4 @@
+import {projectHistovivaMasterBinding,type HistovivaMasterBinding} from './histovivaMasterBinding';
 import {legacyExtras,type LegacyExtras} from './legacyExtras';
 import {narrativeScenes} from './narrativeSceneProjection';
 import type {WorkspaceId} from '../design-system/workspaces';
@@ -32,6 +33,7 @@ function mastering(input:unknown):AudioMasteringConfig {
 // Initial typed content slice. Legacy arbitrary objects are deliberately not imported.
 export interface ProjectPayload {
  schemaVersion:1|2;
+ histoviva_master?:HistovivaMasterBinding;
  script:string;
  seoScript:string;
  thumbnailTitle:string;
@@ -46,6 +48,8 @@ export function projectPayload(input:unknown,workspace?:WorkspaceId):ProjectPayl
  if((p.schemaVersion!==1&&p.schemaVersion!==2)||[p.script,p.seoScript,p.thumbnailTitle,p.thumbnailBadge,p.chapters].some(v=>typeof v!=='string'))throw new Error('Invalid payload schema');
  if(p.schemaVersion===2&&(workspace!=='histoviva'||!Array.isArray(p.production?.narrative_scenes)))throw new Error('Histoviva v2 requires narrative scenes and Histoviva workspace');
  if(p.schemaVersion===1&&workspace==='histoviva'&&Array.isArray(p.production?.narrative_scenes)&&p.production.narrative_scenes.some(s=>s&&s.shots!==undefined))throw new Error('Histoviva shots require payload v2');
+ if(p.histoviva_master!==undefined&&p.schemaVersion!==2)throw Error('Master binding requires Histoviva v2');
+ const master=p.histoviva_master===undefined?undefined:projectHistovivaMasterBinding(p.histoviva_master);
  let production:ProjectPayload['production'];
  if(p.production!==undefined){
   const q=p.production;
@@ -58,7 +62,7 @@ export function projectPayload(input:unknown,workspace?:WorkspaceId):ProjectPayl
    return {id:s.id,text:s.text,durationSec:s.durationSec};
   })};
  }
- return {...(p.legacyExtras===undefined?{}:{legacyExtras:legacyExtras(p.legacyExtras)}),...(production===undefined?{}:{production}),schemaVersion:p.schemaVersion,script:p.script,seoScript:p.seoScript,thumbnailTitle:p.thumbnailTitle,thumbnailBadge:p.thumbnailBadge,chapters:p.chapters};
+ return {...(master===undefined?{}:{histoviva_master:master}),...(p.legacyExtras===undefined?{}:{legacyExtras:legacyExtras(p.legacyExtras)}),...(production===undefined?{}:{production}),schemaVersion:p.schemaVersion,script:p.script,seoScript:p.seoScript,thumbnailTitle:p.thumbnailTitle,thumbnailBadge:p.thumbnailBadge,chapters:p.chapters};
 }
 
 // Explicit, lossless migration of the existing projected v1 payload. Existing

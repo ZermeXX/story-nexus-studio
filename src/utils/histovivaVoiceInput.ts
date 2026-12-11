@@ -64,7 +64,7 @@ function record(v:unknown):Record<string,unknown>{
 }
 /** Explicit contiguous UTF-16 spans; exact UTF-8 hashes; no implicit normalization.
  * The spoken text is supplied reference text, not proof of what audio contains. */
-export async function inspectHistovivaNarration(sourceInput:unknown,spokenInput:unknown,mapInput:unknown){
+export function validateHistovivaNarration(sourceInput:unknown,spokenInput:unknown,mapInput:unknown){
  const source=text(sourceInput),spoken=text(spokenInput);
  if(!Array.isArray(mapInput)||!mapInput.length||mapInput.length>MAX_MAP_ENTRIES)throw Error('Invalid normalization map');
  let si=0,ti=0;
@@ -82,6 +82,10 @@ export async function inspectHistovivaNarration(sourceInput:unknown,spokenInput:
   return {source_start,source_end,spoken_start,spoken_end,kind,reason};
  });
  if(si!==source.length||ti!==spoken.length)throw Error('Incomplete normalization map');
+ return {source,spoken,normalization_map};
+}
+export async function inspectHistovivaNarration(sourceInput:unknown,spokenInput:unknown,mapInput:unknown){
+ const {source,spoken,normalization_map}=validateHistovivaNarration(sourceInput,spokenInput,mapInput);
  const encoder=new TextEncoder();
  return {script_sha256:await sha256(encoder.encode(source).buffer),spoken_sha256:await sha256(encoder.encode(spoken).buffer),source_units:source.length,spoken_units:spoken.length,span_units:'utf16' as const,normalization_map,audio_text_verified:false as const,alignment_status:'unresolved' as const};
 }

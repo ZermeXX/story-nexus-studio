@@ -1,3 +1,4 @@
+import {buildHistovivaMasterBinding} from './histovivaMasterBinding';
 import {parseTracking,trackingKey,trackingValue,type TrackingRecord} from './narrativeCloudScope';
 import type {ProjectIdentity} from '../lib/connection-hub';
 import { projectPayload, type ProjectPayload } from './projectPayload';
@@ -341,6 +342,13 @@ export class ProjectStorage {
    const r=tx.objectStore('projects').index('workspaceId').getAll(workspaceId);
    r.onsuccess=()=>{try{done(r.result.map(projectMetadata));}catch(e){fail(e);}};
   });
+ }
+ /** Save metadata only, through the existing compare-and-swap revision transaction. */
+ async bindHistovivaMaster(projectId:string,expectedRevision:number,spoken:string,map:unknown,wav:Blob):Promise<ProjectRecord>{
+  const snapshot=await this.getSnapshot('histoviva',projectId);
+  if(!snapshot||snapshot.project.archived||snapshot.project.revision!==expectedRevision||snapshot.payload?.schemaVersion!==2)throw Error('Histoviva master scope conflict');
+  const master=await buildHistovivaMasterBinding(projectId,expectedRevision+1,snapshot.payload.script,spoken,map,wav);
+  return this.saveProject(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master});
  }
  async saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectRecord>{
   const p=projectMetadata(input);
