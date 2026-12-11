@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 import {ConnectionHub} from '../lib/connection-hub';
 import {ConnectionHubPanel} from './ConnectionHubPanel';
 import {NexusToast,type NexusToastKind} from './NexusToast';
@@ -49,7 +50,8 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  const [workspace,setWorkspace]=useState<WorkspaceId>('histoviva');
  const [projects,setProjects]=useState<ProjectRecord[]>([]);
  const [active,setActive]=useState<ProjectSnapshot|null>(null);
- const hubScope=useMemo(()=>active?{workspaceId:active.project.workspaceId,projectId:active.project.projectId,revision:String(active.project.revision)}:null,[active]);
+ const legacyBlocked=active?.payload?.schemaVersion===2;
+ const hubScope=useMemo(()=>active&&active.payload?.schemaVersion!==2?{workspaceId:active.project.workspaceId,projectId:active.project.projectId,revision:String(active.project.revision)}:null,[active]);
 
  const [name,setName]=useState('');
  const [format,setFormat]=useState<ProjectFormat>('video');
@@ -85,7 +87,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  useEffect(()=>{if(!busy&&hubScope)hub.activate(hubScope);else hub.deactivate();},[hub,hubScope,busy]);
  const [assetBusy,setAssetBusy]=useState(false);
  const imageWrite=useRef(false);
- function acquireAssetWrite(){if(locked.current||imageWrite.current||!context.current)return false;imageWrite.current=true;setAssetBusy(true);return true;}
+ function acquireAssetWrite(){if(legacyBlocked||locked.current||imageWrite.current||!context.current)return false;imageWrite.current=true;setAssetBusy(true);return true;}
  function releaseAssetWrite(){imageWrite.current=false;setAssetBusy(false);}
 
  const [imageRefresh,setImageRefresh]=useState(0);
@@ -123,6 +125,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   // One atomic revision, retaining other module data from the loaded snapshot.
   const scope={workspaceId:active.project.workspaceId,projectId:active.project.projectId};
   const input={...active.payload,script,chapters,seoScript:seo,thumbnailTitle:title,thumbnailBadge:badge,production:production.trim()?JSON.parse(production):undefined,legacyExtras:extras.trim()?JSON.parse(extras):undefined};
+  assertLegacyCompatible(input);
   const validated=projectPayload(input);
   // Reject silent projection loss rather than claiming a complete round trip.
   const equal=(a:unknown,b:unknown):boolean=>{
@@ -221,10 +224,12 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  // Native components use the same draft as the JSON editor, never global LocalStorage.
  function currentDraft():ProjectPayload{
   if(!active?.payload)throw new Error('No project');
-  return projectPayload({...active.payload,script,chapters,seoScript:seo,thumbnailTitle:title,thumbnailBadge:badge,production:production.trim()?JSON.parse(production):undefined,legacyExtras:extras.trim()?JSON.parse(extras):undefined});
+  const input={...active.payload,script,chapters,seoScript:seo,thumbnailTitle:title,thumbnailBadge:badge,production:production.trim()?JSON.parse(production):undefined,legacyExtras:extras.trim()?JSON.parse(extras):undefined};
+  assertLegacyCompatible(input);
+  return projectPayload(input);
  }
  function openNative(tab:'verbaflow'|'seo'|'combine'|'loop'|'thumb'|'voice'|'art'){
-  if(!active?.payload||!allowsProjectModule(active.project,tab))return;
+  if(legacyBlocked||!active?.payload||!allowsProjectModule(active.project,tab))return;
   // Save and validate advanced JSON before mounting a native component.
   void run(async c=>{await save(c);setNativeTab(tab);});
  }
@@ -314,7 +319,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
   finally{releaseAssetWrite();}
  }
  const artSource=useMemo(()=>artInput??(imageUrls.art?{dataUrl:imageUrls.art,label:'Stored project art',nonce:0}:null),[artInput,imageUrls.art]);
- const nativeDraft=(()=>{if(nativeTab==='none'||!active?.payload||!allowsProjectModule(active.project,nativeTab))return null;try{return currentDraft();}catch{return null;}})();
+ const nativeDraft=(()=>{if(legacyBlocked||nativeTab==='none'||!active?.payload||!allowsProjectModule(active.project,nativeTab))return null;try{return currentDraft();}catch{return null;}})();
  const field=(label:string,value:string,set:(v:string)=>void)=><label className="grid gap-1">{label}<textarea aria-label={label} value={value} disabled={assetBusy||busy||!active?.payload||nativeTab!=='none'} onChange={e=>{set(e.currentTarget.value);setDirty(true);}} className="min-h-20 rounded border border-studio-border bg-studio-bg p-2"/></label>;
  const projectLibrary = <section id="nexus-project-library" tabIndex={-1} className="nexus-project-picker" aria-label="My projects"><h2>{t("My projects","Мои проекты")}</h2><div className="nexus-channel-cards">{Object.values(CHANNEL_PROFILES).map(p=><button type="button" key={p.id} aria-pressed={workspace===p.id} disabled={assetBusy||!ready||busy} onClick={()=>void changeWorkspace(p.id)}><span>{p.id==='histoviva'?'HISTOVIVA':'The Whisker Trio'}</span><small>{p.id==='histoviva'?'History · Documentary':'Video · Shorts · Ambient'}</small></button>)}</div>
  <label className="grid gap-1">{t("Workspace","Канал")}<select aria-label="Isolated workspace" value={workspace} disabled={assetBusy||!ready||busy} onChange={e=>{const id=e.currentTarget.value;if(id==='histoviva'||id==='the_whisker_trio')void changeWorkspace(id);}}>{Object.values(CHANNEL_PROFILES).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
@@ -336,7 +341,8 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  {error&&<section style={{display:'flex',alignItems:'flex-start',gap:12,padding:12,border:'1px solid #a64e65',borderRadius:12,background:'linear-gradient(120deg,#351c2c,#211c36)',color:'#ffe5eb'}}><span aria-hidden="true" style={{color:'#ff91aa',fontSize:22}}>!</span><div role="alert" style={{flex:1,minWidth:0,overflowWrap:'anywhere'}}><strong>{t("Check error","Проверьте ошибку")}</strong><p style={{margin:'4px 0 0'}}>{error}</p></div></section>}
  {!nativeDraft||nativeTab==='none'?projectLibrary:null}
  {active&&!active.payload&&<p role="alert">Project has no payload. Editing disabled.</p>}
- <div className="nexus-workspace-layout">
+ {legacyBlocked&&<p data-histoviva-v2-blocked role="alert">{t('Histoviva v2: editing and rendering are blocked until a compatible editor is accepted. Project backup and library remain available.','Histoviva v2: редактирование и рендер заблокированы до приёмки совместимого редактора. Библиотека проектов и резервное копирование доступны.')}</p>}
+ {!legacyBlocked&&<div className="nexus-workspace-layout">
  {active?.payload&&<aside className={`nexus-sidebar${navCompact?" nexus-sidebar-compact":""}`}><button type="button" className="nexus-nav-toggle" aria-expanded={!navCollapsed} aria-controls="nexus-production-nav" onClick={()=>setNavCollapsed(v=>!v)}>{navCollapsed?t("☰ Expand menu","☰ Развернуть меню"):t("☰ Collapse menu","☰ Свернуть меню")}</button><button type="button" className="nexus-compact-toggle" aria-pressed={navCompact} onClick={toggleCompact}>{navCompact?t("Full menu","Полное меню"):t("Compact menu","Компактное меню")}</button><nav id="nexus-production-nav" hidden={navCollapsed} aria-label="Production modules" className="nexus-module-nav">
  <div className="nexus-nav-group" role="group" aria-label={t("Creation","Создание")}><span className="nexus-nav-heading">{t("Creation","Создание")}</span>
 <button type="button" disabled={assetBusy||busy||!active?.payload} aria-pressed={nativeTab==='verbaflow'} onClick={()=>openNative('verbaflow')} aria-label={t("Open native VerbaFlow","Открыть VerbaFlow")} title="Nexus Script"><span className="nexus-nav-symbol" aria-hidden="true">▤</span><span className="nexus-nav-label">Nexus Script</span></button>
@@ -393,7 +399,7 @@ export function IsolatedProjectEditor({onExit}:{onExit:()=>void}){
  <details><summary>Advanced production settings (JSON)</summary><p>Only supported typed fields are accepted. Do not enter credentials. Empty text removes the corresponding optional section.</p>{field('Production settings JSON',production,setProduction)}{field('Module settings JSON',extras,setExtras)}</details>
  <button type="button" disabled={!dirty||busy||!active?.payload} onClick={()=>void run(save)}>Save project</button>
  <p role="status">{busy?'Saving or loading…':dirty?'Unsaved changes':active?'Project loaded':'No project selected'}</p>
- </section></div>
+ </section></div>}
  {nativeDraft&&nativeTab!=='none'?projectLibrary:null}
  </main>;
 }
