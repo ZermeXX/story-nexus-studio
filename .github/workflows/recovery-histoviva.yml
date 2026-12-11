@@ -1,0 +1,68 @@
+name: V1.1 recovery isolated verification
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Financial protection tests
+        if: success() || failure()
+        run: bun test tests/v11-free-only.test.ts tests/v11-gateway-auth.test.ts tests/v11-quota-guard.test.ts tests/v11-quota-ledger.test.ts tests/v11-sqlite-quota.test.ts tests/v11-multiprocess.test.ts tests/v11-server-isolation.test.ts tests/v11-browser-egress.test.ts tests/v11-cloudflare-budget.test.ts tests/v11-cloudflare-http.test.ts tests/v11-cloudflare-timeout.test.ts tests/v11-cloudflare.test.ts
+      - name: OPFS and font byte integrity
+        if: success() || failure()
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,re
+          root=pathlib.Path('public/fonts')
+          rows=json.loads((root/'report.json').read_text())
+          assert rows
+          for row in rows:
+              data=(root/row['path']).read_bytes()
+              assert len(data)==row['bytes'] and hashlib.sha256(data).hexdigest()==row['sha256'],row['path']
+          assert re.search(r'ART_OPFS_ENABLED\s*:\s*boolean\s*=\s*false\s*;',pathlib.Path('src/components/art/artOpfsBytes.ts').read_text())
+          print('FONT_HASHES_PASS',len(rows),'OPFS_DISABLED_PASS')
+          PY
+      - name: Build
+        if: success() || failure()
+        run: bun run build
+      - name: Install test browser
+        if: success() || failure()
+        run: |
+          npm install --prefix /tmp/recovery-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/recovery-playwright/node_modules/playwright node_modules/playwright
+          /tmp/recovery-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Synthetic Histoviva browser gates
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/recovery-web/story-nexus-studio
+          cp -r dist/. /tmp/recovery-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-web >/tmp/recovery-web.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/recovery-histoviva.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-histoviva-verification
+          path: |
+            screenshots/
+            /tmp/recovery-web.log
+          if-no-files-found: warn
+          retention-days: 7

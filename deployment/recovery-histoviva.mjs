@@ -1,0 +1,11 @@
+import {chromium} from 'playwright';
+import {runHistovivaVoiceInput} from './histoviva-voice-input.mjs';
+import {runHistovivaContract} from './histoviva-contract.mjs';
+const browser=await chromium.launch();
+let failed=false;
+try{
+ for(const run of [runHistovivaVoiceInput,runHistovivaContract]){
+  try{await run(browser)}catch(e){failed=true;console.error(e)}
+ }
+}finally{await browser.close()}
+if(failed)process.exitCode=1;
