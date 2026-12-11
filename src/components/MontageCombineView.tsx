@@ -135,7 +135,11 @@ export interface ShortsExportManifestBlock {
   segments: ShortsExportSegment[];
 }
 
+import type { HistovivaShot } from '../utils/histovivaShots';
+
 export interface NarrativeSceneItem {
+  /** Present only in explicitly migrated Histoviva payload v2. */
+  shots?: HistovivaShot[];
   scene_index: number;
   scene_id: string;
   title?: string;
