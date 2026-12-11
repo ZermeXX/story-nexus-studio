@@ -1,6 +1,7 @@
 import {ART_OPFS_ENABLED,ArtOpfsBytes,prepareArtMirror,validateMirror,type ArtOpfsMirror} from './artOpfsBytes';
 import {openProjectDatabase,ProjectStorage} from '../../utils/projectStorage';
 import {createArtBackup,readArtBackup,type ArtBackup} from './artBackup';
+import {readArtBinaryPilot} from './artBinaryPilot';
 import {inspectVisualAsset} from './visualAssets';
 import {verifyAssetIntegrity,validateProvenance,type Provenance} from './assetMetadata';
 import {validateProject,type ProjectRecord} from '../../design-system/projectRegistry';
@@ -223,7 +224,14 @@ export class AssetStore {
  /** Restore only into a never-used catalog of the same live project. No overwrite or ID resurrection. */
  async restoreBackup(project:ProjectRecord,file:Blob,authorized:()=>boolean){
   assetScope(project);
-  const decoded=await readArtBackup(file,project);
+  return this.#restoreValidatedBackup(project,await readArtBackup(file,project),authorized);
+ }
+ /** Experimental binary entrypoint; accepts only an archive, never arbitrary decoded records. */
+ async restoreBinaryBackup(project:ProjectRecord,file:Blob,authorized:()=>boolean){
+  assetScope(project);
+  return this.#restoreValidatedBackup(project,await readArtBinaryPilot(file,project),authorized);
+ }
+ async #restoreValidatedBackup(project:ProjectRecord,decoded:Awaited<ReturnType<typeof readArtBackup>>,authorized:()=>boolean){
   return this.exclusive(async()=>{
    const storage=new ProjectStorage(await openProjectDatabase());
    try{
