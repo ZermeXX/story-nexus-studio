@@ -1,16 +1,14 @@
 // Isolated pilot: binary envelope around the existing V1 validator.
 // No storage writes, paths, compression, new registry or runtime activation.
-import {createArtBackup,validateArtBackup,ART_BACKUP_FILE_LIMIT} from './artBackup';
+import {describeArtBackup,validateBackupContent,ART_BACKUP_FILE_LIMIT,type ArtBackupManifest} from './artBackup';
 import {assetDigest} from './assetMetadata';
 import {ASSET_LIMIT,type VisualAsset} from './visualAssets';
 import type {ProjectRecord} from '../../design-system/projectRegistry';
 const magic='NARTBIN1';
 const encoder=new TextEncoder();
 const hash=(v:unknown)=>assetDigest(new Blob([JSON.stringify(v)]));
-function base64(bytes:Uint8Array){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);}
 export async function createArtBinaryPilot(project:ProjectRecord,items:readonly VisualAsset[],ids:string[]){
- const v1=await createArtBackup(project,items,ids);
- const content={...v1.content,assets:v1.content.assets.map(({base64:_,...a})=>a)};
+ const content=await describeArtBackup(project,items,ids);
  const manifest=encoder.encode(JSON.stringify({content,sha256:await hash(content)}));
  const header=new Uint8Array(12);header.set(encoder.encode(magic));new DataView(header.buffer).setUint32(8,manifest.length);
  const out=new Blob([header,manifest,...items.map(a=>a.file)],{type:'application/octet-stream'});
@@ -34,12 +32,5 @@ export async function readArtBinaryPilot(file:Blob,project:ProjectRecord){
   total+=a.size;if(total>ASSET_LIMIT)throw Error('Backup quota');
  }
  if(offset+total!==file.size)throw Error('Binary payload length');
- const assets=[];
- for(const a of c.assets){
-  const bytes=new Uint8Array(await file.slice(offset,offset+a.size).arrayBuffer());offset+=a.size;
-  if(await assetDigest(new Blob([bytes]))!==a.sha256)throw Error('Asset checksum mismatch');
-  assets.push({...a,base64:base64(bytes)});
- }
- const content={...c,assets};
- return validateArtBackup({format:'nexus-art-catalog',version:1,content,sha256:await hash(content)},project);
+ return validateBackupContent(c as ArtBackupManifest,project,async()=>{},a=>!('base64' in a),a=>{const bytes=file.slice(offset,offset+a.size);offset+=a.size;return bytes;});
 }
