@@ -26,7 +26,7 @@ try{
      if(layout.width>layout.viewport+1)throw Error('Horizontal overflow '+JSON.stringify(layout));
      await page.screenshot({path:'screenshots/recovery-'+id+'-'+width+'.png',fullPage:true});
      check.passed=true;check.layout=layout;
-    }catch(e){check.error=String(e)}
+    }catch(e){check.error=String(e);try{await page.screenshot({path:'screenshots/recovery-failed-'+id+'-'+width+'.png',fullPage:true})}catch(captureError){check.captureError=String(captureError)}}
     report.checks.push(check);
    }
   }finally{await ctx.close()}

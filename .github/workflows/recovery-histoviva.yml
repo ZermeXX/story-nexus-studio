@@ -37,6 +37,9 @@ jobs:
           assert re.search(r'ART_OPFS_ENABLED\s*:\s*boolean\s*=\s*false\s*;',pathlib.Path('src/components/art/artOpfsBytes.ts').read_text())
           print('FONT_HASHES_PASS',len(rows),'OPFS_DISABLED_PASS')
           PY
+      - name: Prepare original local Premium Neon assets
+        if: success() || failure()
+        run: python deployment/prepare-premium-neon.py
       - name: Build
         if: success() || failure()
         run: bun run build
