@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from './histovivaLegacyGate';
 import {projectPayload,type ProjectPayload} from './projectPayload';
 import {WorkspaceProjectContext,type ProjectScope,type ProjectSnapshot} from './workspaceProjectContext';
 import type {LegacyExtras} from './legacyExtras';
@@ -13,6 +14,8 @@ export type ModulePatch=
 const defaults=():Production=>({fps:24,codec:'libx264',resolution:'4k',loopHours:3,scenes:[]});
 /** Explicit module projections. Unrelated fields survive each revision. */
 export function applyModulePatch(input:ProjectPayload,patch:ModulePatch):ProjectPayload{
+ assertLegacyCompatible(input);
+ if(patch.module==='combine')assertLegacyCompatible(patch.narrativeScenes);
  const p=projectPayload(input),extra={...p.legacyExtras},prod={...(p.production??defaults())};
  switch(patch.module){
  case 'verbaflow':return projectPayload({...p,script:patch.script,chapters:patch.chapters});
