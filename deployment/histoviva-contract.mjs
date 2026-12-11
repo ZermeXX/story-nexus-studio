@@ -223,7 +223,10 @@ export async function runHistovivaContract(browser){
    await picker.selectOption(result.ui.v2);await blocked.waitFor({state:'visible'});
    await page.reload();await blocked.waitFor({state:'visible'});
    await assertBlocked();
-   await page.addScriptTag({content:bundle.outputFiles[0].text});
+   // Serve the existing test bundle as a same-origin external script, without bypassing CSP.
+   const fixtureScript=new URL('/__recovery_fixture__/histoviva-contract.js',page.url()).href;
+   await ctx.route(fixtureScript,r=>r.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text}));
+   try{await page.addScriptTag({url:fixtureScript});}finally{await ctx.unroute(fixtureScript);}
    const snapshot=await page.evaluate(async id=>{const A=window.HistovivaFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{return await s.getSnapshot('histoviva',id);}finally{s.close();}},result.ui.v2);
    const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
    if(snapshot.project.revision!==result.ui.revision||JSON.stringify(stable(snapshot.payload))!==JSON.stringify(stable(result.ui.payload)))throw Error('Blocked project mutated');
