@@ -1,3 +1,4 @@
+import {isWorkspaceId} from '../design-system/workspaces';
 import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -35,7 +36,7 @@ export function NarrativeCloudPanel({scope,prepare,storage}:{scope:ProjectIdenti
   session.current=s;lock.current=true;setBusy(true);setMessage('');
   let submitted=false;
   try{
-   const verifyScope=async()=>{const snapshot=await storage.getSnapshot(scope.workspaceId,scope.projectId);if(!snapshot||snapshot.project.archived||String(snapshot.project.revision)!==scope.revision||!snapshot.payload)throw Error('Project revision or payload conflict');assertLegacyCompatible(snapshot.payload);};
+   const verifyScope=async()=>{if(!isWorkspaceId(scope.workspaceId))throw Error('Invalid workspace');const snapshot=await storage.getSnapshot(scope.workspaceId,scope.projectId);if(!snapshot||snapshot.project.archived||String(snapshot.project.revision)!==scope.revision||!snapshot.payload)throw Error('Project revision or payload conflict');assertLegacyCompatible(snapshot.payload);};
    await verifyScope();if(!current(s))return;
    assertLegacyCompatible(JSON.parse(payload));
    await verifyNarrativeDriveFolder(scope,root,driveSecret,s.controller.signal);
