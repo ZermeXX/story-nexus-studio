@@ -204,11 +204,15 @@ export async function runHistovivaContract(browser){
    const blocked=page.locator('[data-histoviva-v2-blocked]'),sidebar=page.locator('.nexus-sidebar'),picker=page.getByRole('combobox',{name:'Isolated project'});
    await blocked.waitFor({state:'visible',timeout:30000});
    if(await sidebar.count()||await page.locator('.nexus-workspace-content').count()||await picker.inputValue()!==result.ui.v2)throw Error('v2 mounted legacy editor');
+   await page.locator('#crown-splash').waitFor({state:'detached',timeout:30000});
+   const noticeVisible=async()=>{const bounds=await blocked.evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,viewport:innerHeight,aboveLibrary:r.bottom<=document.getElementById('nexus-project-library').getBoundingClientRect().top};});if(bounds.top<0||bounds.bottom>bounds.viewport||!bounds.aboveLibrary)throw Error('v2 warning outside initial viewport '+JSON.stringify(bounds));return bounds;};
+   const desktopNotice=await noticeVisible();
    await page.screenshot({path:'screenshots/histoviva-v2-blocked-desktop.png',fullPage:true});
    await page.setViewportSize({width:390,height:844});
    await blocked.waitFor({state:'visible'});
    const layout=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth}));
    if(layout.documentWidth>layout.viewport+1)throw Error('v2 mobile overflow '+JSON.stringify(layout));
+   const mobileNotice=await noticeVisible();
    await page.screenshot({path:'screenshots/histoviva-v2-blocked-mobile.png',fullPage:true});
    await picker.selectOption(result.ui.v1);await sidebar.waitFor({state:'visible'});
    if(await blocked.count())throw Error('v1 blocked unexpectedly');
@@ -219,7 +223,7 @@ export async function runHistovivaContract(browser){
    const snapshot=await page.evaluate(async id=>{const A=window.HistovivaFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{return await s.getSnapshot('histoviva',id);}finally{s.close();}},result.ui.v2);
    const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
    if(snapshot.project.revision!==result.ui.revision||JSON.stringify(stable(snapshot.payload))!==JSON.stringify(stable(result.ui.payload)))throw Error('Blocked project mutated');
-   ui.passed=true;ui.detail={layout,legacyModulesAbsent:true,v1Available:true,reloadBlocked:true,payloadUnchanged:true,revisionUnchanged:true,screenshots:['histoviva-v2-blocked-desktop.png','histoviva-v2-blocked-mobile.png']};
+   ui.passed=true;ui.detail={layout,desktopNotice,mobileNotice,splashRemoved:true,legacyModulesAbsent:true,v1Available:true,reloadBlocked:true,payloadUnchanged:true,revisionUnchanged:true,screenshots:['histoviva-v2-blocked-desktop.png','histoviva-v2-blocked-mobile.png']};
   }catch(e){ui.error=String(e.stack||e);}
   report.checks.push(ui);report.blockers=report.checks.filter(x=>!x.passed);report.completed=true;
   report.passed=report.checks.length===13&&report.checks.every(x=>x.passed)&&report.external.length===0&&report.pageErrors.length===0;
