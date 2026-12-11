@@ -1,0 +1,40 @@
+name: Histoviva Inventory Browser
+on:
+  push:
+    branches: [feature/v1.1-connection-hub]
+    paths:
+      - docs/tools/histoviva-inventory.html
+      - docs/tools/histoviva-inventory-browser.mjs
+      - .github/workflows/histoviva-inventory-browser.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: github.ref == 'refs/heads/feature/v1.1-connection-hub'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned test browser only
+        run: |
+          npm install --prefix /tmp/histoviva-inventory-ci --no-save --package-lock=false playwright@1.56.1
+          /tmp/histoviva-inventory-ci/node_modules/.bin/playwright install --with-deps chromium
+      - name: Offline local file acceptance
+        env:
+          PLAYWRIGHT_MODULE: /tmp/histoviva-inventory-ci/node_modules/playwright
+        run: |
+          node --check docs/tools/histoviva-inventory-browser.mjs
+          node docs/tools/histoviva-inventory-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-inventory-acceptance
+          path: inventory-acceptance/
+          if-no-files-found: error
+          retention-days: 14
