@@ -1,3 +1,4 @@
+import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -1347,6 +1348,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       Array.isArray(initialCombineDraft?.narrative_scenes) &&
       (isolatedEditing || initialCombineDraft.narrative_scenes.length > 0)
     ) {
+      assertLegacyCompatible(initialCombineDraft);
       return initialCombineDraft.narrative_scenes as NarrativeSceneItem[];
     }
     return Array.from({ length: 12 }, (_, idx) => ({
@@ -3097,6 +3099,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     sc: NarrativeSceneItem,
     idx: number
   ): ExportedNarrativeSceneItem => {
+    assertLegacyCompatible(sc);
     const resolvedVideoFile = actualVisualName(sc as unknown as Record<string, unknown>);
     const resolvedVoiceoverFile = (
       sc.voiceover_file ||
@@ -3209,6 +3212,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   const buildNormalizedManifestForScenes = (
     scenesInput: NarrativeSceneItem[]
   ): NarrativeMontageManifest => {
+    assertLegacyCompatible(scenesInput);
     const exportedScenes = scenesInput.map((sc, idx) => buildExportedSceneObject(sc, idx));
     const computedDuration = Math.round(calcTotalDurationSec(scenesInput) * 10) / 10;
     const computedDriftDiff =
