@@ -203,6 +203,7 @@ export class ProjectStorage {
   const p=projectMetadata(input);
   if(p.revision!==1)throw new Error('Initial revision must be 1');
   const content=payload===undefined?undefined:projectPayload(payload,p.workspaceId);
+  if(content?.histoviva_master)throw Error('Use bindHistovivaMaster to create master metadata');
   return transaction(this.db,['projects','metadata'],'readwrite',(tx,done)=>{tx.objectStore('metadata').add({key:'project-identity:'+p.projectId,deleted:false});
    tx.objectStore('projects').add({...p,...(content===undefined?{}:{payload:content})});done(undefined);});
  }
@@ -348,9 +349,12 @@ export class ProjectStorage {
   const snapshot=await this.getSnapshot('histoviva',projectId);
   if(!snapshot||snapshot.project.archived||snapshot.project.revision!==expectedRevision||snapshot.payload?.schemaVersion!==2)throw Error('Histoviva master scope conflict');
   const master=await buildHistovivaMasterBinding(projectId,expectedRevision+1,snapshot.payload.script,spoken,map,wav);
-  return this.saveProject(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master});
+  return this.saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true);
  }
  async saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectRecord>{
+  return this.saveProjectInternal(input,expectedRevision,payload,media,false);
+ }
+ private async saveProjectInternal(input:ProjectRecord,expectedRevision:number,payload:ProjectPayload|undefined,media:readonly {name:string;blob:Blob}[],verifiedLocalInput:boolean):Promise<ProjectRecord>{
   const p=projectMetadata(input);
   const content=payload===undefined?undefined:projectPayload(payload,p.workspaceId);
   if(media.length>100||media.reduce((n,a)=>n+a.blob.size,0)>96*1024*1024)throw new Error('Production media limit exceeded');
@@ -369,6 +373,8 @@ export class ProjectStorage {
     const next=projectMetadata({...p,revision:old.revision+1,updatedAt:Math.max(Date.now(),old.updatedAt)});
     const previous=r.result.payload===undefined?undefined:projectPayload(r.result.payload,p.workspaceId);
     if(previous?.schemaVersion===2&&content?.schemaVersion===1)throw new Error('Histoviva payload downgrade refused');
+    if(content!==undefined&&!verifiedLocalInput&&JSON.stringify(content.histoviva_master)!==JSON.stringify(previous?.histoviva_master))throw Error('Use bindHistovivaMaster to change master metadata');
+    if(verifiedLocalInput&&(!content?.histoviva_master||content.histoviva_master.project_id!==p.projectId||content.histoviva_master.revision!==next.revision||content.histoviva_master.source_text!==content.script))throw Error('Histoviva master scope conflict');
     tx.objectStore('project_revisions').add({...old,...(previous===undefined?{}:{payload:previous})});
     for(const asset of additions)tx.objectStore('project_assets').add(asset);
     const current=content??previous;s.put({...next,...(current===undefined?{}:{payload:current})});done(next);
