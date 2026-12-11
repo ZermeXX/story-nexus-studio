@@ -23,7 +23,8 @@ export async function runHistovivaContract(browser){
   const result=await page.evaluate(async()=>{
    const A=window.HistovivaFixture,checks=[];
    const assert=(value,message='assertion')=>{if(!value)throw Error(message);};
-   const equal=(a,b)=>assert(JSON.stringify(a)===JSON.stringify(b),'Mismatch: '+JSON.stringify(a)+' !== '+JSON.stringify(b));
+   const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
+   const equal=(a,b)=>assert(JSON.stringify(stable(a))===JSON.stringify(stable(b)),'Mismatch: '+JSON.stringify(a)+' !== '+JSON.stringify(b));
    const rejects=async(fn,pattern)=>{try{await fn();}catch(e){assert(pattern.test(String(e)),String(e));return;}throw Error('Expected refusal');};
    const gate=async(name,fn)=>{try{checks.push({name,passed:true,detail:await fn()});}catch(e){checks.push({name,passed:false,error:String(e.stack||e)});}};
    const scene={scene_id:'scene-1',scene_index:1,file_name:'legacy.png',text_overlay:'',start_time:0,duration:10,transition:{type:'cut',duration_sec:0},prompt_ru:'Legacy prompt'};
