@@ -1,0 +1,41 @@
+name: MFA schema and provenance evidence transfer
+on:
+  push:
+    branches: ['audit/mfa-schema-transfer']
+    paths: ['.github/workflows/mfa-schema-transfer.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/audit/mfa-schema-transfer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Copy existing evidence and query package metadata only
+        run: |
+          mkdir -p transfer
+          cp docs/v1.1/mfa-evidence/*.schema.json docs/v1.1/mfa-metadata-sbom.cdx.json transfer/
+          python3 - <<'PY'
+          import json,urllib.request,pathlib
+          lock=json.load(open('docs/v1.1/mfa-metadata-lock.json'))
+          for p in lock['packages']:
+              if p['name'] not in ('python','openssl','postgresql'):continue
+              url='https://api.anaconda.org/release/conda-forge/'+p['name']+'/'+p['version']
+              result={'package':p,'metadata_url':url}
+              try:
+                  with urllib.request.urlopen(url,timeout=25) as r:
+                      data=json.load(r)
+                  filename=p['url'].rsplit('/',1)[-1]
+                  result['matching_distributions']=[x for x in data.get('distributions',[]) if x.get('basename','').rsplit('/',1)[-1]==filename]
+              except Exception as e:result['error']=str(e)
+              pathlib.Path('transfer/'+p['name']+'-provenance.json').write_text(json.dumps(result,indent=2))
+              print(p['name'],len(result.get('matching_distributions',[])),result.get('error'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mfa-schema-transfer
+          path: transfer/
+          retention-days: 1
