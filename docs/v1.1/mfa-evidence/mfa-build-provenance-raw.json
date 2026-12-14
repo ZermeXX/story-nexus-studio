@@ -1,0 +1,3163 @@
+{
+  "packages": [
+    {
+      "name": "python",
+      "package": {
+        "name": "python",
+        "version": "3.11.18",
+        "sha256": "eba8fa1b26f90800af3dfda1e1f7626282fe925bb4eeccd64a74f8c90ba32533",
+        "md5": "1b7a88792e28804f8f0a13cbe6f7426b",
+        "url": "https://conda.anaconda.org/conda-forge/linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+        "license": "Python-2.0",
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "bzip2 >=1.0.8,<2.0a0",
+          "ld_impl_linux-64 >=2.36.1",
+          "libexpat >=2.8.5,<3.0a0",
+          "libffi >=3.7.0,<3.8.0a0",
+          "libgcc >=15",
+          "liblzma >=5.8.3,<6.0a0",
+          "libnsl >=2.0.1,<2.1.0a0",
+          "libpython 3.11.18 ha57cdbe_0_cpython",
+          "libsqlite >=3.54.1,<4.0a0",
+          "libuuid >=2.42.4,<3.0a0",
+          "libxcrypt >=4.4.38",
+          "libzlib >=1.3.2,<2.0a0",
+          "ncurses >=6.6,<7.0a0",
+          "openssl >=3.5.9,<4.0a0",
+          "readline >=8.3,<9.0a0",
+          "tk >=8.6.13,<8.7.0a0",
+          "tzdata",
+          "pip"
+        ],
+        "subdir": "linux-64",
+        "size": 23340543,
+        "build": "h5f976f7_0_cpython"
+      },
+      "release_metadata": [
+        {
+          "attrs": {
+            "arch": "x86_64",
+            "build": "h5f976f7_0_cpython",
+            "build_number": 0,
+            "constrains": [
+              "python_abi 3.11.* *_cp311"
+            ],
+            "depends": [
+              "__glibc >=2.17,<3.0.a0",
+              "bzip2 >=1.0.8,<2.0a0",
+              "ld_impl_linux-64 >=2.36.1",
+              "libexpat >=2.8.5,<3.0a0",
+              "libffi >=3.7.0,<3.8.0a0",
+              "libgcc >=15",
+              "liblzma >=5.8.3,<6.0a0",
+              "libnsl >=2.0.1,<2.1.0a0",
+              "libpython 3.11.18 ha57cdbe_0_cpython",
+              "libsqlite >=3.54.1,<4.0a0",
+              "libuuid >=2.42.4,<3.0a0",
+              "libxcrypt >=4.4.38",
+              "libzlib >=1.3.2,<2.0a0",
+              "ncurses >=6.6,<7.0a0",
+              "openssl >=3.5.9,<4.0a0",
+              "readline >=8.3,<9.0a0",
+              "tk >=8.6.13,<8.7.0a0",
+              "tzdata"
+            ],
+            "has_prefix": true,
+            "license": "Python-2.0",
+            "machine": "x86_64",
+            "operatingsystem": "linux",
+            "platform": "linux",
+            "subdir": "linux-64",
+            "target-triplet": "x86_64-any-linux",
+            "timestamp": 1793015250322
+          },
+          "basename": "linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+          "dependencies": [
+            "depends"
+          ],
+          "description": null,
+          "distribution_type": "conda",
+          "download_url": "//conda.anaconda.org/conda-forge/linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+          "full_name": "conda-forge/python/3.11.18/linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+          "labels": [
+            "main"
+          ],
+          "md5": "1b7a88792e28804f8f0a13cbe6f7426b",
+          "ndownloads": 1748790,
+          "owner": "conda-forge",
+          "sha256": "eba8fa1b26f90800af3dfda1e1f7626282fe925bb4eeccd64a74f8c90ba32533",
+          "size": 23340543,
+          "type": "conda",
+          "upload_time": "2026-10-26 11:50:40.324000+00:00",
+          "version": "3.11.18"
+        }
+      ],
+      "feedstock_repository": {
+        "data": {
+          "id": 59266952,
+          "node_id": "MDEwOlJlcG9zaXRvcnk1OTI2Njk1Mg==",
+          "name": "python-feedstock",
+          "full_name": "conda-forge/python-feedstock",
+          "private": false,
+          "owner": {
+            "login": "conda-forge",
+            "id": 11897326,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjExODk3MzI2",
+            "avatar_url": "https://avatars.githubusercontent.com/u/11897326?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/conda-forge",
+            "html_url": "https://github.com/conda-forge",
+            "followers_url": "https://api.github.com/users/conda-forge/followers",
+            "following_url": "https://api.github.com/users/conda-forge/following{/other_user}",
+            "gists_url": "https://api.github.com/users/conda-forge/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/conda-forge/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/conda-forge/subscriptions",
+            "organizations_url": "https://api.github.com/users/conda-forge/orgs",
+            "repos_url": "https://api.github.com/users/conda-forge/repos",
+            "events_url": "https://api.github.com/users/conda-forge/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/conda-forge/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/conda-forge/python-feedstock",
+          "description": "A conda-smithy repository for python.",
+          "fork": false,
+          "url": "https://api.github.com/repos/conda-forge/python-feedstock",
+          "forks_url": "https://api.github.com/repos/conda-forge/python-feedstock/forks",
+          "keys_url": "https://api.github.com/repos/conda-forge/python-feedstock/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/conda-forge/python-feedstock/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/conda-forge/python-feedstock/teams",
+          "hooks_url": "https://api.github.com/repos/conda-forge/python-feedstock/hooks",
+          "issue_events_url": "https://api.github.com/repos/conda-forge/python-feedstock/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/conda-forge/python-feedstock/events",
+          "assignees_url": "https://api.github.com/repos/conda-forge/python-feedstock/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/conda-forge/python-feedstock/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/conda-forge/python-feedstock/tags",
+          "blobs_url": "https://api.github.com/repos/conda-forge/python-feedstock/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/conda-forge/python-feedstock/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/conda-forge/python-feedstock/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/conda-forge/python-feedstock/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/conda-forge/python-feedstock/languages",
+          "stargazers_url": "https://api.github.com/repos/conda-forge/python-feedstock/stargazers",
+          "contributors_url": "https://api.github.com/repos/conda-forge/python-feedstock/contributors",
+          "subscribers_url": "https://api.github.com/repos/conda-forge/python-feedstock/subscribers",
+          "subscription_url": "https://api.github.com/repos/conda-forge/python-feedstock/subscription",
+          "commits_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/conda-forge/python-feedstock/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/conda-forge/python-feedstock/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/conda-forge/python-feedstock/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/conda-forge/python-feedstock/merges",
+          "archive_url": "https://api.github.com/repos/conda-forge/python-feedstock/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/conda-forge/python-feedstock/downloads",
+          "issues_url": "https://api.github.com/repos/conda-forge/python-feedstock/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/conda-forge/python-feedstock/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/conda-forge/python-feedstock/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/conda-forge/python-feedstock/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/conda-forge/python-feedstock/labels{/name}",
+          "releases_url": "https://api.github.com/repos/conda-forge/python-feedstock/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/conda-forge/python-feedstock/deployments",
+          "created_at": "2016-05-20T05:18:44Z",
+          "updated_at": "2026-12-10T17:39:10Z",
+          "pushed_at": "2026-12-13T06:47:17Z",
+          "git_url": "git://github.com/conda-forge/python-feedstock.git",
+          "ssh_url": "git@github.com:conda-forge/python-feedstock.git",
+          "clone_url": "https://github.com/conda-forge/python-feedstock.git",
+          "svn_url": "https://github.com/conda-forge/python-feedstock",
+          "homepage": null,
+          "size": 4178,
+          "stargazers_count": 47,
+          "watchers_count": 47,
+          "language": "Shell",
+          "has_issues": true,
+          "has_projects": true,
+          "has_downloads": false,
+          "has_wiki": false,
+          "has_pages": false,
+          "has_discussions": false,
+          "forks_count": 117,
+          "mirror_url": null,
+          "archived": false,
+          "disabled": false,
+          "open_issues_count": 82,
+          "license": {
+            "key": "bsd-3-clause",
+            "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+            "spdx_id": "BSD-3-Clause",
+            "url": "https://api.github.com/licenses/bsd-3-clause",
+            "node_id": "MDc6TGljZW5zZTU="
+          },
+          "allow_forking": true,
+          "is_template": false,
+          "web_commit_signoff_required": false,
+          "has_pull_requests": true,
+          "pull_request_creation_policy": "all",
+          "topics": [],
+          "visibility": "public",
+          "forks": 117,
+          "open_issues": 82,
+          "watchers": 47,
+          "default_branch": "main",
+          "permissions": {
+            "admin": false,
+            "maintain": false,
+            "push": false,
+            "triage": false,
+            "pull": false
+          },
+          "temp_clone_token": "",
+          "custom_properties": {},
+          "organization": {
+            "login": "conda-forge",
+            "id": 11897326,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjExODk3MzI2",
+            "avatar_url": "https://avatars.githubusercontent.com/u/11897326?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/conda-forge",
+            "html_url": "https://github.com/conda-forge",
+            "followers_url": "https://api.github.com/users/conda-forge/followers",
+            "following_url": "https://api.github.com/users/conda-forge/following{/other_user}",
+            "gists_url": "https://api.github.com/users/conda-forge/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/conda-forge/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/conda-forge/subscriptions",
+            "organizations_url": "https://api.github.com/users/conda-forge/orgs",
+            "repos_url": "https://api.github.com/users/conda-forge/repos",
+            "events_url": "https://api.github.com/users/conda-forge/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/conda-forge/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "network_count": 117,
+          "subscribers_count": 12
+        }
+      },
+      "historical_candidates": {
+        "data": [
+          {
+            "sha": "aa3d279f76e5a4faabf8c08a4aeaaa138d96b639",
+            "node_id": "C_kwDOA4hXiNoAKGFhM2QyNzlmNzZlNWE0ZmFhYmY4YzA4YTRhZWFhYTEzOGQ5NmI2Mzk",
+            "commit": {
+              "author": {
+                "name": "Filipe",
+                "email": "ocefpaf@gmail.com",
+                "date": "2026-10-26T11:25:54Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-10-26T11:25:54Z"
+              },
+              "message": "Merge pull request #963 from xhochy/3.15.2\n\npython 3.15.2",
+              "tree": {
+                "sha": "0f6c64d57b85a8454913e5287299272c541dcaea",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/0f6c64d57b85a8454913e5287299272c541dcaea"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/aa3d279f76e5a4faabf8c08a4aeaaa138d96b639",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq3zjCCRC1aQ7uu5UhlAAAzUYQAFllfMzKCZjC/ko9nnYK4JT9\nQ7r68tXmNg2SUjs6x9UvGGVnlpksiWXzXv/YH6MqLcIbEKfv3cK1TbKOfu+fl/pH\nZF7Nr31ZnNA/qYvvyoyJ4EZAvXfJeQAYyMmrjI887Sm8VnPbEZxUpp0tFT048KMY\n2UCghu6Wo/FkY7P7G2EIm7BrjKke+2indfqFMmv9Joa8WJVsmJGXfO0qppQyj+vC\nZ6Nsaxqw7JT8E2MJOo4PsLAhNOiY0JrGbwmAhJn2L8pZpUoCX8yMoKfGoaSjjNE9\nvbSebBY2Sr1oWeBYJmwZxOe2f3l+85gyWSxM2a4pmYvgcLxRyk0nFaMapXnhtH5b\nrpSlZ0uGMd84G9bR9d3lLAZ3JSpeZYsiHEwI8jDyl+xKxrp9mP3kFXpgjhhi7rUJ\nB2bOzFToiPq0AvcHRDHRJxrnZfBD/ISg0qYJ/4m7C56etAIaJp79CL6fPX5OAodW\nUFwJo/mepT3JepmwNdAGY7JQFBj1AvzH8/0EcL46+rL6WX1TQKPvLUsNLriziuq8\nlBUdac6jryEIe4HzWNVloeMR2b/W16jlJE2hicmTE3qcFmCjyOuJ7V0951q0K6S+\nZXy1NPgUZ/h76C5uBFYjfWTF/Fg+idM1oSCc7VFDKTq3IyE3ekd2E9GCvea5yWhT\nC4M1W99GNYzn9uZ77eSx\n=bA2B\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 0f6c64d57b85a8454913e5287299272c541dcaea\nparent 20fafd900c0fbcbe16fe1e3e596b200fe0d2b038\nparent fbd9c579da0872b2c34da5243cfa8f11b1414fe8\nauthor Filipe <ocefpaf@gmail.com> 1793013954 -0300\ncommitter GitHub <noreply@github.com> 1793013954 -0300\n\nMerge pull request #963 from xhochy/3.15.2\n\npython 3.15.2",
+                "verified_at": "2026-10-26T11:25:54Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/aa3d279f76e5a4faabf8c08a4aeaaa138d96b639",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/aa3d279f76e5a4faabf8c08a4aeaaa138d96b639",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/aa3d279f76e5a4faabf8c08a4aeaaa138d96b639/comments",
+            "author": {
+              "login": "ocefpaf",
+              "id": 950575,
+              "node_id": "MDQ6VXNlcjk1MDU3NQ==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/950575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/ocefpaf",
+              "html_url": "https://github.com/ocefpaf",
+              "followers_url": "https://api.github.com/users/ocefpaf/followers",
+              "following_url": "https://api.github.com/users/ocefpaf/following{/other_user}",
+              "gists_url": "https://api.github.com/users/ocefpaf/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/ocefpaf/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/ocefpaf/subscriptions",
+              "organizations_url": "https://api.github.com/users/ocefpaf/orgs",
+              "repos_url": "https://api.github.com/users/ocefpaf/repos",
+              "events_url": "https://api.github.com/users/ocefpaf/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/ocefpaf/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038"
+              },
+              {
+                "sha": "fbd9c579da0872b2c34da5243cfa8f11b1414fe8",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/fbd9c579da0872b2c34da5243cfa8f11b1414fe8",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/fbd9c579da0872b2c34da5243cfa8f11b1414fe8"
+              }
+            ]
+          },
+          {
+            "sha": "fbd9c579da0872b2c34da5243cfa8f11b1414fe8",
+            "node_id": "C_kwDOA4hXiNoAKGZiZDljNTc5ZGEwODcyYjJjMzRkYTUyNDNjZmE4ZjExYjE0MTRmZTg",
+            "commit": {
+              "author": {
+                "name": "Uwe L. Korn",
+                "email": "uwe.korn@quantco.com",
+                "date": "2026-10-26T06:09:39Z"
+              },
+              "committer": {
+                "name": "Uwe L. Korn",
+                "email": "uwe.korn@quantco.com",
+                "date": "2026-10-26T06:09:39Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.10.24 and conda-forge-pinning 2026.10.25.07.44.23\n\nOther tools:\n- conda-build 26.9.1\n- rattler-build 0.77.0\n- rattler-build-conda-compat 1.4.22",
+              "tree": {
+                "sha": "0f6c64d57b85a8454913e5287299272c541dcaea",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/0f6c64d57b85a8454913e5287299272c541dcaea"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/fbd9c579da0872b2c34da5243cfa8f11b1414fe8",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/fbd9c579da0872b2c34da5243cfa8f11b1414fe8",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/fbd9c579da0872b2c34da5243cfa8f11b1414fe8",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/fbd9c579da0872b2c34da5243cfa8f11b1414fe8/comments",
+            "author": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "b8a5e638ad0976cab51da0086755bb519797d223",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/b8a5e638ad0976cab51da0086755bb519797d223",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/b8a5e638ad0976cab51da0086755bb519797d223"
+              }
+            ]
+          },
+          {
+            "sha": "b8a5e638ad0976cab51da0086755bb519797d223",
+            "node_id": "C_kwDOA4hXiNoAKGI4YTVlNjM4YWQwOTc2Y2FiNTFkYTAwODY3NTViYjUxOTc5N2QyMjM",
+            "commit": {
+              "author": {
+                "name": "Uwe L. Korn",
+                "email": "uwe.korn@quantco.com",
+                "date": "2026-10-26T06:08:53Z"
+              },
+              "committer": {
+                "name": "Uwe L. Korn",
+                "email": "uwe.korn@quantco.com",
+                "date": "2026-10-26T06:08:53Z"
+              },
+              "message": "rebase patches",
+              "tree": {
+                "sha": "19daca167a6e44bcb5440a580c548c8b741fb755",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/19daca167a6e44bcb5440a580c548c8b741fb755"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/b8a5e638ad0976cab51da0086755bb519797d223",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/b8a5e638ad0976cab51da0086755bb519797d223",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/b8a5e638ad0976cab51da0086755bb519797d223",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/b8a5e638ad0976cab51da0086755bb519797d223/comments",
+            "author": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "68160d67294b9925868bf4259f514dc3d563d8fc",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/68160d67294b9925868bf4259f514dc3d563d8fc",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/68160d67294b9925868bf4259f514dc3d563d8fc"
+              }
+            ]
+          },
+          {
+            "sha": "68160d67294b9925868bf4259f514dc3d563d8fc",
+            "node_id": "C_kwDOA4hXiNoAKDY4MTYwZDY3Mjk0Yjk5MjU4NjhiZjQyNTlmNTE0ZGMzZDU2M2Q4ZmM",
+            "commit": {
+              "author": {
+                "name": "Uwe L. Korn",
+                "email": "uwe.korn@quantco.com",
+                "date": "2026-10-26T06:08:52Z"
+              },
+              "committer": {
+                "name": "Uwe L. Korn",
+                "email": "uwe.korn@quantco.com",
+                "date": "2026-10-26T06:08:52Z"
+              },
+              "message": "updated v3.15.2",
+              "tree": {
+                "sha": "c327a287ce7ade3b620a6ac1f1012fcccbecf202",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/c327a287ce7ade3b620a6ac1f1012fcccbecf202"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/68160d67294b9925868bf4259f514dc3d563d8fc",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/68160d67294b9925868bf4259f514dc3d563d8fc",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/68160d67294b9925868bf4259f514dc3d563d8fc",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/68160d67294b9925868bf4259f514dc3d563d8fc/comments",
+            "author": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038"
+              }
+            ]
+          },
+          {
+            "sha": "20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+            "node_id": "C_kwDOA4hXiNoAKDIwZmFmZDkwMGMwZmJjYmUxNmZlMWUzZTU5NmIyMDBmZTBkMmIwMzg",
+            "commit": {
+              "author": {
+                "name": "Uwe L. Korn",
+                "email": "xhochy@users.noreply.github.com",
+                "date": "2026-10-21T19:14:46Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-10-21T19:14:46Z"
+              },
+              "message": "Merge pull request #958 from regro-cf-autotick-bot/3.15.1_h8c8ca1\n\npython v3.15.1",
+              "tree": {
+                "sha": "c0e5001caf91ca261b69f7b40e0650328c1e12cf",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/c0e5001caf91ca261b69f7b40e0650328c1e12cf"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq2Q8mCRC1aQ7uu5UhlAAAG9AQAF1DlvrP86EvtBWrNHrYjt9e\nz8ajIwJAwVUyDvw9hzI8SFsLm8eJ99lU+zcA2I1sMnH01t+A0WCuWYrX81hACJDx\nm1nGuN54aBZ3jaR2gy59sHeAnrBRh9A4vJWYcMrhfWeWKfKyTdfRXXccVXGPEglh\nOo29mLeF/VVL+1h1mXnVIXVqS/DNQnD5Iy3VCIAPtLB+JH78oUgXNH/OR36sDIA2\n5MnyP3kk5bdtJAfIxzGKksLL2Ied6ASSwGxrpn8ldpeUACHTXx8pqfj6n5UaI0MZ\nsk9oNLbGD5QgpM1SujVtL0Q3orqnI7dwGL5H6MoLvRkCYJlbfOfsEXdRH8axWylr\n/hVrZwcP8PIowgJ1C9OoHNTSCBu+Mn5/2jv9335NN6YHepyUDmAMrevKVvdbnMHf\n7XiwW3w+MYzsEqr0x7+Fw6OHiKV6/nze9t0eANfsRKNBFdsfYkldGg2Fw4x4unk7\nL7QGLtDN3ynsMr7FJ+4NQclFuGmu9eZf3D8vpJOMoUeIBy/vz5W9prtMWQP0e5sX\nJMqruCxFJzrUCYDFMHYp1Dqdv8NzRIbHzPoQr8E7ALyXwFDo5GNWHOnxKhsC+j30\niWhmkXdT4RD9/5ktyjIhePgSVliVHoXNxxLd7qDTEZC9jgMZ+e7CAVFpBqo7MLTS\nFjjmAW8eVAhGpvAPTjGr\n=m/qb\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree c0e5001caf91ca261b69f7b40e0650328c1e12cf\nparent 1021215403bb1d18efa6ab631e34ad69ed2fe810\nparent e330b6ae41f3e6b42c285823e3e331b4fb9a449a\nauthor Uwe L. Korn <xhochy@users.noreply.github.com> 1792610086 +0200\ncommitter GitHub <noreply@github.com> 1792610086 +0200\n\nMerge pull request #958 from regro-cf-autotick-bot/3.15.1_h8c8ca1\n\npython v3.15.1",
+                "verified_at": "2026-10-21T19:14:46Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/20fafd900c0fbcbe16fe1e3e596b200fe0d2b038/comments",
+            "author": {
+              "login": "xhochy",
+              "id": 70274,
+              "node_id": "MDQ6VXNlcjcwMjc0",
+              "avatar_url": "https://avatars.githubusercontent.com/u/70274?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/xhochy",
+              "html_url": "https://github.com/xhochy",
+              "followers_url": "https://api.github.com/users/xhochy/followers",
+              "following_url": "https://api.github.com/users/xhochy/following{/other_user}",
+              "gists_url": "https://api.github.com/users/xhochy/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/xhochy/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/xhochy/subscriptions",
+              "organizations_url": "https://api.github.com/users/xhochy/orgs",
+              "repos_url": "https://api.github.com/users/xhochy/repos",
+              "events_url": "https://api.github.com/users/xhochy/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/xhochy/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "1021215403bb1d18efa6ab631e34ad69ed2fe810",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/1021215403bb1d18efa6ab631e34ad69ed2fe810",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/1021215403bb1d18efa6ab631e34ad69ed2fe810"
+              },
+              {
+                "sha": "e330b6ae41f3e6b42c285823e3e331b4fb9a449a",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/e330b6ae41f3e6b42c285823e3e331b4fb9a449a",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/e330b6ae41f3e6b42c285823e3e331b4fb9a449a"
+              }
+            ]
+          },
+          {
+            "sha": "e330b6ae41f3e6b42c285823e3e331b4fb9a449a",
+            "node_id": "C_kwDOA4hXiNoAKGUzMzBiNmFlNDFmM2U2YjQyYzI4NTgyM2UzZTMzMWI0ZmI5YTQ0OWE",
+            "commit": {
+              "author": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-10-21T09:45:38Z"
+              },
+              "committer": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-10-21T09:45:38Z"
+              },
+              "message": "rebase patches",
+              "tree": {
+                "sha": "c0e5001caf91ca261b69f7b40e0650328c1e12cf",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/c0e5001caf91ca261b69f7b40e0650328c1e12cf"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/e330b6ae41f3e6b42c285823e3e331b4fb9a449a",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/e330b6ae41f3e6b42c285823e3e331b4fb9a449a",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/e330b6ae41f3e6b42c285823e3e331b4fb9a449a",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/e330b6ae41f3e6b42c285823e3e331b4fb9a449a/comments",
+            "author": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "3542b161229e3950d286a63edc290eadc8e1ea11",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/3542b161229e3950d286a63edc290eadc8e1ea11",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/3542b161229e3950d286a63edc290eadc8e1ea11"
+              }
+            ]
+          },
+          {
+            "sha": "3542b161229e3950d286a63edc290eadc8e1ea11",
+            "node_id": "C_kwDOA4hXiNoAKDM1NDJiMTYxMjI5ZTM5NTBkMjg2YTYzZWRjMjkwZWFkYzhlMWVhMTE",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-10-21T09:18:22Z"
+              },
+              "committer": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-10-21T09:41:36Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.10.21 and conda-forge-pinning 2026.10.21.02.26.1",
+              "tree": {
+                "sha": "debd9f5f56616822dc9c031405e8fec54617a987",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/debd9f5f56616822dc9c031405e8fec54617a987"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/3542b161229e3950d286a63edc290eadc8e1ea11",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/3542b161229e3950d286a63edc290eadc8e1ea11",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/3542b161229e3950d286a63edc290eadc8e1ea11",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/3542b161229e3950d286a63edc290eadc8e1ea11/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e"
+              }
+            ]
+          },
+          {
+            "sha": "d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e",
+            "node_id": "C_kwDOA4hXiNoAKGQzYTMxZDljYmM5YTExOWEwZDRhOTcwYjgwYTUxZTY2OGY0YjRhMmU",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-10-21T09:13:45Z"
+              },
+              "committer": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-10-21T09:41:35Z"
+              },
+              "message": "updated v3.15.1",
+              "tree": {
+                "sha": "4be70e3751c9d198273c635701f2dc5ac4a3c4aa",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/4be70e3751c9d198273c635701f2dc5ac4a3c4aa"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/d3a31d9cbc9a119a0d4a970b80a51e668f4b4a2e/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "1021215403bb1d18efa6ab631e34ad69ed2fe810",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/1021215403bb1d18efa6ab631e34ad69ed2fe810",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/1021215403bb1d18efa6ab631e34ad69ed2fe810"
+              }
+            ]
+          },
+          {
+            "sha": "1021215403bb1d18efa6ab631e34ad69ed2fe810",
+            "node_id": "C_kwDOA4hXiNoAKDEwMjEyMTU0MDNiYjFkMThlZmE2YWI2MzFlMzRhZDY5ZWQyZmU4MTA",
+            "commit": {
+              "author": {
+                "name": "Isuru Fernando",
+                "email": "isuruf@gmail.com",
+                "date": "2026-10-12T17:20:07Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-10-12T17:20:07Z"
+              },
+              "message": "Merge pull request #949 from MilesCranmerBot/fix-libpython-cxx-run-export\n\nlibpython: drop the unused C++ compiler",
+              "tree": {
+                "sha": "738af6c45bf4795e05cdac8e5907aa6b409df6aa",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/738af6c45bf4795e05cdac8e5907aa6b409df6aa"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/1021215403bb1d18efa6ab631e34ad69ed2fe810",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqzRbHCRC1aQ7uu5UhlAAARYEQAJ96z+Zx+lLMTVIUiRDERRSg\naOnRHTRNakZnY2CFDvBst880Q/LhofOuVa+xQ5xc91MOFSpAU01x84pQeVsB4gjc\nc1sm8DhhFF7pAwXJNa5kwob6JFUXIBd4AjwJfU1unBsWwVx5bs4vpkujUH1O4nsY\nL6pf9wqzL9vt0fEZBWYwGaBbFzfFO6koVh4GrdFj0Ghf2NJ5Ia6+960CAqDSlHaO\nM71QTumK7tif+FTbAYbiiDjcBfoUvn+44xsyhDlXSmXK5i4tLPiCUHUz0tBC3QhA\nIgKa5FnXbsJBZSML4n+eTDgXvGuLYFAqKrzn747Jc2eFlbTe0HrIQZo0Lr7KnuQ5\nayuTQr1QlnBhkWKAbEwmNZ+5UUc3mqzr7cDR/BgD9+km+GszFCoX3Vwupv+7vUtW\ne8ADG30k871hGdwfQamjGqv+3uFuKt29eR1ohAAf0XF/zOcPZpPat1w07FyFcJws\ncbBiPYDQs/DkV1NKcQyWNA75faxlUpqFyukQggVOGjS3RWPXI6uz0K2kIZNZbfv8\nkACr8GJUroz1vFDBOdOzd+EXBuI73iY2uDD+sRSwAdErcJ1wcQgX1oWt5BXh+iHE\nLhyXDLB+Kc5/h4o2R+eI1JhzecbYgZi/qN9eMhvRPR1EZ0ku3mD4TBUJpdjOVWDG\n2oYJEgjPr81zr56KXmJP\n=bnhE\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 738af6c45bf4795e05cdac8e5907aa6b409df6aa\nparent ba0937300e184f37ab363ec700a7e650023ff9e0\nparent 06baaf89476b50e01130007fca3ca7db68accc0a\nauthor Isuru Fernando <isuruf@gmail.com> 1791825607 -0700\ncommitter GitHub <noreply@github.com> 1791825607 -0700\n\nMerge pull request #949 from MilesCranmerBot/fix-libpython-cxx-run-export\n\nlibpython: drop the unused C++ compiler",
+                "verified_at": "2026-10-12T17:20:07Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/1021215403bb1d18efa6ab631e34ad69ed2fe810",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/1021215403bb1d18efa6ab631e34ad69ed2fe810",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/1021215403bb1d18efa6ab631e34ad69ed2fe810/comments",
+            "author": {
+              "login": "isuruf",
+              "id": 5234427,
+              "node_id": "MDQ6VXNlcjUyMzQ0Mjc=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/5234427?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/isuruf",
+              "html_url": "https://github.com/isuruf",
+              "followers_url": "https://api.github.com/users/isuruf/followers",
+              "following_url": "https://api.github.com/users/isuruf/following{/other_user}",
+              "gists_url": "https://api.github.com/users/isuruf/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/isuruf/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/isuruf/subscriptions",
+              "organizations_url": "https://api.github.com/users/isuruf/orgs",
+              "repos_url": "https://api.github.com/users/isuruf/repos",
+              "events_url": "https://api.github.com/users/isuruf/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/isuruf/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "ba0937300e184f37ab363ec700a7e650023ff9e0",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/ba0937300e184f37ab363ec700a7e650023ff9e0",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/ba0937300e184f37ab363ec700a7e650023ff9e0"
+              },
+              {
+                "sha": "06baaf89476b50e01130007fca3ca7db68accc0a",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/06baaf89476b50e01130007fca3ca7db68accc0a",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/06baaf89476b50e01130007fca3ca7db68accc0a"
+              }
+            ]
+          },
+          {
+            "sha": "06baaf89476b50e01130007fca3ca7db68accc0a",
+            "node_id": "C_kwDOA4hXiNoAKDA2YmFhZjg5NDc2YjUwZTAxMTMwMDA3ZmNhM2NhN2RiNjhhY2NjMGE",
+            "commit": {
+              "author": {
+                "name": "MilesCranmerBot",
+                "email": "miles.cranmer.bot@gmail.com",
+                "date": "2026-10-11T10:48:52Z"
+              },
+              "committer": {
+                "name": "MilesCranmerBot",
+                "email": "miles.cranmer.bot@gmail.com",
+                "date": "2026-10-11T10:48:52Z"
+              },
+              "message": "libpython: drop the unused C++ compiler\n\nThe shared library links no C++ runtime (libpython3.15.so.1.0 needs only libc, libm, libgcc_s and friends; the macOS dylib only libSystem), but the compiler's run-exports made every libpython build require libstdcxx >=15 on Linux and libcxx on macOS. Environments capped below libstdcxx 15 (e.g. Julia 1.10 and 1.12 via CondaPkg) therefore cannot install libpython, nor python 3.13/3.14 builds that pin it exactly.\n\nCo-authored-by: Miles Cranmer <miles.cranmer@gmail.com>",
+              "tree": {
+                "sha": "738af6c45bf4795e05cdac8e5907aa6b409df6aa",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/trees/738af6c45bf4795e05cdac8e5907aa6b409df6aa"
+              },
+              "url": "https://api.github.com/repos/conda-forge/python-feedstock/git/commits/06baaf89476b50e01130007fca3ca7db68accc0a",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unknown_key",
+                "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAg/wMX8YUIjXnzsuHMpZEXi1IRMB\nPWksL51c4tlOKPShYAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5\nAAAAQFO1m2NCv1kL8x8RigNNMPVqblQ9QQcTe8iicxUVAcFqrIzfZaIIj/dqea/Fiy4JD+\nZhfsBRIdohgF6OeITc2wk=\n-----END SSH SIGNATURE-----",
+                "payload": "tree 738af6c45bf4795e05cdac8e5907aa6b409df6aa\nparent ba0937300e184f37ab363ec700a7e650023ff9e0\nauthor MilesCranmerBot <miles.cranmer.bot@gmail.com> 1791715732 +0100\ncommitter MilesCranmerBot <miles.cranmer.bot@gmail.com> 1791715732 +0100\n\nlibpython: drop the unused C++ compiler\n\nThe shared library links no C++ runtime (libpython3.15.so.1.0 needs only libc, libm, libgcc_s and friends; the macOS dylib only libSystem), but the compiler's run-exports made every libpython build require libstdcxx >=15 on Linux and libcxx on macOS. Environments capped below libstdcxx 15 (e.g. Julia 1.10 and 1.12 via CondaPkg) therefore cannot install libpython, nor python 3.13/3.14 builds that pin it exactly.\n\nCo-authored-by: Miles Cranmer <miles.cranmer@gmail.com>\n",
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/06baaf89476b50e01130007fca3ca7db68accc0a",
+            "html_url": "https://github.com/conda-forge/python-feedstock/commit/06baaf89476b50e01130007fca3ca7db68accc0a",
+            "comments_url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/06baaf89476b50e01130007fca3ca7db68accc0a/comments",
+            "author": {
+              "login": "MilesCranmerBot",
+              "id": 258324893,
+              "node_id": "U_kgDOD2W5nQ",
+              "avatar_url": "https://avatars.githubusercontent.com/u/258324893?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/MilesCranmerBot",
+              "html_url": "https://github.com/MilesCranmerBot",
+              "followers_url": "https://api.github.com/users/MilesCranmerBot/followers",
+              "following_url": "https://api.github.com/users/MilesCranmerBot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/MilesCranmerBot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/MilesCranmerBot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/MilesCranmerBot/subscriptions",
+              "organizations_url": "https://api.github.com/users/MilesCranmerBot/orgs",
+              "repos_url": "https://api.github.com/users/MilesCranmerBot/repos",
+              "events_url": "https://api.github.com/users/MilesCranmerBot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/MilesCranmerBot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "MilesCranmerBot",
+              "id": 258324893,
+              "node_id": "U_kgDOD2W5nQ",
+              "avatar_url": "https://avatars.githubusercontent.com/u/258324893?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/MilesCranmerBot",
+              "html_url": "https://github.com/MilesCranmerBot",
+              "followers_url": "https://api.github.com/users/MilesCranmerBot/followers",
+              "following_url": "https://api.github.com/users/MilesCranmerBot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/MilesCranmerBot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/MilesCranmerBot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/MilesCranmerBot/subscriptions",
+              "organizations_url": "https://api.github.com/users/MilesCranmerBot/orgs",
+              "repos_url": "https://api.github.com/users/MilesCranmerBot/repos",
+              "events_url": "https://api.github.com/users/MilesCranmerBot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/MilesCranmerBot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "ba0937300e184f37ab363ec700a7e650023ff9e0",
+                "url": "https://api.github.com/repos/conda-forge/python-feedstock/commits/ba0937300e184f37ab363ec700a7e650023ff9e0",
+                "html_url": "https://github.com/conda-forge/python-feedstock/commit/ba0937300e184f37ab363ec700a7e650023ff9e0"
+              }
+            ]
+          }
+        ]
+      },
+      "build_commit_verified": false
+    },
+    {
+      "name": "openssl",
+      "package": {
+        "name": "openssl",
+        "version": "3.6.5",
+        "sha256": "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c",
+        "md5": "5a51a2ea653f120240b1a9bf76e0aae9",
+        "url": "https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda",
+        "license": "Apache-2.0",
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "ca-certificates",
+          "libgcc >=15"
+        ],
+        "subdir": "linux-64",
+        "size": 3195299,
+        "build": "h781a0a9_0"
+      },
+      "release_metadata": [
+        {
+          "attrs": {
+            "arch": "x86_64",
+            "build": "h781a0a9_0",
+            "build_number": 0,
+            "depends": [
+              "__glibc >=2.17,<3.0.a0",
+              "ca-certificates",
+              "libgcc >=15"
+            ],
+            "has_prefix": true,
+            "license": "Apache-2.0",
+            "license_family": "Apache",
+            "machine": "x86_64",
+            "operatingsystem": "linux",
+            "platform": "linux",
+            "subdir": "linux-64",
+            "target-triplet": "x86_64-any-linux",
+            "timestamp": 1791098052301
+          },
+          "basename": "linux-64/openssl-3.6.5-h781a0a9_0.conda",
+          "dependencies": [
+            "depends"
+          ],
+          "description": null,
+          "distribution_type": "conda",
+          "download_url": "//conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda",
+          "full_name": "conda-forge/openssl/3.6.5/linux-64/openssl-3.6.5-h781a0a9_0.conda",
+          "labels": [
+            "main"
+          ],
+          "md5": "5a51a2ea653f120240b1a9bf76e0aae9",
+          "ndownloads": 28636493,
+          "owner": "conda-forge",
+          "sha256": "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c",
+          "size": 3195299,
+          "type": "conda",
+          "upload_time": "2026-10-04 07:15:00.372000+00:00",
+          "version": "3.6.5"
+        }
+      ],
+      "feedstock_repository": {
+        "data": {
+          "id": 58452417,
+          "node_id": "MDEwOlJlcG9zaXRvcnk1ODQ1MjQxNw==",
+          "name": "openssl-feedstock",
+          "full_name": "conda-forge/openssl-feedstock",
+          "private": false,
+          "owner": {
+            "login": "conda-forge",
+            "id": 11897326,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjExODk3MzI2",
+            "avatar_url": "https://avatars.githubusercontent.com/u/11897326?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/conda-forge",
+            "html_url": "https://github.com/conda-forge",
+            "followers_url": "https://api.github.com/users/conda-forge/followers",
+            "following_url": "https://api.github.com/users/conda-forge/following{/other_user}",
+            "gists_url": "https://api.github.com/users/conda-forge/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/conda-forge/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/conda-forge/subscriptions",
+            "organizations_url": "https://api.github.com/users/conda-forge/orgs",
+            "repos_url": "https://api.github.com/users/conda-forge/repos",
+            "events_url": "https://api.github.com/users/conda-forge/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/conda-forge/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/conda-forge/openssl-feedstock",
+          "description": "A conda-smithy repository for openssl.",
+          "fork": false,
+          "url": "https://api.github.com/repos/conda-forge/openssl-feedstock",
+          "forks_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/forks",
+          "keys_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/teams",
+          "hooks_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/hooks",
+          "issue_events_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/events",
+          "assignees_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/tags",
+          "blobs_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/languages",
+          "stargazers_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/stargazers",
+          "contributors_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/contributors",
+          "subscribers_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/subscribers",
+          "subscription_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/subscription",
+          "commits_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/merges",
+          "archive_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/downloads",
+          "issues_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/labels{/name}",
+          "releases_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/deployments",
+          "created_at": "2016-05-10T10:33:36Z",
+          "updated_at": "2026-10-23T19:19:37Z",
+          "pushed_at": "2026-12-14T12:19:08Z",
+          "git_url": "git://github.com/conda-forge/openssl-feedstock.git",
+          "ssh_url": "git@github.com:conda-forge/openssl-feedstock.git",
+          "clone_url": "https://github.com/conda-forge/openssl-feedstock.git",
+          "svn_url": "https://github.com/conda-forge/openssl-feedstock",
+          "homepage": null,
+          "size": 521,
+          "stargazers_count": 0,
+          "watchers_count": 0,
+          "language": "Batchfile",
+          "has_issues": true,
+          "has_projects": true,
+          "has_downloads": false,
+          "has_wiki": false,
+          "has_pages": false,
+          "has_discussions": false,
+          "forks_count": 40,
+          "mirror_url": null,
+          "archived": false,
+          "disabled": false,
+          "open_issues_count": 10,
+          "license": {
+            "key": "bsd-3-clause",
+            "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+            "spdx_id": "BSD-3-Clause",
+            "url": "https://api.github.com/licenses/bsd-3-clause",
+            "node_id": "MDc6TGljZW5zZTU="
+          },
+          "allow_forking": true,
+          "is_template": false,
+          "web_commit_signoff_required": false,
+          "has_pull_requests": true,
+          "pull_request_creation_policy": "all",
+          "topics": [],
+          "visibility": "public",
+          "forks": 40,
+          "open_issues": 10,
+          "watchers": 0,
+          "default_branch": "main",
+          "permissions": {
+            "admin": false,
+            "maintain": false,
+            "push": false,
+            "triage": false,
+            "pull": false
+          },
+          "temp_clone_token": "",
+          "custom_properties": {},
+          "organization": {
+            "login": "conda-forge",
+            "id": 11897326,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjExODk3MzI2",
+            "avatar_url": "https://avatars.githubusercontent.com/u/11897326?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/conda-forge",
+            "html_url": "https://github.com/conda-forge",
+            "followers_url": "https://api.github.com/users/conda-forge/followers",
+            "following_url": "https://api.github.com/users/conda-forge/following{/other_user}",
+            "gists_url": "https://api.github.com/users/conda-forge/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/conda-forge/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/conda-forge/subscriptions",
+            "organizations_url": "https://api.github.com/users/conda-forge/orgs",
+            "repos_url": "https://api.github.com/users/conda-forge/repos",
+            "events_url": "https://api.github.com/users/conda-forge/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/conda-forge/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "network_count": 40,
+          "subscribers_count": 4
+        }
+      },
+      "historical_candidates": {
+        "data": [
+          {
+            "sha": "5b73bb96b0102ad1c8eb70771d547729ded86b57",
+            "node_id": "C_kwDOA3vpwdoAKDViNzNiYjk2YjAxMDJhZDFjOGViNzA3NzFkNTQ3NzI5ZGVkODZiNTc",
+            "commit": {
+              "author": {
+                "name": "Filipe",
+                "email": "ocefpaf@gmail.com",
+                "date": "2026-09-29T16:46:19Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-09-29T16:46:19Z"
+              },
+              "message": "Merge pull request #249 from regro-cf-autotick-bot/4.0.3_h7fbf46\n\nopenssl v4.0.3",
+              "tree": {
+                "sha": "7019ed4ec0b8717257986b55d0f879ee9a50d5c1",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/7019ed4ec0b8717257986b55d0f879ee9a50d5c1"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/5b73bb96b0102ad1c8eb70771d547729ded86b57",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqu+tcCRC1aQ7uu5UhlAAAedwQAGwrSf5iiX+wWhcOa0DCdERN\nG6b6WvH40IWkaFAyIxsDH8W4U5dxv0bnKtUAI1ruD1hnIffuXaQ9XS9y2fUT8w1u\nqH9sZUtZPWj96Q8q3828K623ipiDP23vlGR2TAUlmPVc6flMLCnz3gTKkcPXG5PB\nhRAUoOLinz80e1n8qtLr+7o5KIyalp2cPyV9IuYPdP9kkvVjKe03ucDxIslzWNQH\nFtalEvcsx8082erNo1WNAJXYJuky6poU+g2RgJgA3+qnzBVOikTvZd3SRUjXQGfm\nFh6urd1/bTy35zBiz8XbFzs6QjG+nYSHhf2duRspKJRlbiyq0JaztxbqCySOvSMz\njm7rakSSw/eSpFoBlLl3xHi4teIGgLk08zmple6egBtzVr0lYxfJg6Hy9FKfTADU\nQspEaZ0ERxPPJnu5KVjPjU2xWiVVxoojosVHjoyk6jZFB2dpGvGKoM3tdeCzgnGR\nU+NrLgR67qLiuhfOrfX8BiVDFTYR4bAmwolDcaeGBOEeoxBnsw0hPmdtQzmIQhJ0\nB+3PFXxCWwYZQ4lbzjoNCMoM7278KFTVWyQ2K5P6Zg9OWQQVJ9sCCNeLo2ob06fT\ntDAdUX51JvOJIlG6AlAUuuWKpZreRKa9olLLexWVV+aD74QpzK+APSbxTy9jmMzJ\nm2YoCiYSNI06CVH4R0kq\n=AdY7\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 7019ed4ec0b8717257986b55d0f879ee9a50d5c1\nparent bddceb424f3aaa4cc62fa63c696cd5a349c740b7\nparent 1aacf42367bf9735f94f427cff90035203aa9726\nauthor Filipe <ocefpaf@gmail.com> 1790700379 -0300\ncommitter GitHub <noreply@github.com> 1790700379 -0300\n\nMerge pull request #249 from regro-cf-autotick-bot/4.0.3_h7fbf46\n\nopenssl v4.0.3",
+                "verified_at": "2026-09-29T16:46:20Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/5b73bb96b0102ad1c8eb70771d547729ded86b57",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/5b73bb96b0102ad1c8eb70771d547729ded86b57",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/5b73bb96b0102ad1c8eb70771d547729ded86b57/comments",
+            "author": {
+              "login": "ocefpaf",
+              "id": 950575,
+              "node_id": "MDQ6VXNlcjk1MDU3NQ==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/950575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/ocefpaf",
+              "html_url": "https://github.com/ocefpaf",
+              "followers_url": "https://api.github.com/users/ocefpaf/followers",
+              "following_url": "https://api.github.com/users/ocefpaf/following{/other_user}",
+              "gists_url": "https://api.github.com/users/ocefpaf/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/ocefpaf/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/ocefpaf/subscriptions",
+              "organizations_url": "https://api.github.com/users/ocefpaf/orgs",
+              "repos_url": "https://api.github.com/users/ocefpaf/repos",
+              "events_url": "https://api.github.com/users/ocefpaf/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/ocefpaf/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/bddceb424f3aaa4cc62fa63c696cd5a349c740b7"
+              },
+              {
+                "sha": "1aacf42367bf9735f94f427cff90035203aa9726",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/1aacf42367bf9735f94f427cff90035203aa9726",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/1aacf42367bf9735f94f427cff90035203aa9726"
+              }
+            ]
+          },
+          {
+            "sha": "1aacf42367bf9735f94f427cff90035203aa9726",
+            "node_id": "C_kwDOA3vpwdoAKDFhYWNmNDIzNjdiZjk3MzVmOTRmNDI3Y2ZmOTAwMzUyMDNhYTk3MjY",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-09-29T15:29:26Z"
+              },
+              "committer": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-09-29T15:29:26Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.9.23 and conda-forge-pinning 2026.09.29.05.28.3",
+              "tree": {
+                "sha": "7019ed4ec0b8717257986b55d0f879ee9a50d5c1",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/7019ed4ec0b8717257986b55d0f879ee9a50d5c1"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/1aacf42367bf9735f94f427cff90035203aa9726",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/1aacf42367bf9735f94f427cff90035203aa9726",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/1aacf42367bf9735f94f427cff90035203aa9726",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/1aacf42367bf9735f94f427cff90035203aa9726/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "5ef29ddf8602ebf1e0cb90265c0bd9965cf26335",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/5ef29ddf8602ebf1e0cb90265c0bd9965cf26335",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/5ef29ddf8602ebf1e0cb90265c0bd9965cf26335"
+              }
+            ]
+          },
+          {
+            "sha": "5ef29ddf8602ebf1e0cb90265c0bd9965cf26335",
+            "node_id": "C_kwDOA3vpwdoAKDVlZjI5ZGRmODYwMmViZjFlMGNiOTAyNjVjMGJkOTk2NWNmMjYzMzU",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-09-29T15:27:17Z"
+              },
+              "committer": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-09-29T15:27:17Z"
+              },
+              "message": "updated v4.0.3",
+              "tree": {
+                "sha": "f2d4d7b9b6f9efdc0e1eb6fefef9385d4d090cc6",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/f2d4d7b9b6f9efdc0e1eb6fefef9385d4d090cc6"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/5ef29ddf8602ebf1e0cb90265c0bd9965cf26335",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/5ef29ddf8602ebf1e0cb90265c0bd9965cf26335",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/5ef29ddf8602ebf1e0cb90265c0bd9965cf26335",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/5ef29ddf8602ebf1e0cb90265c0bd9965cf26335/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/bddceb424f3aaa4cc62fa63c696cd5a349c740b7"
+              }
+            ]
+          },
+          {
+            "sha": "bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+            "node_id": "C_kwDOA3vpwdoAKGJkZGNlYjQyNGYzYWFhNGNjNjJmYTYzYzY5NmNkNWEzNDljNzQwYjc",
+            "commit": {
+              "author": {
+                "name": "Filipe",
+                "email": "ocefpaf@gmail.com",
+                "date": "2026-08-25T16:37:26Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-08-25T16:37:26Z"
+              },
+              "message": "Merge pull request #243 from regro-cf-autotick-bot/4.0.2_hbc1ed6\n\nopenssl v4.0.2",
+              "tree": {
+                "sha": "664c3d9eceed3e97f4eec175bd147d17dd1f865d",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/664c3d9eceed3e97f4eec175bd147d17dd1f865d"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqjcTGCRC1aQ7uu5UhlAAARR4QACruxaGmvHjWJnoUw+/SYHJy\nQEg2YmikXu22etR8/UHnd39t8iauCsFaIEm6fGudEqR5WI/kxrkrt+NWlBxnzbWo\nVBW5z77eIFKQ524ypgZE1v1prGLtSulZHHkGWUlsGQnT3WIuNB7tSB1/6cdzmIFe\nIO3WOjPEDvv0EEkWLuuznY5TO518z4ybfjBl+yFLVfH50emBo+O0PpNB05EINaab\nP4GtEBYRW4kskUNrFZ2/TKHHzAi1DcaPvBLMNMZbcIoeH8DjH59FP6NwqbEe6n1v\n7YWq1EP2SgPQmE9K9+pyPdRWtaideg+QTgdvb7UseVkqSZGjgbBViOw3g1uwOWNb\nPLQBsakhmZcZKKPAOiQFvrZbru1WBYs0l1hWxDY/2rz74Y6VuqqlbtOE7ekeDt0x\nIRgp/+oaZhmQYl2MJTvL0ban1cvk3jc7Vgu0WYdddASawbR7OuegWTLs23U6hx21\ny7RcLy9NTr1zg13eMNPQ85nkGQcKGUcCgOOhvseHmGmtG5iFny+P45dg5Ui7oPco\ncvQdWxlp5lAnjqhDJXQqIdEjwAh1Vi7dkIzFBUNHjLLARMMcX3Mfmmd0qaFjQllw\nYvGgpM/aXbThFgoFUGOJTGfa4i7tb51aG8mFI8luOH9OOjb2A6O5gcz+zcJGFLug\n22ifq5atFG/CaqK4Z9pt\n=jOx0\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 664c3d9eceed3e97f4eec175bd147d17dd1f865d\nparent 7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c\nparent b58511eaea53bb22d0e4bc1e302b22abafa1b167\nauthor Filipe <ocefpaf@gmail.com> 1787675846 -0300\ncommitter GitHub <noreply@github.com> 1787675846 -0300\n\nMerge pull request #243 from regro-cf-autotick-bot/4.0.2_hbc1ed6\n\nopenssl v4.0.2",
+                "verified_at": "2026-08-25T16:37:26Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/bddceb424f3aaa4cc62fa63c696cd5a349c740b7",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/bddceb424f3aaa4cc62fa63c696cd5a349c740b7/comments",
+            "author": {
+              "login": "ocefpaf",
+              "id": 950575,
+              "node_id": "MDQ6VXNlcjk1MDU3NQ==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/950575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/ocefpaf",
+              "html_url": "https://github.com/ocefpaf",
+              "followers_url": "https://api.github.com/users/ocefpaf/followers",
+              "following_url": "https://api.github.com/users/ocefpaf/following{/other_user}",
+              "gists_url": "https://api.github.com/users/ocefpaf/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/ocefpaf/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/ocefpaf/subscriptions",
+              "organizations_url": "https://api.github.com/users/ocefpaf/orgs",
+              "repos_url": "https://api.github.com/users/ocefpaf/repos",
+              "events_url": "https://api.github.com/users/ocefpaf/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/ocefpaf/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c"
+              },
+              {
+                "sha": "b58511eaea53bb22d0e4bc1e302b22abafa1b167",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/b58511eaea53bb22d0e4bc1e302b22abafa1b167",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/b58511eaea53bb22d0e4bc1e302b22abafa1b167"
+              }
+            ]
+          },
+          {
+            "sha": "b58511eaea53bb22d0e4bc1e302b22abafa1b167",
+            "node_id": "C_kwDOA3vpwdoAKGI1ODUxMWVhZWE1M2JiMjJkMGU0YmMxZTMwMmIyMmFiYWZhMWIxNjc",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-08-25T15:57:14Z"
+              },
+              "committer": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-08-25T15:57:14Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.8.9 and conda-forge-pinning 2026.08.25.07.26.2",
+              "tree": {
+                "sha": "664c3d9eceed3e97f4eec175bd147d17dd1f865d",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/664c3d9eceed3e97f4eec175bd147d17dd1f865d"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/b58511eaea53bb22d0e4bc1e302b22abafa1b167",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/b58511eaea53bb22d0e4bc1e302b22abafa1b167",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/b58511eaea53bb22d0e4bc1e302b22abafa1b167",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/b58511eaea53bb22d0e4bc1e302b22abafa1b167/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf"
+              }
+            ]
+          },
+          {
+            "sha": "2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf",
+            "node_id": "C_kwDOA3vpwdoAKDJmM2M3M2Y2NmZmZmZhM2NlNmZkMWFiYTU2ZDRkODE4YWZhOTM3YmY",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-08-25T15:56:10Z"
+              },
+              "committer": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-08-25T15:56:10Z"
+              },
+              "message": "updated v4.0.2",
+              "tree": {
+                "sha": "8c93706fd76f7f585590a4f4f87ee91297f178fa",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/8c93706fd76f7f585590a4f4f87ee91297f178fa"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/2f3c73f66ffffa3ce6fd1aba56d4d818afa937bf/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c"
+              }
+            ]
+          },
+          {
+            "sha": "7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+            "node_id": "C_kwDOA3vpwdoAKDdlOTg1OWU5ZmM4NDcyYTY3YzJjY2IwNWYwYjdlOTI4ZmY4NzBkMGM",
+            "commit": {
+              "author": {
+                "name": "h-vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T06:54:16Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-08-05T06:54:16Z"
+              },
+              "message": "Merge pull request #238 from regro-cf-autotick-bot/bot-pr_riscv64_h5a04bf\n\nSupport linux-riscv64 platform",
+              "tree": {
+                "sha": "3f50988bd2d01c3ead4192342d0cc6bc2015ead4",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/3f50988bd2d01c3ead4192342d0cc6bc2015ead4"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqct4YCRC1aQ7uu5UhlAAAu1MQABc0EEDsfIDVYOMz5df8Sa49\nePUkUqsiJCiy7SNPLDXl29/7Cr/7oLcBbFjrGJX+U42kO01W2O2UUje2nuchVs/n\nhmVr11OeI9vEgOGirAu9EITG1oMQXrcYdmdGLfbrvClBAQca+fv/RNQAYWMxZUm3\n/6Ifo6l7pZRt/ZSl/tjPXzDi1poFwTzLmmyRspurn49b+pHFrPMVsXN1wtFU0l98\n9x5vPvNKaf9HBFCEV0B1LTaFt+uE3aliWMiPfEpZhFD1NXoM4dtfupJ6LzOP+6Lb\nRkz2iI+O82+CCpRlegvFDKi9K8eyGLkh1qC2+PFQIDUQCwfBSZP0p9+AQPZ3COZf\nqcCmOZ0TinzMW2u+WW1U9ORQijWAh8Nx/Z6rSkxVSgINVnCREGeYc494r/s8b582\n+LO5ZN4ux4Qr0Q+o6OTydXfvJK9l5uprZHCn+4lwGs53B6KxoDBeDKT2htuUad3y\nIKC7EkttATPJgKA7xxgbaiJ4YhCIJiOI7Sm2biCXDJDzDrNWEF5fEKZ9jXa9jDgH\nCA9BW30Ay5+fZ2xH6Fuq6KXls/WFblwI5ZgVMhZJemuCdR/AlblVitnmFxSmR45z\nqBxw7AX5y3H289CJEjRrAKCMOKyxBJTmIh7ScmCLIP6amMcQ43DYeJCqw/9p27vs\nCY1oiWxFZnVzXnk67TJj\n=338D\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 3f50988bd2d01c3ead4192342d0cc6bc2015ead4\nparent c8d5de92e0c7b83866a140fd14b0360f188f6a34\nparent d89c5bb77ca174312282e5c6086fc453cffba8e4\nauthor h-vetinari <h.vetinari@gmx.com> 1785912856 +1100\ncommitter GitHub <noreply@github.com> 1785912856 +1100\n\nMerge pull request #238 from regro-cf-autotick-bot/bot-pr_riscv64_h5a04bf\n\nSupport linux-riscv64 platform",
+                "verified_at": "2026-08-05T06:54:22Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/7e9859e9fc8472a67c2ccb05f0b7e928ff870d0c/comments",
+            "author": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "c8d5de92e0c7b83866a140fd14b0360f188f6a34",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/c8d5de92e0c7b83866a140fd14b0360f188f6a34",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/c8d5de92e0c7b83866a140fd14b0360f188f6a34"
+              },
+              {
+                "sha": "d89c5bb77ca174312282e5c6086fc453cffba8e4",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/d89c5bb77ca174312282e5c6086fc453cffba8e4",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/d89c5bb77ca174312282e5c6086fc453cffba8e4"
+              }
+            ]
+          },
+          {
+            "sha": "d89c5bb77ca174312282e5c6086fc453cffba8e4",
+            "node_id": "C_kwDOA3vpwdoAKGQ4OWM1YmI3N2NhMTc0MzEyMjgyZTVjNjA4NmZjNDUzY2ZmYmE4ZTQ",
+            "commit": {
+              "author": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T05:42:40Z"
+              },
+              "committer": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T05:42:44Z"
+              },
+              "message": "avoid dependence on pkg-config during bootstrapping",
+              "tree": {
+                "sha": "3f50988bd2d01c3ead4192342d0cc6bc2015ead4",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/3f50988bd2d01c3ead4192342d0cc6bc2015ead4"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/d89c5bb77ca174312282e5c6086fc453cffba8e4",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/d89c5bb77ca174312282e5c6086fc453cffba8e4",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/d89c5bb77ca174312282e5c6086fc453cffba8e4",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/d89c5bb77ca174312282e5c6086fc453cffba8e4/comments",
+            "author": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "fea1a5909cae6887b8374af228d571f89f635931",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/fea1a5909cae6887b8374af228d571f89f635931",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/fea1a5909cae6887b8374af228d571f89f635931"
+              }
+            ]
+          },
+          {
+            "sha": "fea1a5909cae6887b8374af228d571f89f635931",
+            "node_id": "C_kwDOA3vpwdoAKGZlYTFhNTkwOWNhZTY4ODdiODM3NGFmMjI4ZDU3MWY4OWY2MzU5MzE",
+            "commit": {
+              "author": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T05:41:43Z"
+              },
+              "committer": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T05:41:43Z"
+              },
+              "message": "confine ripgrep test dep to where it's required",
+              "tree": {
+                "sha": "a52aab6a8c1d789046bb5dd90f2a8bc5cd0b8d5c",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/a52aab6a8c1d789046bb5dd90f2a8bc5cd0b8d5c"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/fea1a5909cae6887b8374af228d571f89f635931",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/fea1a5909cae6887b8374af228d571f89f635931",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/fea1a5909cae6887b8374af228d571f89f635931",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/fea1a5909cae6887b8374af228d571f89f635931/comments",
+            "author": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "68b22f93c3e4505c41b1517051eea5a5c25258b1",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/68b22f93c3e4505c41b1517051eea5a5c25258b1",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/68b22f93c3e4505c41b1517051eea5a5c25258b1"
+              }
+            ]
+          },
+          {
+            "sha": "68b22f93c3e4505c41b1517051eea5a5c25258b1",
+            "node_id": "C_kwDOA3vpwdoAKDY4YjIyZjkzYzNlNDUwNWM0MWIxNTE3MDUxZWVhNWE1YzI1MjU4YjE",
+            "commit": {
+              "author": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T03:46:32Z"
+              },
+              "committer": {
+                "name": "H. Vetinari",
+                "email": "h.vetinari@gmx.com",
+                "date": "2026-08-05T04:11:57Z"
+              },
+              "message": "add configuration for riscv to build script",
+              "tree": {
+                "sha": "ae0b661e198cf9efb30e620b18e35b37dc7f0076",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/trees/ae0b661e198cf9efb30e620b18e35b37dc7f0076"
+              },
+              "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/git/commits/68b22f93c3e4505c41b1517051eea5a5c25258b1",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/68b22f93c3e4505c41b1517051eea5a5c25258b1",
+            "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/68b22f93c3e4505c41b1517051eea5a5c25258b1",
+            "comments_url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/68b22f93c3e4505c41b1517051eea5a5c25258b1/comments",
+            "author": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "h-vetinari",
+              "id": 33685575,
+              "node_id": "MDQ6VXNlcjMzNjg1NTc1",
+              "avatar_url": "https://avatars.githubusercontent.com/u/33685575?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/h-vetinari",
+              "html_url": "https://github.com/h-vetinari",
+              "followers_url": "https://api.github.com/users/h-vetinari/followers",
+              "following_url": "https://api.github.com/users/h-vetinari/following{/other_user}",
+              "gists_url": "https://api.github.com/users/h-vetinari/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/h-vetinari/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/h-vetinari/subscriptions",
+              "organizations_url": "https://api.github.com/users/h-vetinari/orgs",
+              "repos_url": "https://api.github.com/users/h-vetinari/repos",
+              "events_url": "https://api.github.com/users/h-vetinari/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/h-vetinari/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "7b8a4f4618c1f550db4fb988d23972a1f869648f",
+                "url": "https://api.github.com/repos/conda-forge/openssl-feedstock/commits/7b8a4f4618c1f550db4fb988d23972a1f869648f",
+                "html_url": "https://github.com/conda-forge/openssl-feedstock/commit/7b8a4f4618c1f550db4fb988d23972a1f869648f"
+              }
+            ]
+          }
+        ]
+      },
+      "build_commit_verified": false
+    },
+    {
+      "name": "postgresql",
+      "package": {
+        "name": "postgresql",
+        "version": "18.7",
+        "sha256": "aa412c726318c6990f84314a9086108eb88b6fd955f5c838371079b090dff600",
+        "md5": "101b7d5e3699fcc9a2f55e9836b66df8",
+        "url": "https://conda.anaconda.org/conda-forge/linux-64/postgresql-18.7-h11d9da8_4.conda",
+        "license": "PostgreSQL",
+        "depends": [
+          "__glibc >=2.17,<3.0.a0",
+          "icu >=79.1,<80.0a0",
+          "krb5 >=1.22.3,<1.23.0a0",
+          "libgcc >=15",
+          "libpq 18.7 h76eed5e_4",
+          "libstdcxx >=15",
+          "liburing >=2.15,<2.16.0a0",
+          "libxml2",
+          "libxml2-16 >=2.15.4",
+          "libxslt >=1.1.45,<2.0a0",
+          "libzlib >=1.3.2,<2.0a0",
+          "lz4-c >=1.11.1,<1.12.0a0",
+          "openldap >=2.7.2,<2.8.0a0",
+          "openssl >=3.5.10,<4.0a0",
+          "readline >=8.3,<9.0a0",
+          "tzcode",
+          "tzdata",
+          "zstd >=1.6.0,<1.7.0a0"
+        ],
+        "subdir": "linux-64",
+        "size": 5870153,
+        "build": "h11d9da8_4"
+      },
+      "release_metadata": [
+        {
+          "attrs": {
+            "arch": "x86_64",
+            "build": "h11d9da8_4",
+            "build_number": 4,
+            "depends": [
+              "__glibc >=2.17,<3.0.a0",
+              "icu >=79.1,<80.0a0",
+              "krb5 >=1.22.3,<1.23.0a0",
+              "libgcc >=15",
+              "libpq 18.7 h76eed5e_4",
+              "libstdcxx >=15",
+              "liburing >=2.15,<2.16.0a0",
+              "libxml2",
+              "libxml2-16 >=2.15.4",
+              "libxslt >=1.1.45,<2.0a0",
+              "libzlib >=1.3.2,<2.0a0",
+              "lz4-c >=1.11.1,<1.12.0a0",
+              "openldap >=2.7.2,<2.8.0a0",
+              "openssl >=3.5.10,<4.0a0",
+              "readline >=8.3,<9.0a0",
+              "tzcode",
+              "tzdata",
+              "zstd >=1.6.0,<1.7.0a0"
+            ],
+            "has_prefix": true,
+            "license": "PostgreSQL",
+            "machine": "x86_64",
+            "operatingsystem": "linux",
+            "platform": "linux",
+            "subdir": "linux-64",
+            "target-triplet": "x86_64-any-linux",
+            "timestamp": 1796661922723
+          },
+          "basename": "linux-64/postgresql-18.7-h11d9da8_4.conda",
+          "dependencies": [
+            "depends"
+          ],
+          "description": null,
+          "distribution_type": "conda",
+          "download_url": "//conda.anaconda.org/conda-forge/linux-64/postgresql-18.7-h11d9da8_4.conda",
+          "full_name": "conda-forge/postgresql/18.7/linux-64/postgresql-18.7-h11d9da8_4.conda",
+          "labels": [
+            "main"
+          ],
+          "md5": "101b7d5e3699fcc9a2f55e9836b66df8",
+          "ndownloads": 16223,
+          "owner": "conda-forge",
+          "sha256": "aa412c726318c6990f84314a9086108eb88b6fd955f5c838371079b090dff600",
+          "size": 5870153,
+          "type": "conda",
+          "upload_time": "2026-12-07 16:49:43.304000+00:00",
+          "version": "18.7"
+        }
+      ],
+      "feedstock_repository": {
+        "data": {
+          "id": 62818056,
+          "node_id": "MDEwOlJlcG9zaXRvcnk2MjgxODA1Ng==",
+          "name": "postgresql-feedstock",
+          "full_name": "conda-forge/postgresql-feedstock",
+          "private": false,
+          "owner": {
+            "login": "conda-forge",
+            "id": 11897326,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjExODk3MzI2",
+            "avatar_url": "https://avatars.githubusercontent.com/u/11897326?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/conda-forge",
+            "html_url": "https://github.com/conda-forge",
+            "followers_url": "https://api.github.com/users/conda-forge/followers",
+            "following_url": "https://api.github.com/users/conda-forge/following{/other_user}",
+            "gists_url": "https://api.github.com/users/conda-forge/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/conda-forge/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/conda-forge/subscriptions",
+            "organizations_url": "https://api.github.com/users/conda-forge/orgs",
+            "repos_url": "https://api.github.com/users/conda-forge/repos",
+            "events_url": "https://api.github.com/users/conda-forge/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/conda-forge/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "html_url": "https://github.com/conda-forge/postgresql-feedstock",
+          "description": "A conda-smithy repository for postgresql.",
+          "fork": false,
+          "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock",
+          "forks_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/forks",
+          "keys_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/keys{/key_id}",
+          "collaborators_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/collaborators{/collaborator}",
+          "teams_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/teams",
+          "hooks_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/hooks",
+          "issue_events_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/issues/events{/number}",
+          "events_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/events",
+          "assignees_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/assignees{/user}",
+          "branches_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/branches{/branch}",
+          "tags_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/tags",
+          "blobs_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/blobs{/sha}",
+          "git_tags_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/tags{/sha}",
+          "git_refs_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/refs{/sha}",
+          "trees_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees{/sha}",
+          "statuses_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/statuses/{sha}",
+          "languages_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/languages",
+          "stargazers_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/stargazers",
+          "contributors_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/contributors",
+          "subscribers_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/subscribers",
+          "subscription_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/subscription",
+          "commits_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits{/sha}",
+          "git_commits_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits{/sha}",
+          "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/comments{/number}",
+          "issue_comment_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/issues/comments{/number}",
+          "contents_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/contents/{+path}",
+          "compare_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/compare/{base}...{head}",
+          "merges_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/merges",
+          "archive_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/{archive_format}{/ref}",
+          "downloads_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/downloads",
+          "issues_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/issues{/number}",
+          "pulls_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/pulls{/number}",
+          "milestones_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/milestones{/number}",
+          "notifications_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/notifications{?since,all,participating}",
+          "labels_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/labels{/name}",
+          "releases_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/releases{/id}",
+          "deployments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/deployments",
+          "created_at": "2016-07-07T15:32:37Z",
+          "updated_at": "2026-11-11T13:48:37Z",
+          "pushed_at": "2026-12-07T16:35:17Z",
+          "git_url": "git://github.com/conda-forge/postgresql-feedstock.git",
+          "ssh_url": "git@github.com:conda-forge/postgresql-feedstock.git",
+          "clone_url": "https://github.com/conda-forge/postgresql-feedstock.git",
+          "svn_url": "https://github.com/conda-forge/postgresql-feedstock",
+          "homepage": null,
+          "size": 726,
+          "stargazers_count": 1,
+          "watchers_count": 1,
+          "language": "Shell",
+          "has_issues": true,
+          "has_projects": true,
+          "has_downloads": false,
+          "has_wiki": false,
+          "has_pages": false,
+          "has_discussions": false,
+          "forks_count": 32,
+          "mirror_url": null,
+          "archived": false,
+          "disabled": false,
+          "open_issues_count": 5,
+          "license": {
+            "key": "bsd-3-clause",
+            "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+            "spdx_id": "BSD-3-Clause",
+            "url": "https://api.github.com/licenses/bsd-3-clause",
+            "node_id": "MDc6TGljZW5zZTU="
+          },
+          "allow_forking": true,
+          "is_template": false,
+          "web_commit_signoff_required": false,
+          "has_pull_requests": true,
+          "pull_request_creation_policy": "all",
+          "topics": [],
+          "visibility": "public",
+          "forks": 32,
+          "open_issues": 5,
+          "watchers": 1,
+          "default_branch": "main",
+          "permissions": {
+            "admin": false,
+            "maintain": false,
+            "push": false,
+            "triage": false,
+            "pull": false
+          },
+          "temp_clone_token": "",
+          "custom_properties": {},
+          "organization": {
+            "login": "conda-forge",
+            "id": 11897326,
+            "node_id": "MDEyOk9yZ2FuaXphdGlvbjExODk3MzI2",
+            "avatar_url": "https://avatars.githubusercontent.com/u/11897326?v=4",
+            "gravatar_id": "",
+            "url": "https://api.github.com/users/conda-forge",
+            "html_url": "https://github.com/conda-forge",
+            "followers_url": "https://api.github.com/users/conda-forge/followers",
+            "following_url": "https://api.github.com/users/conda-forge/following{/other_user}",
+            "gists_url": "https://api.github.com/users/conda-forge/gists{/gist_id}",
+            "starred_url": "https://api.github.com/users/conda-forge/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/conda-forge/subscriptions",
+            "organizations_url": "https://api.github.com/users/conda-forge/orgs",
+            "repos_url": "https://api.github.com/users/conda-forge/repos",
+            "events_url": "https://api.github.com/users/conda-forge/events{/privacy}",
+            "received_events_url": "https://api.github.com/users/conda-forge/received_events",
+            "type": "Organization",
+            "user_view_type": "public",
+            "site_admin": false
+          },
+          "network_count": 32,
+          "subscribers_count": 4
+        }
+      },
+      "historical_candidates": {
+        "data": [
+          {
+            "sha": "a648b4bd61dd5ae436c38464e8027a450943fbbc",
+            "node_id": "C_kwDOA76HCNoAKGE2NDhiNGJkNjFkZDVhZTQzNmMzODQ2NGU4MDI3YTQ1MDk0M2ZiYmM",
+            "commit": {
+              "author": {
+                "name": "automatic conda-forge administrator",
+                "email": "condaforge@gmail.com",
+                "date": "2026-12-07T15:16:10Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-12-07T15:16:10Z"
+              },
+              "message": "Support linux-riscv64 platform (#339)\n\nautomerged PR by conda-forge/automerge-action",
+              "tree": {
+                "sha": "034b12ec44b276cb0b0f583f91b8d47747e42a18",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/034b12ec44b276cb0b0f583f91b8d47747e42a18"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/a648b4bd61dd5ae436c38464e8027a450943fbbc",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrFs26CRC1aQ7uu5UhlAAAJYUQAANzUPWiSqP+wlz5N/+/iekU\niGYWmNDDHzX4+HX6K262IJ3QeguaBVIl4QCExyemb3WUsueDLaoIEMfu2KBe8jI+\nE/7VbGPLvlMXhfsvm0LEdoK2/Yvc80/4Vz2RAVqolfh805JQH1MUVEuLXB10P+hS\nLFPyTMZkitGXabWDTyMtMe/hBE7GudUJeoqZ0nCuvDQsyNDIXe1flIaU5xucC1NJ\n6C/IYv/+gdWumQWPQg8fwkaZqiet1cY2jFCDRPaloQ1/oXEBPmgSlv/A3eG97EKx\ndkVGibVWHU7/lfabULOt6gjxmBUNBFvfhpA01yy86tfh3yO4jn8GPPFAu3wtOVH/\n81UNx1KB1WYspvyMpLe5YbPo6gZudT/2QnB/+JKRfXRUDTEv3xWe+JhlQ7JYE/qB\nCrHQvdI8OcjgDBfaQYaS6Sig/qJpGfaKitsiIFzsNHdg7oqPkNLcKcTVGi0W/YRg\nW5bHnQcgNwqz8eqqhog+fJxU0Zm8+mmQOFh8KVrMHv6zgPeLO/iiJ/lWDZlmeTmP\nFIxyjQiHNSzHDDx84+RNw8nLYXsAmqrsk+mYMxO/ZvL/cXCK5DPqCRcKlmQL5y47\nFFGb0C7vMc9WLTjEVpOPWUhuVu7D36XMMFGJE3GIdAtKynPD9BgMVYK/mz1Uyet4\nF+auXYh1gLHC88i5fLSr\n=SVst\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 034b12ec44b276cb0b0f583f91b8d47747e42a18\nparent d4524e4954346b1588fa2cf02c9cc389e81144e1\nparent 94a1ca46a19905d4abc41b6cda4d28d532344225\nauthor automatic conda-forge administrator <condaforge@gmail.com> 1796656570 +0100\ncommitter GitHub <noreply@github.com> 1796656570 +0100\n\nSupport linux-riscv64 platform (#339)\n\nautomerged PR by conda-forge/automerge-action",
+                "verified_at": "2026-12-07T15:16:10Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/a648b4bd61dd5ae436c38464e8027a450943fbbc",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/a648b4bd61dd5ae436c38464e8027a450943fbbc",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/a648b4bd61dd5ae436c38464e8027a450943fbbc/comments",
+            "author": {
+              "login": "conda-forge-admin",
+              "id": 16698198,
+              "node_id": "MDQ6VXNlcjE2Njk4MTk4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/16698198?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/conda-forge-admin",
+              "html_url": "https://github.com/conda-forge-admin",
+              "followers_url": "https://api.github.com/users/conda-forge-admin/followers",
+              "following_url": "https://api.github.com/users/conda-forge-admin/following{/other_user}",
+              "gists_url": "https://api.github.com/users/conda-forge-admin/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/conda-forge-admin/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/conda-forge-admin/subscriptions",
+              "organizations_url": "https://api.github.com/users/conda-forge-admin/orgs",
+              "repos_url": "https://api.github.com/users/conda-forge-admin/repos",
+              "events_url": "https://api.github.com/users/conda-forge-admin/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/conda-forge-admin/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "d4524e4954346b1588fa2cf02c9cc389e81144e1",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/d4524e4954346b1588fa2cf02c9cc389e81144e1",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/d4524e4954346b1588fa2cf02c9cc389e81144e1"
+              },
+              {
+                "sha": "94a1ca46a19905d4abc41b6cda4d28d532344225",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/94a1ca46a19905d4abc41b6cda4d28d532344225",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/94a1ca46a19905d4abc41b6cda4d28d532344225"
+              }
+            ]
+          },
+          {
+            "sha": "94a1ca46a19905d4abc41b6cda4d28d532344225",
+            "node_id": "C_kwDOA76HCNoAKDk0YTFjYTQ2YTE5OTA1ZDRhYmM0MWI2Y2RhNGQyOGQ1MzIzNDQyMjU",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-12-07T14:58:05Z"
+              },
+              "committer": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-12-07T14:58:05Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.12.2 and conda-forge-pinning 2026.12.07.09.07.0",
+              "tree": {
+                "sha": "034b12ec44b276cb0b0f583f91b8d47747e42a18",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/034b12ec44b276cb0b0f583f91b8d47747e42a18"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/94a1ca46a19905d4abc41b6cda4d28d532344225",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/94a1ca46a19905d4abc41b6cda4d28d532344225",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/94a1ca46a19905d4abc41b6cda4d28d532344225",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/94a1ca46a19905d4abc41b6cda4d28d532344225/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "868870aab4dd0a07f6aee6490f75310a73416292",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/868870aab4dd0a07f6aee6490f75310a73416292",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/868870aab4dd0a07f6aee6490f75310a73416292"
+              }
+            ]
+          },
+          {
+            "sha": "868870aab4dd0a07f6aee6490f75310a73416292",
+            "node_id": "C_kwDOA76HCNoAKDg2ODg3MGFhYjRkZDBhMDdmNmFlZTY0OTBmNzUzMTBhNzM0MTYyOTI",
+            "commit": {
+              "author": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-12-07T14:46:50Z"
+              },
+              "committer": {
+                "name": "regro-cf-autotick-bot",
+                "email": "36490558+regro-cf-autotick-bot@users.noreply.github.com",
+                "date": "2026-12-07T14:46:50Z"
+              },
+              "message": "migration: supportlinuxriscv64platform",
+              "tree": {
+                "sha": "bcf18bb1c118cbfa7bf592f342fa481b5cc7d2cf",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/bcf18bb1c118cbfa7bf592f342fa481b5cc7d2cf"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/868870aab4dd0a07f6aee6490f75310a73416292",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/868870aab4dd0a07f6aee6490f75310a73416292",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/868870aab4dd0a07f6aee6490f75310a73416292",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/868870aab4dd0a07f6aee6490f75310a73416292/comments",
+            "author": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "regro-cf-autotick-bot",
+              "id": 36490558,
+              "node_id": "MDQ6VXNlcjM2NDkwNTU4",
+              "avatar_url": "https://avatars.githubusercontent.com/u/36490558?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/regro-cf-autotick-bot",
+              "html_url": "https://github.com/regro-cf-autotick-bot",
+              "followers_url": "https://api.github.com/users/regro-cf-autotick-bot/followers",
+              "following_url": "https://api.github.com/users/regro-cf-autotick-bot/following{/other_user}",
+              "gists_url": "https://api.github.com/users/regro-cf-autotick-bot/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/regro-cf-autotick-bot/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/regro-cf-autotick-bot/subscriptions",
+              "organizations_url": "https://api.github.com/users/regro-cf-autotick-bot/orgs",
+              "repos_url": "https://api.github.com/users/regro-cf-autotick-bot/repos",
+              "events_url": "https://api.github.com/users/regro-cf-autotick-bot/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/regro-cf-autotick-bot/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "d4524e4954346b1588fa2cf02c9cc389e81144e1",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/d4524e4954346b1588fa2cf02c9cc389e81144e1",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/d4524e4954346b1588fa2cf02c9cc389e81144e1"
+              }
+            ]
+          },
+          {
+            "sha": "d4524e4954346b1588fa2cf02c9cc389e81144e1",
+            "node_id": "C_kwDOA76HCNoAKGQ0NTI0ZTQ5NTQzNDZiMTU4OGZhMmNmMDJjOWNjMzg5ZTgxMTQ0ZTE",
+            "commit": {
+              "author": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-03T13:42:35Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-12-03T13:42:35Z"
+              },
+              "message": "Merge pull request #338 from flaviomartins/slim-down-postgresql-client-dependencies\n\nSlim down postgresql-client dependencies",
+              "tree": {
+                "sha": "bae54c5c989d29e9673a5eba9dd6405b3577d4f8",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/bae54c5c989d29e9673a5eba9dd6405b3577d4f8"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/d4524e4954346b1588fa2cf02c9cc389e81144e1",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrEXHLCRC1aQ7uu5UhlAAAV7kQADjQhapCJ5rViXMUfOf+47+h\na/SFidGdjsVAOX1e0vjOgTm34JJob0HA7E2h4q2m/T12lzYLFcHi2rvpHPXA3Bqn\nOuuQwR45QbUFN+EsdUoYxJbOJD251VCfbFJsjl1/uR4gFM6l5AQCJDpHpLzsIpBG\nv6n8dLNRx/dNtbp1cizCKD+ffTDvYRjwjzzKEJxoKEFzrDVpUg4YIzlWCCznebm7\nQcJwIwjMe04u8+byRLD6zoyNmMt1gNxzbS/p3/Y+PR7Da/lvWfSEFfSBVz4G6oEp\n6iJG3AzvlN12hbv3KFT6IPjtRlqobFBL8A2QNP42cRYFCP0ObTtockafNJIOKpd6\nneIJfSqFUIP3a4m0stWNfAiqhW4TZ83sGLabh0V87y8NAZxNZ4+C6E7VSKkKd4il\nAdzo1zymVaQ9mJjUzGah3qRvPo9Xarneua6rO6oIXONbgOHSK7uW/hoDzy1bYqGJ\npi4rGNh9INtesOfIaqIRgaOa7hpvnt2UpFErlk53bsoqsE/8CsVDLvEYMzLhO4WW\nzxvIAetYYEQ25I2em9YP+MLUVzM+4IbbT/lMMiu6afZ64VoI8a2NeqoQw9dlFhN1\n50iIOe/TdMHkb2m7G5BVAbSxQ659/pIx7wUTUIEgKLMgDqyTaYVS+zXqxpIOMCe0\nrM2ImUkoum6CFx6wqRi6\n=2l5a\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree bae54c5c989d29e9673a5eba9dd6405b3577d4f8\nparent 748e90b455d7808d26e888188a7d58d5583ed4e7\nparent f0f96667deaf24e29163abbd00c0b83f5d9da878\nauthor Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796305355 +0000\ncommitter GitHub <noreply@github.com> 1796305355 +0000\n\nMerge pull request #338 from flaviomartins/slim-down-postgresql-client-dependencies\n\nSlim down postgresql-client dependencies",
+                "verified_at": "2026-12-03T13:42:36Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/d4524e4954346b1588fa2cf02c9cc389e81144e1",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/d4524e4954346b1588fa2cf02c9cc389e81144e1",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/d4524e4954346b1588fa2cf02c9cc389e81144e1/comments",
+            "author": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "748e90b455d7808d26e888188a7d58d5583ed4e7",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/748e90b455d7808d26e888188a7d58d5583ed4e7",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/748e90b455d7808d26e888188a7d58d5583ed4e7"
+              },
+              {
+                "sha": "f0f96667deaf24e29163abbd00c0b83f5d9da878",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/f0f96667deaf24e29163abbd00c0b83f5d9da878",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/f0f96667deaf24e29163abbd00c0b83f5d9da878"
+              }
+            ]
+          },
+          {
+            "sha": "f0f96667deaf24e29163abbd00c0b83f5d9da878",
+            "node_id": "C_kwDOA76HCNoAKGYwZjk2NjY3ZGVhZjI0ZTI5MTYzYWJiZDAwYzBiODNmNWQ5ZGE4Nzg",
+            "commit": {
+              "author": {
+                "name": "conda-forge-webservices[bot]",
+                "email": "91080706+conda-forge-webservices[bot]@users.noreply.github.com",
+                "date": "2026-12-03T13:26:58Z"
+              },
+              "committer": {
+                "name": "conda-forge-webservices[bot]",
+                "email": "91080706+conda-forge-webservices[bot]@users.noreply.github.com",
+                "date": "2026-12-03T13:26:58Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.12.2 and conda-forge-pinning 2026.12.03.07.52.2",
+              "tree": {
+                "sha": "bae54c5c989d29e9673a5eba9dd6405b3577d4f8",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/bae54c5c989d29e9673a5eba9dd6405b3577d4f8"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/f0f96667deaf24e29163abbd00c0b83f5d9da878",
+              "comment_count": 0,
+              "verification": {
+                "verified": false,
+                "reason": "unsigned",
+                "signature": null,
+                "payload": null,
+                "verified_at": null
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/f0f96667deaf24e29163abbd00c0b83f5d9da878",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/f0f96667deaf24e29163abbd00c0b83f5d9da878",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/f0f96667deaf24e29163abbd00c0b83f5d9da878/comments",
+            "author": null,
+            "committer": null,
+            "parents": [
+              {
+                "sha": "037f610983cf02d636b8f29b07493ca52c680e22",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/037f610983cf02d636b8f29b07493ca52c680e22",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/037f610983cf02d636b8f29b07493ca52c680e22"
+              }
+            ]
+          },
+          {
+            "sha": "037f610983cf02d636b8f29b07493ca52c680e22",
+            "node_id": "C_kwDOA76HCNoAKDAzN2Y2MTA5ODNjZjAyZDYzNmI4ZjI5YjA3NDkzY2E1MmM2ODBlMjI",
+            "commit": {
+              "author": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-03T13:11:44Z"
+              },
+              "committer": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-03T13:11:44Z"
+              },
+              "message": "Remove unnecessary dependencies from postgresql-client requirements",
+              "tree": {
+                "sha": "9a109b7dd2cd6f19f279155bb0e453a0fc617463",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/9a109b7dd2cd6f19f279155bb0e453a0fc617463"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/037f610983cf02d636b8f29b07493ca52c680e22",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgNYuX2Vb3OUgE6HGnI6T6gE37wI\nfVey3gAdtEVSFhc2wAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5\nAAAAQMPOkipygbWDgVuIHgtbtQ/m+ePBqVnt0LhcizAxgJFkuEHFzIOplDld9/N24cj2oI\nap/ABDEbncvpxhp7ZvPQQ=\n-----END SSH SIGNATURE-----",
+                "payload": "tree 9a109b7dd2cd6f19f279155bb0e453a0fc617463\nparent a52d6e7102543eb446a37518aa638e4e788fde5b\nauthor Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796303504 +0000\ncommitter Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796303504 +0000\n\nRemove unnecessary dependencies from postgresql-client requirements\n",
+                "verified_at": "2026-12-03T13:11:48Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/037f610983cf02d636b8f29b07493ca52c680e22",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/037f610983cf02d636b8f29b07493ca52c680e22",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/037f610983cf02d636b8f29b07493ca52c680e22/comments",
+            "author": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "a52d6e7102543eb446a37518aa638e4e788fde5b",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/a52d6e7102543eb446a37518aa638e4e788fde5b",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/a52d6e7102543eb446a37518aa638e4e788fde5b"
+              }
+            ]
+          },
+          {
+            "sha": "a52d6e7102543eb446a37518aa638e4e788fde5b",
+            "node_id": "C_kwDOA76HCNoAKGE1MmQ2ZTcxMDI1NDNlYjQ0NmEzNzUxOGFhNjM4ZTRlNzg4ZmRlNWI",
+            "commit": {
+              "author": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-03T12:55:14Z"
+              },
+              "committer": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-03T12:55:14Z"
+              },
+              "message": "Bump build number",
+              "tree": {
+                "sha": "0fee9a5bfa253e7e8c4e6639ef6842ce145b3d5f",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/0fee9a5bfa253e7e8c4e6639ef6842ce145b3d5f"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/a52d6e7102543eb446a37518aa638e4e788fde5b",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgNYuX2Vb3OUgE6HGnI6T6gE37wI\nfVey3gAdtEVSFhc2wAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5\nAAAAQFUErokdKJDkoits1Kq6S2aouI7yowsfbjziXm6Lf7d32mnFRLXYbwbO6EKBQxXaxG\n/Tvhj46Uf3iquWBL5whAA=\n-----END SSH SIGNATURE-----",
+                "payload": "tree 0fee9a5bfa253e7e8c4e6639ef6842ce145b3d5f\nparent 748e90b455d7808d26e888188a7d58d5583ed4e7\nauthor Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796302514 +0000\ncommitter Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796302514 +0000\n\nBump build number\n",
+                "verified_at": "2026-12-03T12:55:19Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/a52d6e7102543eb446a37518aa638e4e788fde5b",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/a52d6e7102543eb446a37518aa638e4e788fde5b",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/a52d6e7102543eb446a37518aa638e4e788fde5b/comments",
+            "author": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "748e90b455d7808d26e888188a7d58d5583ed4e7",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/748e90b455d7808d26e888188a7d58d5583ed4e7",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/748e90b455d7808d26e888188a7d58d5583ed4e7"
+              }
+            ]
+          },
+          {
+            "sha": "748e90b455d7808d26e888188a7d58d5583ed4e7",
+            "node_id": "C_kwDOA76HCNoAKDc0OGU5MGI0NTVkNzgwOGQyNmU4ODgxODhhN2Q1OGQ1NTgzZWQ0ZTc",
+            "commit": {
+              "author": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-02T18:04:55Z"
+              },
+              "committer": {
+                "name": "GitHub",
+                "email": "noreply@github.com",
+                "date": "2026-12-02T18:04:55Z"
+              },
+              "message": "Merge pull request #326 from flaviomartins/postgresql-client",
+              "tree": {
+                "sha": "29e1022b48990315f996a68ebbba6fce7ff142ef",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/29e1022b48990315f996a68ebbba6fce7ff142ef"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/748e90b455d7808d26e888188a7d58d5583ed4e7",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrEF3HCRC1aQ7uu5UhlAAAmHcQAFmXlqMxYXWsRONsKTNomvR4\niuN2o2v7n6XgNfM+n4Nb8lr4egbVp4yRquYNfWj80sysHzQDC/mJcCAOs+p8UKk0\nNWJAljmIk8aQt0cI7KmuTntyeGuHK0OaNFVqJPT/X7e8PoSyFa9RdIrdY9LfLTLi\n3ZcTYFZYDbLtZ8iI7ve5BTHXFOqRr5tga7X+Z37C15nREp15Cfj87VrnlmSwtY/H\nnp9tk8Rym1SileoTMKrUNQDZN6l5e4mS4uYJzgqgD5GvgLLX5F1U0QeV1g3WGpax\n0k7qAhBtCRq6PgSbQEjcZyz1Hqh7Ar8w2JHAsMcbvM9kxv3rvJbRkwfc9BbHlJ6v\n6tcwsnfkHcbdgpmWbLeGHRK60Jw6DGoAvaUk0kwsMCQWbqQSeiEBucl3CFkIfSap\nKNNfftgg/Ymg0dTVqr8u6kAsCdHve1qwmR8g1+EokJBUEXmSTVoDA/G/vKZhZJlo\nb6gAToJopNgmFvyIxDi2CRaBtpwPXtaRI7tyFoYmcv96f8PZZ9wc73tz1OEALSyH\nZHvPt3Xe21YI3Q1KNLv5opRvSCW9bJ4FUxTf+K3wv0Gp7V3fp1wVmBiVBirEN66R\nRzTC607SyvMmx3BfAj37sLssOnKqztsOM8lJIfuBsyDEHwpSIcsG7GD5/WWKEsO7\nIbba9DvN60Y98tV/PJmZ\n=nGpV\n-----END PGP SIGNATURE-----\n",
+                "payload": "tree 29e1022b48990315f996a68ebbba6fce7ff142ef\nparent 54388eb6a01110f3c7e113d006b8de54aa21b3b7\nparent baf25eba6a4e22c8520b5ee16526c0b7dc18fe90\nauthor Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796234695 +0000\ncommitter GitHub <noreply@github.com> 1796234695 +0000\n\nMerge pull request #326 from flaviomartins/postgresql-client",
+                "verified_at": "2026-12-02T18:04:55Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/748e90b455d7808d26e888188a7d58d5583ed4e7",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/748e90b455d7808d26e888188a7d58d5583ed4e7",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/748e90b455d7808d26e888188a7d58d5583ed4e7/comments",
+            "author": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "web-flow",
+              "id": 19864447,
+              "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+              "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/web-flow",
+              "html_url": "https://github.com/web-flow",
+              "followers_url": "https://api.github.com/users/web-flow/followers",
+              "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+              "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+              "organizations_url": "https://api.github.com/users/web-flow/orgs",
+              "repos_url": "https://api.github.com/users/web-flow/repos",
+              "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/web-flow/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "54388eb6a01110f3c7e113d006b8de54aa21b3b7",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/54388eb6a01110f3c7e113d006b8de54aa21b3b7",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/54388eb6a01110f3c7e113d006b8de54aa21b3b7"
+              },
+              {
+                "sha": "baf25eba6a4e22c8520b5ee16526c0b7dc18fe90",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/baf25eba6a4e22c8520b5ee16526c0b7dc18fe90",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/baf25eba6a4e22c8520b5ee16526c0b7dc18fe90"
+              }
+            ]
+          },
+          {
+            "sha": "baf25eba6a4e22c8520b5ee16526c0b7dc18fe90",
+            "node_id": "C_kwDOA76HCNoAKGJhZjI1ZWJhNmE0ZTIyYzg1MjBiNWVlMTY1MjZjMGI3ZGMxOGZlOTA",
+            "commit": {
+              "author": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-02T16:10:31Z"
+              },
+              "committer": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-02T16:12:09Z"
+              },
+              "message": "MNT: Re-rendered with conda-smithy 2026.11.6 and conda-forge-pinning 2026.12.02.09.40.03\n\nOther tools:\n- conda-build 26.9.1\n- rattler-build 0.81.0\n- rattler-build-conda-compat 1.4.24",
+              "tree": {
+                "sha": "29e1022b48990315f996a68ebbba6fce7ff142ef",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/29e1022b48990315f996a68ebbba6fce7ff142ef"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/baf25eba6a4e22c8520b5ee16526c0b7dc18fe90",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgNYuX2Vb3OUgE6HGnI6T6gE37wI\nfVey3gAdtEVSFhc2wAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5\nAAAAQKyGsaLj0A6PYN2aBqY6nbWKQMpo6T7AXiIeXSz9mwt3Opk6JK6B9PJXDB9XjdAV1S\nin8y91Xsj1pMSqg20g3ws=\n-----END SSH SIGNATURE-----",
+                "payload": "tree 29e1022b48990315f996a68ebbba6fce7ff142ef\nparent 43d233eee88d12d839b759fac60930032e2bf097\nauthor Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796227831 +0000\ncommitter Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796227929 +0000\n\nMNT: Re-rendered with conda-smithy 2026.11.6 and conda-forge-pinning 2026.12.02.09.40.03\n\nOther tools:\n- conda-build 26.9.1\n- rattler-build 0.81.0\n- rattler-build-conda-compat 1.4.24\n",
+                "verified_at": "2026-12-02T16:12:29Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/baf25eba6a4e22c8520b5ee16526c0b7dc18fe90",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/baf25eba6a4e22c8520b5ee16526c0b7dc18fe90",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/baf25eba6a4e22c8520b5ee16526c0b7dc18fe90/comments",
+            "author": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "43d233eee88d12d839b759fac60930032e2bf097",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/43d233eee88d12d839b759fac60930032e2bf097",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/43d233eee88d12d839b759fac60930032e2bf097"
+              }
+            ]
+          },
+          {
+            "sha": "43d233eee88d12d839b759fac60930032e2bf097",
+            "node_id": "C_kwDOA76HCNoAKDQzZDIzM2VlZTg4ZDEyZDgzOWI3NTlmYWM2MDkzMDAzMmUyYmYwOTc",
+            "commit": {
+              "author": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-02T16:06:47Z"
+              },
+              "committer": {
+                "name": "Flavio Martins",
+                "email": "flavio.f.martins@tecnico.ulisboa.pt",
+                "date": "2026-12-02T16:12:09Z"
+              },
+              "message": "Cross-compile osx-64 from osx-arm64 due to extreme time to build on osx-64",
+              "tree": {
+                "sha": "5efe0dcb226d2e124716b160b8dea8b57215cd0f",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/trees/5efe0dcb226d2e124716b160b8dea8b57215cd0f"
+              },
+              "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/git/commits/43d233eee88d12d839b759fac60930032e2bf097",
+              "comment_count": 0,
+              "verification": {
+                "verified": true,
+                "reason": "valid",
+                "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgNYuX2Vb3OUgE6HGnI6T6gE37wI\nfVey3gAdtEVSFhc2wAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5\nAAAAQNNLiGuJRoYJT0bSDAyvMluANHsYpUauucwfHCCJxm5cK5Hoh1pT02ohwlSnRLeOSv\nyZb7GxI5iSdvgG++WAlww=\n-----END SSH SIGNATURE-----",
+                "payload": "tree 5efe0dcb226d2e124716b160b8dea8b57215cd0f\nparent 30d9ddc5c1cc1874310d0f543e9a8ca764a854f3\nauthor Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796227607 +0000\ncommitter Flavio Martins <flavio.f.martins@tecnico.ulisboa.pt> 1796227929 +0000\n\nCross-compile osx-64 from osx-arm64 due to extreme time to build on osx-64\n",
+                "verified_at": "2026-12-02T16:12:29Z"
+              }
+            },
+            "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/43d233eee88d12d839b759fac60930032e2bf097",
+            "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/43d233eee88d12d839b759fac60930032e2bf097",
+            "comments_url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/43d233eee88d12d839b759fac60930032e2bf097/comments",
+            "author": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "committer": {
+              "login": "flaviomartins",
+              "id": 970514,
+              "node_id": "MDQ6VXNlcjk3MDUxNA==",
+              "avatar_url": "https://avatars.githubusercontent.com/u/970514?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/flaviomartins",
+              "html_url": "https://github.com/flaviomartins",
+              "followers_url": "https://api.github.com/users/flaviomartins/followers",
+              "following_url": "https://api.github.com/users/flaviomartins/following{/other_user}",
+              "gists_url": "https://api.github.com/users/flaviomartins/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/flaviomartins/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/flaviomartins/subscriptions",
+              "organizations_url": "https://api.github.com/users/flaviomartins/orgs",
+              "repos_url": "https://api.github.com/users/flaviomartins/repos",
+              "events_url": "https://api.github.com/users/flaviomartins/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/flaviomartins/received_events",
+              "type": "User",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "parents": [
+              {
+                "sha": "30d9ddc5c1cc1874310d0f543e9a8ca764a854f3",
+                "url": "https://api.github.com/repos/conda-forge/postgresql-feedstock/commits/30d9ddc5c1cc1874310d0f543e9a8ca764a854f3",
+                "html_url": "https://github.com/conda-forge/postgresql-feedstock/commit/30d9ddc5c1cc1874310d0f543e9a8ca764a854f3"
+              }
+            ]
+          }
+        ]
+      },
+      "build_commit_verified": false
+    }
+  ],
+  "pip_difference": {
+    "status": "unknown",
+    "reason": "repodata and release metadata differ; exact patch record not established"
+  },
+  "scope": "metadata only; historical candidates are not build attestations"
+}

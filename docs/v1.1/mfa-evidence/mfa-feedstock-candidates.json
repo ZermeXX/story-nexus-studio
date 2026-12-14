@@ -1,0 +1,77 @@
+{
+  "run": 49421195104,
+  "job": 152121764028,
+  "archive": {
+    "id": 16824815865,
+    "sha256": "b099dabc5ece85161977dcc10a43df1c8c234e075d8f27ba3f75b134663b1b48",
+    "blob": "ba4ecc36a4a4e126182b9ee9b86453eb2dccac95",
+    "runnerVerified": true
+  },
+  "candidateRecipes": [
+    {
+      "name": "python",
+      "ref": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "sourceHash": "9120e0a653868f6e3698d36cdd99e5a58903ec9469e448f21d98f7b16d8fa290",
+      "patches": [
+        "- patches/0001-Win32-Change-FD_SETSIZE-from-512-to-2048.patch",
+        "- patches/0002-Win32-distutils-Add-support-to-cygwinccompiler-for-V.patch",
+        "- patches/0003-bpo-45258-search-for-isysroot-in-addition-to-sysroot.patch",
+        "- patches/0004-runtime_library_dir_option-Use-1st-word-of-CC-as-com.patch",
+        "- patches/0005-Win32-Do-not-download-externals.patch",
+        "- patches/0006-Fix-find_library-so-that-it-looks-in-sys.prefix-lib-.patch",
+        "- patches/0007-bpo-22699-Allow-compiling-on-debian-ubuntu-with-a-di.patch",
+        "- patches/0008-Disable-registry-lookup-unless-CONDA_PY_ALLOW_REG_PA.patch",
+        "- patches/0009-Unvendor-openssl.patch",
+        "- patches/0010-Unvendor-sqlite3.patch",
+        "- patches/0011-Use-ranlib-from-env-if-env-variable-is-set.patch",
+        "- patches/0012-Add-CondaEcosystemModifyDllSearchPath.patch",
+        "- patches/0013-Add-d1trimfile-SRC_DIR-to-make-pdbs-more-relocatable.patch",
+        "- patches/0014-Doing-d1trimfile.patch",
+        "- patches/0015-cross-compile-darwin.patch",
+        "- patches/0016-Fix-TZPATH-on-windows.patch",
+        "- patches/0017-Make-dyld-search-work-with-SYSTEM_VERSION_COMPAT-1.patch",
+        "- patches/0018-Fix-LDSHARED-when-CC-is-overriden-on-Linux-too.patch",
+        "- patches/0019-Unvendor-bzip2.patch",
+        "- patches/0020-Unvendor-libffi.patch",
+        "- patches/0021-Unvendor-tcltk.patch",
+        "- patches/0022-unvendor-xz.patch",
+        "- patches/0023-unvendor-zlib.patch",
+        "- patches/0024-Do-not-pass-g-to-GCC-when-not-Py_DEBUG.patch",
+        "- patches/0025-Unvendor-expat.patch",
+        "- patches/0026-Do-not-define-pid_t-as-it-might-conflict-with-the-ac.patch"
+      ],
+      "buildCommitVerified": false,
+      "recipeVersion": "3.11.18",
+      "buildNumber": "0"
+    },
+    {
+      "name": "openssl",
+      "ref": "f0c4979996e075ca6fb7efbd6b65d4fe2cc1fe6f",
+      "sourceHash": "a2157c2830efdec3788939b00c9b0638306d3f0bbb76dc4832ee503bb397df98",
+      "patches": [],
+      "buildCommitVerified": false,
+      "recipeVersion": "3.6.5",
+      "buildNumber": "0"
+    },
+    {
+      "name": "postgresql",
+      "ref": "f0e714b044b5beb4c420228393f24953d9c6ce80",
+      "sourceHash": "441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd",
+      "patches": [
+        "- patches/0002-disable-new-dtags.patch",
+        "- patches/fix_gssapi_setenv_win.patch  # [win]",
+        "- patches/fix_auth_setenv_win.patch  # [win]",
+        "- patches/fix_x509_name_win.patch  # [win]"
+      ],
+      "buildCommitVerified": false,
+      "recipeVersion": "18.7",
+      "buildNumber": "4"
+    }
+  ],
+  "pipDifference": "unknown; specific repodata patch not retrieved",
+  "limitations": [
+    "Recipe version and build number match; no attestation ties exact package to candidate commit.",
+    "Source hashes are recipe declarations only; no source or package archives downloaded.",
+    "Patch paths reviewed, patch contents not independently audited; no CVE closure."
+  ]
+}
