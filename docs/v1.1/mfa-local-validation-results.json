@@ -1,0 +1,119 @@
+{
+  "run": 49420471220,
+  "job": 152119236288,
+  "artifact": 16824815865,
+  "archive": {
+    "bytes": 95923,
+    "sha256": "b099dabc5ece85161977dcc10a43df1c8c234e075d8f27ba3f75b134663b1b48",
+    "localSha256Verified": true,
+    "unzipTestPassed": true
+  },
+  "schemaValidation": {
+    "passed": true,
+    "errors": [],
+    "jsonschema": "4.26.0",
+    "referencing": "0.37.0",
+    "componentCount": 283,
+    "dependencyRecords": 284,
+    "sbomSha256": "d9f44045a9d0896924d718f9dfa221e4418208492d3e5aa52d5e767caea2c255",
+    "gitBlobMatches": [
+      {
+        "path": "docs/v1.1/mfa-evidence/bom-1.6.schema.json",
+        "sha": "d52d4631b42c3c6370bc545e369611327ff6e1c8",
+        "match": true
+      },
+      {
+        "path": "docs/v1.1/mfa-evidence/jsf-0.82.schema.json",
+        "sha": "f46bfb1e52731ad1280123ff3e2bd29bd18d4bc2",
+        "match": true
+      },
+      {
+        "path": "docs/v1.1/mfa-evidence/spdx.schema.json",
+        "sha": "d081ef979232166476cb25eb4e33edb1f6ba83da",
+        "match": true
+      },
+      {
+        "path": "docs/v1.1/mfa-metadata-sbom.cdx.json",
+        "sha": "3ac6c3790d7031fc01e84c332485dc550ac8cf00",
+        "match": true
+      }
+    ]
+  },
+  "provenance": [
+    {
+      "name": "openssl",
+      "version": "3.6.5",
+      "build": "h781a0a9_0",
+      "sha256": "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c",
+      "rawResponseSha256": "9afa8f6f7639036c9fa525537ebd93fe5456b4889dfb747d315f1e9886cd8b7e",
+      "uploadTime": "2026-10-04 07:15:00.372000+00:00",
+      "lockOnlyDependencies": [],
+      "metadataUrl": "https://api.anaconda.org/release/conda-forge/openssl/3.6.5",
+      "matchingFields": [
+        "sha256",
+        "md5",
+        "version",
+        "build",
+        "subdir",
+        "size",
+        "url",
+        "owner"
+      ],
+      "apiOnlyDependencies": [],
+      "sourceRecipePatchVerified": false
+    },
+    {
+      "name": "postgresql",
+      "version": "18.7",
+      "build": "h11d9da8_4",
+      "sha256": "aa412c726318c6990f84314a9086108eb88b6fd955f5c838371079b090dff600",
+      "rawResponseSha256": "f90d7c29118ed29bfd3233e54a9cb0a113ea0b7a58758f832556ed90ec1a21ba",
+      "uploadTime": "2026-12-07 16:49:43.304000+00:00",
+      "lockOnlyDependencies": [],
+      "metadataUrl": "https://api.anaconda.org/release/conda-forge/postgresql/18.7",
+      "matchingFields": [
+        "sha256",
+        "md5",
+        "version",
+        "build",
+        "subdir",
+        "size",
+        "url",
+        "owner"
+      ],
+      "apiOnlyDependencies": [],
+      "sourceRecipePatchVerified": false
+    },
+    {
+      "name": "python",
+      "version": "3.11.18",
+      "build": "h5f976f7_0_cpython",
+      "sha256": "eba8fa1b26f90800af3dfda1e1f7626282fe925bb4eeccd64a74f8c90ba32533",
+      "rawResponseSha256": "4583a8361060d1517423511c4d741e129f48a93e6351811cbbd923458967b901",
+      "uploadTime": "2026-10-26 11:50:40.324000+00:00",
+      "lockOnlyDependencies": [
+        "pip"
+      ],
+      "metadataUrl": "https://api.anaconda.org/release/conda-forge/python/3.11.18",
+      "matchingFields": [
+        "sha256",
+        "md5",
+        "version",
+        "build",
+        "subdir",
+        "size",
+        "url",
+        "owner"
+      ],
+      "apiOnlyDependencies": [],
+      "sourceRecipePatchVerified": false
+    }
+  ],
+  "limitations": [
+    "Raw transfer ZIP remains Actions artifact and local download, not copied into Git by this commit.",
+    "Metadata match is not independent package byte verification or build attestation.",
+    "Python pip difference unexplained; lock unchanged.",
+    "No additional CVE closure; no package or model installation."
+  ],
+  "decision": "blocked"
+}
