@@ -23,13 +23,39 @@ export async function runHistovivaMasterUI(browser){
    await panel.getByText('Ревизия: 2.',{exact:false}).waitFor({state:'attached'});
    await panel.locator('summary').click();
    await wav.setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:bytes});await verify.click();
+   await panel.getByRole('status').filter({hasText:'Проверка выполнена для выбранной ревизии'}).waitFor();
    await status.filter({hasText:'current'}).waitFor();
    await page.screenshot({path:'screenshots/histoviva-master-ui-'+width+'.png',fullPage:true});
    const layout=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth}));if(layout.width>layout.viewport+1)throw Error('Horizontal overflow');
-   const changed=Buffer.from(bytes);changed[44]=1;await wav.setInputFiles({name:'changed.wav',mimeType:'audio/wav',buffer:changed});await verify.click();await status.filter({hasText:'stale'}).waitFor();
-   await page.reload();await panel.locator('summary').click();await verify.click();await status.filter({hasText:'unavailable'}).waitFor();
+   const changed=Buffer.from(bytes);changed[44]=1;await wav.setInputFiles({name:'changed.wav',mimeType:'audio/wav',buffer:changed});await verify.click();await panel.getByRole('status').filter({hasText:'Проверка выполнена для выбранной ревизии'}).waitFor();await status.filter({hasText:'stale'}).waitFor();
+   await page.reload();await panel.locator('summary').click();await verify.click();await panel.getByRole('status').filter({hasText:'Проверка выполнена для выбранной ревизии'}).waitFor();await status.filter({hasText:'unavailable'}).waitFor();
    if(await page.locator('.neon-dashboard-nav button:enabled,.nexus-workspace-content,.nexus-production-workbench').count())throw Error('Legacy module enabled');
-   check.passed=true;check.layout=layout;
+   const map=panel.getByLabel('Master map'),validMap=await map.inputValue();
+   const fixturePage=await ctx.newPage();
+   await fixturePage.goto(fixture);await fixturePage.addScriptTag({content:bundle.outputFiles[0].text});
+   const readBackup=()=>fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');return await s.exportProject('histoviva',p.projectId,p.revision)}finally{s.close()}});
+   const before=await readBackup();
+   if(before.content.payload.script!=='Rome 44'||before.content.assets.length!==0||before.content.payload.histoviva_master.audio_text_verified!==false||before.content.payload.histoviva_master.alignment_status!=='unresolved')throw Error('Canonical source or asset persistence mismatch');
+   await wav.setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:bytes});
+   await map.fill('{invalid');await save.click();
+   await panel.getByRole('status').filter({hasText:'Некорректная карта'}).waitFor();
+   if(JSON.stringify(await readBackup())!==JSON.stringify(before))throw Error('Invalid JSON changed project');
+   await map.fill(validMap);await wav.setInputFiles({name:'broken.wav',mimeType:'audio/wav',buffer:Buffer.alloc(48)});await save.click();
+   await panel.getByRole('status').filter({hasText:'Сохранение не выполнено: проверьте PCM WAV'}).waitFor();
+   if(JSON.stringify(await readBackup())!==JSON.stringify(before))throw Error('Invalid WAV changed project');
+   await verify.click();await panel.getByRole('status').filter({hasText:'Некорректный PCM WAV'}).waitFor();
+   await wav.setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:bytes});
+   await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');await s.saveProject(p,p.revision)}finally{s.close()}});
+   const newer=await readBackup();await save.click();await panel.getByRole('status').filter({hasText:'Конфликт ревизий'}).waitFor();await status.filter({hasText:'stale'}).waitFor();
+   if(JSON.stringify(await readBackup())!==JSON.stringify(newer))throw Error('Conflict changed project');
+   // Repeat conflict on a fresh project with no prior binding (the original regression).
+   await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=A.createProject('histoviva','Unbound conflict');await s.createProject(p,{schemaVersion:2,script:'Rome 44',seoScript:'',thumbnailTitle:'',thumbnailBadge:'',chapters:'',production:{fps:24,codec:'libx264',resolution:'1080p',loopHours:0,scenes:[],narrative_scenes:[]}});await s.setActiveProject('histoviva',p.projectId)}finally{s.close()}});
+   await page.reload();await panel.locator('summary').click();await wav.setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:bytes});
+   await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');await s.saveProject(p,p.revision)}finally{s.close()}});
+   const unbound=await readBackup();await save.click();await panel.getByRole('status').filter({hasText:'Конфликт ревизий'}).waitFor();await status.filter({hasText:'stale'}).waitFor();
+   if(JSON.stringify(await readBackup())!==JSON.stringify(unbound)||unbound.content.assets.length!==0||unbound.content.payload.histoviva_master)throw Error('Unbound conflict changed project');
+   await fixturePage.close();
+   check.passed=true;check.layout=layout;check.scenarios=['current','stale after completed WAV verification','unavailable after completed verification','invalid JSON atomic refusal','invalid WAV atomic refusal','revision conflict bound','revision conflict unbound','source unchanged','no persisted WAV'];
   }catch(e){check.error=String(e.stack||e)}finally{await ctx.close();report.checks.push(check)}
  }
  report.blockers=report.checks.filter(c=>!c.passed);report.passed=report.checks.length===2&&!report.blockers.length&&!report.external.length&&!report.pageErrors.length;
