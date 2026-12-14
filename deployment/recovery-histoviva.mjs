@@ -1,3 +1,4 @@
+import {runHistovivaMasterUI} from './histoviva-master-ui.mjs';
 import {runHistovivaMasterStorage} from './histoviva-master-storage.mjs';
 import {chromium} from 'playwright';
 import {runHistovivaVoiceInput} from './histoviva-voice-input.mjs';
@@ -5,7 +6,7 @@ import {runHistovivaContract} from './histoviva-contract.mjs';
 const browser=await chromium.launch();
 let failed=false;
 try{
- for(const run of [runHistovivaVoiceInput,runHistovivaContract,runHistovivaMasterStorage]){
+ for(const run of [runHistovivaVoiceInput,runHistovivaContract,runHistovivaMasterStorage,runHistovivaMasterUI]){
   try{await run(browser)}catch(e){failed=true;console.error(e)}
  }
 }finally{await browser.close()}
