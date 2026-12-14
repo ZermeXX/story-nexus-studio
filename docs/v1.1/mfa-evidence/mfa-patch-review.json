@@ -1,0 +1,239 @@
+{
+  "baseline": "8cff657847eed3c293fba5cbe28b9c0016204b56",
+  "patchReview": [
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0001-Win32-Change-FD_SETSIZE-from-512-to-2048.patch",
+      "review": "Windows FD_SETSIZE",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0002-Win32-distutils-Add-support-to-cygwinccompiler-for-V.patch",
+      "review": "MSVC distutils",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0003-bpo-45258-search-for-isysroot-in-addition-to-sysroot.patch",
+      "review": "sysroot detection",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0004-runtime_library_dir_option-Use-1st-word-of-CC-as-com.patch",
+      "review": "compiler token parsing",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0005-Win32-Do-not-download-externals.patch",
+      "review": "Windows external downloads disabled",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0006-Fix-find_library-so-that-it-looks-in-sys.prefix-lib-.patch",
+      "review": "ctypes prefix library search",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0007-bpo-22699-Allow-compiling-on-debian-ubuntu-with-a-di.patch",
+      "review": "Linux sysroot detection",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0008-Disable-registry-lookup-unless-CONDA_PY_ALLOW_REG_PA.patch",
+      "review": "Windows registry lookup opt-in",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0009-Unvendor-openssl.patch",
+      "review": "Windows OpenSSL linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0010-Unvendor-sqlite3.patch",
+      "review": "Windows SQLite linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0011-Use-ranlib-from-env-if-env-variable-is-set.patch",
+      "review": "ranlib override",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0012-Add-CondaEcosystemModifyDllSearchPath.patch",
+      "review": "Windows DLL search path",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0013-Add-d1trimfile-SRC_DIR-to-make-pdbs-more-relocatable.patch",
+      "review": "MSVC PDB path",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0014-Doing-d1trimfile.patch",
+      "review": "MSVC PDB paths in project files",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0015-cross-compile-darwin.patch",
+      "review": "Darwin cross compilation",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0016-Fix-TZPATH-on-windows.patch",
+      "review": "Windows TZPATH",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0017-Make-dyld-search-work-with-SYSTEM_VERSION_COMPAT-1.patch",
+      "review": "Darwin dyld compatibility",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0018-Fix-LDSHARED-when-CC-is-overriden-on-Linux-too.patch",
+      "review": "LDSHARED compiler override",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0019-Unvendor-bzip2.patch",
+      "review": "Windows bzip2 linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0020-Unvendor-libffi.patch",
+      "review": "Windows libffi linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0021-Unvendor-tcltk.patch",
+      "review": "Windows Tcl/Tk linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0022-unvendor-xz.patch",
+      "review": "Windows XZ linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0023-unvendor-zlib.patch",
+      "review": "Windows zlib linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0024-Do-not-pass-g-to-GCC-when-not-Py_DEBUG.patch",
+      "review": "GCC debug flags",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0025-Unvendor-expat.patch",
+      "review": "Windows Expat linking",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "python",
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "path": "- patches/0026-Do-not-define-pid_t-as-it-might-conflict-with-the-ac.patch",
+      "review": "pid_t declaration compatibility",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "postgresql",
+      "commit": "f0e714b044b5beb4c420228393f24953d9c6ce80",
+      "path": "- patches/0002-disable-new-dtags.patch",
+      "review": "disable new dtags, RPATH semantics",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "postgresql",
+      "commit": "f0e714b044b5beb4c420228393f24953d9c6ce80",
+      "path": "- patches/fix_gssapi_setenv_win.patch  # [win]",
+      "review": "Windows Kerberos environment",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "postgresql",
+      "commit": "f0e714b044b5beb4c420228393f24953d9c6ce80",
+      "path": "- patches/fix_auth_setenv_win.patch  # [win]",
+      "review": "Windows auth environment",
+      "scope": "static diff inspection; not a binary verification"
+    },
+    {
+      "component": "postgresql",
+      "commit": "f0e714b044b5beb4c420228393f24953d9c6ce80",
+      "path": "- patches/fix_x509_name_win.patch  # [win]",
+      "review": "Windows X509_NAME macro",
+      "scope": "static diff inspection; not a binary verification"
+    }
+  ],
+  "pip": {
+    "status": "mechanism identified; historical effective configuration not independently captured",
+    "condaVersion": "26.9.4",
+    "sources": [
+      "https://github.com/conda/conda/blob/26.9.4/conda/base/context.py#L222",
+      "https://github.com/conda/conda/blob/26.9.4/conda/core/subdir_data.py#L699",
+      "https://github.com/conda/conda-libmamba-solver/blob/ec02c8f1ab01c06620a59a29b4bff6a89ba50963/conda_libmamba_solver/index.py"
+    ],
+    "repodataPatchSearch": {
+      "commit": "eff094d805f42142047130b5eac8a01201d26b0b",
+      "paths": [
+        "recipe/gen_patch_json.py",
+        "recipe/patch_yaml/pip.yaml"
+      ],
+      "specificRuleFound": false
+    },
+    "explanation": "Conda default add_pip_as_python_dependency=true appends pip; libmamba backend supports same configuration. Exact prior backend version/config not recorded. Lock unchanged."
+  },
+  "attestation": {
+    "status": "unknown",
+    "note": "No public package-digest-to-commit attestation verified; no claim of exhaustive search."
+  },
+  "decision": "blocked",
+  "cveClosures": 0
+}
