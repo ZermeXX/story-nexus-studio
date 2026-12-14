@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-15",
+  "baseline": "991b5898b2027e7be7fa08be9888c97ad74bfd2f",
+  "decision": "blocked; sole research candidate MFA",
+  "release": {
+    "version": "3.4.5",
+    "published": "2026-11-25T07:06:36Z",
+    "commit": "247aef6778419cb21b52e90793d53ae21c22034c",
+    "tree": "1ad25cf1fda71d669f55aa1ce72ff7e129af6c96",
+    "license": "MIT",
+    "source": "https://github.com/MontrealCorpusTools/Montreal-Forced-Aligner/tree/247aef6778419cb21b52e90793d53ae21c22034c",
+    "reviewed": [
+      "LICENSE",
+      "environment.yml",
+      "ci/docker_environment.yaml",
+      "pyproject.toml",
+      "Dockerfile"
+    ],
+    "lock": null
+  },
+  "issues": [
+    {
+      "id": 974,
+      "closed": "2026-10-08T17:08:13Z",
+      "evidence": "https://montreal-forced-aligner.readthedocs.io/en/v3.4.4/changelog/changelog_3.4.html"
+    },
+    {
+      "id": 983,
+      "closed": "2026-11-16T18:57:26Z",
+      "evidence": "https://github.com/MontrealCorpusTools/Montreal-Forced-Aligner/issues/983"
+    }
+  ],
+  "models": [
+    {
+      "language": "ru",
+      "revision": "28d435e52109e93a916c3b3c07a42b8c340d931e",
+      "source": "https://huggingface.co/MontrealCorpusTools/russian_mfa",
+      "declaredLicense": "CC-BY-4.0",
+      "datasets": [
+        "GlobalPhone: ELRA",
+        "Multilingual TEDx: CC BY-NC-ND 4.0"
+      ]
+    },
+    {
+      "language": "en",
+      "revision": "1009e3c6c689f10875146a5e4e5c2233f8eaf922",
+      "source": "https://huggingface.co/MontrealCorpusTools/english_mfa",
+      "declaredLicense": "CC-BY-4.0",
+      "datasets": [
+        "ICE-Nigeria: CC BY-NC-SA 3.0",
+        "L2-ARCTIC: CC BY-NC 4.0"
+      ]
+    }
+  ],
+  "limitations": [
+    "Exact pinned model README requests failed; current cards and revision history checked separately; file hashes and exact per-file license unverified.",
+    "Dictionary/G2P published licenses CC BY 4.0, actual selected components and lineage not verified.",
+    "No resolved lock, SBOM, OSV/NVD scan or runtime test; name searches only, not zero findings.",
+    "No packages/models installed or downloaded."
+  ],
+  "sources": [
+    "https://pypi.org/project/Montreal-Forced-Aligner/",
+    "https://catalogue.elra.info/en-us/repository/browse/ELRA-S0202/",
+    "https://us.openslr.org/100/",
+    "https://mfa-models.readthedocs.io/en/latest/corpus/index.html",
+    "https://mfa-models.readthedocs.io/en/latest/g2p/Russian/Russian%20MFA%20G2P%20model%20v3_1_0.html",
+    "https://mfa-models.readthedocs.io/en/latest/g2p/English/English%20%28US%29%20MFA%20G2P%20model%20v3_0_0.html",
+    "https://docs.docker.com/reference/cli/docker/container/run/",
+    "https://huggingface.co/docs/huggingface_hub/en/package_reference/utilities"
+  ],
+  "wav": {
+    "limitBytes": 134217728,
+    "headerAssumption": 44,
+    "rows": [
+      {
+        "rate": 16000,
+        "channels": 1,
+        "bits": 16,
+        "bytes15": 28800044,
+        "bytes20": 38400044,
+        "maxSeconds": 4194
+      },
+      {
+        "rate": 24000,
+        "channels": 1,
+        "bits": 16,
+        "bytes15": 43200044,
+        "bytes20": 57600044,
+        "maxSeconds": 2796
+      },
+      {
+        "rate": 44100,
+        "channels": 1,
+        "bits": 16,
+        "bytes15": 79380044,
+        "bytes20": 105840044,
+        "maxSeconds": 1521
+      },
+      {
+        "rate": 48000,
+        "channels": 1,
+        "bits": 16,
+        "bytes15": 86400044,
+        "bytes20": 115200044,
+        "maxSeconds": 1398
+      },
+      {
+        "rate": 48000,
+        "channels": 2,
+        "bits": 16,
+        "bytes15": 172800044,
+        "bytes20": 230400044,
+        "maxSeconds": 699
+      },
+      {
+        "rate": 48000,
+        "channels": 1,
+        "bits": 24,
+        "bytes15": 129600044,
+        "bytes20": 172800044,
+        "maxSeconds": 932
+      }
+    ]
+  },
+  "flags": {
+    "freeOnly": true,
+    "opfs": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
