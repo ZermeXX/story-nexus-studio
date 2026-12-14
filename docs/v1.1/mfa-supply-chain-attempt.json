@@ -1,0 +1,85 @@
+{
+  "baseline": "98f866b31514774e3669cf7a91526181eab5fc0d",
+  "upstream": "247aef6778419cb21b52e90793d53ae21c22034c",
+  "status": "blocked",
+  "wheel": {
+    "version": "3.4.5",
+    "filename": "montreal_forced_aligner-3.4.5-py3-none-any.whl",
+    "publishedSha256": "e38a5ab044386bc65eb9f50b9309ab77117cf4e674587d67117b84d204fa15d5",
+    "independentlyVerified": false,
+    "source": "https://pypi.org/project/Montreal-Forced-Aligner/3.4.5/"
+  },
+  "resolver": {
+    "tool": "uv 0.10.0",
+    "command": "uv pip compile --offline --no-build --generate-hashes /tmp/histoviva-mfa-audit.in",
+    "input": "Montreal-Forced-Aligner==3.4.5",
+    "result": "No solution found: package not in cache; network disabled",
+    "condaMambaMicromambaAvailable": false,
+    "lock": null,
+    "sbom": null
+  },
+  "queries": [
+    {
+      "method": "POST",
+      "url": "https://api.osv.dev/v1/query",
+      "body": {
+        "package": {
+          "name": "montreal-forced-aligner",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.4.5"
+      },
+      "curlExit": 6,
+      "error": "Could not resolve host",
+      "response": null
+    },
+    {
+      "method": "GET",
+      "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch=Montreal%20Forced%20Aligner",
+      "curlExit": 28,
+      "error": "Resolving timed out after 5000 milliseconds",
+      "response": null
+    }
+  ],
+  "coverage": {
+    "resolvedDependencyGraph": false,
+    "successfulVulnerabilityQueries": 0,
+    "findings": null
+  },
+  "models": [
+    {
+      "language": "en",
+      "revision": "1009e3c6c689f10875146a5e4e5c2233f8eaf922",
+      "license": "CC-BY-4.0",
+      "licenseFileRead": true,
+      "treeRead": true,
+      "componentDirectories": [
+        "acoustic",
+        "dictionary",
+        "g2p"
+      ],
+      "source": "https://huggingface.co/MontrealCorpusTools/english_mfa/blob/1009e3c6c689f10875146a5e4e5c2233f8eaf922/LICENSE"
+    },
+    {
+      "language": "ru",
+      "revision": "28d435e52109e93a916c3b3c07a42b8c340d931e",
+      "declaredLicense": "CC-BY-4.0",
+      "commitDiffRead": true,
+      "licenseFileRead": false,
+      "componentPaths": [
+        "acoustic/final.mdl",
+        "dictionary/russian_mfa.dict",
+        "g2p/russian_mfa/model.fst"
+      ],
+      "source": "https://huggingface.co/MontrealCorpusTools/russian_mfa/commit/28d435e52109e93a916c3b3c07a42b8c340d931e"
+    }
+  ],
+  "modelBytesDownloaded": false,
+  "perFileRightsVerified": false,
+  "flags": {
+    "freeOnly": true,
+    "opfs": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
