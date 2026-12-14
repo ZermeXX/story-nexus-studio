@@ -1,0 +1,88 @@
+name: MFA 3.4.5 metadata-only audit
+on:
+  push:
+    branches: ['audit/mfa-345-metadata-only']
+    paths: ['.github/workflows/mfa-metadata-only.yml']
+permissions: {}
+concurrency:
+  group: mfa-345-metadata-only
+  cancel-in-progress: true
+jobs:
+  metadata:
+    if: github.ref == 'refs/heads/audit/mfa-345-metadata-only' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Preflight and metadata-only Conda solve
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "${RUNNER_ENVIRONMENT:-}" = github-hosted
+          test -x /usr/share/miniconda/bin/conda
+          /usr/share/miniconda/bin/conda --version
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          export CONDA_PKGS_DIRS="$work/pkgs"
+          export CONDA_ENVS_PATH="$work/envs"
+          export CONDARC="$work/condarc"
+          export CONDA_OVERRIDE_CUDA=""
+          export CONDA_NO_PLUGINS=false
+          export CONDA_REPORT_ERRORS=false
+          export CONDA_SUBDIR=linux-64
+          printf 'channels: []\nchannel_priority: strict\nauto_update_conda: false\nnotify_outdated_conda: false\n' > "$CONDARC"
+          mkdir -p "$CONDA_PKGS_DIRS"
+          set +e
+          timeout 480 /usr/share/miniconda/bin/conda create --dry-run --json --yes --no-default-packages --override-channels -c https://conda.anaconda.org/conda-forge --strict-channel-priority --solver libmamba --platform linux-64 --prefix "$work/never-create" 'python=3.11' 'montreal-forced-aligner=3.4.5=pyhd8ed1ab_0' 'kaldi=*=*cpu*' > "$work/solve.json" 2>"$work/solve.stderr"
+          rc=$?
+          set -e
+          echo "SOLVER_EXIT=$rc"
+          test ! -e "$work/never-create/conda-meta/history"
+          if find "$CONDA_PKGS_DIRS" -type f \( -name '*.conda' -o -name '*.tar.bz2' \) | grep -q .; then echo 'Unexpected package archive'; exit 1; fi
+          if [ "$rc" -ne 0 ]; then cat "$work/solve.json" "$work/solve.stderr"; exit "$rc"; fi
+          python3 - "$work/solve.json" <<'PY'
+          import json,sys,urllib.request,urllib.parse,re
+          result=json.load(open(sys.argv[1]))
+          assert result.get('success') is True, 'Solve unsuccessful'
+          actions=result['actions']
+          fetch={(x['name'],x['version'],x['build']):x for x in actions.get('FETCH',[])}
+          rows=[]
+          for x in actions.get('LINK',[]):
+              k=(x['name'],x['version'],x.get('build_string',x.get('build')))
+              f=fetch.get(k,{})
+              row={key:f.get(key,x.get(key)) for key in ('name','version','sha256','md5','url','license','depends','subdir','size')}
+              row['build']=k[2]
+              rows.append(row)
+          assert rows and any(r['name']=='montreal-forced-aligner' and r['version']=='3.4.5' for r in rows)
+          gpu=[r['name'] for r in rows if re.search(r'(^cuda|^cudnn|^libcublas|^libcufft|^libcurand|^libcusolver|^libcusparse|^nccl|^pytorch-cuda|^__cuda)',r['name']) or re.search(r'cuda|gpu',r['build'] or '',re.I)]
+          missing=[r['name'] for r in rows if not re.fullmatch(r'[0-9a-f]{64}',r['sha256'] or '') or not (r['url'] or '').startswith('https://conda.anaconda.org/conda-forge/') or not r['depends'] and r['depends'] != []]
+          print('MFA_SOLVE_METADATA='+json.dumps({'platform':'linux-64','python':'3.11','count':len(rows),'gpu_indicators':gpu,'missing_metadata':missing,'packages':rows},separators=(',',':')))
+          assert not gpu, 'GPU packages present; CPU gate failed'
+          # Root PyPI identity and conservative exact-name/version mappings only;
+          # conda package builds and native libraries are not automatically PyPI identities.
+          mapping={'montreal-forced-aligner':'montreal-forced-aligner','numpy':'numpy','scipy':'scipy','librosa':'librosa','requests':'requests','pyyaml':'PyYAML','sqlalchemy':'SQLAlchemy','scikit-learn':'scikit-learn','hdbscan':'hdbscan','huggingface_hub':'huggingface-hub','pynini':'pynini','praatio':'praatio','click':'click','jinja2':'Jinja2','pytorch':'torch','torchaudio':'torchaudio','speechbrain':'speechbrain','spacy':'spacy'}
+          def query(url,body=None):
+              try:
+                  req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'Content-Type':'application/json','User-Agent':'Histoviva-metadata-audit'})
+                  with urllib.request.urlopen(req,timeout=12) as response:
+                      raw=response.read(8*1024*1024+1)
+                      if len(raw)>8*1024*1024: raise ValueError('response limit')
+                      return {'http':response.status,'data':json.loads(raw)}
+              except Exception as e: return {'error':str(e)}
+          selected=[r for r in rows if r['name'] in mapping]
+          q=[{'package':{'ecosystem':'PyPI','name':mapping[r['name']]},'version':r['version']} for r in selected]
+          osv=query('https://api.osv.dev/v1/querybatch',{'queries':q})
+          print('MFA_OSV='+json.dumps({'queries':q,'response':osv,'coverage':'upstream PyPI versions only; not Conda builds or full native graph'},separators=(',',':')))
+          for r in rows:
+              if r['name'] not in {'kaldi','openfst','postgresql','openssl','libsqlite','python'}: continue
+              keyword={'libsqlite':'sqlite'}.get(r['name'],r['name'])
+              url='https://services.nvd.nist.gov/rest/json/cves/2.0?'+urllib.parse.urlencode({'keywordSearch':keyword+' '+r['version'],'resultsPerPage':100})
+              out=query(url)
+              if 'data' in out:
+                  data=out.pop('data')
+                  out.update(totalResults=data.get('totalResults'),cve_ids=[v['cve']['id'] for v in data.get('vulnerabilities',[])])
+              print('MFA_NVD='+json.dumps({'package':r['name'],'version':r['version'],'url':url,'response':out,'coverage':'keyword search only, not CPE applicability assessment'},separators=(',',':')))
+          assert not missing, 'Missing hash, URL or dependency metadata; lock incomplete'
+          PY
+          test ! -e "$work/never-create/conda-meta/history"
+          echo METADATA_ONLY_COMPLETE
