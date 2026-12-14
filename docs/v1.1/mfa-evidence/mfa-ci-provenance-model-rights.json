@@ -1,0 +1,137 @@
+{
+  "baseline": "2a31dffdd516bf87a19148d0c051a6e5e2bc6c03",
+  "ciProvenance": [
+    {
+      "name": "python",
+      "run": 40314898946,
+      "job": 121544924480,
+      "commit": "46a3422a1a5f47ea0b989c2f1d2f1041485a83e0",
+      "file": "python-3.11.18-h5f976f7_0_cpython.conda",
+      "hash": "eba8fa1b26f90800af3dfda1e1f7626282fe925bb4eeccd64a74f8c90ba32533",
+      "adjacentDigestEvidence": false,
+      "logExcerpt": [],
+      "matchingLines": [
+        "2026-10-26T11:27:21.8355351Z BUILD START: ['libpython-3.11.18-ha57cdbe_0_cpython.conda', 'python-3.11.18-h5f976f7_0_cpython.conda', 'cpython-3.11.18-py311hd8ed1ab_0.conda', 'libpython-static-3.11.18-hd2095e1_0_cpython.conda', 'python-gil-3.11.18-hd8ed1ab_0.conda']",
+        "2026-10-26T11:48:48.6390684Z TEST START: /home/conda/feedstock_root/build_artifacts/linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+        "2026-10-26T11:48:57.5642674Z TEST END: /home/conda/feedstock_root/build_artifacts/linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+        "2026-10-26T11:50:20.0470052Z     /home/conda/feedstock_root/build_artifacts/linux-64/python-3.11.18-h5f976f7_0_cpython.conda \\",
+        "2026-10-26T11:50:20.0955451Z   \"python-3.11.18-h5f976f7_0_cpython.conda\": {",
+        "2026-10-26T11:50:30.4368811Z linux-64/python-3.11.18-h5f976f7_0_cpython.conda",
+        "2026-10-26T11:50:30.4484348Z -- SHA256: eba8fa1b26f90800af3dfda1e1f7626282fe925bb4eeccd64a74f8c90ba32533",
+        "2026-10-26T11:50:32.8221961Z   \"linux-64/python-3.11.18-h5f976f7_0_cpython.conda\": true",
+        "2026-10-26T11:50:55.4659907Z     \"linux-64/python-3.11.18-h5f976f7_0_cpython.conda\": true,",
+        "2026-10-26T11:50:55.4660958Z     \"linux-64/python-3.11.18-h5f976f7_0_cpython.conda\": true,"
+      ],
+      "signedAttestation": "unknown; connector denied endpoint HTTP400",
+      "source": "https://github.com/conda-forge/python-feedstock/actions/runs/40314898946/job/121544924480"
+    },
+    {
+      "name": "openssl",
+      "run": 37184513589,
+      "job": 111383543572,
+      "commit": "f0c4979996e075ca6fb7efbd6b65d4fe2cc1fe6f",
+      "file": "openssl-3.6.5-h781a0a9_0.conda",
+      "hash": "9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c",
+      "adjacentDigestEvidence": false,
+      "logExcerpt": [],
+      "matchingLines": [
+        "2026-10-04T07:03:13.3445585Z BUILD START: ['openssl-3.6.5-h781a0a9_0.conda', 'libopenssl-static-3.6.5-h7cc23a3_0.conda']",
+        "2026-10-04T07:14:28.5460434Z TEST START: /home/conda/feedstock_root/build_artifacts/linux-64/openssl-3.6.5-h781a0a9_0.conda",
+        "2026-10-04T07:14:33.8738347Z TEST END: /home/conda/feedstock_root/build_artifacts/linux-64/openssl-3.6.5-h781a0a9_0.conda",
+        "2026-10-04T07:14:39.8853124Z     /home/conda/feedstock_root/build_artifacts/linux-64/openssl-3.6.5-h781a0a9_0.conda \\",
+        "2026-10-04T07:14:39.9074760Z   \"openssl-3.6.5-h781a0a9_0.conda\": {",
+        "2026-10-04T07:14:48.5040824Z linux-64/openssl-3.6.5-h781a0a9_0.conda",
+        "2026-10-04T07:14:48.5050502Z -- SHA256: 9c1533f1cf784f0e250919c0c9762d0b0e6bc727a79290ffb7cea1ceca1d038c",
+        "2026-10-04T07:14:51.0502404Z   \"linux-64/openssl-3.6.5-h781a0a9_0.conda\": true",
+        "2026-10-04T07:15:06.9354309Z     \"linux-64/openssl-3.6.5-h781a0a9_0.conda\": true",
+        "2026-10-04T07:15:06.9356006Z     \"linux-64/openssl-3.6.5-h781a0a9_0.conda\": true"
+      ],
+      "signedAttestation": "unknown; connector denied endpoint HTTP400",
+      "source": "https://github.com/conda-forge/openssl-feedstock/actions/runs/37184513589/job/111383543572"
+    },
+    {
+      "name": "postgresql",
+      "run": 47868306107,
+      "job": 146800532733,
+      "commit": "f0e714b044b5beb4c420228393f24953d9c6ce80",
+      "file": "postgresql-18.7-h11d9da8_4.conda",
+      "hash": "aa412c726318c6990f84314a9086108eb88b6fd955f5c838371079b090dff600",
+      "adjacentDigestEvidence": false,
+      "logExcerpt": [],
+      "matchingLines": [
+        "2026-12-07T16:39:04.2333624Z BUILD START: ['libpq-18.7-h76eed5e_4.conda', 'postgresql-18.7-h11d9da8_4.conda', 'postgresql-jit-18.7-ha770c72_4.conda', 'postgresql-plpython-18.7-py314hca117b3_4.conda', 'postgresql-plpython-18.7-py313h1e0947a_4.conda', 'postgresql-plpython-18.7-py315h587efc6_4.conda', 'postgresql-plpython-18.7-py312he4dd9f5_4.conda', 'postgresql-plpython-18.7-py311h0159905_4.conda']",
+        "2026-12-07T16:48:17.6852730Z TEST START: /home/conda/feedstock_root/build_artifacts/linux-64/postgresql-18.7-h11d9da8_4.conda",
+        "2026-12-07T16:48:22.6724100Z TEST END: /home/conda/feedstock_root/build_artifacts/linux-64/postgresql-18.7-h11d9da8_4.conda",
+        "2026-12-07T16:48:32.3276193Z     /home/conda/feedstock_root/build_artifacts/linux-64/postgresql-18.7-h11d9da8_4.conda \\",
+        "2026-12-07T16:48:32.3874235Z   \"postgresql-18.7-h11d9da8_4.conda\": {",
+        "2026-12-07T16:48:43.1915345Z linux-64/postgresql-18.7-h11d9da8_4.conda",
+        "2026-12-07T16:48:43.1915728Z -- SHA256: aa412c726318c6990f84314a9086108eb88b6fd955f5c838371079b090dff600",
+        "2026-12-07T16:48:46.5209865Z   \"linux-64/postgresql-18.7-h11d9da8_4.conda\": true,",
+        "2026-12-07T16:51:39.6636162Z     \"linux-64/postgresql-18.7-h11d9da8_4.conda\": false",
+        "2026-12-07T16:54:34.6104855Z Distribution /home/conda/feedstock_root/build_artifacts/linux-64/postgresql-18.7-h11d9da8_4.conda already exists on cf-staging. Waiting another 15 seconds to try uploading again."
+      ],
+      "signedAttestation": "unknown; connector denied endpoint HTTP400",
+      "source": "https://github.com/conda-forge/postgresql-feedstock/actions/runs/47868306107/job/146800532733"
+    }
+  ],
+  "licenses": {
+    "scope": "current main model cards only; exact pinned README/LICENSE requests failed this turn",
+    "models": [
+      {
+        "language": "ru",
+        "revision": "28d435e52109e93a916c3b3c07a42b8c340d931e",
+        "card": "https://huggingface.co/MontrealCorpusTools/russian_mfa/blob/main/README.md",
+        "declared": "CC-BY-4.0",
+        "dictionaryG2pSource": "WikiPron",
+        "datasets": [
+          [
+            "GlobalPhone",
+            "ELRA; actual agreement unknown"
+          ],
+          [
+            "Multilingual TEDx",
+            "CC-BY-NC-ND-4.0"
+          ],
+          [
+            "M-AILABS",
+            "custom license; unresolved"
+          ],
+          [
+            "Russian LibriSpeech",
+            "public domain in USA; territorial caveat"
+          ]
+        ]
+      },
+      {
+        "language": "en",
+        "revision": "1009e3c6c689f10875146a5e4e5c2233f8eaf922",
+        "card": "https://huggingface.co/MontrealCorpusTools/english_mfa/blob/main/README.md",
+        "declared": "CC-BY-4.0",
+        "dictionaryG2pSource": "WikiPron, including US",
+        "datasets": [
+          [
+            "ICE-Nigeria",
+            "CC-BY-NC-SA-3.0"
+          ],
+          [
+            "L2-ARCTIC",
+            "CC-BY-NC-4.0"
+          ],
+          [
+            "Pakistani English scripted corpus",
+            "CC-BY-NC-ND-4.0"
+          ]
+        ]
+      }
+    ],
+    "sources": [
+      "https://us.openslr.org/100/",
+      "https://psi.engr.tamu.edu/l2-arctic-corpus/",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "https://github.com/CUNY-CL/wikipron",
+      "https://catalog.elra.info/en-us/repository/browse/ELRA-S0399/"
+    ],
+    "decision": "commercial rights chain unresolved; NC corpus does not automatically determine model license; WikiPron code license not sufficient to establish dataset rights; no download or installation"
+  },
+  "decision": "blocked"
+}
