@@ -1,0 +1,61 @@
+name: Preserve MFA audit evidence
+on:
+  push:
+    branches: ['audit/mfa-evidence-preservation']
+    paths: ['.github/workflows/mfa-preserve-evidence.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/audit/mfa-evidence-preservation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve exact original archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d=docs/v1.1/mfa-evidence
+          mkdir -p "$d"
+          gh api repos/ZermeXX/story-nexus-studio/actions/artifacts/16821151381/zip > "$d/16821151381.zip"
+          echo "1c224ead47cc282b9606a999c705515391267dcd44baeb08e22c073cf697c140  $d/16821151381.zip" | sha256sum -c
+          unzip -tq "$d/16821151381.zip"
+          git config user.name 'Histoviva audit'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$d/16821151381.zip"
+          git commit -m 'docs(audit): preserve original CVE evidence ZIP'
+          git push origin HEAD:refs/heads/audit/mfa-evidence-preservation
+      - name: Retrieve official schemas and validate using available libraries
+        run: |
+          set -euo pipefail
+          d=docs/v1.1/mfa-evidence
+          for f in bom-1.6.schema.json spdx.schema.json jsf-0.82.schema.json; do
+            curl -fSL --max-time 30 "https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/$f" -o "$d/$f"
+          done
+          python3 - <<'PY'
+          import json,pathlib,hashlib
+          d=pathlib.Path('docs/v1.1/mfa-evidence')
+          schema=json.loads((d/'bom-1.6.schema.json').read_text())
+          result={'hashes':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.glob('*.schema.json')},'passed':False}
+          try:
+              import jsonschema
+              from referencing import Registry,Resource
+              from referencing.jsonschema import DRAFT7
+              registry=Registry()
+              for name in ('spdx.schema.json','jsf-0.82.schema.json'):
+                  r=Resource.from_contents(json.loads((d/name).read_text()),default_specification=DRAFT7)
+                  for base in ('http://cyclonedx.org/schema/','https://cyclonedx.org/schema/'):
+                      registry=registry.with_resource(base+name,r)
+              bom=json.loads(pathlib.Path('docs/v1.1/mfa-metadata-sbom.cdx.json').read_text())
+              errors=[{'path':list(e.absolute_path),'message':e.message} for e in jsonschema.Draft7Validator(schema,registry=registry).iter_errors(bom)]
+              result.update(passed=not errors,errors=errors)
+          except Exception as e:result['error']=str(e)
+          (d/'schema-validation.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+          git add "$d"
+          git commit -m 'docs(audit): preserve official schemas and validation outcome'
+          git push origin HEAD:refs/heads/audit/mfa-evidence-preservation
