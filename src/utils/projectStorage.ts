@@ -216,6 +216,7 @@ export class ProjectStorage {
   const payload=content.payload===null?undefined:projectPayload(content.payload,source.workspaceId);
   if(!Array.isArray(content.assets)||content.assets.length>1000)throw new Error('Invalid asset list');
   const copy=createProject(workspaceId,source.name+' — imported',projectFormat(source));
+  if(payload?.histoviva_master?.project_id===copy.projectId)throw Error('Imported master scope collision');
   const assets:(ProjectAsset & {projectId:string;sha256:string})[]=[];const ids=new Set<string>();let total=0;
   for(const value of content.assets){
    const a=obj(value);
@@ -349,12 +350,12 @@ export class ProjectStorage {
   const snapshot=await this.getSnapshot('histoviva',projectId);
   if(!snapshot||snapshot.project.archived||snapshot.project.revision!==expectedRevision||snapshot.payload?.schemaVersion!==2)throw Error('Histoviva master scope conflict');
   const master=await buildHistovivaMasterBinding(projectId,expectedRevision+1,snapshot.payload.script,spoken,map,wav);
-  return this.saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true);
+  return this.#saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true);
  }
  async saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectRecord>{
-  return this.saveProjectInternal(input,expectedRevision,payload,media,false);
+  return this.#saveProjectInternal(input,expectedRevision,payload,media,false);
  }
- private async saveProjectInternal(input:ProjectRecord,expectedRevision:number,payload:ProjectPayload|undefined,media:readonly {name:string;blob:Blob}[],verifiedLocalInput:boolean):Promise<ProjectRecord>{
+ async #saveProjectInternal(input:ProjectRecord,expectedRevision:number,payload:ProjectPayload|undefined,media:readonly {name:string;blob:Blob}[],verifiedLocalInput:boolean):Promise<ProjectRecord>{
   const p=projectMetadata(input);
   const content=payload===undefined?undefined:projectPayload(payload,p.workspaceId);
   if(media.length>100||media.reduce((n,a)=>n+a.blob.size,0)>96*1024*1024)throw new Error('Production media limit exceeded');

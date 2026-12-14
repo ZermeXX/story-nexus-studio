@@ -39,11 +39,33 @@ export async function runHistovivaMasterStorage(browser){
     await gate('concurrent writers only one succeeds',async()=>{const results=await Promise.allSettled([db.bindHistovivaMaster(p.projectId,p.revision,spoken,map,wav()),db.bindHistovivaMaster(p.projectId,p.revision,spoken,map,wav(1))]);assert(results.filter(x=>x.status==='fulfilled').length===1);const s=await snapshot();p=s.project;binding=s.payload.histoviva_master;assert(p.revision===3)});
     await gate('normal save and create cannot forge master',async()=>{const s=await snapshot();const forged={...binding,revision:p.revision+1,master_audio:{...binding.master_audio,sha256:'0'.repeat(64)}};await rejects(()=>db.saveProject(p,p.revision,{...s.payload,histoviva_master:forged}),/Use bindHistovivaMaster/);await rejects(()=>db.createProject(A.createProject(scope,'Forged'),{...payload,histoviva_master:forged}),/Use bindHistovivaMaster/);eq((await snapshot()).payload.histoviva_master,binding)});
     await gate('backup import preserves history but not authority',async()=>{const archive=await db.exportProject(scope,p.projectId,p.revision);const copy=await db.importProject(scope,JSON.parse(JSON.stringify(archive)));const b=(await db.getSnapshot(scope,copy.projectId)).payload.histoviva_master;eq(b,binding);eq(await A.checkHistovivaMasterBinding(b,copy.projectId,copy.revision,source,spoken,map,wav()),'stale');const changed=JSON.parse(JSON.stringify(archive));changed.content.payload.histoviva_master.master_audio.sha256='0'.repeat(64);await rejects(()=>db.importProject(scope,changed),/checksum/);});
+    await gate('runtime private writer cannot be called through JavaScript',async()=>{
+     assert(typeof db.saveProjectInternal==='undefined');
+     assert(typeof db['#saveProjectInternal']==='undefined');
+     const s=await snapshot(),forged={...binding,project_id:p.projectId,revision:p.revision+1,master_audio:{...binding.master_audio,sha256:'0'.repeat(64)}};
+     await rejects(()=>db.saveProject(p,p.revision,{...s.payload,histoviva_master:forged},[],true),/Use bindHistovivaMaster/);
+     eq((await snapshot()).payload.histoviva_master,binding);
+    });
+    await gate('recomputed backup checksum cannot establish current binding in imported scope',async()=>{
+     const archive=await db.exportProject(scope,p.projectId,p.revision);
+     const rehash=async a=>{a.sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(a.content)))),b=>b.toString(16).padStart(2,'0')).join('');return a};
+     const forged=JSON.parse(JSON.stringify(archive));
+     Object.assign(forged.content.payload.histoviva_master,{project_id:p.projectId,revision:1});
+     forged.content.payload.histoviva_master.master_audio.sha256='0'.repeat(64);
+     const copy=await db.importProject(scope,await rehash(forged));
+     const snap=await db.getSnapshot(scope,copy.projectId),b=snap.payload.histoviva_master;
+     assert(copy.projectId!==b.project_id);eq(await A.checkHistovivaMasterBinding(b,copy.projectId,copy.revision,source,spoken,map,wav()),'stale');
+     await rejects(()=>db.saveProject(copy,copy.revision,{...snap.payload,histoviva_master:{...b,project_id:copy.projectId,revision:copy.revision+1}}),/Use bindHistovivaMaster/);
+     const invalid=JSON.parse(JSON.stringify(archive));invalid.content.payload.histoviva_master.audio_text_verified=true;
+     await rehash(invalid);await rejects(()=>db.importProject(scope,invalid),/Invalid Histoviva master/);
+     const wrong=JSON.parse(JSON.stringify(archive));await rehash(wrong);await rejects(()=>db.importProject('the_whisker_trio',wrong),/Workspace mismatch/);
+     eq((await snapshot()).payload.histoviva_master,binding);
+    });
     await gate('source edit and changed WAV invalidate historical binding',async()=>{const s=await snapshot();const previous=p.revision;p=await db.saveProject(p,p.revision,{...s.payload,script:source+'!'});assert(p.revision===previous+1);eq((await snapshot()).payload.histoviva_master,binding);eq(await A.checkHistovivaMasterBinding(binding,p.projectId,p.revision,source+'!',spoken,map,wav()),'stale');eq(await A.checkHistovivaMasterBinding(binding,binding.project_id,binding.revision,source,spoken,map), 'unavailable');});
    }finally{db.close()}
    return checks;
   });
-  report.completed=true;report.blockers=report.checks.filter(x=>!x.passed);report.passed=report.checks.length===7&&!report.blockers.length&&!report.external.length&&!report.pageErrors.length;
+  report.completed=true;report.blockers=report.checks.filter(x=>!x.passed);report.passed=report.checks.length===9&&!report.blockers.length&&!report.external.length&&!report.pageErrors.length;
  }catch(e){report.blockers.push({setup:String(e.stack||e)})}finally{if(ctx)await ctx.close();await writeFile('screenshots/histoviva-master-storage.json',JSON.stringify(report,null,2))}
  if(!report.passed)throw Error('Master storage acceptance failed: '+JSON.stringify(report.blockers));
 }
