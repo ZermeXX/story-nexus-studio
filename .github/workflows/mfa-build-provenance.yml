@@ -1,0 +1,61 @@
+name: MFA preserve transfer and inspect provenance
+on:
+  push:
+    branches: ['audit/mfa-build-provenance']
+    paths: ['.github/workflows/mfa-build-provenance.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  evidence:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/audit/mfa-build-provenance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preserve exact original transfer ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d=docs/v1.1/mfa-evidence
+          gh api repos/ZermeXX/story-nexus-studio/actions/artifacts/16824815865/zip > "$d/16824815865.zip"
+          echo "b099dabc5ece85161977dcc10a43df1c8c234e075d8f27ba3f75b134663b1b48  $d/16824815865.zip" | sha256sum -c
+          unzip -tq "$d/16824815865.zip"
+          git config user.name 'Histoviva audit'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f "$d/16824815865.zip"
+          git commit -m 'docs(audit): preserve exact schema transfer archive'
+          git push origin HEAD:refs/heads/audit/mfa-build-provenance
+      - name: Inspect metadata and feedstock evidence without package downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, zipfile, subprocess, urllib.request
+          d=pathlib.Path('docs/v1.1/mfa-evidence')
+          results=[]
+          def gh(path):
+              p=subprocess.run(['gh','api',path],capture_output=True,text=True,timeout=30)
+              return {'data':json.loads(p.stdout)} if p.returncode==0 else {'error':p.stderr}
+          with zipfile.ZipFile(d/'16824815865.zip') as z:
+              for name in ('python','openssl','postgresql'):
+                  obj=json.loads(z.read(name+'-provenance.json'))
+                  row=obj['package']
+                  dist=obj['matching_distributions']
+                  entry={'name':name,'package':row,'release_metadata':dist}
+                  # Find explicit provenance fields; do not infer a build commit from a date.
+                  entry['feedstock_repository']=gh('repos/conda-forge/'+name+'-feedstock')
+                  if dist:
+                      stamp=dist[0].get('upload_time','').split(' ')[0].split('T')[0]
+                      if stamp:
+                          entry['historical_candidates']=gh('repos/conda-forge/'+name+'-feedstock/commits?until='+stamp+'T23:59:59Z&per_page=10')
+                  entry['build_commit_verified']=False
+                  results.append(entry)
+          out={'packages':results,'pip_difference':{'status':'unknown','reason':'repodata and release metadata differ; exact patch record not established'},'scope':'metadata only; historical candidates are not build attestations'}
+          (d/'mfa-build-provenance-raw.json').write_text(json.dumps(out,indent=2))
+          print('PROVENANCE_METADATA='+json.dumps([{'name':x['name'],'distributions':len(x['release_metadata']),'historical_candidates':len(x.get('historical_candidates',{}).get('data',[])),'build_commit_verified':False} for x in results]))
+          PY
+          git add docs/v1.1/mfa-evidence/mfa-build-provenance-raw.json
+          git commit -m 'docs(audit): retain build metadata and historical candidates'
+          git push origin HEAD:refs/heads/audit/mfa-build-provenance
