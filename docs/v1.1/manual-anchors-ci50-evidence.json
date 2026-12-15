@@ -1,0 +1,391 @@
+{
+  "head": "34bc67f342b3d3a475ef11ab62bf0514905627ad",
+  "run": 49461249024,
+  "jobs": "7/7 success",
+  "regression": {
+    "artifact": 16842987053,
+    "sha256": "f183f3e8f4ec1e99218225ce115d9c2257ef4b08a04622f42d601ee5a5a2f0ba",
+    "pass": 223,
+    "fail": 0
+  },
+  "integrity": {
+    "archiveSHA256": 7,
+    "zipCRC": 7,
+    "loadManifestFiles": 18,
+    "pngDecoded": 6,
+    "pngVisuallyInspected": [
+      "1600-8000",
+      "390-8000"
+    ]
+  },
+  "timingColumns": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "heapColumns": [
+    "before",
+    "loaded",
+    "afterRedo",
+    "afterReload"
+  ],
+  "profileColumns": [
+    "ScriptDuration_s",
+    "LayoutDuration_s",
+    "RecalcStyleDuration_s",
+    "TaskDuration_delta_s",
+    "NodesBefore",
+    "NodesAfter",
+    "LongTaskCount",
+    "LongTaskTotal_ms",
+    "LongTaskMax_ms",
+    "SnapshotP50_ms",
+    "SnapshotP95_ms",
+    "SnapshotMax_ms"
+  ],
+  "checks": [
+    {
+      "width": 1600,
+      "words": 800,
+      "artifact": {
+        "id": 16843196382,
+        "sha256": "cb02e769f39ece2115ff85ff21060d79f0eb250399dbd23588aa5f395aad4433"
+      },
+      "passed": true,
+      "external": [],
+      "pageErrors": [],
+      "history": 50,
+      "backupBefore": "cd0885e7b9ed197655bc5c1730a57c616bd7cfdee46893d41eb964aeb750a23a",
+      "backupAfter": "cd0885e7b9ed197655bc5c1730a57c616bd7cfdee46893d41eb964aeb750a23a",
+      "timings": {
+        "populate": [
+          47.1,
+          79.6,
+          79.7
+        ],
+        "edit": [
+          46.2,
+          47.1,
+          47.4
+        ],
+        "undo": [
+          47.4,
+          51.8,
+          62.9
+        ],
+        "redo": [
+          47.5,
+          50.6,
+          63.7
+        ]
+      },
+      "heap": [
+        6809308,
+        7697096,
+        7800188,
+        4231576
+      ],
+      "profile": [
+        0.778837,
+        0.502356,
+        4.425441,
+        9.537586,
+        11380,
+        11663,
+        0,
+        0,
+        0,
+        0.4,
+        0.6,
+        0.6
+      ]
+    },
+    {
+      "width": 1600,
+      "words": 4000,
+      "artifact": {
+        "id": 16843187352,
+        "sha256": "9cb4ddf850aaaed971c4fe6689e3675c1b3bf5cc7e7b19fb499043c457c0db53"
+      },
+      "passed": true,
+      "external": [],
+      "pageErrors": [],
+      "history": 100,
+      "backupBefore": "fbfdd9c736827becb471fd434211c9d126460656edd896fc1680197af0a9d3c1",
+      "backupAfter": "fbfdd9c736827becb471fd434211c9d126460656edd896fc1680197af0a9d3c1",
+      "timings": {
+        "populate": [
+          279.1,
+          279.9,
+          296.2
+        ],
+        "edit": [
+          411.4,
+          412.1,
+          441.8
+        ],
+        "undo": [
+          413,
+          413.6,
+          443
+        ],
+        "redo": [
+          413,
+          413.7,
+          430.1
+        ]
+      },
+      "heap": [
+        15368048,
+        16927720,
+        16935824,
+        4326024
+      ],
+      "profile": [
+        8.686101,
+        7.058534,
+        143.978277,
+        187.75731,
+        52990,
+        54353,
+        756,
+        140782,
+        207,
+        0.4,
+        1.1,
+        1.1
+      ]
+    },
+    {
+      "width": 1600,
+      "words": 8000,
+      "artifact": {
+        "id": 16843457412,
+        "sha256": "de4df167c0b1ccb1f9cfdccdd23b4ead1fea1a159775bd64d70b3d6ec2b97303"
+      },
+      "passed": true,
+      "external": [],
+      "pageErrors": [],
+      "history": 100,
+      "backupBefore": "2482b8dfbd5e240b2f57b6eff34d391b1e6bf6374f700a1c3c1e51711ab26d98",
+      "backupAfter": "2482b8dfbd5e240b2f57b6eff34d391b1e6bf6374f700a1c3c1e51711ab26d98",
+      "timings": {
+        "populate": [
+          1027.8,
+          1111.9,
+          1128.6
+        ],
+        "edit": [
+          1764.2,
+          1860,
+          1928.1
+        ],
+        "undo": [
+          1746.5,
+          1829,
+          1879.7
+        ],
+        "redo": [
+          1745.5,
+          1797.5,
+          1846.1
+        ]
+      },
+      "heap": [
+        26023332,
+        28088732,
+        28107028,
+        4433544
+      ],
+      "profile": [
+        31.58145,
+        28.127605,
+        969.16146,
+        1116.237829,
+        105000,
+        107713,
+        1700,
+        1007750,
+        983,
+        0.7,
+        3.7,
+        3.7
+      ]
+    },
+    {
+      "width": 390,
+      "words": 800,
+      "artifact": {
+        "id": 16843730630,
+        "sha256": "3011c7e517715ff091d0adf5e16af597adf65a237215ca99afec01e79e9a64ca"
+      },
+      "passed": true,
+      "external": [],
+      "pageErrors": [],
+      "history": 50,
+      "backupBefore": "f36fa65ac32f56ae991b477ad50986919ac041124c825602f839bfae93028804",
+      "backupAfter": "f36fa65ac32f56ae991b477ad50986919ac041124c825602f839bfae93028804",
+      "timings": {
+        "populate": [
+          46.5,
+          49.4,
+          51
+        ],
+        "edit": [
+          44.8,
+          46.3,
+          60.6
+        ],
+        "undo": [
+          47.1,
+          62.7,
+          79.1
+        ],
+        "redo": [
+          46.9,
+          48.2,
+          49.4
+        ]
+      },
+      "heap": [
+        6810008,
+        7705272,
+        7798504,
+        4198008
+      ],
+      "profile": [
+        0.927548,
+        0.624451,
+        4.506325,
+        11.618029,
+        11380,
+        11663,
+        0,
+        0,
+        0,
+        0.5,
+        1,
+        1
+      ]
+    },
+    {
+      "width": 390,
+      "words": 4000,
+      "artifact": {
+        "id": 16843258277,
+        "sha256": "bc44bffae12e3f6556267ca6f7409bd0ef9de790da12625f75b490af0432a220"
+      },
+      "passed": true,
+      "external": [],
+      "pageErrors": [],
+      "history": 100,
+      "backupBefore": "9d5dadea763afa23a0467326d6bed8455c2d634c29563ced4b5e54aef907f94f",
+      "backupAfter": "9d5dadea763afa23a0467326d6bed8455c2d634c29563ced4b5e54aef907f94f",
+      "timings": {
+        "populate": [
+          161.2,
+          162.1,
+          176.8
+        ],
+        "edit": [
+          129.3,
+          160.3,
+          185.7
+        ],
+        "undo": [
+          145.8,
+          163.4,
+          179.1
+        ],
+        "redo": [
+          145.7,
+          162.4,
+          166.5
+        ]
+      },
+      "heap": [
+        15253380,
+        16862688,
+        16848684,
+        4325508
+      ],
+      "profile": [
+        10.784629,
+        10.027066,
+        46.765298,
+        100.213536,
+        52990,
+        54353,
+        1050,
+        60170,
+        85,
+        0.5,
+        3.9,
+        3.9
+      ]
+    },
+    {
+      "width": 390,
+      "words": 8000,
+      "artifact": {
+        "id": 16842903144,
+        "sha256": "a0d34909fa01a9d4b4f7993059de14784b4a80ce0d5cad84229d510b4e0939a3"
+      },
+      "passed": true,
+      "external": [],
+      "pageErrors": [],
+      "history": 100,
+      "backupBefore": "e933c9b3d865c8c2fa00b62099309d36ba976dd8486ac2fc6176ede322442487",
+      "backupAfter": "e933c9b3d865c8c2fa00b62099309d36ba976dd8486ac2fc6176ede322442487",
+      "timings": {
+        "populate": [
+          171.3,
+          197.4,
+          262.5
+        ],
+        "edit": [
+          167,
+          197.2,
+          214.1
+        ],
+        "undo": [
+          169.8,
+          198.2,
+          247.9
+        ],
+        "redo": [
+          172,
+          198.2,
+          228.6
+        ]
+      },
+      "heap": [
+        25992452,
+        28057804,
+        28065628,
+        4435300
+      ],
+      "profile": [
+        19.458873,
+        23.8526,
+        100.123889,
+        184.53277,
+        105000,
+        107713,
+        1700,
+        130377,
+        125,
+        0.5,
+        4.3,
+        4.3
+      ]
+    }
+  ],
+  "scope": "Functional load 6/6. Style recalculation dominant measured aggregate on desktop 8000, not isolated React or guard. Separate runners confound width comparisons. Snapshot probe independent. No production change; targeted controlled profiling needed. Physical mobile and human alignment not verified.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
