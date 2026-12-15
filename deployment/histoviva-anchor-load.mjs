@@ -33,13 +33,25 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  await panel.locator('summary').click();assert.equal(await panel.getByLabel('Master source').inputValue(),source);
  await wav.setInputFiles(file);await panel.getByRole('button',{name:'Сохранить привязку'}).click();await panel.getByText('Ревизия: 2.',{exact:false}).waitFor({state:'attached'});await panel.locator('summary').click();await wav.setInputFiles(file);await panel.getByRole('button',{name:'Проверить привязку'}).click();await status.filter({hasText:'current'}).waitFor();
  const draft=panel.locator('[data-anchor-draft]'),select=draft.getByLabel('Draft word'),correction=draft.getByLabel('Draft correction'),edit=draft.getByRole('button',{name:'Исправить начало'}),undo=draft.getByRole('button',{name:'Отменить якорь'}),redo=draft.getByRole('button',{name:'Повторить якорь'}),rows=draft.locator('[data-draft-mark]');
- await draft.waitFor();assert.equal(await select.locator('option').count(),words);
+ await draft.waitFor();
+ const paged=process.env.LOAD_AB==='B',pageSelect=draft.getByLabel('Draft word page',{exact:true});
+ const expectedIds=Array.from(source.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu),m=>'word:'+m.index+':'+(m.index+m[0].length));
+ assert.equal(expectedIds.length,words);
+ const options=()=>select.locator('option').evaluateAll(a=>a.map(x=>x.value));
+ if(paged){
+  assert.equal(await pageSelect.locator('option').count(),Math.ceil(words/100));const all=[];
+  for(let p=0;p<Math.ceil(words/100);p++){await pageSelect.selectOption(String(p));const actual=await options();assert(actual.length<=100);assert.deepEqual(actual,expectedIds.slice(p*100,(p+1)*100));all.push(...actual)}
+  assert.deepEqual(all,expectedIds);
+  await pageSelect.selectOption('0');await select.focus();await select.press('ArrowDown');assert.equal(await select.inputValue(),expectedIds[1]);await select.selectOption(expectedIds[0]);
+ }else assert.deepEqual(await options(),expectedIds);
+ c.wordCoverage={total:words,allIdsVerified:true,maxOptions:paged?100:words,keyboardArrowVerified:paged};
+
  const before=await backup();assert.equal(before.content.payload.histoviva_master.audio_text_verified,false);assert.equal(before.content.payload.histoviva_master.alignment_status,'unresolved');assert.equal(before.content.assets.length,0);c.backupBefore=hash(JSON.stringify(before));
  await page.bringToFront();
  const cdp=await ctx.newCDPSession(page);const heap=async()=>{await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Runtime.getHeapUsage')).usedSize};c.heapBefore=await heap();
  const times={populate:[],edit:[],undo:[],redo:[]};
  if(process.env.LOAD_AB){
-  await page.evaluate(()=>{performance.clearMarks('anchor-ab-render');performance.clearMeasures('anchor-ab-options');performance.clearMeasures('anchor-ab-guard');const select=document.querySelector('[data-anchor-draft] select');if(!select)throw Error('Missing select');window.__anchorABMutations={childList:0,added:0,removed:0,attributes:0,characterData:0};window.__anchorABObserver=new MutationObserver(records=>{for(const m of records){window.__anchorABMutations[m.type]++;window.__anchorABMutations.added+=m.addedNodes.length;window.__anchorABMutations.removed+=m.removedNodes.length}});window.__anchorABObserver.observe(select,{subtree:true,childList:true,attributes:true,characterData:true})});
+  await page.evaluate(()=>{performance.clearMarks('anchor-ab-render');performance.clearMeasures('anchor-ab-options');performance.clearMeasures('anchor-ab-guard');const select=document.querySelector('[data-anchor-draft] select');if(!select)throw Error('Missing select');window.__anchorABMutations={childList:0,added:0,removed:0,attributes:0,characterData:0,disabled:0};window.__anchorABObserver=new MutationObserver(records=>{for(const m of records){window.__anchorABMutations[m.type]++;if(m.type==='attributes'&&m.attributeName==='disabled'&&m.target===select)window.__anchorABMutations.disabled++;window.__anchorABMutations.added+=m.addedNodes.length;window.__anchorABMutations.removed+=m.removedNodes.length}});window.__anchorABObserver.observe(select,{subtree:true,childList:true,attributes:true,characterData:true})});
  }
  // Diagnostic samples use browser-native observation; no production hooks or storage overrides.
  const diagnostic=[];
@@ -48,8 +60,14 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  await page.evaluate(()=>{window.__loadLongTasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask')){window.__loadObserver=new PerformanceObserver(l=>{for(const e of l.getEntries())window.__loadLongTasks.push({start:e.startTime,duration:e.duration})});window.__loadObserver.observe({type:'longtask',buffered:false})}});
 
  const click=async(button,expected,n)=>{await button.evaluate(el=>el.addEventListener('click',()=>{window.__loadStart=performance.now()},{capture:true,once:true}));await button.click();await page.waitForFunction(({expected,n})=>{const d=document.querySelector('[data-anchor-draft]');if(!d)return false;const a=[...d.querySelectorAll('[data-draft-mark]')];return a.length===n&&(n===0||a.some(x=>x.textContent.endsWith(expected)))&&!d.querySelector('[role=alert]')},{expected,n});return page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-window.__loadStart})};
- const ids=await select.locator('option').evaluateAll(a=>a.map(x=>x.value));
- for(let i=0;i<marks;i++){await select.selectOption(ids[i]);await correction.fill(String(i*100));times.populate.push(await click(edit,ids[i]+' · start · '+i*100,i+1))}
+ if(process.env.LOAD_AB){
+  const probeStart=await profile();
+  c.disabledProbe=await select.evaluate(el=>{const values=[];for(let i=0;i<8;i++){const old=el.disabled,t=performance.now();try{el.disabled=!old;getComputedStyle(el).color;void el.offsetWidth;}finally{el.disabled=old;getComputedStyle(el).color;void el.offsetWidth;}values.push(performance.now()-t)}return values});
+  c.disabledProbe={raw:c.disabledProbe,stats:stats(c.disabledProbe),before:probeStart,after:await profile(),note:'Diagnostic DOM toggle with forced style/layout, no user operation or guard bypass; original disabled state restored synchronously.'};
+  await page.evaluate(()=>{for(const k of Object.keys(window.__anchorABMutations))window.__anchorABMutations[k]=0});
+ }
+ const ids=expectedIds;
+ for(let i=0;i<marks;i++){if(paged&&i%100===0)await pageSelect.selectOption(String(Math.floor(i/100)));await select.selectOption(ids[i]);await correction.fill(String(i*100));times.populate.push(await click(edit,ids[i]+' · start · '+i*100,i+1))}
  const last=ids[marks-1],base=(marks-1)*100;
  for(let i=1;i<=edits;i++){const v=base+(i%2?1:2);await correction.fill(String(v));times.edit.push(await click(edit,last+' · start · '+v,marks))}
  const final=await rows.allTextContents();c.heapLoaded=await heap();
@@ -64,7 +82,7 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  c.profile={before:profileStart,after:await profile(),longTasks:await page.evaluate(()=>window.__loadLongTasks),snapshotProbe:stats(c.snapshotProbe),limitations:'CDP aggregates include test automation; snapshot probe is independent, not guard timing; React render cost not independently isolated.'};
  if(process.env.LOAD_AB){
   c.ab=await page.evaluate(()=>({renderInvocations:performance.getEntriesByName('anchor-ab-render','mark').length,optionConstruction:performance.getEntriesByName('anchor-ab-options','measure').map(e=>e.duration),guard:performance.getEntriesByName('anchor-ab-guard','measure').map(e=>e.duration),mutations:window.__anchorABMutations,options:document.querySelector('[data-anchor-draft] select').options.length}));
-  c.ab.variant=process.env.LOAD_AB;assert.equal(c.ab.guard.length,marks+edits+2*history,'Full guard timing coverage');assert(c.ab.renderInvocations>0);assert.equal(c.ab.options,words);if(process.env.LOAD_AB==='A')assert(c.ab.optionConstruction.length>0);else assert.equal(c.ab.optionConstruction.length,0);
+  c.ab.variant=process.env.LOAD_AB;assert.equal(c.ab.guard.length,marks+edits+2*history,'Full guard timing coverage');assert(c.ab.renderInvocations>0);assert.equal(c.ab.options,paged?Math.min(100,words-Math.floor((marks-1)/100)*100):words);assert(c.ab.optionConstruction.length>0);
   c.ab.guardStats=stats(c.ab.guard);c.ab.optionsStats=c.ab.optionConstruction.length?stats(c.ab.optionConstruction):null;
  }
  c.timings=Object.fromEntries(Object.entries(times).map(([k,v])=>[k,stats(v)]));
