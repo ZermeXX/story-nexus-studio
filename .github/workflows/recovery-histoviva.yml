@@ -18,6 +18,8 @@ jobs:
           node-version: '22'
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - name: Offline Manual Anchors accuracy harness tests
+        run: node --test deployment/histoviva-anchor-accuracy.test.mjs
       - name: Typecheck
         run: bun run typecheck
       - name: Financial protection tests
