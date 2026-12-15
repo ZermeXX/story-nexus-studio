@@ -1,0 +1,308 @@
+{
+  "baseline": {
+    "rssKiB": 426212,
+    "heapUsedBytes": 1433612,
+    "backingBytes": 719278
+  },
+  "run": 49447883622,
+  "job": 152213671395,
+  "status": "success",
+  "regression": {
+    "pass": 217,
+    "fail": 0,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16836268253,
+    "bytes": 15393256,
+    "sha256": "7fdcc33aa3b3e5bb3d55350f286925451175a1f2a1922d893f8c500f229cee8a",
+    "localHashMatch": true,
+    "zipCRC": "pass",
+    "memoryJson": {
+      "bytes": 1877500,
+      "sha256": "7a912a21cc96a292d375ebcc8e9984d837fef43a566441450a3fcde73b72ae54"
+    },
+    "unitLog": {
+      "bytes": 17008,
+      "sha256": "8bab26c3d77296e3baa06ba5cd880e1242484aed521070edab11ce126221e3d4"
+    },
+    "derivedGraphSha256": "5f2a9ddcb32872aa2f763c02fbb855494051f40510873959dbccd6017ccc7955"
+  },
+  "browser": "141.0.7390.37",
+  "fixture": {
+    "bytes": 115200044,
+    "frames": 57600000,
+    "rate": 48000,
+    "bits": 16,
+    "channels": 1,
+    "sha256": "c3b2063aad71259162956406750eecace3d46780f5e1c31576e5eb66d5517bf7"
+  },
+  "samples": 2163,
+  "stageSnapshots": 93,
+  "medianIntervalMs": 25,
+  "lastSampleMs": 52855,
+  "peak": {
+    "rssKiB": 768092,
+    "ms": 38553,
+    "phase": "cycle-9-hash-and-initial-waveform"
+  },
+  "individualObservedVmHWMKiB": {
+    "4109": 103896,
+    "4111": 46828,
+    "4112": 46900,
+    "4128": 72000,
+    "4130": 67748,
+    "4144": 434096
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "peakRSSKiB": 659480,
+      "naturalRSSKiB": 514224,
+      "naturalHeapUsedBytes": 3404516,
+      "naturalBackingBytes": 51965361,
+      "digestMs": 480.6,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 2,
+      "peakRSSKiB": 738608,
+      "naturalRSSKiB": 534976,
+      "naturalHeapUsedBytes": 3630968,
+      "naturalBackingBytes": 68742615,
+      "digestMs": 476.7,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 3,
+      "peakRSSKiB": 755436,
+      "naturalRSSKiB": 536484,
+      "naturalHeapUsedBytes": 3673448,
+      "naturalBackingBytes": 68742616,
+      "digestMs": 478.7,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 4,
+      "peakRSSKiB": 761544,
+      "naturalRSSKiB": 538352,
+      "naturalHeapUsedBytes": 3735468,
+      "naturalBackingBytes": 68742616,
+      "digestMs": 486.3,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 5,
+      "peakRSSKiB": 758600,
+      "naturalRSSKiB": 530060,
+      "naturalHeapUsedBytes": 3840808,
+      "naturalBackingBytes": 59305432,
+      "digestMs": 476.5,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 6,
+      "peakRSSKiB": 748120,
+      "naturalRSSKiB": 539032,
+      "naturalHeapUsedBytes": 3841928,
+      "naturalBackingBytes": 67694040,
+      "digestMs": 478.5,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 7,
+      "peakRSSKiB": 764064,
+      "naturalRSSKiB": 541008,
+      "naturalHeapUsedBytes": 3750128,
+      "naturalBackingBytes": 68742680,
+      "digestMs": 480.7,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 8,
+      "peakRSSKiB": 766032,
+      "naturalRSSKiB": 543084,
+      "naturalHeapUsedBytes": 3877152,
+      "naturalBackingBytes": 67694104,
+      "digestMs": 473.3,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 9,
+      "peakRSSKiB": 768092,
+      "naturalRSSKiB": 544236,
+      "naturalHeapUsedBytes": 3945796,
+      "naturalBackingBytes": 68742616,
+      "digestMs": 474.7,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 10,
+      "peakRSSKiB": 761636,
+      "naturalRSSKiB": 545220,
+      "naturalHeapUsedBytes": 3700456,
+      "naturalBackingBytes": 68742616,
+      "digestMs": 498.4,
+      "sliceCalls": 259,
+      "sliceBytes": 268762500,
+      "maxSlice": 1048576,
+      "blobRevoked": true,
+      "documentUnchanged": true,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    }
+  ],
+  "finalNatural": {
+    "rssKiB": 540100,
+    "heapUsedBytes": 3703448,
+    "backingBytes": 68742616
+  },
+  "finalGC": {
+    "rssKiB": 471940,
+    "heapUsedBytes": 3370148,
+    "backingBytes": 720999
+  },
+  "maxStageHeapUsedBytes": 4254508,
+  "maxStageBackingBytes": 68742701,
+  "reloads": 0,
+  "forcedGcBetweenCycles": 0,
+  "zoomCheckpoints": 60,
+  "blobRevocations": 10,
+  "external": [],
+  "pageErrors": [],
+  "blockers": [],
+  "comparisonCI38": {
+    "peakRSSKiB": 692440,
+    "finalGcRSSKiB": 463916,
+    "peakDeltaKiB": 75652,
+    "finalGcDeltaKiB": 8024
+  },
+  "interpretation": [
+    "Natural cleanup RSS increased 30996 KiB from cycle 1 to 10; later peaks fluctuate, backing storage levels off near 65.56 MiB; final forced GC backing returns near baseline.",
+    "Final GC RSS remains 45728 KiB above initial baseline and JS heap remains above baseline. No irreversible leak established, no proof of leak freedom. No approved numerical RAM threshold.",
+    "Sampled summed RSS can double-count shared pages; not unique RAM or continuous maximum. CDP snapshots not heap peaks. Digest timing excludes preceding full-file read.",
+    "Isolated component, synthetic audio, ten cycles only. No confirmed production defect; no code changes. Recommend close bounded memory experiment, retain limitations and proceed to separately approved next stage rather than repeat audit."
+  ],
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
