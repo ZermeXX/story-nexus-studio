@@ -7,11 +7,14 @@ const origin='http://127.0.0.1:4173',fixture=origin+'/anchor-load-fixture',out='
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const stats=a=>{const s=[...a].sort((a,b)=>a-b);return {n:s.length,p50:s[Math.ceil(s.length*.5)-1],p95:s[Math.ceil(s.length*.95)-1],max:s.at(-1),raw:a}};
 const bundle=await build({stdin:{contents:"export {ProjectStorage,openProjectDatabase} from './src/utils/projectStorage';export {createProject} from './src/design-system/projectRegistry';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'LoadFixture',platform:'browser'});
+const widthFilter=Number(process.env.LOAD_WIDTH),wordFilter=Number(process.env.LOAD_WORDS);
+assert([1600,390].includes(widthFilter)&&[800,4000,8000].includes(wordFilter),'Explicit isolated scenario required');
 const report={passed:false,checks:[],external:[],pageErrors:[],browser:null,method:'Trusted Playwright clicks; browser capture-phase timestamp to expected DOM plus two animation frames; no CPU throttling; heap after explicit CDP GC; viewport emulation only.'};
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true});report.browser=browser.version();
 try{
 for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits] of [[800,30,20],[4000,150,100],[8000,300,200]]){
+ if(width!==widthFilter||words!==wordFilter)continue;
  const c={width,height,words,marks,edits,passed:false};report.checks.push(c);
  const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block'});
  let page;
@@ -35,21 +38,32 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  await page.bringToFront();
  const cdp=await ctx.newCDPSession(page);const heap=async()=>{await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Runtime.getHeapUsage')).usedSize};c.heapBefore=await heap();
  const times={populate:[],edit:[],undo:[],redo:[]};
+ // Diagnostic samples use browser-native observation; no production hooks or storage overrides.
+ const diagnostic=[];
+ const profile=async()=>{await cdp.send('Performance.enable');const v=await cdp.send('Performance.getMetrics');return Object.fromEntries(v.metrics.filter(m=>['ScriptDuration','LayoutDuration','RecalcStyleDuration','TaskDuration','Nodes','JSHeapUsedSize'].includes(m.name)).map(m=>[m.name,m.value]))};
+ const profileStart=await profile();
+ await page.evaluate(()=>{window.__loadLongTasks=[];if(PerformanceObserver.supportedEntryTypes.includes('longtask')){window.__loadObserver=new PerformanceObserver(l=>{for(const e of l.getEntries())window.__loadLongTasks.push({start:e.startTime,duration:e.duration})});window.__loadObserver.observe({type:'longtask',buffered:false})}});
+
  const click=async(button,expected,n)=>{await button.evaluate(el=>el.addEventListener('click',()=>{window.__loadStart=performance.now()},{capture:true,once:true}));await button.click();await page.waitForFunction(({expected,n})=>{const d=document.querySelector('[data-anchor-draft]');if(!d)return false;const a=[...d.querySelectorAll('[data-draft-mark]')];return a.length===n&&(n===0||a.some(x=>x.textContent.endsWith(expected)))&&!d.querySelector('[role=alert]')},{expected,n});return page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-window.__loadStart})};
  const ids=await select.locator('option').evaluateAll(a=>a.map(x=>x.value));
  for(let i=0;i<marks;i++){await select.selectOption(ids[i]);await correction.fill(String(i*100));times.populate.push(await click(edit,ids[i]+' · start · '+i*100,i+1))}
  const last=ids[marks-1],base=(marks-1)*100;
  for(let i=1;i<=edits;i++){const v=base+(i%2?1:2);await correction.fill(String(v));times.edit.push(await click(edit,last+' · start · '+v,marks))}
  const final=await rows.allTextContents();c.heapLoaded=await heap();
+ // One read-only IndexedDB snapshot timing probe in helper realm; not the guard itself.
+ c.snapshotProbe=await helper.evaluate(async()=>{const A=window.LoadFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva'),samples=[];for(let i=0;i<10;i++){const t=performance.now();await s.getSnapshot('histoviva',p.projectId);samples.push(performance.now()-t)}return samples}finally{s.close()}});
+ await page.bringToFront();
+
  const history=Math.min(100,marks+edits);const expectedState=k=>k>0?{sample:base+(k%2?1:2),n:marks,id:last}:k===0?{sample:base,n:marks,id:last}:{sample:(marks+k-1)*100,n:marks+k,id:ids[marks+k-1]};
  for(let j=1;j<=history;j++){const e=expectedState(edits-j);times.undo.push(await click(undo,e.id+' · start · '+e.sample,e.n))}
  assert(await undo.isDisabled(),'Undo cap');for(let j=history-1;j>=0;j--){const e=expectedState(edits-j);times.redo.push(await click(redo,e.id+' · start · '+e.sample,e.n))}
  assert(await redo.isDisabled(),'Redo exhausted');assert.deepEqual(await rows.allTextContents(),final);c.history=history;c.heapAfterRedo=await heap();
+ c.profile={before:profileStart,after:await profile(),longTasks:await page.evaluate(()=>window.__loadLongTasks),snapshotProbe:stats(c.snapshotProbe),limitations:'CDP aggregates include test automation; snapshot probe is independent, not guard timing; React render cost not independently isolated.'};
  c.timings=Object.fromEntries(Object.entries(times).map(([k,v])=>[k,stats(v)]));
  c.layout=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));assert(c.layout.scroll<=width+1);
  await page.screenshot({path:out+'/anchor-load-'+width+'-'+words+'.png'});c.backupAfter=hash(JSON.stringify(await backup()));assert.equal(c.backupAfter,c.backupBefore);
  await page.reload();await page.locator('#crown-splash').waitFor({state:'detached'});assert.equal(await draft.count(),0);c.heapAfterReload=await heap();assert.equal(hash(JSON.stringify(await backup())),c.backupBefore);c.passed=true;
  }catch(e){c.error=String(e.stack||e);if(page)await page.screenshot({path:out+'/anchor-load-failure-'+width+'-'+words+'.png'}).catch(()=>{})}finally{await ctx.close();console.log(JSON.stringify(c));await writeFile(out+'/histoviva-anchor-load.json',JSON.stringify(report,null,2))}
 }
-}finally{await browser.close();report.passed=report.checks.length===6&&report.checks.every(c=>c.passed)&&!report.external.length&&!report.pageErrors.length;await writeFile(out+'/histoviva-anchor-load.json',JSON.stringify(report,null,2));}
+}finally{await browser.close();report.passed=report.checks.length===1&&report.checks.every(c=>c.passed)&&!report.external.length&&!report.pageErrors.length;await writeFile(out+'/histoviva-anchor-load.json',JSON.stringify(report,null,2));}
 if(!report.passed)process.exitCode=1;

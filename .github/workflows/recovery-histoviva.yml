@@ -76,7 +76,53 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
           node deployment/recovery-seven-studios.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-histoviva-verification
+          path: |
+            screenshots/
+            /tmp/recovery-web.log
+            /tmp/recovery-unit.log
+            /tmp/recovery-studios.log
+          if-no-files-found: warn
+          retention-days: 7
+
+  anchor-load:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        width: [1600, 390]
+        words: [800, 4000, 8000]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Prepare original local Premium Neon assets
+        if: success() || failure()
+        run: python deployment/prepare-premium-neon.py
+      - name: Build
+        if: success() || failure()
+        run: bun run build
+      - name: Install test browser
+        if: success() || failure()
+        run: |
+          npm install --prefix /tmp/recovery-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/recovery-playwright/node_modules/playwright node_modules/playwright
+          /tmp/recovery-playwright/node_modules/.bin/playwright install --with-deps chromium
       - name: Manual Anchors isolated load
+        env:
+          LOAD_WIDTH: ${{ matrix.width }}
+          LOAD_WORDS: ${{ matrix.words }}
         if: success() || failure()
         run: |
           set -euo pipefail
@@ -96,11 +142,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: recovery-histoviva-verification
-          path: |
-            screenshots/
-            /tmp/recovery-web.log
-            /tmp/recovery-unit.log
-            /tmp/recovery-studios.log
-          if-no-files-found: warn
+          name: anchor-load-${{ matrix.width }}-${{ matrix.words }}
+          path: screenshots/
+          if-no-files-found: error
           retention-days: 7

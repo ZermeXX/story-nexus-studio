@@ -1,0 +1,101 @@
+{
+  "head": "05a6f97cbffdca0e4562b164aad00fc049debb49",
+  "run": 49453772770,
+  "job": 152233500711,
+  "conclusion": "cancelled",
+  "artifact": {
+    "id": 16841445812,
+    "sha256": "e6c31ee7b1f8ee31c4df015858e02c4f5cdf348139ec45918e5cc1a9df8b6c20",
+    "bytes": 18015826,
+    "previouslyVerifiedCRC": true
+  },
+  "regression": {
+    "pass": 223,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "width": 1600,
+      "words": 800,
+      "marks": 30,
+      "history": 50,
+      "passed": true,
+      "heap": [
+        6816256,
+        7704636,
+        7799608,
+        4230236
+      ],
+      "backupBefore": "c6d7c3cb2301f0d2ddc0d8055632130d7c4aac8b6c03bd07a2b08d3577849c81",
+      "backupAfter": "c6d7c3cb2301f0d2ddc0d8055632130d7c4aac8b6c03bd07a2b08d3577849c81",
+      "ms": {
+        "populate": [
+          48.9,
+          84.4,
+          94.3
+        ],
+        "edit": [
+          47.7,
+          78.6,
+          79.3
+        ],
+        "undo": [
+          48.8,
+          79.8,
+          80
+        ],
+        "redo": [
+          49,
+          80,
+          100.9
+        ]
+      }
+    },
+    {
+      "width": 1600,
+      "words": 4000,
+      "marks": 150,
+      "history": 100,
+      "passed": true,
+      "heap": [
+        15331364,
+        16850228,
+        16853280,
+        4323076
+      ],
+      "backupBefore": "87f08baf1b97d58a48d7193aaf0e236eb3f2c1f8a7650918b34bf78005649b53",
+      "backupAfter": "87f08baf1b97d58a48d7193aaf0e236eb3f2c1f8a7650918b34bf78005649b53",
+      "ms": {
+        "populate": [
+          328.7,
+          346.1,
+          365.2
+        ],
+        "edit": [
+          462.6,
+          495,
+          495.9
+        ],
+        "undo": [
+          468.2,
+          496.3,
+          529.9
+        ],
+        "redo": [
+          467.4,
+          480.4,
+          497.2
+        ]
+      }
+    }
+  ],
+  "external": [],
+  "pageErrors": [],
+  "scope": "Partial report only. Desktop 8000 interrupted; mobile unexecuted. Cancellation at 25 minute budget consistent with timeout, not explicit reason. No attributed production bottleneck.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
