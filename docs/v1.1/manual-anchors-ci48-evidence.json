@@ -1,0 +1,33 @@
+{
+  "run": 49452883086,
+  "job": 152230468690,
+  "head": "4da95501ec1067affb001978c267783d5b965cc9",
+  "conclusion": "failure",
+  "artifact": {
+    "id": 16838927472,
+    "sha256": "91766af35b51fd04b055a705bde688b8d8bb406aa831ed5140bbeba6014177eb",
+    "bytes": 19448824,
+    "zipCRC": "pass",
+    "jsonSha256": "233705b629a93e6e5cec22e09552133034a40c753e2c875004398a0cb9e71d48",
+    "logSha256": "cee053a4e2ff0dacd1342f5e80062a24c54df1bedb7797c628fdef28067fcbb1"
+  },
+  "regression": {
+    "pass": 223,
+    "fail": 0
+  },
+  "load": {
+    "passed": 0,
+    "failed": 6,
+    "reason": "Revision 2 paragraph attached but hidden after save; locator waited for visibility before reopening details. All six fixtures failed before measurements.",
+    "external": [],
+    "pageErrors": [],
+    "metrics": null
+  },
+  "fix": "Wait for attached revision paragraph, as existing integration test does; subsequent current status and UI gates unchanged.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}

@@ -592,3 +592,7 @@ Run 49451077089/job 152224409774 on e58809774f11a775b9aba75a309b38f90dd0343e SUC
 
 ## Manual Anchors browser load — pending verification
 Separate synthetic load test added for 800/4000/8000 words, 30/150/300 marks, DOM edit/undo/redo, history cap, CDP heap, backup hashes, screenshots and blocked external requests. Existing gates unchanged. No measured browser result or acceptance yet. FREE ONLY, OPFS=false, audio_text_verified=false, alignment_status=unresolved. No production changes.
+
+
+## Manual Anchors CI48 — fixture synchronization failure
+Run 49452883086/job 152230468690 FAILURE solely in new load step; 223 pass/0 fail regression. Artifact 16838927472 SHA256 matched, ZIP CRC passed. Six load fixtures timed out waiting for visible revision 2 paragraph that was already attached but hidden after save. No load metrics obtained; external/pageErrors empty only for completed setup. Corrected test wait to attached, matching existing integration gate; all subsequent checks unchanged. Evidence docs/v1.1/manual-anchors-ci48-evidence.json. No production defect demonstrated. Repeat CI pending. FREE ONLY, OPFS=false, audio_text_verified=false, alignment_status=unresolved.
