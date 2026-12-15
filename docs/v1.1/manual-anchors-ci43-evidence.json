@@ -1,0 +1,75 @@
+{
+  "baseline": "1518cc37ff0e38e071ba8aaf31aaf653d42ee199",
+  "run": 49449584590,
+  "job": 152219424147,
+  "conclusion": "success",
+  "regression": {
+    "pass": 221,
+    "fail": 0,
+    "anchorTests": 4,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16837890965,
+    "bytes": 15749259,
+    "sha256": "820e81b5272c325fc6705749fb832404e67042e7608f82ef02ec359fabf894bf",
+    "localHashMatch": true,
+    "zipCRC": "pass",
+    "files": {
+      "histoviva-master-ui.json": {
+        "bytes": 1378,
+        "sha256": "e83213dd66e700920c4cd5c165c1a3374b8256412f93234526926447d951a544"
+      },
+      "recovery-unit.log": {
+        "bytes": 17316,
+        "sha256": "645e3f713ab9c4b697aee4d27eaeabac2e7a594af6c4c2dde842b69d997f66ac"
+      },
+      "histoviva-anchor-draft-1600.png": {
+        "bytes": 57936,
+        "sha256": "5a02e7556a4fba40705549f267fd88c9b9c1674d3175056c01833e8577ad762e"
+      },
+      "histoviva-anchor-draft-390.png": {
+        "bytes": 51802,
+        "sha256": "1808dc691297c91c9971d64a14c176a397373a02f97d5dd08b90a5d13e170241"
+      }
+    }
+  },
+  "ui": [
+    {
+      "width": 1600,
+      "passed": true,
+      "anchorDraft": true,
+      "activeDraftMapReset": true,
+      "activeDraftRevisionRefusal": true,
+      "nonSilentPlayback": true,
+      "backupInvariantAfterExplicitRevisionRefusal": true
+    },
+    {
+      "width": 390,
+      "passed": true,
+      "anchorDraft": true,
+      "activeDraftMapReset": true,
+      "activeDraftRevisionRefusal": true,
+      "nonSilentPlayback": true,
+      "backupInvariantAfterExplicitRevisionRefusal": true
+    }
+  ],
+  "external": [],
+  "pageErrors": [],
+  "blockers": [],
+  "scope": {
+    "map": "Whitespace-only edit of normalization JSON while draft active causes detachment; original map restored and reverified, draft empty. Not a semantic map-change test.",
+    "revision": "Second tab increments revision; explicit verify click then stale status and draft detachment; backup compared after revision change before/after refusal, unchanged. No passive detection or edit-time guard demonstrated.",
+    "layout": "Original earlier layout checkpoint, not populated-state overflow gate.",
+    "network": "No external requests recorded by browser harness; localhost/data/blob permitted. Not a claim that CI dependency setup was offline."
+  },
+  "decision": "Both additional gates verified; no confirmed defect in tested explicit refusal. Passive cross-tab invalidation remains unverified and should be tested separately before accepting any claim of automatic stale-draft protection. No product code changes. Human RU/EN accuracy and long-script performance remain unmeasured; no permanent storage or production/export acceptance.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
