@@ -1,6 +1,7 @@
 import {runHistovivaMasterUI} from './histoviva-master-ui.mjs';
 import {runHistovivaMasterStorage} from './histoviva-master-storage.mjs';
 import {runHistovivaPcmMedia} from './histoviva-pcm-media.mjs';
+import {runHistovivaPcmMemory} from './histoviva-pcm-memory.mjs';
 import {chromium} from 'playwright';
 import {runHistovivaVoiceInput} from './histoviva-voice-input.mjs';
 import {runHistovivaContract} from './histoviva-contract.mjs';
@@ -11,4 +12,5 @@ try{
   try{await run(browser)}catch(e){failed=true;console.error(e)}
  }
 }finally{await browser.close()}
+try{await runHistovivaPcmMemory()}catch(e){failed=true;console.error(e)}
 if(failed)process.exitCode=1;
