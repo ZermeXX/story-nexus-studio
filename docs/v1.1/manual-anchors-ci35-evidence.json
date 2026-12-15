@@ -1,0 +1,70 @@
+{
+  "baseline": "62aa7112299d74673d32f061f30b7283ccea888e",
+  "run": 49443590596,
+  "job": 152198918831,
+  "conclusion": "success",
+  "unit": {
+    "pass": 217,
+    "fail": 0,
+    "pcmPass": 9,
+    "financialPass": 20,
+    "fontHashes": 75
+  },
+  "artifact": {
+    "id": 16834387717,
+    "bytes": 15184553,
+    "sha256": "2aa8f399ba67c58bc398df61e8a2698a691cf187c5752231e1ed535ef81cba4f",
+    "independentLocalHashMatch": true,
+    "zipIntegrity": true
+  },
+  "files": [
+    {
+      "name": "histoviva-manual-anchors-1600.png",
+      "sha256": "11bba3753000856907fc781afa2b2c4c7dcebe41c049eab1aaedb94f26ab7dbf",
+      "dimensions": [
+        1382,
+        726
+      ]
+    },
+    {
+      "name": "histoviva-manual-anchors-390.png",
+      "sha256": "c8ab908ea4dc303f02dc431da95c7b6b4093ea8827645dff5d633d0b32ece2c5",
+      "dimensions": [
+        340,
+        966
+      ]
+    },
+    {
+      "name": "histoviva-master-ui.json",
+      "sha256": "447d50ed478c5e1ae52aad0be5e03f5dfcbce4b5a9a6562976a39f89f5587a10"
+    },
+    {
+      "name": "recovery-unit.log",
+      "sha256": "1a8d40ca36ac32fbab7007df0cadb794453111eefb9f5ecc76dfab7a1455cd6c"
+    }
+  ],
+  "browserReport": {
+    "passed": true,
+    "external": [],
+    "pageErrors": [],
+    "blockers": [],
+    "viewportWidths": [
+      1600,
+      390
+    ],
+    "horizontalOverflow": false
+  },
+  "limitations": [
+    "Original UI fixture two zero PCM16 mono samples; no actual playback action or non-silent waveform visual proof.",
+    "Unit tests validate sample values and bounded slice size, not browser codec support or peak memory.",
+    "Local Chromium 144 launch succeeded but navigation to localhost failed ERR_BLOCKED_BY_ADMINISTRATOR; no local playback result.",
+    "Additional browser checks authored; results not yet verified.",
+    "No product code modified. No acceptance or alignment claim."
+  ],
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}

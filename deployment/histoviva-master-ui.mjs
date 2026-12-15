@@ -62,6 +62,18 @@ export async function runHistovivaMasterUI(browser){
    await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');await s.saveProject(p,p.revision)}finally{s.close()}});
    const unbound=await readBackup();await save.click();await panel.getByRole('status').filter({hasText:'Конфликт ревизий'}).waitFor();await status.filter({hasText:'stale'}).waitFor();
    if(JSON.stringify(await readBackup())!==JSON.stringify(unbound)||unbound.content.assets.length!==0||unbound.content.payload.histoviva_master)throw Error('Unbound conflict changed project');
+   // Preserve all original tiny/invalid/stale fixtures, then add a separate non-silent visual gate.
+   await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=A.createProject('histoviva','Non-silent PCM visual fixture');await s.createProject(p,{schemaVersion:2,script:'Rome 44',seoScript:'',thumbnailTitle:'',thumbnailBadge:'',chapters:'',production:{fps:24,codec:'libx264',resolution:'1080p',loopHours:0,scenes:[],narrative_scenes:[]}});await s.setActiveProject('histoviva',p.projectId)}finally{s.close()}});
+   const tone=Buffer.alloc(44+64000);bytes.copy(tone,0,0,44);tone.writeUInt32LE(tone.length-8,4);tone.writeUInt32LE(64000,40);
+   for(let i=0;i<32000;i++)tone.writeInt16LE(Math.round(Math.sin(i*Math.PI/40)*Math.sin(i*Math.PI/32000)*24000),44+i*2);
+   await page.reload();await panel.locator('summary').click();await wav.setInputFiles({name:'non-silent.wav',mimeType:'audio/wav',buffer:tone});await save.click();await panel.getByText('Ревизия: 2.',{exact:false}).waitFor({state:'attached'});await panel.locator('summary').click();await wav.setInputFiles({name:'non-silent.wav',mimeType:'audio/wav',buffer:tone});await verify.click();await status.filter({hasText:'current'}).waitFor();
+   await preview.getByText('Форма волны готова',{exact:true}).waitFor();
+   const canvas=preview.getByLabel('Форма волны PCM');await canvas.evaluate(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let colored=0;for(let i=0;i<d.length;i+=4)if(d[i+1]>100&&d[i+2]>80)colored++;if(colored<100)throw Error('Non-silent canvas has no visible waveform')});
+   await preview.getByLabel('Sample cursor').fill('16000');await preview.locator('[data-pcm-position]').filter({hasText:'16000 / 31999'}).waitFor();
+   await preview.screenshot({path:'screenshots/histoviva-manual-anchors-tone-'+width+'.png'});
+   await preview.getByLabel('Wave zoom').selectOption('4');await preview.getByText('Форма волны готова',{exact:true}).waitFor();
+   await preview.getByRole('button',{name:'Перейти к позиции'}).click();await preview.locator('audio').evaluate(async a=>{a.muted=true;await a.play();await new Promise(r=>setTimeout(r,200));a.pause();if(!(a.currentTime>1&&a.duration===2))throw Error('Integrated audio playback did not advance')});
+   check.nonSilentPlayback=true;
    await fixturePage.close();
    check.passed=true;check.layout=layout;check.scenarios=['current','stale after completed WAV verification','unavailable after completed verification','invalid JSON atomic refusal','invalid WAV atomic refusal','revision conflict bound','revision conflict unbound','source unchanged','no persisted WAV'];
   }catch(e){check.error=String(e.stack||e)}finally{await ctx.close();report.checks.push(check)}
