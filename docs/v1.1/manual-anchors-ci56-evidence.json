@@ -1,0 +1,414 @@
+{
+  "head": "05872d1ff5eb24259952d2a501c0ce4cd0029098",
+  "run": 49491757673,
+  "jobs": "7/7 success",
+  "regression": {
+    "job": 152359881661,
+    "artifact": 16855373514,
+    "sha256": "6b3f105f362aaed2aec054a2a755452385b3dc2390c9a9a1da2a916d7d6eedc1",
+    "pass": 223,
+    "fail": 0,
+    "expectCalls": 968,
+    "files": 46
+  },
+  "integrity": {
+    "archiveSHA256": "7/7",
+    "zipCRC": "7/7",
+    "manifest": "18/18",
+    "jsonLogEquality": "6/6",
+    "pngDimensionsRead": "6/6",
+    "pngVisuallyInspected": [
+      "1600-8000",
+      "390-8000"
+    ]
+  },
+  "timingColumns": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "heapColumns": [
+    "before",
+    "loaded",
+    "afterRedo",
+    "afterReload"
+  ],
+  "profileColumns": [
+    "nodesBefore",
+    "nodesAfter",
+    "recalcStyleSeconds",
+    "scriptSeconds",
+    "layoutSeconds",
+    "taskDurationAfterSeconds",
+    "snapshotP95Ms"
+  ],
+  "checks": [
+    {
+      "width": 1600,
+      "words": 800,
+      "artifact": {
+        "id": 16855093729,
+        "sha256": "197e550459670b35d7d6cabd2ee02a18fa1e89d884efb05ac326810ecc8fb3f1"
+      },
+      "passed": true,
+      "history": 50,
+      "operations": 150,
+      "wordCoverage": {
+        "total": 800,
+        "allIdsVerified": true,
+        "maxOptions": 100,
+        "keyboardArrowVerified": true,
+        "pageKeyboardVerified": true
+      },
+      "external": [],
+      "pageErrors": [],
+      "longTasks": 0,
+      "backupBefore": "7e6c0b2de0d57773f48aa1d87e4af33bcf31115c834271fb739a180d0252dfd8",
+      "backupAfter": "7e6c0b2de0d57773f48aa1d87e4af33bcf31115c834271fb739a180d0252dfd8",
+      "timings": {
+        "populate": [
+          62.1,
+          62.6,
+          62.6
+        ],
+        "edit": [
+          61.1,
+          61.9,
+          61.9
+        ],
+        "undo": [
+          62.9,
+          63.3,
+          63.7
+        ],
+        "redo": [
+          62.9,
+          63.4,
+          63.8
+        ]
+      },
+      "heap": [
+        5661436,
+        6018132,
+        6106312,
+        4232416
+      ],
+      "profile": [
+        2359,
+        2640,
+        1.292531,
+        0.455868,
+        0.257714,
+        5.781341,
+        1
+      ]
+    },
+    {
+      "width": 1600,
+      "words": 4000,
+      "artifact": {
+        "id": 16856437532,
+        "sha256": "3df63a33ca83f75d7c52e19404f4e9a948751043a3aabd0566ffad3ee0387c4a"
+      },
+      "passed": true,
+      "history": 100,
+      "operations": 450,
+      "wordCoverage": {
+        "total": 4000,
+        "allIdsVerified": true,
+        "maxOptions": 100,
+        "keyboardArrowVerified": true,
+        "pageKeyboardVerified": true
+      },
+      "external": [],
+      "pageErrors": [],
+      "longTasks": 0,
+      "backupBefore": "05be99154a3769b5a69042f1a09cd931d4416daad57a7ecf11b8cf20140aab26",
+      "backupAfter": "05be99154a3769b5a69042f1a09cd931d4416daad57a7ecf11b8cf20140aab26",
+      "timings": {
+        "populate": [
+          62.6,
+          63.4,
+          80
+        ],
+        "edit": [
+          62.1,
+          62.5,
+          62.8
+        ],
+        "undo": [
+          63.4,
+          63.7,
+          63.9
+        ],
+        "redo": [
+          63.5,
+          63.8,
+          64.4
+        ]
+      },
+      "heap": [
+        6174560,
+        7124240,
+        7108780,
+        4322864
+      ],
+      "profile": [
+        2625,
+        3986,
+        4.235518,
+        1.958244,
+        0.959666,
+        23.314244,
+        1.1
+      ]
+    },
+    {
+      "width": 1600,
+      "words": 8000,
+      "artifact": {
+        "id": 16856382056,
+        "sha256": "771948e08979bfefe20a33b8472296eee6e6ebd4d0fe8f43e381958bc93f5233"
+      },
+      "passed": true,
+      "history": 100,
+      "operations": 700,
+      "wordCoverage": {
+        "total": 8000,
+        "allIdsVerified": true,
+        "maxOptions": 100,
+        "keyboardArrowVerified": true,
+        "pageKeyboardVerified": true
+      },
+      "external": [],
+      "pageErrors": [],
+      "longTasks": 0,
+      "backupBefore": "562a8b27d87bf4d99e46013d128c5fe5216c90cea631fba138a74571a8aef2c6",
+      "backupAfter": "562a8b27d87bf4d99e46013d128c5fe5216c90cea631fba138a74571a8aef2c6",
+      "timings": {
+        "populate": [
+          62,
+          62.8,
+          63.4
+        ],
+        "edit": [
+          61.4,
+          61.7,
+          62.5
+        ],
+        "undo": [
+          63.1,
+          63.3,
+          63.7
+        ],
+        "redo": [
+          63.1,
+          63.4,
+          63.7
+        ]
+      },
+      "heap": [
+        6690828,
+        8094464,
+        8102720,
+        4399732
+      ],
+      "profile": [
+        2955,
+        5666,
+        8.185849,
+        4.644834,
+        1.876011,
+        43.721301,
+        1.3
+      ]
+    },
+    {
+      "width": 390,
+      "words": 800,
+      "artifact": {
+        "id": 16856670227,
+        "sha256": "c3076e930dad65b258c5bd38eb70ea1e0866ee2e7ebc73db01efcd79d123381d"
+      },
+      "passed": true,
+      "history": 50,
+      "operations": 150,
+      "wordCoverage": {
+        "total": 800,
+        "allIdsVerified": true,
+        "maxOptions": 100,
+        "keyboardArrowVerified": true,
+        "pageKeyboardVerified": true
+      },
+      "external": [],
+      "pageErrors": [],
+      "longTasks": 0,
+      "backupBefore": "ec77da8c6c93d33c699c29877e650c425510a9150f8b4fdf00c4409a51d7f793",
+      "backupAfter": "ec77da8c6c93d33c699c29877e650c425510a9150f8b4fdf00c4409a51d7f793",
+      "timings": {
+        "populate": [
+          62.2,
+          62.7,
+          62.8
+        ],
+        "edit": [
+          61.3,
+          61.8,
+          61.8
+        ],
+        "undo": [
+          63.1,
+          63.7,
+          63.8
+        ],
+        "redo": [
+          63.4,
+          64.1,
+          64.1
+        ]
+      },
+      "heap": [
+        5664264,
+        6010636,
+        6099724,
+        4233108
+      ],
+      "profile": [
+        2359,
+        2640,
+        1.075289,
+        0.424533,
+        0.246659,
+        5.078901,
+        0.6
+      ]
+    },
+    {
+      "width": 390,
+      "words": 4000,
+      "artifact": {
+        "id": 16855999435,
+        "sha256": "95a7151915c0ee1052a03f5b00ef88a26921bdb10d736ff15ffe7fc9ef0c8f7e"
+      },
+      "passed": true,
+      "history": 100,
+      "operations": 450,
+      "wordCoverage": {
+        "total": 4000,
+        "allIdsVerified": true,
+        "maxOptions": 100,
+        "keyboardArrowVerified": true,
+        "pageKeyboardVerified": true
+      },
+      "external": [],
+      "pageErrors": [],
+      "longTasks": 0,
+      "backupBefore": "63f0e0990078b66e39d280bd4acd00b14b6962b7aeda2c68b6a0f1d623393ada",
+      "backupAfter": "63f0e0990078b66e39d280bd4acd00b14b6962b7aeda2c68b6a0f1d623393ada",
+      "timings": {
+        "populate": [
+          63,
+          63.6,
+          64
+        ],
+        "edit": [
+          62.7,
+          63.2,
+          63.3
+        ],
+        "undo": [
+          63.8,
+          64.3,
+          64.4
+        ],
+        "redo": [
+          63.8,
+          64.3,
+          64.6
+        ]
+      },
+      "heap": [
+        6161780,
+        7095276,
+        7090768,
+        4322568
+      ],
+      "profile": [
+        2625,
+        3986,
+        2.994389,
+        1.630893,
+        0.818872,
+        15.962386,
+        3.8
+      ]
+    },
+    {
+      "width": 390,
+      "words": 8000,
+      "artifact": {
+        "id": 16856875853,
+        "sha256": "90d0e3389460b0928cbc1f109d9cb84c89402f2bb9c9045e508e551fe1032b09"
+      },
+      "passed": true,
+      "history": 100,
+      "operations": 700,
+      "wordCoverage": {
+        "total": 8000,
+        "allIdsVerified": true,
+        "maxOptions": 100,
+        "keyboardArrowVerified": true,
+        "pageKeyboardVerified": true
+      },
+      "external": [],
+      "pageErrors": [],
+      "longTasks": 0,
+      "backupBefore": "56e6c32f48a87e98ea0eab3900d271c9b1f153ed342873d58b378078cbd4d867",
+      "backupAfter": "56e6c32f48a87e98ea0eab3900d271c9b1f153ed342873d58b378078cbd4d867",
+      "timings": {
+        "populate": [
+          62.5,
+          63,
+          63.3
+        ],
+        "edit": [
+          61.4,
+          62,
+          62.3
+        ],
+        "undo": [
+          63.4,
+          64,
+          64.2
+        ],
+        "redo": [
+          63.4,
+          63.9,
+          64.1
+        ]
+      },
+      "heap": [
+        6655556,
+        8072316,
+        8074660,
+        4433492
+      ],
+      "profile": [
+        2955,
+        5666,
+        5.756812,
+        4.230136,
+        1.577639,
+        31.903953,
+        1.4
+      ]
+    }
+  ],
+  "scope": "Production code synthetic responsiveness accepted for these six scenarios. Cross-runner baseline comparison not controlled; 800-word edit p95 higher by ~15 ms. Guard included in actions and regression; isolated guard timing not measured in CI56. Screenshots after undo/redo do not show page selector; no full assistive-technology or physical mobile audit. No human alignment verification.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
