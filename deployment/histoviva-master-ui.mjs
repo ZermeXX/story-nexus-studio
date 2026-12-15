@@ -122,12 +122,45 @@ export async function runHistovivaMasterUI(browser){
     if(await redo.isEnabled()){await redo.click();observation.redoAccepted=await draft.locator('[data-draft-mark]').filter({hasText:'start · 123'}).count()>0;}
    }
    check.passiveCrossTabObservation=observation;
+   if(observation.attachedAfterFocus||observation.editAccepted||observation.undoAccepted||observation.redoAccepted)throw Error('Passive stale draft protection failed');
+   await status.filter({hasText:'stale'}).waitFor();
    await panel.screenshot({path:'screenshots/histoviva-cross-tab-before-verify-'+width+'.png'});
    const revisionBackup=await readBackup();await verify.click();await status.filter({hasText:'stale'}).waitFor();await draft.waitFor({state:'detached'});
    if(JSON.stringify(await readBackup())!==JSON.stringify(revisionBackup))throw Error('Active draft revision conflict changed project');
    check.activeDraftMapReset=true;check.activeDraftRevisionRefusal=true;
 
 
+   // Fresh separate fixtures for operation-time guard, without focus or manual Verify after the conflicting write.
+   for(const operation of ['edit','undo','redo','unavailable','concurrent']){
+    await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=A.createProject('histoviva','Draft guard fixture');await s.createProject(p,{schemaVersion:2,script:'Rome 44',seoScript:'',thumbnailTitle:'',thumbnailBadge:'',chapters:'',production:{fps:24,codec:'libx264',resolution:'1080p',loopHours:0,scenes:[],narrative_scenes:[]}});await s.setActiveProject('histoviva',p.projectId)}finally{s.close()}});
+    await page.reload();await panel.locator('summary').click();await wav.setInputFiles({name:'tone.wav',mimeType:'audio/wav',buffer:tone});await save.click();await panel.getByText('Ревизия: 2.',{exact:false}).waitFor({state:'attached'});await panel.locator('summary').click();await wav.setInputFiles({name:'tone.wav',mimeType:'audio/wav',buffer:tone});await verify.click();await status.filter({hasText:'current'}).waitFor();await preview.getByText('Форма волны готова',{exact:true}).waitFor();
+    await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
+    await draft.getByLabel('Draft correction').fill('123');await draft.getByRole('button',{name:'Исправить начало'}).click();await draft.locator('[data-draft-mark]').filter({hasText:'start · 123'}).waitFor();
+    if(operation==='redo'){await draft.getByRole('button',{name:'Отменить якорь'}).click();await draft.locator('[data-draft-mark]').filter({hasText:'start · 0'}).waitFor()}
+    const selector=operation==='undo'?'Отменить якорь':operation==='redo'?'Повторить якорь':'Исправить начало';
+    await draft.getByLabel('Draft correction').fill('124');
+    if(operation==='unavailable'){
+     // Fault injection on the real IndexedDB transaction boundary in this test page only.
+     await page.evaluate(()=>{window.originalDraftTransaction=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(){throw new DOMException('Injected storage failure','InvalidStateError')}});
+    }else if(operation!=='concurrent'){
+     await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');await s.saveProject(p,p.revision)}finally{s.close()}});
+    }
+    const expectedBackup=await readBackup();
+    if(operation==='concurrent'){
+     await draft.getByRole('button',{name:selector}).evaluate(el=>{el.click();el.click()});
+     await draft.locator('[data-draft-mark]').filter({hasText:'start · 124'}).waitFor();
+     await draft.getByRole('button',{name:'Отменить якорь'}).click();await draft.locator('[data-draft-mark]').filter({hasText:'start · 123'}).waitFor();
+     check.concurrentDraftOperations=true;
+    }else{
+     // DOM click avoids changing tab focus; verify the operation guard itself.
+     await draft.getByRole('button',{name:selector}).evaluate(el=>el.click());
+     await status.filter({hasText:'stale'}).waitFor();await draft.waitFor({state:'detached'});
+     if(operation==='unavailable')await page.evaluate(()=>{IDBDatabase.prototype.transaction=window.originalDraftTransaction});
+     check['draftGuard_'+operation]=true;
+     await panel.screenshot({path:'screenshots/histoviva-cross-tab-'+operation+'-'+width+'.png'});
+    }
+    if(JSON.stringify(await readBackup())!==JSON.stringify(expectedBackup))throw Error('Draft guard changed backup: '+operation);
+   }
    await fixturePage.close();
    check.passed=true;check.layout=layout;check.scenarios=['current','stale after completed WAV verification','unavailable after completed verification','invalid JSON atomic refusal','invalid WAV atomic refusal','revision conflict bound','revision conflict unbound','source unchanged','no persisted WAV'];
   }catch(e){check.error=String(e.stack||e)}finally{await ctx.close();report.checks.push(check)}

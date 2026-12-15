@@ -1,0 +1,78 @@
+{
+  "baseline": "3ed9c35b4cf13b590aad3d53d320b7478616fe78",
+  "run": 49450367580,
+  "job": 152222022155,
+  "conclusion": "success",
+  "regression": {
+    "pass": 221,
+    "fail": 0,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16837368889,
+    "bytes": 16159822,
+    "sha256": "2732bcbea0891213496f3c70330598219832ebd37f9587c43639a92e9a6b3f75",
+    "localHashMatch": true,
+    "zipCRC": "pass",
+    "files": {
+      "histoviva-master-ui.json": {
+        "bytes": 1856,
+        "sha256": "cc5655364c32cddf8086bf277db4f2c9d98a8c14c0d858e9a59b4142afc7ee8c"
+      },
+      "recovery-unit.log": {
+        "bytes": 17307,
+        "sha256": "88678f2edb1ce1721b7564ab241298588797f1c0126a47191e0a150211b4a9c2"
+      },
+      "histoviva-cross-tab-before-verify-1600.png": {
+        "bytes": 227921,
+        "dimensions": [
+          1408,
+          2114
+        ],
+        "sha256": "05360359efd34c5916fb0e73a9136e71d5e3ffa96e0bf0c4a6c3ecd653094e15"
+      },
+      "histoviva-cross-tab-before-verify-390.png": {
+        "bytes": 208850,
+        "dimensions": [
+          366,
+          3044
+        ],
+        "sha256": "740fd74c0b10d400bf914557b03702746de8c29da713fd462f19346bd007d6cc"
+      }
+    }
+  },
+  "checks": [
+    {
+      "width": 1600,
+      "semanticMapEditReset": true,
+      "passiveCrossTabObservation": {
+        "focusReturned": true,
+        "attachedAfterFocus": true,
+        "editAccepted": true,
+        "undoAccepted": true,
+        "redoAccepted": true
+      },
+      "activeDraftMapReset": true,
+      "activeDraftRevisionRefusal": true
+    },
+    {
+      "width": 390,
+      "semanticMapEditReset": true,
+      "passiveCrossTabObservation": {
+        "focusReturned": true,
+        "attachedAfterFocus": true,
+        "editAccepted": true,
+        "undoAccepted": true,
+        "redoAccepted": true
+      },
+      "activeDraftMapReset": true,
+      "activeDraftRevisionRefusal": true
+    }
+  ],
+  "external": [],
+  "pageErrors": [],
+  "blockers": [],
+  "defect": "Confirmed stale RAM draft remains editable after another tab commits a revision, including undo/redo and returned focus. No persistent corruption demonstrated. Diagnostic CI success is not protection success."
+}

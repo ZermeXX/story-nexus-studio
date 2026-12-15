@@ -1,4 +1,5 @@
-import {useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import {checkDraftFreshness} from '../utils/histovivaDraftFreshness';
 import {HistovivaPcmPreview} from './HistovivaPcmPreview';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -15,10 +16,28 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
  const initial:Status=binding&&(binding.project_id!==snapshot.project.projectId||binding.revision!==snapshot.project.revision||binding.source_text!==source)?'stale':'unavailable';
  const [status,setStatus]=useState<Status>(initial);
  const lock=useRef(false);
- const reset=()=>{setStatus(binding?'stale':'unavailable');setMessage('')};
+ const generation=useRef(0),alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;generation.current++}},[]);
+ const invalidate=useCallback(()=>{generation.current++;setStatus('stale');setMessage('Конфликт ревизий или хранилище недоступно. Черновик удалён. Повторно откройте проект.')},[]);
+ const guardDraft=useCallback(async()=>{
+  const token=generation.current;
+  if(status!=='current'||!binding||disabled||lock.current)return false;
+  const ok=await checkDraftFreshness(()=>storage.getSnapshot('histoviva',snapshot.project.projectId),fresh=>!!fresh&&!fresh.project.archived&&fresh.project.revision===snapshot.project.revision&&fresh.payload?.schemaVersion===2&&fresh.payload.script===source&&JSON.stringify(fresh.payload.histoviva_master)===JSON.stringify(binding));
+  if(!alive.current||token!==generation.current)return false;
+  if(!ok){invalidate();return false}return true;
+ },[status,binding,disabled,storage,snapshot.project.projectId,snapshot.project.revision,source,invalidate]);
+ useEffect(()=>{
+  if(status!=='current')return;
+  let active=true;
+  const recheck=()=>{if(active&&!lock.current)void guardDraft()};
+  const visible=()=>{if(document.visibilityState==='visible')recheck()};
+  window.addEventListener('focus',recheck);document.addEventListener('visibilitychange',visible);
+  return()=>{active=false;generation.current++;window.removeEventListener('focus',recheck);document.removeEventListener('visibilitychange',visible)};
+ },[status,guardDraft]);
+ const reset=()=>{generation.current++;setStatus(binding?'stale':'unavailable');setMessage('')};
  async function act(save:boolean){
   if(lock.current||disabled||busy)return;
-  lock.current=true;setBusy(true);setMessage('');
+  generation.current++;lock.current=true;setBusy(true);setMessage('');
   let failureStatus:Status=binding?'stale':'unavailable';
   let failureMessage='Некорректная карта нормализации или дикторский текст.';
   try{
@@ -49,7 +68,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    <label className="grid gap-1 min-w-0">Карта нормализации (JSON, UTF-16)<small>Укажите точные диапазоны исходного и дикторского текста. Для замен необходима причина. Соответствия не создаются автоматически.</small><textarea aria-label="Master map" className={field} rows={6} maxLength={8*1024*1024} disabled={disabled||busy} value={mapText} onChange={e=>{setMapText(e.target.value);reset()}}/></label>
    <label className="grid gap-1 min-w-0">Локальный PCM WAV<input aria-label="Master WAV" className={field} type="file" accept=".wav,audio/wav,audio/x-wav" disabled={disabled||busy} onChange={e=>{const f=e.target.files?.[0];reset();if(f&&f.size>WAV_INSPECTION_LIMIT){e.target.value='';setWav(null);setMessage('Файл превышает предел проверки WAV.');}else setWav(f??null)}}/></label>
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy||!wav} onClick={()=>void act(true)}>Сохранить привязку</button><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy} onClick={()=>void act(false)}>Проверить привязку</button></div>
-   {status==='current'&&wav&&binding&&binding.project_id===snapshot.project.projectId&&binding.revision===snapshot.project.revision&&binding.source_text===source&&binding.spoken_text===spoken&&<HistovivaPcmPreview key={binding.master_audio.sha256+":"+binding.revision} file={wav} sha={binding.master_audio.sha256} draftText={spoken} draftDisabled={disabled||busy}/>}
+   {status==='current'&&wav&&binding&&binding.project_id===snapshot.project.projectId&&binding.revision===snapshot.project.revision&&binding.source_text===source&&binding.spoken_text===spoken&&<HistovivaPcmPreview key={binding.master_audio.sha256+":"+binding.revision} file={wav} sha={binding.master_audio.sha256} draftText={spoken} draftDisabled={disabled||busy} draftGuard={guardDraft}/>}
    <p role="status">{busy?'Локальная проверка…':message}</p>
   </div>
  </details>
