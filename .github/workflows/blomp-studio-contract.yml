@@ -46,3 +46,4 @@ jobs:
           done
           if [ "$ready" != 1 ]; then cat /tmp/blomp-vite.log; exit 1; fi
           node deployment/blomp-ui-check.mjs
+          node deployment/blomp-full-ui-check.mjs
