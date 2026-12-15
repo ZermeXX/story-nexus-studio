@@ -98,11 +98,31 @@ export async function runHistovivaMasterUI(browser){
    await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
    await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
    const activeMap=await panel.getByLabel('Master map').inputValue();
+   // Separate semantic-map mutation while a draft exists (different range kind).
+   const semanticMap=JSON.stringify([{source_start:0,source_end:7,spoken_start:0,spoken_end:7,kind:'replace',reason:'synthetic alternate normalization'}]);
+   await panel.getByLabel('Master map').fill(semanticMap);await draft.waitFor({state:'detached'});
+   await panel.getByLabel('Master map').fill(activeMap);await verify.click();await status.filter({hasText:'current'}).waitFor();
+   await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
+   await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
+   check.semanticMapEditReset=true;
    await panel.getByLabel('Master map').fill(activeMap+' ');await draft.waitFor({state:'detached'});
    await panel.getByLabel('Master map').fill(activeMap);await verify.click();await status.filter({hasText:'current'}).waitFor();
    await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
    await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
    await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');await s.saveProject(p,p.revision)}finally{s.close()}});
+   // Observe the original implementation without pressing Verify. This diagnostic records
+   // the actual outcome rather than assuming a defect or weakening the explicit refusal gate.
+   const observation={focusReturned:false,attachedAfterFocus:false,editAccepted:false,undoAccepted:false,redoAccepted:false};
+   await page.bringToFront();await page.evaluate(()=>window.dispatchEvent(new Event('focus')));observation.focusReturned=true;
+   await page.waitForTimeout(500);observation.attachedAfterFocus=await draft.count()>0;
+   if(observation.attachedAfterFocus){
+    const correction=draft.getByLabel('Draft correction'),edit=draft.getByRole('button',{name:'Исправить начало'}),undo=draft.getByRole('button',{name:'Отменить якорь'}),redo=draft.getByRole('button',{name:'Повторить якорь'});
+    await correction.fill('123');if(await edit.isEnabled()){await edit.click();observation.editAccepted=await draft.locator('[data-draft-mark]').filter({hasText:'start · 123'}).count()>0;}
+    if(await undo.isEnabled()){await undo.click();observation.undoAccepted=await draft.locator('[data-draft-mark]').filter({hasText:'start · 0'}).count()>0;}
+    if(await redo.isEnabled()){await redo.click();observation.redoAccepted=await draft.locator('[data-draft-mark]').filter({hasText:'start · 123'}).count()>0;}
+   }
+   check.passiveCrossTabObservation=observation;
+   await panel.screenshot({path:'screenshots/histoviva-cross-tab-before-verify-'+width+'.png'});
    const revisionBackup=await readBackup();await verify.click();await status.filter({hasText:'stale'}).waitFor();await draft.waitFor({state:'detached'});
    if(JSON.stringify(await readBackup())!==JSON.stringify(revisionBackup))throw Error('Active draft revision conflict changed project');
    check.activeDraftMapReset=true;check.activeDraftRevisionRefusal=true;
