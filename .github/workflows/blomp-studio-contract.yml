@@ -15,7 +15,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
       - name: Isolated contract and existing cloud regression
-        run: bun test tests/blomp-diagnostic-contract.test.ts tests/blomp-s3-output.test.ts tests/blomp-mock-adapter.test.ts
+        run: bun test tests/blomp-diagnostic-contract.test.ts tests/blomp-s3-output.test.ts tests/blomp-mock-adapter.test.ts tests/cloud-output-preference.test.ts
   mock-ui:
     if: github.ref == 'refs/heads/experiment/blomp-studio-contract'
     runs-on: ubuntu-24.04

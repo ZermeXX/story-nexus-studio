@@ -9,7 +9,7 @@ import type {ProjectAsset} from './utils/projectStorage';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {createPortal} from 'react-dom';
 import {CloudOutputSettings} from './components/CloudOutputSettings';
-import {CLOUD_NAMES,DEFAULT_CLOUD_OUTPUT,cloudDispatchInputs,normalizeRunnerRepo,type CloudOutput} from './lib/cloudOutput';
+import {CLOUD_NAMES,DEFAULT_CLOUD_OUTPUT,cloudDispatchInputs,normalizeRunnerRepo,loadCloudOutputPreference,saveCloudOutputPreference,type CloudOutput} from './lib/cloudOutput';
 import { motion, AnimatePresence } from 'motion/react';
 import type {NeonStudio} from './design-system/NeonDashboard';
 import {VoiceStudioView} from './components/VoiceStudioView';
@@ -530,7 +530,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
   const outputScope=productionCopy?.key??'draft:'+workspace;
   const [cloudOutputs,setCloudOutputs]=useState<Record<string,CloudOutput>>({});
-  const cloudOutput=cloudOutputs[outputScope]??DEFAULT_CLOUD_OUTPUT;
+  const cloudOutput=cloudOutputs[outputScope]??loadCloudOutputPreference(outputScope);
   const [modalCloudOutput,setModalCloudOutput]=useState<CloudOutput>(DEFAULT_CLOUD_OUTPUT);
   useEffect(()=>{onWorkspaceChange?.(workspace);},[workspace,onWorkspaceChange]);
   const handleWorkspaceChange = (next:WorkspaceId) => {
@@ -1880,6 +1880,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     const trimmedTgToken = modalTelegramBotToken.trim();
     const trimmedTgChat = modalTelegramChatId.trim();
     try{cloudDispatchInputs(modalCloudOutput,trimmedRepo,trimmedBranch);if(modalCloudOutput.provider!=='drive'&&batchQueue.length)throw Error('Сначала завершите или очистите очередь Ambient: альтернативное облако пока доступно только одиночным рендерам.');}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+    try{saveCloudOutputPreference(outputScope,modalCloudOutput);}catch{showToast('Не удалось сохранить настройки облачного хранилища в браузере. Проверьте доступность локального хранилища.','error');return;}
     setCloudOutputs(prev=>({...prev,[outputScope]:{...modalCloudOutput}}));
 
     setGhToken(trimmedToken);

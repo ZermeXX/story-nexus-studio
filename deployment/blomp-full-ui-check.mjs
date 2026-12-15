@@ -55,6 +55,25 @@ try{
    assert.equal(await dialog.locator('#gh-token').inputValue(),'');
    assert.equal(await dialog.getByLabel('Output cloud provider').inputValue(),'drive');
    await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
+   // Save only synthetic nonsecret output settings, then reload the actual app.
+   await page.locator('button[title="Nexus Montage"]').click();await open();
+   await dialog.locator('#gh-repo').fill('ZermeXX/story-nexus-render');
+   await dialog.locator('#gh-branch').fill('main');
+   await provider.selectOption('blomp');
+   await cloud.getByLabel('Output cloud path').fill('synthetic/Histoviva');
+   await cloud.getByLabel('Output required GB').fill('2');
+   await read.click();
+   await dialog.getByRole('button',{name:'Сохранить конфигурацию',exact:true}).click();
+   await dialog.waitFor({state:'detached'});
+   await page.reload();await page.locator('#crown-splash').waitFor({state:'detached',timeout:30000});
+   await page.locator('button[title="Nexus Montage"]').click();await open();
+   assert.equal(await provider.inputValue(),'blomp');
+   assert.equal(await cloud.getByLabel('Output cloud path').inputValue(),'synthetic/Histoviva');
+   assert.equal(await cloud.getByLabel('Output required GB').inputValue(),'2');
+   assert.equal(await panel.getByRole('status').count(),0);
+   assert.equal(await write.isDisabled(),true);
+   await dialog.getByRole('button',{name:'Закрыть',exact:true}).click();
+   console.log('BLOMP_PERSISTENCE_PASS width='+width);
    assert.deepEqual(external,[]);assert.deepEqual(errors,[]);assert.deepEqual(sockets,[]);
    console.log('BLOMP_FULL_UI_PASS width='+width+' external=0 errors=0 sockets=0');
   }finally{await ctx.close()}
