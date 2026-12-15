@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-15",
+  "baseline": "abb9b13a365cd173c69101142ee93c7748d4bce3",
+  "scope": "Final bounded documentary review only; no installation, execution, packages, models or other candidate re-audits.",
+  "governance": [
+    {
+      "path": "docs/PROJECT_RULES.md",
+      "blob": "7afc7df2804fd4af83124ced3d9be55b67c23d1c",
+      "read": "13/13"
+    },
+    {
+      "path": "docs/v1.1/histoviva-av-sync.md",
+      "blob": "c3cf56615c4b8b206ac379e09362137d91d267b8",
+      "read": true
+    },
+    {
+      "path": "docs/v1.1/histoviva-production-standard.md",
+      "blob": "b6416412e7731cf5ab9dcc673082c66763f0a2aa",
+      "read": true
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "aa086c4c24b41ba57eae9cae5ba68c321ee56869",
+      "read": true
+    }
+  ],
+  "dictionary": {
+    "sourceRef": "master at retrieval; blob IDs identify inspected files, not a pinned build",
+    "files": [
+      {
+        "path": "dictsource/ru_rules",
+        "blob": "4cbe7e955b56d8b02650d9b0ed238cf60d0ededa",
+        "finding": "Explicit GPL-3.0-or-later header; Duddington, Dunn, Kolov, Khalmaktanov credited"
+      },
+      {
+        "path": "dictsource/en_rules",
+        "blob": "75da1e972deeaeaa98abd395c84d4b362c6627af",
+        "finding": "Explicit GPL-3.0-or-later header; Duddington and Dunn credited"
+      },
+      {
+        "path": "dictsource/ru_list",
+        "blob": "e9b02afd080c0565b2aafabcb2eedcbef0a9f98d",
+        "finding": "Pronunciation entries; no standalone provenance/license header found in inspected text"
+      },
+      {
+        "path": "dictsource/en_list",
+        "blob": "dd7b45646893456b0f06808a4ff666c8ce5e2678",
+        "finding": "Pronunciation entries including Shavian section; no standalone provenance/license header found in inspected text"
+      }
+    ],
+    "finding": "Project GPL declaration supports commercial use under conditions; missing item-level provenance is uncertainty, not proof of infringement. No required neural training data. en_extra fetch 404; no claim of absence across releases.",
+    "exclusion": "Documented CMake -DEXTRA_ru=OFF; exclude all external listx and custom dictionaries, verify actual build inputs and compiled data manifest before any hypothetical use. Not executed.",
+    "sources": [
+      "https://github.com/espeak-ng/espeak-ng/blob/master/COPYING",
+      "https://github.com/espeak-ng/espeak-ng/blob/master/docs/building.md",
+      "https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md"
+    ]
+  },
+  "architecture": {
+    "finding": "Read package.json (private Node/React/Express project) and deployment/histoviva-contract.mjs excerpt (browser contract fixture). No root LICENSE path found in recursive tree; package private flag is not a license. AGPL/GPL allow commercial use; separate offline CLI with file interface may be independent but process separation alone is not dispositive. Distribution of covered code requires corresponding source and notices; modified AGPL network-interactive program must offer source to remote users. No legal approval of combined work or distribution plan. No implementation.",
+    "sources": [
+      "https://github.com/readbeyond/aeneas/blob/master/LICENSE",
+      "https://www.gnu.org/licenses/agpl-3.0.html",
+      "https://www.gnu.org/licenses/gpl-faq.html"
+    ]
+  },
+  "dependencies": {
+    "finding": "Original aeneas setup.py directly imports numpy.distutils.misc_util; old tested Python 2.7/3.5; NumPy >=1.9, native CDTW/CMFCC/CEW/CFW, FFmpeg, BeautifulSoup4 and lxml. Modern Python/NumPy build not established; eSpeak NG newer maintenance does not fix aeneas build. No lock/SBOM or OSV scan.",
+    "sources": [
+      "https://github.com/readbeyond/aeneas/blob/master/setup.py",
+      "https://github.com/readbeyond/aeneas/blob/master/setupmeta.py",
+      "https://pypi.org/project/aeneas/",
+      "https://github.com/readbeyond/aeneas/blob/master/README.rst"
+    ]
+  },
+  "security": {
+    "finding": "eSpeak NG changelog documents memory safety fixes and advisory search surfaces CVE-2023-49993 family; no exact version applicability or closure claimed. Native parser and subprocess risk; hypothetical isolation requires no network, fixed argv, no shell, read-only input, separate output, resource limits, safe paths, no arbitrary TTS plugins. Not tested.",
+    "sources": [
+      "https://github.com/espeak-ng/espeak-ng/blob/master/ChangeLog.md",
+      "https://github.com/advisories?query=CVE-2023-49993-3"
+    ]
+  },
+  "accuracy": {
+    "finding": "Upstream explicitly cautions aeneas was not designed for word-level alignment. TTS+MFCC+DTW can produce timings without verifying spoken text; missing/repeated words and confidence unresolved. Histoviva proposed median <=100 ms, p95 <=250 ms; no RU/EN fixture or real benchmark run.",
+    "source": "https://github.com/readbeyond/aeneas/blob/master/README.md"
+  },
+  "decision": "BLOCKED_FINAL for current development cycle; no FREE ONLY admission established; no assertion commercial use illegal. Stop candidate audits and prefer assessment of manual verified timings using existing contract. No further candidate audit without materially new evidence.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  },
+  "ci": "Baseline combined status returned empty statuses array; no CI run or PASS claimed for documentation changes."
+}
