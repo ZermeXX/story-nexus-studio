@@ -1,0 +1,29 @@
+import {useMemo,useState} from 'react';
+import {draftWords,emptyDraft,setDraftMark,undoDraft,redoDraft} from '../utils/histovivaAnchorDraft';
+import type {DraftEdge} from '../utils/histovivaAnchorDraft';
+export function HistovivaAnchorDraft({text,cursor,count,disabled}:{text:string;cursor:number;count:number;disabled:boolean}){
+ const words=useMemo(()=>draftWords(text),[text]),[selected,setSelected]=useState(''),[history,setHistory]=useState(emptyDraft),[error,setError]=useState('');
+ const id=selected||words[0]?.id||'',word=words.find(w=>w.id===id);
+ const [manual,setManual]=useState('');
+ const apply=(edge:DraftEdge,sample:number)=>{if(disabled)return;try{setHistory(setDraftMark(history,words,id,edge,sample,count));setError('')}catch{setError('Недопустимая граница: проверьте порядок слов и диапазон PCM.')}};
+ const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
+ return <section data-anchor-draft className="grid gap-2 min-w-0 rounded border border-studio-border p-2">
+  <h4 className="font-semibold">Ручные якоря — временный черновик RU/EN</h4>
+  <p>Только оперативная память. Слова не подтверждены. При изменении WAV, текста, карты или ревизии черновик удаляется.</p>
+  <label className="grid gap-1">Слово и точное вхождение<select aria-label="Draft word" className={field} value={id} disabled={disabled||!words.length} onChange={e=>{setSelected(e.target.value);setError('');setManual('')}}>{words.map(w=><option key={w.id} value={w.id}>{w.text} · №{w.occurrence} · [{w.start}, {w.end})</option>)}</select></label>
+  {word&&<p className="break-all" data-draft-word>{word.id} · UTF-16 [{word.start}, {word.end})</p>}
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+   <button type="button" disabled={disabled||!word} onClick={()=>apply('start',cursor)}>Начало из курсора</button>
+   <button type="button" disabled={disabled||!word} onClick={()=>apply('end',cursor)}>Конец из курсора</button>
+  </div>
+  <label className="grid gap-1">Ручная коррекция sample (конец может равняться длине WAV)<input aria-label="Draft correction" className={field} type="number" min={0} max={count} step={1} value={manual} onChange={e=>setManual(e.target.value)} disabled={disabled}/></label>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+   <button type="button" disabled={disabled||!word||manual.trim()===''} onClick={()=>apply('start',Number(manual))}>Исправить начало</button>
+   <button type="button" disabled={disabled||!word||manual.trim()===''} onClick={()=>apply('end',Number(manual))}>Исправить конец</button>
+  </div>
+  {error&&<p role="alert">{error}</p>}
+  <div className="flex flex-wrap gap-2"><button type="button" disabled={disabled||!history.past.length} onClick={()=>{setHistory(undoDraft(history));setError('')}}>Отменить якорь</button><button type="button" disabled={disabled||!history.future.length} onClick={()=>{setHistory(redoDraft(history));setError('')}}>Повторить якорь</button></div>
+  <p data-draft-count aria-live="polite">Границ в черновике: {history.present.length}</p>
+  <div className="max-h-48 overflow-auto min-w-0">{history.present.map(m=><p key={m.wordId+':'+m.edge} className="break-all" data-draft-mark>{words.find(w=>w.id===m.wordId)?.text} · {m.wordId} · {m.edge} · {m.sample}</p>)}</div>
+ </section>
+}

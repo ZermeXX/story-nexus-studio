@@ -1,7 +1,8 @@
 import {useEffect,useRef,useState} from 'react';
+import {HistovivaAnchorDraft} from './HistovivaAnchorDraft';
 import {openPcmPreview,sampleAtFraction} from '../utils/histovivaPcmPreview';
 type Preview=Awaited<ReturnType<typeof openPcmPreview>>;
-export function HistovivaPcmPreview({file,sha}:{file:File;sha:string}){
+export function HistovivaPcmPreview({file,sha,draftText,draftDisabled=false}:{file:File;sha:string;draftText?:string;draftDisabled?:boolean}){
  const [preview,setPreview]=useState<Preview|null>(null),[url,setUrl]=useState(''),[error,setError]=useState(''),[waveError,setWaveError]=useState(''),[mediaError,setMediaError]=useState('');
  const [cursor,setCursor]=useState(0),[zoom,setZoom]=useState(1),[loading,setLoading]=useState(false);
  const audio=useRef<HTMLAudioElement>(null),canvas=useRef<HTMLCanvasElement>(null);
@@ -46,6 +47,7 @@ export function HistovivaPcmPreview({file,sha}:{file:File;sha:string}){
    <p data-pcm-position>{cursor} / {count-1} · {(cursor/rate).toFixed(6)} с</p>
    <div className="flex flex-wrap gap-2"><button type="button" disabled={cursor===0} onClick={()=>go(cursor-1)}>−1 sample</button><button type="button" disabled={cursor===count-1} onClick={()=>go(cursor+1)}>+1 sample</button><button type="button" onClick={()=>{if(audio.current&&Number.isFinite(audio.current.duration))audio.current.currentTime=cursor/rate}}>Перейти к позиции</button></div>
    <p>Время воспроизведения браузера приблизительное; координата курсора относится к оригинальному PCM.</p>
+   {draftText!==undefined&&<HistovivaAnchorDraft key={sha+':'+draftText} text={draftText} cursor={cursor} count={count} disabled={draftDisabled||loading||!!waveError||!!mediaError}/>}
   </>}
  </section>;
 }

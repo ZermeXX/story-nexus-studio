@@ -74,6 +74,26 @@ export async function runHistovivaMasterUI(browser){
    await preview.getByLabel('Wave zoom').selectOption('4');await preview.getByText('Форма волны готова',{exact:true}).waitFor();
    await preview.getByRole('button',{name:'Перейти к позиции'}).click();await preview.locator('audio').evaluate(async a=>{a.muted=true;await a.play();await new Promise(r=>setTimeout(r,200));a.pause();if(!(a.currentTime>1&&a.duration===2))throw Error('Integrated audio playback did not advance')});
    check.nonSilentPlayback=true;
+   const draft=preview.locator('[data-anchor-draft]');await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
+   const initialDraftBackup=await readBackup();
+   await preview.getByLabel('Sample cursor').fill('100');await draft.getByRole('button',{name:'Начало из курсора'}).click();
+   await preview.getByLabel('Sample cursor').fill('200');await draft.getByRole('button',{name:'Конец из курсора'}).click();
+   await draft.locator('[data-draft-count]').filter({hasText:'2'}).waitFor();
+   await draft.getByLabel('Draft correction').fill('110');await draft.getByRole('button',{name:'Исправить начало'}).click();
+   await draft.locator('[data-draft-mark]').filter({hasText:'start · 110'}).waitFor();
+   await draft.getByRole('button',{name:'Отменить якорь'}).click();await draft.locator('[data-draft-mark]').filter({hasText:'start · 100'}).waitFor();
+   await draft.getByRole('button',{name:'Повторить якорь'}).click();await draft.locator('[data-draft-mark]').filter({hasText:'start · 110'}).waitFor();
+   await draft.getByLabel('Draft correction').fill('210');await draft.getByRole('button',{name:'Исправить начало'}).click();await draft.getByRole('alert').waitFor();
+   await draft.locator('[data-draft-mark]').filter({hasText:'start · 110'}).waitFor();
+   await draft.getByLabel('Draft correction').fill('120');await draft.getByRole('button',{name:'Исправить начало'}).click();
+   await draft.screenshot({path:'screenshots/histoviva-anchor-draft-'+width+'.png'});
+   if(JSON.stringify(await readBackup())!==JSON.stringify(initialDraftBackup))throw Error('Draft persisted');
+   await panel.getByLabel('Master spoken').fill('Changed');await draft.waitFor({state:'detached'});
+   await page.reload();await panel.locator('summary').click();await wav.setInputFiles({name:'non-silent.wav',mimeType:'audio/wav',buffer:tone});await verify.click();await status.filter({hasText:'current'}).waitFor();await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
+   await preview.getByLabel('Sample cursor').fill('100');await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
+   await wav.setInputFiles({name:'changed.wav',mimeType:'audio/wav',buffer:changed});await draft.waitFor({state:'detached'});
+   check.anchorDraft=true;
+
    await fixturePage.close();
    check.passed=true;check.layout=layout;check.scenarios=['current','stale after completed WAV verification','unavailable after completed verification','invalid JSON atomic refusal','invalid WAV atomic refusal','revision conflict bound','revision conflict unbound','source unchanged','no persisted WAV'];
   }catch(e){check.error=String(e.stack||e)}finally{await ctx.close();report.checks.push(check)}
