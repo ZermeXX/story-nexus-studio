@@ -1,0 +1,49 @@
+{
+  "tested_head": "a8f202cd5c12a041da0640cef34f4cb4cdd3aa8d",
+  "run_id": 49632087592,
+  "workflow_id": 455238946,
+  "browser_job_id": 152855653588,
+  "unit_job_id": 152855652876,
+  "conclusion": "success",
+  "browser": {
+    "external_routed_requests": 0,
+    "page_errors": 0,
+    "scope": "isolated CloudOutputSettings fixture; empty PAT; synthetic data"
+  },
+  "pngs": [
+    {
+      "name": "mock-1600.png",
+      "width": 1600,
+      "height": 900,
+      "bytes": 89493,
+      "parts": 59,
+      "sha256": "4297ed46f081fce298d77fc1d20ec734a191e054b8fae59fa57d1c0ea4f83f74"
+    },
+    {
+      "name": "mock-390.png",
+      "width": 390,
+      "height": 910,
+      "bytes": 79711,
+      "parts": 52,
+      "sha256": "ce00077b9f344456029106f0655c3b592dd66b0244b5e73f842e5ddc9e10d14d"
+    }
+  ],
+  "verification": {
+    "parts_total": 111,
+    "ordered_complete": true,
+    "independent_sha256": "pass",
+    "png_signature": "pass",
+    "png_chunk_crc": "pass",
+    "iend": "pass",
+    "decoded_dimensions": "pass",
+    "visual_review": "accepted within isolated component scope",
+    "source": "original job log; independently decoded and inspected in preceding acceptance turn"
+  },
+  "limitations": [
+    "Original PNG bytes remain in historical CI log only, subject to log retention; not stored as separate files in repository",
+    "Not full Studio shell or seven-studio visual acceptance",
+    "No live GitHub transport, cloud dispatch, renderer or export readiness",
+    "Mobile checkbox native white and verbose technical explanation are nonblocking visual observations"
+  ],
+  "source_url": "https://github.com/ZermeXX/story-nexus-studio/actions/runs/49632087592/job/152855653588"
+}

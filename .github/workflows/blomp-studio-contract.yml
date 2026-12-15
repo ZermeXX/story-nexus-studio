@@ -46,5 +46,3 @@ jobs:
           done
           if [ "$ready" != 1 ]; then cat /tmp/blomp-vite.log; exit 1; fi
           node deployment/blomp-ui-check.mjs
-      - name: Bounded synthetic PNG log transfer
-        run: node deployment/blomp-png-log.mjs
