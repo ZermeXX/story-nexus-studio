@@ -1,0 +1,20 @@
+{
+  "head": "80a8c50645943cb4ee5c44ca51b0b82f45196ea5",
+  "run": 49502459455,
+  "job": 152396106023,
+  "jobs": "7/7 success",
+  "step": 6,
+  "tests": 15,
+  "pass": 15,
+  "fail": 0,
+  "durationMs": 559.73496,
+  "originalLogExcerpt": [
+    "2026-12-15T08:57:09.3836824Z # Subtest: CLI subprocess boundaries, immutable inputs and no human acceptance",
+    "2026-12-15T08:57:09.3837883Z ok 15 - CLI subprocess boundaries, immutable inputs and no human acceptance",
+    "2026-12-15T08:57:09.3888865Z # tests 15",
+    "2026-12-15T08:57:09.3890895Z # pass 15",
+    "2026-12-15T08:57:09.3892129Z # fail 0",
+    "2026-12-15T08:57:09.3894331Z # duration_ms 559.73496"
+  ],
+  "scope": "Linux CI subprocess test includes Windows-style path strings, not native Windows execution; static trusted directory, not race-proof sandbox. Human accuracy not measured."
+}
