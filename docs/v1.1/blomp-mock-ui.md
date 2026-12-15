@@ -1,0 +1,4 @@
+
+
+## Blomp mock UI candidate — 2026-12-15
+Renderer CI9 54/54 PASS evidence at 145d4e9c7f97cfdf27c141ef95113f872eccba7a. Added local adapter reusing existing interpret contract; synthetic marker and labels; Blomp legacy dispatch/refresh disabled in candidate component only. Other providers unchanged. UI fixture uses actual CloudOutputSettings component, local browser at 1600/390, zero external requests, no PAT. Two additive unit tests and browser gates pending. Existing Playwright test version 1.56.1 reused in temporary runner location; no package manifest changes. Screenshots captured locally on ephemeral runner only, no upload because quota/budget unverified; no visual inspection or full Studio acceptance claimed. Adapter uses fixed synthetic UUID/identity (not live correlation), old mock pin retained, no real transport or export changes. No renderer, cloud or publication. FREE ONLY.

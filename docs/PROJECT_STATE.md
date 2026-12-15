@@ -654,3 +654,7 @@ Original CI 49569187837 / job 152629713841 on 35850de9b48f6e6bdca372ac73ee420175
 
 ## CI #2 accepted; correlation protocol proposed — 2026-12-15
 Run 49583969239 / job 152682714931 on 12dcb2e6d08b761ff7b4f7bcf26b927156b45a24: original log 21 pass, 0 fail, 67 expect calls, 2 files, 11.00 ms. Three new regression tests PASS; prior 18 preserved. Isolated mock contract accepted within tested scope. Proposed exact request/run/artifact binding documented in docs/v1.1/blomp-diagnostic-correlation-protocol.md. No transport or workflow implementation, no live cloud calls; further offline acceptance required. FREE ONLY.
+
+
+## Blomp mock UI candidate — 2026-12-15
+Renderer CI9 54/54 PASS evidence at 145d4e9c7f97cfdf27c141ef95113f872eccba7a. Added local adapter reusing existing interpret contract; synthetic marker and labels; Blomp legacy dispatch/refresh disabled in candidate component only. Other providers unchanged. UI fixture uses actual CloudOutputSettings component, local browser at 1600/390, zero external requests, no PAT. Two additive unit tests and browser gates pending. Existing Playwright test version 1.56.1 reused in temporary runner location; no package manifest changes. Screenshots captured locally on ephemeral runner only, no upload because quota/budget unverified; no visual inspection or full Studio acceptance claimed. Adapter uses fixed synthetic UUID/identity (not live correlation), old mock pin retained, no real transport or export changes. No renderer, cloud or publication. FREE ONLY.
