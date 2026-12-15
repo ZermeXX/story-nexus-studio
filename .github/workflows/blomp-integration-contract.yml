@@ -1,0 +1,49 @@
+name: Blomp integration contract offline
+on:
+  push:
+    branches: ['experiment/blomp-v11-minimal-integration']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/experiment/blomp-v11-minimal-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Isolated contract and existing cloud regression
+        run: bun test tests/blomp-diagnostic-contract.test.ts tests/blomp-s3-output.test.ts tests/blomp-mock-adapter.test.ts tests/cloud-output-preference.test.ts tests/blomp-golden.test.ts
+  mock-ui:
+    if: github.ref == 'refs/heads/experiment/blomp-v11-minimal-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: |
+          npm install --prefix /tmp/blomp-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/blomp-playwright/node_modules/playwright node_modules/playwright
+          /tmp/blomp-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Local component browser checks
+        run: |
+          set -euo pipefail
+          bunx --no-install vite --base / --host 127.0.0.1 --port 4173 --strictPort >/tmp/blomp-vite.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/deployment/blomp-ui-fixture.html >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then cat /tmp/blomp-vite.log; exit 1; fi
+          node deployment/blomp-ui-check.mjs
+          node deployment/blomp-full-ui-check.mjs

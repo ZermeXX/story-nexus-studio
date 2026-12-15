@@ -1,0 +1,133 @@
+name: Blomp integration recovery offline
+on:
+  push:
+    branches: ['experiment/blomp-v11-minimal-integration']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/experiment/blomp-v11-minimal-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Offline Manual Anchors accuracy harness tests
+        run: node --test deployment/histoviva-anchor-accuracy.test.mjs
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Financial protection tests
+        if: success() || failure()
+        run: bun test tests/v11-free-only.test.ts tests/v11-gateway-auth.test.ts tests/v11-quota-guard.test.ts tests/v11-quota-ledger.test.ts tests/v11-sqlite-quota.test.ts tests/v11-multiprocess.test.ts tests/v11-server-isolation.test.ts tests/v11-browser-egress.test.ts tests/v11-cloudflare-budget.test.ts tests/v11-cloudflare-http.test.ts tests/v11-cloudflare-timeout.test.ts tests/v11-cloudflare.test.ts
+      - name: OPFS and font byte integrity
+        if: success() || failure()
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,re
+          root=pathlib.Path('public/fonts')
+          rows=json.loads((root/'report.json').read_text())
+          assert rows
+          for row in rows:
+              data=(root/row['path']).read_bytes()
+              assert len(data)==row['bytes'] and hashlib.sha256(data).hexdigest()==row['sha256'],row['path']
+          assert re.search(r'ART_OPFS_ENABLED\s*:\s*boolean\s*=\s*false\s*;',pathlib.Path('src/components/art/artOpfsBytes.ts').read_text())
+          print('FONT_HASHES_PASS',len(rows),'OPFS_DISABLED_PASS')
+          PY
+      - name: Prepare original local Premium Neon assets
+        if: success() || failure()
+        run: python deployment/prepare-premium-neon.py
+      - name: Build
+        if: success() || failure()
+        run: bun run build
+      - name: Install test browser
+        if: success() || failure()
+        run: |
+          npm install --prefix /tmp/recovery-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/recovery-playwright/node_modules/playwright node_modules/playwright
+          /tmp/recovery-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Synthetic Histoviva browser gates
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/recovery-web/story-nexus-studio
+          cp -r dist/. /tmp/recovery-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-web >/tmp/recovery-web.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/recovery-histoviva.mjs
+      - name: Full offline unit regression
+        if: success() || failure()
+        run: |
+          set -o pipefail
+          bun test 2>&1 | tee /tmp/recovery-unit.log
+      - name: Seven studio desktop and mobile verification
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/recovery-web/story-nexus-studio
+          cp -r dist/. /tmp/recovery-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-web >/tmp/recovery-studios.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/recovery-seven-studios.mjs
+
+  anchor-load:
+    if: github.ref == 'refs/heads/experiment/blomp-v11-minimal-integration'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        width: [1600, 390]
+        words: [800, 4000, 8000]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Prepare original local Premium Neon assets
+        if: success() || failure()
+        run: python deployment/prepare-premium-neon.py
+      - name: Build
+        if: success() || failure()
+        run: bun run build
+      - name: Install test browser
+        if: success() || failure()
+        run: |
+          npm install --prefix /tmp/recovery-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/recovery-playwright/node_modules/playwright node_modules/playwright
+          /tmp/recovery-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Manual Anchors isolated load
+        env:
+          LOAD_WIDTH: ${{ matrix.width }}
+          LOAD_WORDS: ${{ matrix.words }}
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/recovery-web/story-nexus-studio
+          cp -r dist/. /tmp/recovery-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-web >/tmp/recovery-anchor-load-web.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/histoviva-anchor-load.mjs 2>&1 | tee screenshots/anchor-load.log
+      - name: Anchor load evidence hashes
+        if: always()
+        run: |
+          if [ -f screenshots/histoviva-anchor-load.json ]; then
+            find screenshots -maxdepth 1 -type f \( -name 'anchor-load-*' -o -name 'histoviva-anchor-load.json' -o -name 'anchor-load.log' \) -print0 | sort -z | xargs -0 sha256sum > screenshots/anchor-load.sha256
+          fi
+
