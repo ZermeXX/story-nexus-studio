@@ -1,0 +1,56 @@
+{
+  "tested_head": "868acb3fba9529034978006a471ddb6da75b29bf",
+  "run_id": 49629951972,
+  "conclusion": "success",
+  "unit": {
+    "job_id": 152848011238,
+    "tests": 23,
+    "failures": 0,
+    "expect_calls": 74,
+    "files": 3,
+    "milliseconds": 7
+  },
+  "browser": {
+    "job_id": 152848011783,
+    "conclusion": "success",
+    "checks": [
+      {
+        "width": 1600,
+        "height": 900,
+        "external_routed_requests": 0,
+        "page_errors": 0,
+        "http_200": true,
+        "read_only_no_write_claim": true,
+        "write_confirmation_required": true,
+        "positive_capacity_not_confirmed": true,
+        "write_consent_reset": true,
+        "document_horizontal_overflow_gate": true,
+        "provider_switch_gate": true,
+        "return_to_blomp_clears_result": true
+      },
+      {
+        "width": 390,
+        "height": 900,
+        "external_routed_requests": 0,
+        "page_errors": 0,
+        "http_200": true,
+        "read_only_no_write_claim": true,
+        "write_confirmation_required": true,
+        "positive_capacity_not_confirmed": true,
+        "write_consent_reset": true,
+        "document_horizontal_overflow_gate": true,
+        "provider_switch_gate": true,
+        "return_to_blomp_clears_result": true
+      }
+    ],
+    "fixture": "actual CloudOutputSettings isolated component with empty PAT",
+    "screenshots": "capture calls passed; PNG bytes not retrieved; GitHub run artifact count 0",
+    "limitations": [
+      "No full Studio page test",
+      "No manual visual review",
+      "Other cloud buttons checked disabled with empty PAT; no live provider dispatch",
+      "Overflow tested in Blomp write simulation state only; zero external means routed requests in tested fixture, not all app network"
+    ]
+  },
+  "source": "original GitHub Actions logs, pinned browser test source and run artifact metadata"
+}
