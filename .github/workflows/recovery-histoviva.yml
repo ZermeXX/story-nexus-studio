@@ -76,6 +76,23 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
           node deployment/recovery-seven-studios.mjs
+      - name: Manual Anchors isolated load
+        if: success() || failure()
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/recovery-web/story-nexus-studio
+          cp -r dist/. /tmp/recovery-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-web >/tmp/recovery-anchor-load-web.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/histoviva-anchor-load.mjs 2>&1 | tee screenshots/anchor-load.log
+      - name: Anchor load evidence hashes
+        if: always()
+        run: |
+          if [ -f screenshots/histoviva-anchor-load.json ]; then
+            find screenshots -maxdepth 1 -type f \( -name 'anchor-load-*' -o -name 'histoviva-anchor-load.json' -o -name 'anchor-load.log' \) -print0 | sort -z | xargs -0 sha256sum > screenshots/anchor-load.sha256
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

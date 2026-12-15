@@ -1,0 +1,55 @@
+import { chromium } from 'playwright';
+import { build } from 'esbuild';
+import { mkdir,writeFile,readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+const origin='http://127.0.0.1:4173',fixture=origin+'/anchor-load-fixture',out='screenshots';
+const hash=x=>createHash('sha256').update(x).digest('hex');
+const stats=a=>{const s=[...a].sort((a,b)=>a-b);return {n:s.length,p50:s[Math.ceil(s.length*.5)-1],p95:s[Math.ceil(s.length*.95)-1],max:s.at(-1),raw:a}};
+const bundle=await build({stdin:{contents:"export {ProjectStorage,openProjectDatabase} from './src/utils/projectStorage';export {createProject} from './src/design-system/projectRegistry';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'LoadFixture',platform:'browser'});
+const report={passed:false,checks:[],external:[],pageErrors:[],browser:null,method:'Trusted Playwright clicks; browser capture-phase timestamp to expected DOM plus two animation frames; no CPU throttling; heap after explicit CDP GC; viewport emulation only.'};
+await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true});report.browser=browser.version();
+try{
+for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits] of [[800,30,20],[4000,150,100],[8000,300,200]]){
+ const c={width,height,words,marks,edits,passed:false};report.checks.push(c);
+ const ctx=await browser.newContext({viewport:{width,height},serviceWorkers:'block'});
+ let page;
+ try{
+ await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.href===fixture)return r.fulfill({contentType:'text/html',body:'<!doctype html><title>Load fixture</title>'});if(u.origin===origin||['data:','blob:'].includes(u.protocol))return r.continue();report.external.push(u.href);return r.abort()});
+ page=await ctx.newPage();page.on('pageerror',e=>report.pageErrors.push(String(e)));page.on('websocket',w=>report.external.push(w.url()));
+ const helper=await ctx.newPage();helper.on('pageerror',e=>report.pageErrors.push(String(e)));helper.on('websocket',w=>report.external.push(w.url()));
+ const source=Array.from({length:words},(_,i)=>i%2?'Rome':'Рим').join(' ');
+ await helper.goto(fixture);await helper.addScriptTag({content:bundle.outputFiles[0].text});
+ await helper.evaluate(async script=>{const A=window.LoadFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=A.createProject('histoviva','Anchor load fixture');await s.createProject(p,{schemaVersion:2,script,seoScript:'',thumbnailTitle:'',thumbnailBadge:'',chapters:'',production:{fps:24,codec:'libx264',resolution:'1080p',loopHours:0,scenes:[],narrative_scenes:[]}});await s.setActiveProject('histoviva',p.projectId)}finally{s.close()}},source);
+ const backup=()=>helper.evaluate(async()=>{const A=window.LoadFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');return await s.exportProject('histoviva',p.projectId,p.revision)}finally{s.close()}});
+ const bytes=Buffer.alloc(44+64000);bytes.write('RIFF',0);bytes.writeUInt32LE(bytes.length-8,4);bytes.write('WAVEfmt ',8);bytes.writeUInt32LE(16,16);bytes.writeUInt16LE(1,20);bytes.writeUInt16LE(1,22);bytes.writeUInt32LE(16000,24);bytes.writeUInt32LE(32000,28);bytes.writeUInt16LE(2,32);bytes.writeUInt16LE(16,34);bytes.write('data',36);bytes.writeUInt32LE(64000,40);
+ for(let i=0;i<32000;i++)bytes.writeInt16LE(Math.round(Math.sin(i*Math.PI/40)*1000),44+i*2);
+ await page.goto(origin+'/story-nexus-studio/');await page.locator('#crown-splash').waitFor({state:'detached'});
+ const panel=page.locator('[data-histoviva-master-panel]'),status=panel.locator('[data-master-status]'),wav=panel.getByLabel('Master WAV'),file={name:'synthetic.wav',mimeType:'audio/wav',buffer:bytes};
+ await panel.locator('summary').click();assert.equal(await panel.getByLabel('Master source').inputValue(),source);
+ await wav.setInputFiles(file);await panel.getByRole('button',{name:'Сохранить привязку'}).click();await panel.getByText('Ревизия: 2.',{exact:false}).waitFor();await panel.locator('summary').click();await wav.setInputFiles(file);await panel.getByRole('button',{name:'Проверить привязку'}).click();await status.filter({hasText:'current'}).waitFor();
+ const draft=panel.locator('[data-anchor-draft]'),select=draft.getByLabel('Draft word'),correction=draft.getByLabel('Draft correction'),edit=draft.getByRole('button',{name:'Исправить начало'}),undo=draft.getByRole('button',{name:'Отменить якорь'}),redo=draft.getByRole('button',{name:'Повторить якорь'}),rows=draft.locator('[data-draft-mark]');
+ await draft.waitFor();assert.equal(await select.locator('option').count(),words);
+ const before=await backup();assert.equal(before.content.payload.histoviva_master.audio_text_verified,false);assert.equal(before.content.payload.histoviva_master.alignment_status,'unresolved');assert.equal(before.content.assets.length,0);c.backupBefore=hash(JSON.stringify(before));
+ await page.bringToFront();
+ const cdp=await ctx.newCDPSession(page);const heap=async()=>{await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Runtime.getHeapUsage')).usedSize};c.heapBefore=await heap();
+ const times={populate:[],edit:[],undo:[],redo:[]};
+ const click=async(button,expected,n)=>{await button.evaluate(el=>el.addEventListener('click',()=>{window.__loadStart=performance.now()},{capture:true,once:true}));await button.click();await page.waitForFunction(({expected,n})=>{const d=document.querySelector('[data-anchor-draft]');if(!d)return false;const a=[...d.querySelectorAll('[data-draft-mark]')];return a.length===n&&(n===0||a.some(x=>x.textContent.endsWith(expected)))&&!d.querySelector('[role=alert]')},{expected,n});return page.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-window.__loadStart})};
+ const ids=await select.locator('option').evaluateAll(a=>a.map(x=>x.value));
+ for(let i=0;i<marks;i++){await select.selectOption(ids[i]);await correction.fill(String(i*100));times.populate.push(await click(edit,ids[i]+' · start · '+i*100,i+1))}
+ const last=ids[marks-1],base=(marks-1)*100;
+ for(let i=1;i<=edits;i++){const v=base+(i%2?1:2);await correction.fill(String(v));times.edit.push(await click(edit,last+' · start · '+v,marks))}
+ const final=await rows.allTextContents();c.heapLoaded=await heap();
+ const history=Math.min(100,marks+edits);const expectedState=k=>k>0?{sample:base+(k%2?1:2),n:marks,id:last}:k===0?{sample:base,n:marks,id:last}:{sample:(marks+k-1)*100,n:marks+k,id:ids[marks+k-1]};
+ for(let j=1;j<=history;j++){const e=expectedState(edits-j);times.undo.push(await click(undo,e.id+' · start · '+e.sample,e.n))}
+ assert(await undo.isDisabled(),'Undo cap');for(let j=history-1;j>=0;j--){const e=expectedState(edits-j);times.redo.push(await click(redo,e.id+' · start · '+e.sample,e.n))}
+ assert(await redo.isDisabled(),'Redo exhausted');assert.deepEqual(await rows.allTextContents(),final);c.history=history;c.heapAfterRedo=await heap();
+ c.timings=Object.fromEntries(Object.entries(times).map(([k,v])=>[k,stats(v)]));
+ c.layout=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));assert(c.layout.scroll<=width+1);
+ await page.screenshot({path:out+'/anchor-load-'+width+'-'+words+'.png'});c.backupAfter=hash(JSON.stringify(await backup()));assert.equal(c.backupAfter,c.backupBefore);
+ await page.reload();await page.locator('#crown-splash').waitFor({state:'detached'});assert.equal(await draft.count(),0);c.heapAfterReload=await heap();assert.equal(hash(JSON.stringify(await backup())),c.backupBefore);c.passed=true;
+ }catch(e){c.error=String(e.stack||e);if(page)await page.screenshot({path:out+'/anchor-load-failure-'+width+'-'+words+'.png'}).catch(()=>{})}finally{await ctx.close();console.log(JSON.stringify(c));await writeFile(out+'/histoviva-anchor-load.json',JSON.stringify(report,null,2))}
+}
+}finally{await browser.close();report.passed=report.checks.length===6&&report.checks.every(c=>c.passed)&&!report.external.length&&!report.pageErrors.length;await writeFile(out+'/histoviva-anchor-load.json',JSON.stringify(report,null,2));}
+if(!report.passed)process.exitCode=1;
