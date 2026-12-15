@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-15",
+  "baseline": "f7496f4819263a22d17d811c85f54d0cef118723",
+  "scope": "Bounded public source screening, not pinned binary or full legal/security audit. Same strict upstream rights criterion as MFA. No installations or inference.",
+  "candidates": [
+    {
+      "name": "aeneas",
+      "status": "not admitted; potential documentary follow-up only",
+      "code": "AGPL-3.0; commercial use possible subject to copyleft; no automatic exemption for subprocess",
+      "models": "Rule-based eSpeak/eSpeak NG synthesis with MFCC/DTW; no required neural acoustic weights",
+      "dictionary": "eSpeak NG GPL-3.0-or-later; RU/EN source rules and lists; optional extended Russian dictionaries from external site, exact provenance and license compatibility not closed",
+      "training": "No required recorded-speech training corpus for selected rule-based method; exact dictionary sources not fully audited",
+      "technical": "Upstream 1.7.3 documents Debian Python 2.7/3.5, NumPy, FFmpeg and eSpeak; legacy native extensions, subprocess and temp WAV handling need audit. Author warns word alignment may be inferior; no measured precision. Zero license fee if compliant; local CPU/time costs unmeasured.",
+      "sources": [
+        "https://github.com/readbeyond/aeneas/blob/master/README.md",
+        "https://github.com/readbeyond/aeneas/blob/master/setupmeta.py",
+        "https://github.com/readbeyond/aeneas/blob/master/docs/source/libtutorial.rst",
+        "https://github.com/espeak-ng/espeak-ng",
+        "https://github.com/espeak-ng/espeak-ng/blob/master/docs/building.md",
+        "https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md",
+        "https://github.com/espeak-ng/espeak-ng/blob/master/dictsource/ru_rules"
+      ]
+    },
+    {
+      "name": "stable-ts",
+      "status": "blocked",
+      "code": "MIT",
+      "models": "OpenAI Whisper code and weights expressly MIT, multilingual; align(audio,text,language) supports supplied text",
+      "dictionary": "Whisper tokenizer, no separate pronunciation lexicon required; exact tokenizer artifact rights not pinned",
+      "training": "Official model card: 680000 hours internet audio/transcripts; corpus-level rights inventory not established. MIT grant is meaningful, not proof of every upstream right.",
+      "technical": "PyTorch/Whisper, optional faster-whisper; no dependency lock or security or accuracy test due to rights gate; local compute cost unknown, no API fee required.",
+      "sources": [
+        "https://github.com/jianfch/stable-ts/blob/main/LICENSE",
+        "https://github.com/jianfch/stable-ts/blob/main/stable_whisper/alignment.py",
+        "https://github.com/openai/whisper/blob/main/README.md",
+        "https://github.com/openai/whisper/blob/main/model-card.md"
+      ]
+    },
+    {
+      "name": "WhisperX",
+      "status": "blocked",
+      "code": "BSD-2-Clause",
+      "models": "Default EN torchaudio WAV2VEC2_ASR_BASE_960H trained on LibriSpeech; RU jonatasgrosman/wav2vec2-large-xlsr-53-russian Apache-2.0; base XLSR-53 Apache-2.0",
+      "dictionary": "CTC character vocabulary rather than external pronunciation lexicon; exact vocab provenance not audited",
+      "training": "RU Common Voice 6.1 and CSS10 fine tuning; base XLSR pretraining MLS/CommonVoice/BABEL; BABEL agreement and CSS10 territorial rights not closed. EN exact weight grant and corpus rights not pinned. Full transcription pipeline adds Whisper upstream uncertainty.",
+      "technical": "PyTorch/torchaudio/transformers plus optional ASR/VAD/diarization; alignment-only still requires model. No lock, CVE closure or measured timing. No required API fee for local alignment-only, compute costs unknown.",
+      "sources": [
+        "https://github.com/m-bain/whisperX",
+        "https://github.com/m-bain/whisperX/blob/main/whisperx/alignment.py",
+        "https://docs.pytorch.org/audio/2.6.0/generated/torchaudio.pipelines.WAV2VEC2_ASR_BASE_960H.html",
+        "https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-russian",
+        "https://huggingface.co/facebook/wav2vec2-large-xlsr-53",
+        "https://huggingface.co/spaces/OFA-Sys/OFA-Generic_Interface/blob/main/fairseq/examples/wav2vec/README.md",
+        "https://github.com/Kyubyong/css10"
+      ]
+    }
+  ],
+  "decision": "0/3 admitted. MFA remains blocked. Do not integrate. Prefer manual verified timing workflow or bounded review of aeneas base dictionary provenance and copyleft architecture only if word-level precision requirements justify it. No assertion that commercial use is illegal.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  },
+  "limitations": "Current upstream documentation only; no immutable revisions/lock/SBOM, runtime, CVE scans or benchmarks. Full 13 rules and 2 standards text not independently retrieved in this pass."
+}
