@@ -1,4 +1,5 @@
 import {useRef,useState} from 'react';
+import {HistovivaPcmPreview} from './HistovivaPcmPreview';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
 import {checkHistovivaMasterBinding} from '../utils/histovivaMasterBinding';
@@ -48,6 +49,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    <label className="grid gap-1 min-w-0">Карта нормализации (JSON, UTF-16)<small>Укажите точные диапазоны исходного и дикторского текста. Для замен необходима причина. Соответствия не создаются автоматически.</small><textarea aria-label="Master map" className={field} rows={6} maxLength={8*1024*1024} disabled={disabled||busy} value={mapText} onChange={e=>{setMapText(e.target.value);reset()}}/></label>
    <label className="grid gap-1 min-w-0">Локальный PCM WAV<input aria-label="Master WAV" className={field} type="file" accept=".wav,audio/wav,audio/x-wav" disabled={disabled||busy} onChange={e=>{const f=e.target.files?.[0];reset();if(f&&f.size>WAV_INSPECTION_LIMIT){e.target.value='';setWav(null);setMessage('Файл превышает предел проверки WAV.');}else setWav(f??null)}}/></label>
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy||!wav} onClick={()=>void act(true)}>Сохранить привязку</button><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy} onClick={()=>void act(false)}>Проверить привязку</button></div>
+   {status==='current'&&wav&&binding&&binding.project_id===snapshot.project.projectId&&binding.revision===snapshot.project.revision&&binding.source_text===source&&binding.spoken_text===spoken&&<HistovivaPcmPreview key={binding.master_audio.sha256+":"+binding.revision} file={wav} sha={binding.master_audio.sha256}/>}
    <p role="status">{busy?'Локальная проверка…':message}</p>
   </div>
  </details>

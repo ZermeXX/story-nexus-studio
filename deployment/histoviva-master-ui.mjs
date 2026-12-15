@@ -25,9 +25,17 @@ export async function runHistovivaMasterUI(browser){
    await wav.setInputFiles({name:'fixture.wav',mimeType:'audio/wav',buffer:bytes});await verify.click();
    await panel.getByRole('status').filter({hasText:'Проверка выполнена для выбранной ревизии'}).waitFor();
    await status.filter({hasText:'current'}).waitFor();
+   const preview=panel.locator('[data-manual-anchors-preview]');
+   await preview.getByText('Форма волны готова',{exact:true}).waitFor();
+   await preview.getByLabel('Sample cursor').fill('1');await preview.locator('[data-pcm-position]').filter({hasText:'1 / 1'}).waitFor();
+   await preview.getByRole('button',{name:'−1 sample'}).click();await preview.locator('[data-pcm-position]').filter({hasText:'0 / 1'}).waitFor();
+   await preview.getByLabel('Wave zoom').selectOption('4');await preview.getByText('Форма волны готова',{exact:true}).waitFor();
+   const blobUrl=await preview.locator('audio').getAttribute('src');if(!blobUrl?.startsWith('blob:'))throw Error('Missing local audio URL');
    await page.screenshot({path:'screenshots/histoviva-master-ui-'+width+'.png',fullPage:true});
+   await preview.screenshot({path:'screenshots/histoviva-manual-anchors-'+width+'.png'});
    const layout=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth}));if(layout.width>layout.viewport+1)throw Error('Horizontal overflow');
    const changed=Buffer.from(bytes);changed[44]=1;await wav.setInputFiles({name:'changed.wav',mimeType:'audio/wav',buffer:changed});await verify.click();await panel.getByRole('status').filter({hasText:'Проверка выполнена для выбранной ревизии'}).waitFor();await status.filter({hasText:'stale'}).waitFor();
+   await preview.waitFor({state:'detached'});if(await page.evaluate(async u=>{try{await fetch(u);return true}catch{return false}},blobUrl))throw Error('Blob URL not revoked');
    await page.reload();await panel.locator('summary').click();await verify.click();await panel.getByRole('status').filter({hasText:'Проверка выполнена для выбранной ревизии'}).waitFor();await status.filter({hasText:'unavailable'}).waitFor();
    if(await page.locator('.neon-dashboard-nav button:enabled,.nexus-workspace-content,.nexus-production-workbench').count())throw Error('Legacy module enabled');
    const map=panel.getByLabel('Master map'),validMap=await map.inputValue();
