@@ -1,0 +1,165 @@
+{
+  "head": "384e94e10f887e27710e9ee7ff803fa890e2ff7f",
+  "run": 49487746084,
+  "job": 152346533528,
+  "artifact": {
+    "id": 16856247014,
+    "sha256": "ff415a98d82785ad690c602d2afe728bdaf3dbc5c81bfd7ae6fc9393648da681",
+    "bytes": 1417875,
+    "crc": "pass",
+    "manifest": "6/6",
+    "jsonLogEquality": "2/2",
+    "pngDecoded": "2/2",
+    "jsonSHA256": {
+      "A": "9f728fa2e97c511f2040e3c3f75894d7324628899045125a5bfa2bedbaca5a88",
+      "B": "3ca341ad133fdb3f55c731ab892ef529fe2e2faecd460a888bd1a944c1bb24be"
+    }
+  },
+  "jobs": "8/8 success",
+  "timingColumns": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "heapColumns": [
+    "before",
+    "loaded",
+    "afterRedo",
+    "afterReload"
+  ],
+  "variants": {
+    "A": {
+      "passed": true,
+      "operations": 700,
+      "history": 100,
+      "external": [],
+      "pageErrors": [],
+      "coverage": 8000,
+      "maxOptions": 8000,
+      "keyboardArrowVerified": false,
+      "timings": {
+        "populate": [
+          1011.6,
+          1045.3,
+          1062.8
+        ],
+        "edit": [
+          1678.5,
+          1712.8,
+          1745.2
+        ],
+        "undo": [
+          1679.9,
+          1713.7,
+          1745.3
+        ],
+        "redo": [
+          1668.8,
+          1717.3,
+          1762.4
+        ],
+        "guard": [
+          826.9,
+          855.9,
+          888.7
+        ],
+        "disabledProbe": [
+          1596.6,
+          1645.7,
+          1645.7
+        ]
+      },
+      "profile": {
+        "RecalcStyleDuration": 934.353744,
+        "ScriptDuration": 37.191812,
+        "LayoutDuration": 37.676221,
+        "TaskDuration": 1094.235656,
+        "Nodes": [
+          105000,
+          107713
+        ],
+        "longTasks": 1701,
+        "snapshotP95": 4.1,
+        "disabledProbeRecalc": 12.81348
+      },
+      "heap": [
+        26357712,
+        28085288,
+        28137028,
+        4432468
+      ],
+      "backup": "2369ae530ffc981919dc1948e451e9a1bafa09f528ebfb0bf8b65e93403b03e1",
+      "disabledMutations": 1400
+    },
+    "B": {
+      "passed": true,
+      "operations": 700,
+      "history": 100,
+      "external": [],
+      "pageErrors": [],
+      "coverage": 8000,
+      "maxOptions": 100,
+      "keyboardArrowVerified": true,
+      "timings": {
+        "populate": [
+          62.4,
+          63.1,
+          78.7
+        ],
+        "edit": [
+          61.8,
+          62.1,
+          62.6
+        ],
+        "undo": [
+          63.4,
+          63.7,
+          63.7
+        ],
+        "redo": [
+          63.4,
+          63.6,
+          63.9
+        ],
+        "guard": [
+          15.7,
+          17.3,
+          23.6
+        ],
+        "disabledProbe": [
+          3.3,
+          3.6,
+          3.6
+        ]
+      },
+      "profile": {
+        "RecalcStyleDuration": 8.935578,
+        "ScriptDuration": 4.821254,
+        "LayoutDuration": 1.847616,
+        "TaskDuration": 41.017133,
+        "Nodes": [
+          2954,
+          5665
+        ],
+        "longTasks": 0,
+        "snapshotP95": 5,
+        "disabledProbeRecalc": 0.026806
+      },
+      "heap": [
+        6689768,
+        8181660,
+        8202100,
+        4432284
+      ],
+      "backup": "0941af061e9226889449696fcc5a8e6ed2b90aac914d9a7a8538cdc102d0477e",
+      "disabledMutations": 1400
+    }
+  },
+  "limits": "Single fixed-order pair, desktop viewport only, not physical mobile or full assistive technology audit. Backup equal within each variant. CDP counters include diagnostic probe. Production adoption pending six scenario validation.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}

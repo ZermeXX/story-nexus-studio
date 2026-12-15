@@ -34,7 +34,7 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  await wav.setInputFiles(file);await panel.getByRole('button',{name:'Сохранить привязку'}).click();await panel.getByText('Ревизия: 2.',{exact:false}).waitFor({state:'attached'});await panel.locator('summary').click();await wav.setInputFiles(file);await panel.getByRole('button',{name:'Проверить привязку'}).click();await status.filter({hasText:'current'}).waitFor();
  const draft=panel.locator('[data-anchor-draft]'),select=draft.getByLabel('Draft word',{exact:true}),correction=draft.getByLabel('Draft correction'),edit=draft.getByRole('button',{name:'Исправить начало'}),undo=draft.getByRole('button',{name:'Отменить якорь'}),redo=draft.getByRole('button',{name:'Повторить якорь'}),rows=draft.locator('[data-draft-mark]');
  await draft.waitFor();
- const paged=process.env.LOAD_AB==='B',pageSelect=draft.getByLabel('Draft word page',{exact:true});
+ const paged=words>100,pageSelect=draft.getByLabel('Draft word page',{exact:true});
  const expectedIds=Array.from(source.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu),m=>'word:'+m.index+':'+(m.index+m[0].length));
  assert.equal(expectedIds.length,words);
  const options=()=>select.locator('option').evaluateAll(a=>a.map(x=>x.value));
@@ -42,9 +42,10 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
   assert.equal(await pageSelect.locator('option').count(),Math.ceil(words/100));const all=[];
   for(let p=0;p<Math.ceil(words/100);p++){await pageSelect.selectOption(String(p));const actual=await options();assert(actual.length<=100);assert.deepEqual(actual,expectedIds.slice(p*100,(p+1)*100));all.push(...actual)}
   assert.deepEqual(all,expectedIds);
-  await pageSelect.selectOption('0');await select.focus();await select.press('ArrowDown');assert.equal(await select.inputValue(),expectedIds[1]);await select.selectOption(expectedIds[0]);
+  await pageSelect.selectOption('0');await pageSelect.focus();await pageSelect.press('ArrowDown');assert.equal(await pageSelect.inputValue(),'1');assert.deepEqual(await options(),expectedIds.slice(100,200));await pageSelect.press('ArrowUp');assert.equal(await pageSelect.inputValue(),'0');
+  await select.focus();await select.press('ArrowDown');assert.equal(await select.inputValue(),expectedIds[1]);await select.selectOption(expectedIds[0]);
  }else assert.deepEqual(await options(),expectedIds);
- c.wordCoverage={total:words,allIdsVerified:true,maxOptions:paged?100:words,keyboardArrowVerified:paged};
+ c.wordCoverage={total:words,allIdsVerified:true,maxOptions:paged?100:words,keyboardArrowVerified:paged,pageKeyboardVerified:paged};
 
  const before=await backup();assert.equal(before.content.payload.histoviva_master.audio_text_verified,false);assert.equal(before.content.payload.histoviva_master.alignment_status,'unresolved');assert.equal(before.content.assets.length,0);c.backupBefore=hash(JSON.stringify(before));
  await page.bringToFront();
