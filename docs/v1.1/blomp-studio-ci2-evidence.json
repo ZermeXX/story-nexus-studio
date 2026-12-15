@@ -1,0 +1,15 @@
+{
+  "tested_head": "12dcb2e6d08b761ff7b4f7bcf26b927156b45a24",
+  "run_id": 49583969239,
+  "job_id": 152682714931,
+  "conclusion": "success",
+  "tests": 21,
+  "failures": 0,
+  "expect_calls": 67,
+  "files": 2,
+  "milliseconds": 11,
+  "new_regression_tests": 3,
+  "source": "original GitHub Actions job log",
+  "scope": "isolated mock contract only",
+  "protocol": "proposed not implemented"
+}
