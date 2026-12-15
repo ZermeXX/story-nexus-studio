@@ -712,3 +712,7 @@ See docs/v1.1/blomp-zip-parser-audit.md. Conditional preference for scoped @zip.
 
 ## zip.js exact release audit
 See docs/v1.1/blomp-zip-exact-version-audit.md. v2.27.0 source/release confirmed; registry SHA512 and exact advisory checks pending read-only CI. Existing CSP worker-src none and connect-src self block proposed isolated worker and direct GitHub transport. No package install, no CSP changes, no live transport. FREE ONLY.
+
+
+## Read-only exact-version audit CI1 / Studio CI17 — 2026-12-15
+Original audit run 49650382370 job 152921231466 completed SUCCESS. ZIP_NPM verified SHA512 against registry, 2,424,952 archive bytes, 8,876,837 unpacked bytes, 114 members, gitHead 2580ae0e4b057ed367d49abcbc7d40f1d556d08d matches tag, manifest and LICENSE match source, BSD-3-Clause, zero declared runtime/optional/peer dependencies and checked lifecycle scripts. Attestations metadata present only, not verified. ZIP_OSV exact version ids=[]; ZIP_GHSA_BLOCKED HTTPError; ZIP_NVD keyword zip.js total=0, not exact version coverage. Studio CI17 run 49650382173 SUCCESS, unit 152921231482 41/41 140 expect; browser 152921230919 isolated/full/persistence PASS 1600/390 external=0 errors=0 sockets=0. Evidence docs/v1.1/blomp-zip-exact-ci-evidence.json. No package installed, no browser ZIP tests, no bundled-license or provenance verification. CSP worker-src none / connect-src self unchanged. Installation and transport remain blocked. FREE ONLY.

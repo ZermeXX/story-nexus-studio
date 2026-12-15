@@ -1,0 +1,62 @@
+{
+  "tested_head": "b2144dd90bc94b2afdf4046d7d89af14a9ba5ee3",
+  "audit": {
+    "run_id": 49650382370,
+    "job_id": 152921231466,
+    "conclusion": "success",
+    "npm": {
+      "attestations": true,
+      "bytes": 2424952,
+      "gitHead": "2580ae0e4b057ed367d49abcbc7d40f1d556d08d",
+      "gitHead_matches_tag": true,
+      "integrity": "sha512-l+MBRJNN6a4wt2sVc/8Hl9kh/RqI2N9XZ1YxjB9o9OoJR8dTQpLITZrxYWfBe3cTYAIPhhe7rGLtcv/0A02LPg==",
+      "license": "BSD-3-Clause",
+      "license_matches_source": true,
+      "lifecycle_scripts": {},
+      "manifest_matches_source": true,
+      "members": 114,
+      "optional_dependencies": {},
+      "peer_dependencies": {},
+      "runtime_dependencies": {},
+      "unpacked_bytes": 8876837,
+      "version": "2.27.0"
+    },
+    "osv": {
+      "ids": []
+    },
+    "ghsa": {
+      "status": "blocked",
+      "error": "HTTPError"
+    },
+    "nvd": {
+      "ids": [],
+      "keyword": "zip.js",
+      "note": "keyword search only; not exact package coverage",
+      "total": 0
+    }
+  },
+  "studio": {
+    "run_id": 49650382173,
+    "unit_job": 152921231482,
+    "browser_job": 152921230919,
+    "tests": 41,
+    "failures": 0,
+    "expect_calls": 140,
+    "widths": [
+      1600,
+      390
+    ],
+    "external": 0,
+    "page_errors": 0,
+    "sockets": 0,
+    "persistence": "pass"
+  },
+  "limitations": [
+    "GHSA unavailable; NVD keyword search only",
+    "attestations presence not verified cryptographically",
+    "manifest and license equality do not prove source-to-binary correspondence",
+    "bundled component licenses not audited",
+    "no browser ZIP tests; CSP worker-src none blocks worker isolation; connect-src self blocks direct GitHub transport",
+    "no installation authorized"
+  ]
+}
