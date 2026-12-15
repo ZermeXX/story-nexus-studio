@@ -1,0 +1,29 @@
+{
+  "studio": {
+    "head": "d40b6eac41ddd58ed0ff9d5de7691e80ea811138",
+    "run": 49644500760,
+    "unit_job": 152900086209,
+    "tests": 41,
+    "failures": 0,
+    "expect_calls": 140,
+    "browser_job": 152900085729,
+    "widths": [
+      1600,
+      390
+    ],
+    "persistence": "pass",
+    "full_ui": "pass",
+    "external": 0,
+    "page_errors": 0,
+    "sockets": 0
+  },
+  "renderer": {
+    "head": "4e8c48046f08e64e0f1ee6b0a3c05c5b731c41c3",
+    "run": 49644529601,
+    "job": 152900189448,
+    "tests": 55,
+    "seconds": 0.028
+  },
+  "source": "original job logs",
+  "scope": "offline synthetic only"
+}

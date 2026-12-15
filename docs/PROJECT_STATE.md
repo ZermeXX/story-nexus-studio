@@ -700,3 +700,7 @@ Browser Web Crypto SHA-256 feasible in secure context, digest verifies bytes not
 Sources checked: https://docs.github.com/en/rest/actions/artifacts ; https://docs.github.com/en/rest/actions/workflows ; https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests ; https://developer.mozilla.org/en-US/docs/Web/API/Response/type ; https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream/DecompressionStream ; https://docs.github.com/en/billing/reference/product-usage-included ; https://docs.github.com/en/actions/concepts/billing-and-usage .
 
 New test-only strict boundary comparison pending CI; no functional code change.
+
+
+## Strict golden CI14 / renderer CI12 accepted; manual import feasibility
+Studio d40b6eac41ddd58ed0ff9d5de7691e80ea811138 run 49644500760: 41/41, 140 expect; browser 152900085729 isolated/full/persistence PASS 1600/390, external=0 errors=0 sockets=0. Renderer 4e8c48046f08e64e0f1ee6b0a3c05c5b731c41c3 run 49644529601 job 152900189448: 55/55 OK in 0.028s. Evidence docs/v1.1/blomp-strict-ci-evidence.json. Manual import evaluated in docs/v1.1/blomp-manual-import-feasibility.md: conditional synthetic-only proof, live blocked by trusted metadata/digest semantics, browser ZIP safety and unverified account quota. No implementation, no dependency, no transport or cloud/renderer invocation. FREE ONLY.
