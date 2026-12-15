@@ -1,0 +1,135 @@
+{
+  "baseline": "e58809774f11a775b9aba75a309b38f90dd0343e",
+  "run": 49451077089,
+  "job": 152224409774,
+  "conclusion": "success",
+  "regression": {
+    "pass": 223,
+    "fail": 0,
+    "newFreshnessTests": 2,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16837119505,
+    "bytes": 16641933,
+    "sha256": "2ada48e3caeb457a31c6cc16e3a114f4c4f849e28ba222e34a56232ddced06e0",
+    "localHashMatch": true,
+    "zipCRC": "pass",
+    "files": {
+      "histoviva-master-ui.json": {
+        "bytes": 2208,
+        "sha256": "ea3dc812f3d42b0b7509eedfeef1eaba3bd342cf8bafc3a5246896658af0c43f"
+      },
+      "recovery-unit.log": {
+        "bytes": 17557,
+        "sha256": "c9b2a9b76cfcc4298b6633ccb47f8a82d5043f83ad8da0006d6102ed66696606"
+      },
+      "histoviva-cross-tab-before-verify-1600.png": {
+        "bytes": 95788,
+        "dimensions": [
+          1408,
+          902
+        ],
+        "sha256": "2086c96e550fe0e9bea97003cb46ece8b4584d5161f0c0d29c56df11ccccdc0c"
+      },
+      "histoviva-cross-tab-before-verify-390.png": {
+        "bytes": 94337,
+        "dimensions": [
+          366,
+          1304
+        ],
+        "sha256": "17cc688a09f18e077727c7f4ae73031dcdf557843a381d748ab6ccf57bc0acc0"
+      },
+      "histoviva-cross-tab-edit-1600.png": {
+        "bytes": 93948,
+        "sha256": "f995ea4d988c1a988119dce7aea48d49e36bb34d5ef35e6cbe75e8102f428656"
+      },
+      "histoviva-cross-tab-edit-390.png": {
+        "bytes": 92714,
+        "sha256": "fd2f4cc5e096c0f5cdc8fd0aa60e44bd77d277faa21fa841b6e301b4ee439b02"
+      },
+      "histoviva-cross-tab-undo-1600.png": {
+        "bytes": 93948,
+        "sha256": "f995ea4d988c1a988119dce7aea48d49e36bb34d5ef35e6cbe75e8102f428656"
+      },
+      "histoviva-cross-tab-undo-390.png": {
+        "bytes": 92692,
+        "sha256": "d4647915d3d7920d8bd1d0689888170f440dae204980b6995b50ebe214d1d4b9"
+      },
+      "histoviva-cross-tab-redo-1600.png": {
+        "bytes": 93948,
+        "sha256": "f995ea4d988c1a988119dce7aea48d49e36bb34d5ef35e6cbe75e8102f428656"
+      },
+      "histoviva-cross-tab-redo-390.png": {
+        "bytes": 92701,
+        "sha256": "7cf12a135e541281e5e8c973d23326e110bcc7f408051ec9f8a027ecf31ab7e1"
+      },
+      "histoviva-cross-tab-unavailable-1600.png": {
+        "bytes": 93948,
+        "sha256": "f995ea4d988c1a988119dce7aea48d49e36bb34d5ef35e6cbe75e8102f428656"
+      },
+      "histoviva-cross-tab-unavailable-390.png": {
+        "bytes": 92699,
+        "sha256": "943f9ab4258f08448f57902d25f2d7aa2779d48366d79f9f6563bd5e317d3753"
+      }
+    }
+  },
+  "checks": [
+    {
+      "width": 1600,
+      "passed": true,
+      "passiveCrossTabObservation": {
+        "focusReturned": true,
+        "attachedAfterFocus": false,
+        "editAccepted": false,
+        "undoAccepted": false,
+        "redoAccepted": false
+      },
+      "draftGuard_edit": true,
+      "draftGuard_undo": true,
+      "draftGuard_redo": true,
+      "draftGuard_unavailable": true,
+      "concurrentDraftOperations": true,
+      "semanticMapEditReset": true,
+      "activeDraftMapReset": true,
+      "activeDraftRevisionRefusal": true
+    },
+    {
+      "width": 390,
+      "passed": true,
+      "passiveCrossTabObservation": {
+        "focusReturned": true,
+        "attachedAfterFocus": false,
+        "editAccepted": false,
+        "undoAccepted": false,
+        "redoAccepted": false
+      },
+      "draftGuard_edit": true,
+      "draftGuard_undo": true,
+      "draftGuard_redo": true,
+      "draftGuard_unavailable": true,
+      "concurrentDraftOperations": true,
+      "semanticMapEditReset": true,
+      "activeDraftMapReset": true,
+      "activeDraftRevisionRefusal": true
+    }
+  ],
+  "external": [],
+  "pageErrors": [],
+  "blockers": [],
+  "scope": [
+    "Original CI45 defect reproduced on both widths; CI46 strict focus regression passes and draft detaches before explicit verification.",
+    "Operation-time edit/undo/redo each use distinct fixture with revision already changed before DOM click; injected IDB transaction throw tests unavailable path; backup equality after each scenario is mandatory in source; no separate backup hash in report.",
+    "Concurrent test is rapid double click within one document on current revision, followed by undo; not atomic cross-tab writer race. No continuous monitoring or atomic read-to-RAM-update lock. Check-to-use race remains; no persistent authority granted.",
+    "Timeout unit test uses 10ms override and never-resolving promise; default 3000ms not separately timed in browser; timeout does not cancel underlying read. Focus/visibility event checks do not imply continuously current state.",
+    "No confirmed additional defect from these tests; no production code change. Accept bounded stale-draft refusal scenarios only. Human timing, long-script history performance, persistence and production acceptance remain open."
+  ],
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
