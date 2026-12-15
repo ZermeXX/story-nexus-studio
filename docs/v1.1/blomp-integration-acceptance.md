@@ -1,0 +1,12 @@
+# Blomp integration acceptance — 2026-12-16 (Kyiv)
+Integration 20cdebcebc4becfb8544e32d917346a8eeb0dca5; Recovery f532db7c0ce2c8ba52389ba4f606d4517bed381b; Studio 6cc981a47e4032c1b261abe109dd9ffe27516be5. No merge or release.
+## Verified original CI
+- 49653148771: 7/7 jobs; verify 152931155749: 276/276 tests, 1100 expect, 51 files; financial 20/20, 164 expect; 75 font hashes, OPFS disabled; build/typecheck; seven studios 14/14 by fail-closed script; Histoviva contract 13/13 and master storage 9/9 by script exit conditions. Six anchor load jobs 152931156119, 152931156206, 152931156321, 152931156409, 152931156561, 152931156578: original JSON passed, backup hashes equal, no horizontal overflow.
+- 49653148837: 2/2 jobs; 152931155424: 41/41, 140 expect; 152931155961: fixture/full/persistence PASS at 1600/390, external=0, errors=0, full sockets=0.
+- Both runs have zero uploaded artifacts. PNG/manual visual review and independent CSP negative test not yet evidenced.
+## Static findings
+CloudOutputSettings dispatch/refresh explicitly return for Blomp; mock panel uses synthetic adapter only. cloudOutput.ts cloudDispatchInputs still returns Blomp export inputs; App.tsx dispatchLoopWorkflow (3828, 3920) can pass them to existing render_loop.yml route. This is a pre-existing path, not proof of universal transport isolation; no invocation performed. NO GO for merge or live transport. Existing CSP connect-src self and worker-src none; Playwright route blocking alone is not CSP proof.
+PAT is sessionStorage via aetherPersistence.ts, not cloud preference fields; actual save/reload and fresh context verification pending. No actual credentials used. Warnings: Node 20 action runtime, punycode, Vite chunk size, transient local startup connection refusal. No failed tests.
+Protected refs observed unchanged: main 443df8d91be75465dcad82fd1e665a50fc43a3db; recovery and Studio as above. V1.0 tag enumeration unavailable. FREE ONLY financial gates pass; account billing not inspected. No ZIP audit, renderer, Blomp calls, publication or merge. 13 rules and 2 Histoviva standards remain mandatory.
+## Limited evidence stage
+Only original synthetic PNG and sanitized JSON, no builds/archives/logs/Base64. Compare against accepted Recovery baseline under the same browser and approved Premium Neon assets. Separate negative CSP and synthetic PAT checks. No product edits. Final acceptance remains pending evidence review and export boundary decision.

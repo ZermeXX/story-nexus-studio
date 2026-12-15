@@ -1,0 +1,64 @@
+name: Blomp limited acceptance evidence
+on:
+  push:
+    branches: ['experiment/blomp-v11-minimal-integration']
+    paths: ['deployment/blomp-limited-acceptance.mjs', '.github/workflows/blomp-limited-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bun install --frozen-lockfile
+      - run: python deployment/prepare-premium-neon.py && bun run build
+      - run: |
+          npm install --prefix /tmp/acceptance-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/acceptance-playwright/node_modules/playwright node_modules/playwright
+          /tmp/acceptance-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Capture and test integration
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/acceptance-web/story-nexus-studio evidence/integration
+          cp -r dist/. /tmp/acceptance-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/acceptance-web >/tmp/acceptance-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/recovery-seven-studios.mjs
+          cp screenshots/recovery-*.png screenshots/recovery-seven-studios.json evidence/integration/
+          node deployment/blomp-limited-acceptance.mjs
+      - name: Capture pinned Recovery baseline
+        run: |
+          set -euo pipefail
+          git worktree add --detach /tmp/acceptance-baseline f532db7c0ce2c8ba52389ba4f606d4517bed381b
+          cd /tmp/acceptance-baseline
+          bun install --frozen-lockfile
+          ln -s /tmp/acceptance-playwright/node_modules/playwright node_modules/playwright
+          python deployment/prepare-premium-neon.py
+          bun run build
+          mkdir -p /tmp/acceptance-baseline-web/story-nexus-studio
+          cp -r dist/. /tmp/acceptance-baseline-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/acceptance-baseline-web >/tmp/acceptance-baseline-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/recovery-seven-studios.mjs
+          mkdir -p "$GITHUB_WORKSPACE/evidence/baseline"
+          cp screenshots/recovery-*.png screenshots/recovery-seven-studios.json "$GITHUB_WORKSPACE/evidence/baseline/"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: blomp-limited-png-json
+          path: |
+            evidence/**/*.png
+            evidence/**/*.json
+          retention-days: 1
+          if-no-files-found: error

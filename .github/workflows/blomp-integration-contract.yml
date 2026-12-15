@@ -2,6 +2,7 @@ name: Blomp integration contract offline
 on:
   push:
     branches: ['experiment/blomp-v11-minimal-integration']
+    paths-ignore: ['docs/**', 'deployment/blomp-limited-acceptance.mjs', '.github/workflows/blomp-limited-acceptance.yml', '.github/workflows/blomp-integration-recovery.yml', '.github/workflows/blomp-integration-contract.yml']
 permissions:
   contents: read
 jobs:
