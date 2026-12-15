@@ -1,0 +1,94 @@
+{
+  "run": 49483189675,
+  "head": "2d770b1e32f731a298841fb37fb979ffe0827a77",
+  "job": 152331483782,
+  "artifact": {
+    "id": 16852803829,
+    "bytes": 815130,
+    "sha256": "e0fb341ba188317b1f6a9645612094c3854773872d870ccb5be07a6f487c5661",
+    "crc": "pass",
+    "manifest": "6/6"
+  },
+  "jobs": "7/8 success",
+  "A": {
+    "passed": true,
+    "operations": 700,
+    "history": 100,
+    "external": [],
+    "pageErrors": [],
+    "wordCoverage": 8000,
+    "timingColumns": [
+      "p50",
+      "p95",
+      "max"
+    ],
+    "timings": {
+      "populate": [
+        746.2,
+        762.7,
+        779.6
+      ],
+      "edit": [
+        1212,
+        1228.7,
+        1254.1
+      ],
+      "undo": [
+        1213.4,
+        1229.8,
+        1246.8
+      ],
+      "redo": [
+        1197.7,
+        1216.4,
+        1246.6
+      ],
+      "guard": [
+        590,
+        596.7,
+        616.1
+      ],
+      "disabledProbe": [
+        1158.6,
+        1192.3,
+        1192.3
+      ]
+    },
+    "disabledProbeRecalcStyleSeconds": 9.326332,
+    "profile": {
+      "RecalcStyleDuration": 670.328451,
+      "LayoutDuration": 30.851721,
+      "ScriptDuration": 33.352607,
+      "TaskDuration": 819.558631,
+      "Nodes": [
+        105000,
+        107713
+      ],
+      "longTasks": 1705
+    },
+    "disabledMutations": 1400,
+    "heap": [
+      26359816,
+      28091808,
+      28124832,
+      4432784
+    ],
+    "backupBefore": "8060d12ede56f9133063335e259451400cf0075b6d1024f59b7b30195d1ff57a",
+    "backupAfter": "8060d12ede56f9133063335e259451400cf0075b6d1024f59b7b30195d1ff57a"
+  },
+  "B": {
+    "passed": false,
+    "error": "assert(actual.length<=100)",
+    "metrics": null,
+    "external": [],
+    "pageErrors": []
+  },
+  "diagnosis": "Non-exact Draft word locator also matches Draft word page, aggregating options; generic select query targets page selector first. Confirmed selector ambiguity by source inspection; B runtime fix pending.",
+  "fix": "Exact label for word select and explicit aria-label in both browser diagnostics; retain all assertions.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
