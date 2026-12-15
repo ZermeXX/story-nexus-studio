@@ -682,3 +682,7 @@ Run 49637883044 on d52fb4372c3f7988df1ae22a1324b5e036c1943d SUCCESS, both jobs. 
 
 ## Cloud output preference reload fix — 2026-12-15
 User reported destination lost on refresh. Confirmed App cloudOutputs state starts empty; no persistence. Added versioned browser-local per existing outputScope (draft workspace or production copy key) preference helpers in existing cloudOutput module. Save only provider/path/requiredBytes, validate and read back, show error on storage failure; do not store PAT or diagnostic state. Explicit Save configuration persists; unsaved edits not persisted. Drive normalizes to defaults. Added five unit tests and full-app reload check at 1600/390; CI pending. No transport activation, renderer/cloud calls, new dependencies or protected branch changes. Preferences local to browser origin/profile, not synchronized or project backup data. Existing released UI not updated. FREE ONLY.
+
+
+## Cloud preferences CI #11 accepted — 2026-12-15
+Run 49642231459 on b2ef7333072cbe357029b707008e6ae4f0316341 SUCCESS. Unit job 152891974652 28/28, 88 expect; browser job 152891973738 BLOMP_PERSISTENCE_PASS and BLOMP_FULL_UI_PASS at 1600/390, external=0 errors=0 sockets=0. Existing explicit save restores provider/path/requiredBytes after reload; diagnostic and consent reset. Unit scope isolation and allowlisted fields verified; not a complete localStorage secret audit or browser workspace-switch test. Local origin/profile only, unpublished. Evidence docs/v1.1/cloud-preferences-ci11-evidence.json. FREE ONLY.

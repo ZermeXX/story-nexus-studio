@@ -1,0 +1,28 @@
+{
+  "tested_head": "b2ef7333072cbe357029b707008e6ae4f0316341",
+  "run_id": 49642231459,
+  "unit": {
+    "job_id": 152891974652,
+    "tests": 28,
+    "failures": 0,
+    "expect_calls": 88
+  },
+  "browser": {
+    "job_id": 152891973738,
+    "widths": [
+      1600,
+      390
+    ],
+    "reload": "pass",
+    "external_routed_requests": 0,
+    "page_errors": 0,
+    "external_websockets_observed": 0
+  },
+  "scope": "browser local preferences, explicit save; unit scope isolation and allowlist",
+  "limitations": [
+    "Whole app localStorage not audited for secrets",
+    "Workspace isolation tested at helper level",
+    "No publication or cross-device synchronization"
+  ],
+  "source": "original job logs"
+}
