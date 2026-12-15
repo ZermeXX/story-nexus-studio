@@ -1,0 +1,95 @@
+{
+  "baseline": "aff34244b8706737dc8d1a007acff22283f89956",
+  "baselineBlob": "271dc3a05d59f0a77b67197ca8f12e9f4b84fc1a",
+  "localFixedBlob": "0300774a4f2e6fe349d866214b0f4132d960c07a",
+  "node": "v22.16.0",
+  "method": "Local Python subprocess driving exact Git-blob-matched original CLI and locally patched CLI, temporary synthetic 16kHz mono PCM16 WAV, no speech.",
+  "ci58": {
+    "run": 49499548905,
+    "job": 152386229023,
+    "pass": 14,
+    "fail": 0,
+    "durationMs": 163.228968
+  },
+  "cases": [
+    {
+      "name": "valid",
+      "before": 0,
+      "after": 0,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "missing",
+      "before": 1,
+      "after": 1,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "bad_hash",
+      "before": 2,
+      "after": 2,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "existing",
+      "before": 2,
+      "after": 2,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "human_claim",
+      "before": 0,
+      "after": 0,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "traversal",
+      "before": 0,
+      "after": 2,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "absolute",
+      "before": 0,
+      "after": 2,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "symlink",
+      "before": 0,
+      "after": 2,
+      "inputsUnchanged": true
+    },
+    {
+      "name": "parent_symlink",
+      "before": 0,
+      "after": 2,
+      "inputsUnchanged": true
+    }
+  ],
+  "valid": {
+    "ru": {
+      "median": 75,
+      "p95": 200,
+      "max": 200,
+      "coverage": 1
+    },
+    "en": {
+      "median": 75,
+      "p95": 200,
+      "max": 200,
+      "coverage": 1
+    },
+    "humanAccuracyAccepted": false
+  },
+  "missing": {
+    "ruCoverage": 0.75,
+    "enCoverage": 0.75,
+    "median": 50,
+    "p95": 100,
+    "max": 100
+  },
+  "existingUnchanged": true,
+  "humanClaimAccepted": false,
+  "limitations": "Local fixed blob tested in static directory; symlink replacement race not addressed; no sandbox against concurrent hostile filesystem mutation. Explicit output path user-controlled, existing files never overwritten. New repository Node regression test pending CI; no human accuracy claim."
+}

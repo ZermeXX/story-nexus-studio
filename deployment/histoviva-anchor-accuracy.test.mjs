@@ -22,3 +22,32 @@ for(const [name,mutate] of [
  ['human without provenance',m=>m.mode='human']
 ])test(name,()=>{const m=fixture();mutate(m);assert.throws(()=>run(m))});
 test('truncated WAV',()=>assert.throws(()=>pcm(wav.subarray(0,-1))));
+
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,symlinkSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+test('CLI subprocess boundaries, immutable inputs and no human acceptance',()=>{
+ const root=mkdtempSync(join(tmpdir(),'anchor-accuracy-')),dir=join(root,'fixture');
+ try{
+  mkdirSync(dir);const outside=join(root,'outside.wav');writeFileSync(outside,wav);
+  for(const l of ['ru','en'])writeFileSync(join(dir,l+'.wav'),wav);
+  symlinkSync(outside,join(dir,'link.wav'),'file');symlinkSync(root,join(dir,'linked'),'dir');
+  const cli=fileURLToPath(new URL('./histoviva-anchor-accuracy.mjs',import.meta.url));
+  const invoke=(name,m,expected,existing=false)=>{
+   const input=join(dir,name+'.json'),output=join(dir,name+'.report.json'),bytes=JSON.stringify(m);
+   writeFileSync(input,bytes);if(existing)writeFileSync(output,'sentinel');
+   const r=spawnSync(process.execPath,[cli,input,output],{encoding:'utf8',timeout:10000});assert.equal(r.error,undefined);assert.equal(r.status,expected,r.stderr);
+   assert.equal(readFileSync(input,'utf8'),bytes);assert.deepEqual(readFileSync(outside),wav);for(const l of ['ru','en'])assert.deepEqual(readFileSync(join(dir,l+'.wav')),wav);
+   if(existing){assert.equal(readFileSync(output,'utf8'),'sentinel');return}
+   if(expected===2){assert(!existsSync(output));return}
+   const report=JSON.parse(readFileSync(output,'utf8'));assert.equal(report.humanAccuracyAccepted,false);return report;
+  };
+  const valid=invoke('valid',fixture(),0);for(const l of ['ru','en']){assert.equal(valid.languages[l].median,75);assert.equal(valid.languages[l].p95,200);assert.equal(valid.languages[l].max,200);assert.equal(valid.languages[l].coverage,1)}
+  const missing=fixture();missing.clips[0].operator.pop();assert.equal(invoke('missing',missing,1).languages.ru.coverage,.75);
+  const bad=fixture();bad.clips[0].sha256='0'.repeat(64);invoke('bad_hash',bad,2);invoke('existing',fixture(),2,true);
+  const human=fixture();human.mode='human';for(const c of human.clips)Object.assign(c,{sourceUrl:'https://example.invalid',license:'synthetic',attribution:'synthetic',independentReviewDeclared:true,blindOperatorDeclared:true});invoke('human_claim',human,0);
+  for(const [name,path] of [['traversal','../outside.wav'],['absolute',outside],['symlink','link.wav'],['parent_symlink','linked/outside.wav'],['windows_absolute','C:/outside.wav'],['windows_traversal','..\\outside.wav']]){const m=fixture();m.clips[0].wav=path;invoke(name,m,2)}
+ }finally{rmSync(root,{recursive:true,force:true})}
+});

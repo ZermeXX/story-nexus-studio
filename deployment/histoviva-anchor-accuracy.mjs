@@ -1,6 +1,6 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,realpathSync,lstatSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {dirname,resolve} from 'node:path';
+import {dirname,resolve,join,isAbsolute,win32} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -48,4 +48,16 @@ export function evaluate(manifest,load){
  const languages=Object.fromEntries(Object.entries(totals).map(([lang,t])=>{const s=stats(t.errors),coverage=t.required?s.n/t.required:0;return [lang,{required:t.required,coverage,missing:t.missing,disagreements:t.disagreements,clips:t.clips,speakers:t.speakers.size,...s,thresholdPass:coverage===1&&s.n>0&&s.median<=100&&s.p95<=250,pilotSizeMet:t.clips>=10&&t.speakers.size>=2&&t.required>=100}]}));
  return {mode:manifest.mode,languages,clips:out,technicalThresholdPass:Object.values(languages).every(x=>x.thresholdPass),humanAccuracyAccepted:false,limitations:'Human declarations are not proof of independence or listening. Synthetic data never establish human accuracy. Separate reviewer adjudication and full text review required.'};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{assert.equal(process.argv.length,4,'Usage: node deployment/histoviva-anchor-accuracy.mjs manifest.json report.json');const input=resolve(process.argv[2]);const output=resolve(process.argv[3]);assert.notEqual(input,output,'distinct report path required');const m=JSON.parse(readFileSync(input,'utf8'));const report=evaluate(m,p=>readFileSync(resolve(dirname(input),p)));writeFileSync(output,JSON.stringify(report,null,2)+'\n',{flag:'wx'});process.exitCode=report.technicalThresholdPass?0:1}catch(e){console.error(e.message);process.exitCode=2}}
+// The manifest directory is the input boundary. Do not follow links in clip paths.
+function localWav(root,p){
+ assert(nonempty(p)&&!isAbsolute(p)&&!win32.isAbsolute(p)&&!p.includes(':'),'relative WAV path required');
+ const parts=p.split(/[\\/]/);assert(parts.every(x=>x&&x!=='.'&&x!=='..'),'invalid WAV path segment');
+ let current=root;
+ for(const [i,part] of parts.entries()){
+  current=join(current,part);const st=lstatSync(current);
+  assert(!st.isSymbolicLink(),'WAV symbolic links forbidden');
+  assert(i===parts.length-1?st.isFile():st.isDirectory(),'invalid WAV path type');
+ }
+ return readFileSync(current);
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{assert.equal(process.argv.length,4,'Usage: node deployment/histoviva-anchor-accuracy.mjs manifest.json report.json');const input=resolve(process.argv[2]);const output=resolve(process.argv[3]);assert.notEqual(input,output,'distinct report path required');const m=JSON.parse(readFileSync(input,'utf8'));const root=realpathSync(dirname(input));const report=evaluate(m,p=>localWav(root,p));writeFileSync(output,JSON.stringify(report,null,2)+'\n',{flag:'wx'});process.exitCode=report.technicalThresholdPass?0:1}catch(e){console.error(e.message);process.exitCode=2}}
