@@ -11,7 +11,8 @@ try{
   await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin||['data:','blob:'].includes(u.protocol))return r.continue();external.push(u.origin);return r.abort()});
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(String(e)));
   try{
-   await page.goto(origin+'/deployment/blomp-ui-fixture.html');
+   const response=await page.goto(origin+'/deployment/blomp-ui-fixture.html');
+   assert.equal(response?.status(),200);
    const panel=page.locator('[data-blomp-mock]');await panel.waitFor();
    const write=page.getByRole('button',{name:'Симуляция write_probe'});
    assert.equal(await write.isDisabled(),true);

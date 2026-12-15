@@ -36,8 +36,13 @@ jobs:
       - name: Local component browser checks
         run: |
           set -euo pipefail
-          bunx --no-install vite --host 127.0.0.1 --port 4173 --strictPort >/tmp/blomp-vite.log 2>&1 &
+          bunx --no-install vite --base / --host 127.0.0.1 --port 4173 --strictPort >/tmp/blomp-vite.log 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/deployment/blomp-ui-fixture.html >/dev/null && break; sleep 1; done
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/deployment/blomp-ui-fixture.html >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then cat /tmp/blomp-vite.log; exit 1; fi
           node deployment/blomp-ui-check.mjs

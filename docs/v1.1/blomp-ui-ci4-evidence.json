@@ -1,0 +1,23 @@
+{
+  "tested_head": "51696b63e1b637b5769dd9df28db8a9523be07a9",
+  "run_id": 49628717643,
+  "unit_job": 152843568540,
+  "unit": {
+    "tests": 23,
+    "failures": 0,
+    "expect_calls": 74,
+    "milliseconds": 7,
+    "conclusion": "success"
+  },
+  "browser_job": 152843570126,
+  "browser": {
+    "conclusion": "failure",
+    "reason": "HTTP 404 then locator timeout",
+    "desktop": "unverified",
+    "mobile": "unverified",
+    "external": "unverified",
+    "pageErrors": "unverified",
+    "screenshots": "unavailable"
+  },
+  "source": "original GitHub job logs"
+}
