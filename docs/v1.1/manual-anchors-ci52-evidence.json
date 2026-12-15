@@ -1,0 +1,182 @@
+{
+  "head": "72a0a72c5ed1b075c465be08f6aa9d49fdf3ac78",
+  "run": 49474694852,
+  "job": 152303309253,
+  "artifact": {
+    "id": 16850678968,
+    "sha256": "ebae9d67b4100ebb67e4e4c2ef10a8673ddf33553f0163c55280c8bd3f0a4826",
+    "crc": "pass",
+    "manifest": "6/6",
+    "jsonLogEquality": "2/2",
+    "pngSHA256": "6d056dd40f11cf17013ba777c11df62a48eed2d70d6ac42035d397d3702fee40",
+    "pngDimensions": [
+      1600,
+      1000
+    ]
+  },
+  "jobs": "8/8 success",
+  "timingColumns": [
+    "p50",
+    "p95",
+    "max"
+  ],
+  "heapColumns": [
+    "before",
+    "loaded",
+    "afterRedo",
+    "afterReload"
+  ],
+  "variants": {
+    "A": {
+      "passed": true,
+      "operations": 700,
+      "history": 100,
+      "external": [],
+      "pageErrors": [],
+      "timings": {
+        "populate": [
+          1277.9,
+          1310.4,
+          1349.5
+        ],
+        "edit": [
+          2244.5,
+          2277,
+          2286.5
+        ],
+        "undo": [
+          2245.4,
+          2279.2,
+          2295.7
+        ],
+        "redo": [
+          2245.4,
+          2278.5,
+          2295.6
+        ]
+      },
+      "guard": [
+        1110.6,
+        1127.6,
+        1150.8
+      ],
+      "renderInvocations": 2200,
+      "optionConstruction": {
+        "n": 2200,
+        "ms": [
+          0.7,
+          1.3,
+          4.5
+        ]
+      },
+      "mutations": {
+        "childList": 0,
+        "added": 0,
+        "removed": 0,
+        "attributes": 1400,
+        "characterData": 0
+      },
+      "profile": {
+        "ScriptDuration": 37.208422,
+        "LayoutDuration": 38.409047,
+        "RecalcStyleDuration": 1231.113155,
+        "TaskDuration": 1428.001484,
+        "Nodes": [
+          105000,
+          107713
+        ],
+        "longTasks": {
+          "count": 1703,
+          "totalMs": 1281539,
+          "maxMs": 1145
+        },
+        "snapshotP95": 2.4
+      },
+      "heap": [
+        26024400,
+        28119920,
+        28170968,
+        4434420
+      ],
+      "backupBefore": "bb02893586722dde079849d76a868f21f5db42a236a31595ec92d4021600676e",
+      "backupAfter": "bb02893586722dde079849d76a868f21f5db42a236a31595ec92d4021600676e"
+    },
+    "B": {
+      "passed": true,
+      "operations": 700,
+      "history": 100,
+      "external": [],
+      "pageErrors": [],
+      "timings": {
+        "populate": [
+          1293.4,
+          1310.8,
+          1345.1
+        ],
+        "edit": [
+          2293.2,
+          2311,
+          2327.8
+        ],
+        "undo": [
+          2279.3,
+          2312.1,
+          2312.6
+        ],
+        "redo": [
+          2279.6,
+          2312.4,
+          2328.9
+        ]
+      },
+      "guard": [
+        1129.5,
+        1147.4,
+        1170.5
+      ],
+      "renderInvocations": 2200,
+      "optionConstruction": {
+        "n": 0,
+        "ms": null
+      },
+      "mutations": {
+        "childList": 0,
+        "added": 0,
+        "removed": 0,
+        "attributes": 1400,
+        "characterData": 0
+      },
+      "profile": {
+        "ScriptDuration": 11.965942,
+        "LayoutDuration": 39.090144,
+        "RecalcStyleDuration": 1265.564087,
+        "TaskDuration": 1428.563887,
+        "Nodes": [
+          105000,
+          107713
+        ],
+        "longTasks": {
+          "count": 1704,
+          "totalMs": 1309213,
+          "maxMs": 1163
+        },
+        "snapshotP95": 1.8
+      },
+      "heap": [
+        18068932,
+        20266600,
+        20253352,
+        4432848
+      ],
+      "backupBefore": "07c42299f1876a50a1c8e1fffbd45541fba90312f6e863a9e31c187f7101d1f7",
+      "backupAfter": "07c42299f1876a50a1c8e1fffbd45541fba90312f6e863a9e31c187f7101d1f7"
+    }
+  },
+  "decision": "No production memoization for responsiveness: script and heap reduced but latency not improved; fixed order and single pair limit causal claims. Guard await includes main-thread scheduling; independent snapshot probe does not isolate guard internal cost. Select attributes changed twice per operation; exact CSS invalidation source unproven. Next test should isolate list size or disabled-state invalidation without bypassing guard.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
