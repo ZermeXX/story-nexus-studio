@@ -1,0 +1,159 @@
+{
+  "baseline": "be956835c47e8b7839118ee540e5ef8be53c2035",
+  "run": 49444527274,
+  "job": 152202114480,
+  "status": "success",
+  "regression": {
+    "pass": 217,
+    "fail": 0,
+    "pcm": 9,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16833843766,
+    "bytes": 15332097,
+    "sha256": "ffff09ab805b5550daae1d7cd35ef25378e335ef84897cb2e886fe0dd4faa14b",
+    "localHashMatch": true,
+    "zipCRC": "pass"
+  },
+  "files": {
+    "histoviva-manual-anchors-tone-1600.png": {
+      "sha256": "30485d4b19f2042e0d2cfbc56f2b9221487cdf7547787600082c250a4d1fc4df",
+      "dimensions": [
+        1382,
+        726
+      ]
+    },
+    "histoviva-manual-anchors-tone-390.png": {
+      "sha256": "e372590eb299aa025c9e5637706eede3846e93fd770152f0174e66967371292d",
+      "dimensions": [
+        340,
+        966
+      ]
+    },
+    "histoviva-pcm-media.json": {
+      "sha256": "d8a8d4317db955f08aa05ea214e7eccb7925449f5aeda1dd886707e3be0cd6a9"
+    },
+    "histoviva-master-ui.json": {
+      "sha256": "8b56164fd157bc770555d493c5f0c0c076a2aeae347f7c2e9155acca67fbca86"
+    },
+    "recovery-unit.log": {
+      "sha256": "24ea2e836c11673f9bc37135c3ede78232d5ff2ff7362679d05355e2b87a1606"
+    }
+  },
+  "media": {
+    "passed": true,
+    "checks": [
+      {
+        "bits": 8,
+        "channels": 1,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.244983,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 8,
+        "channels": 2,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.244937,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 16,
+        "channels": 1,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.245033,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 16,
+        "channels": 2,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.244966,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 24,
+        "channels": 1,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.245065,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 24,
+        "channels": 2,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.244987,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 32,
+        "channels": 1,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.245001,
+        "seek": 0.75,
+        "bins": 800
+      },
+      {
+        "bits": 32,
+        "channels": 2,
+        "passed": true,
+        "duration": 2,
+        "playedSeconds": 0.245031,
+        "seek": 0.75,
+        "bins": 800
+      }
+    ],
+    "external": [],
+    "pageErrors": [],
+    "blockers": [],
+    "long": {
+      "passed": true,
+      "fileBytes": 115200044,
+      "frames": 57600000,
+      "reads": 110,
+      "maxSlice": 1048576,
+      "elapsedMs": 2061.7999999999884,
+      "peakProcessMemoryMeasured": false
+    }
+  },
+  "ui": {
+    "passed": true,
+    "nonSilentPlayback": [
+      1600,
+      390
+    ],
+    "external": [],
+    "pageErrors": [],
+    "blockers": [],
+    "horizontalOverflow": false
+  },
+  "limitations": [
+    "Muted playback of synthetic two-second tones, not audible output quality or real RU/EN speech.",
+    "Long fixture is silent; elapsed time includes double hashing and waveform computation, not continuous playback.",
+    "Peak browser process memory explicitly not measured; bounded slices do not bound full-file SHA allocation.",
+    "No production defects established, no code changes; prototype acceptance remains pending peak memory and further speech validation.",
+    "Original binaries remain in Actions artifact, not copied into Git."
+  ],
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
