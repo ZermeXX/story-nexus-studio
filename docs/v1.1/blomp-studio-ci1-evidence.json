@@ -1,0 +1,20 @@
+{
+  "tested_head": "35850de9b48f6e6bdca372ac73ee420175e56a81",
+  "run_id": 49569187837,
+  "job_id": 152629713841,
+  "conclusion": "success",
+  "tests": 18,
+  "new_tests": 15,
+  "legacy_tests": 3,
+  "failures": 0,
+  "expect_calls": 57,
+  "files": 2,
+  "milliseconds": 6,
+  "source": "original GitHub job log",
+  "findings": [
+    "structural request can bypass constructor consent within pure contract",
+    "receipt spread copies unrecognized fields"
+  ],
+  "fix_ci": "pending",
+  "no_live_transport": true
+}

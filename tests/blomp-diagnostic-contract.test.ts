@@ -24,5 +24,24 @@ describe('isolated Blomp contract',()=>{
  test('unknown capacity never meets positive requirement',()=>{const out=interpret(write,receipt('write_probe'),run,evidence('write_probe',probe));expect(out.state).toBe('probe_verified');expect(out.writeVerified).toBe(true);expect(capacitySatisfies(out,0)).toBe(true);expect(capacitySatisfies(out,1)).toBe(false);});
  test('known capacity and malformed reports',()=>{const out=interpret(write,receipt('write_probe'),run,evidence('write_probe',{...probe,free_bytes:100,capacity:'sufficient'}));expect(capacitySatisfies(out,100)).toBe(true);expect(capacitySatisfies(out,101)).toBe(false);for(const bad of [-1,NaN,1.5,'100'])expect(interpret(write,receipt('write_probe'),run,evidence('write_probe',{...probe,free_bytes:bad,capacity:'sufficient'})).state).toBe('unverified');});
  test('no raw report fields escape',()=>{const out=interpret(read,receipt('read_only'),run,evidence('read_only',{...listing,secret:'SYNTHETIC_SECRET',path:'PRIVATE_BUCKET'}));expect(JSON.stringify(out)).not.toContain('SYNTHETIC_SECRET');expect(JSON.stringify(out)).not.toContain('PRIVATE_BUCKET');});
+ test('reject structurally forged write request before dispatch or binding',()=>{
+  const forged={requestId:id,mode:'write_probe' as const,startedAt:t};
+  expect(()=>dispatchPayload(forged)).toThrow('UNISSUED_REQUEST');
+  expect(()=>bindReceipt(forged,receipt('write_probe'))).toThrow('UNISSUED_REQUEST');
+  expect(()=>interpret(forged,receipt('write_probe'),run,evidence('write_probe',probe))).toThrow('UNISSUED_REQUEST');
+ });
+ test('reject copied or modified request even with valid UUID',()=>{
+  expect(()=>dispatchPayload({...read})).toThrow('UNISSUED_REQUEST');
+  expect(()=>dispatchPayload({...read,mode:'write_probe'})).toThrow('UNISSUED_REQUEST');
+  expect(Object.isFrozen(read)).toBe(true);
+ });
+ test('receipt projection strips unexpected fields',()=>{
+  const raw={...receipt('read_only'),secret:'SYNTHETIC_SECRET',path:'PRIVATE_BUCKET'};
+  const bound=bindReceipt(read,raw);
+  expect(bound).toEqual(receipt('read_only'));
+  expect(JSON.stringify(bound)).not.toContain('SYNTHETIC_SECRET');
+  expect(JSON.stringify(bound)).not.toContain('PRIVATE_BUCKET');
+  expect(Object.isFrozen(bound)).toBe(true);
+ });
  test('existing cloud dispatch unchanged',()=>{expect(cloudDispatchInputs(DEFAULT_CLOUD_OUTPUT,RUNNER_REPO,'main')).toEqual({});for(const provider of ['mega','koofr','blomp','webdav'] as const)expect(cloudDispatchInputs({provider,path:'bucket/Exports',requiredBytes:100},RUNNER_REPO,'main')).toEqual({output_provider:provider,output_path:'bucket/Exports',output_required_bytes:'100'});expect(()=>cloudDispatchInputs({provider:'blomp',path:'bucket/x',requiredBytes:0},RUNNER_REPO,D.branch)).toThrow();});
 });
