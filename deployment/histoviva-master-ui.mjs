@@ -93,6 +93,20 @@ export async function runHistovivaMasterUI(browser){
    await preview.getByLabel('Sample cursor').fill('100');await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
    await wav.setInputFiles({name:'changed.wav',mimeType:'audio/wav',buffer:changed});await draft.waitFor({state:'detached'});
    check.anchorDraft=true;
+   // Additional active-draft invalidation checks; retain all CI42 scenarios.
+   await wav.setInputFiles({name:'non-silent.wav',mimeType:'audio/wav',buffer:tone});await verify.click();await status.filter({hasText:'current'}).waitFor();
+   await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
+   await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
+   const activeMap=await panel.getByLabel('Master map').inputValue();
+   await panel.getByLabel('Master map').fill(activeMap+' ');await draft.waitFor({state:'detached'});
+   await panel.getByLabel('Master map').fill(activeMap);await verify.click();await status.filter({hasText:'current'}).waitFor();
+   await draft.locator('[data-draft-count]').filter({hasText:'0'}).waitFor();
+   await draft.getByRole('button',{name:'Начало из курсора'}).click();await draft.locator('[data-draft-count]').filter({hasText:'1'}).waitFor();
+   await fixturePage.evaluate(async()=>{const A=window.MasterUIFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const p=await s.getActiveProject('histoviva');await s.saveProject(p,p.revision)}finally{s.close()}});
+   const revisionBackup=await readBackup();await verify.click();await status.filter({hasText:'stale'}).waitFor();await draft.waitFor({state:'detached'});
+   if(JSON.stringify(await readBackup())!==JSON.stringify(revisionBackup))throw Error('Active draft revision conflict changed project');
+   check.activeDraftMapReset=true;check.activeDraftRevisionRefusal=true;
+
 
    await fixturePage.close();
    check.passed=true;check.layout=layout;check.scenarios=['current','stale after completed WAV verification','unavailable after completed verification','invalid JSON atomic refusal','invalid WAV atomic refusal','revision conflict bound','revision conflict unbound','source unchanged','no persisted WAV'];

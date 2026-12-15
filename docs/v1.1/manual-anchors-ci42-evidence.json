@@ -1,0 +1,75 @@
+{
+  "baseline": "bf0a0d5329ba8ba434ce39370c4122d460211212",
+  "run": 49448774327,
+  "job": 152216695230,
+  "conclusion": "success",
+  "regression": {
+    "pass": 221,
+    "fail": 0,
+    "anchorTests": 4,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16837387227,
+    "bytes": 15768429,
+    "sha256": "16db03f33769735663c03d89cfd167755941758b233c4a6b812fa14bb15f74d3",
+    "localHashMatch": true,
+    "zipCRC": "pass",
+    "files": {
+      "histoviva-anchor-draft-1600.png": {
+        "bytes": 57931,
+        "dimensions": [
+          1356,
+          492
+        ],
+        "sha256": "61b356d3991d3709b9c773e67d723641f6564e63c6bc8ba9941eac7d4b5c3512"
+      },
+      "histoviva-anchor-draft-390.png": {
+        "bytes": 51776,
+        "dimensions": [
+          314,
+          756
+        ],
+        "sha256": "5f049dcd6d26600c49d1f8ba0d3f4d31676ab5ea88cf40f6cbc41fc51f1d0212"
+      },
+      "histoviva-master-ui.json": {
+        "bytes": 1224,
+        "sha256": "8d6a3424922d5d4548ffcc9c83b2315db9a8c9252e5f60edca3a5544c5675ba8"
+      },
+      "recovery-unit.log": {
+        "bytes": 17407,
+        "sha256": "58d7db7e90e6b779e3cd486b60de19daafe1f0247ebe8e148a094422f0111cd0"
+      }
+    }
+  },
+  "ui": {
+    "viewportWidths": [
+      1600,
+      390
+    ],
+    "anchorDraft": true,
+    "nonSilentPlayback": true,
+    "external": [],
+    "pageErrors": [],
+    "blockers": [],
+    "originalScreenshotWord": "Rome",
+    "start": 120,
+    "end": 200,
+    "backupUnchanged": true
+  },
+  "limitations": [
+    "RU/EN and repeated words covered by unit tests, integrated browser draft uses English synthetic tone, not speech accuracy.",
+    "Active draft text and WAV invalidation, reload and backup invariance tested; active draft map and revision invalidation not directly exercised in CI42.",
+    "Revision conflict tested on explicit verification/save; passive cross-tab revision monitoring not demonstrated.",
+    "Existing layout measurement precedes populated draft; screenshots inspected visually, not a separate populated-state overflow gate.",
+    "No human reference timing, long-script undo memory or full storage audit. No production acceptance."
+  ],
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
