@@ -708,3 +708,7 @@ Studio d40b6eac41ddd58ed0ff9d5de7691e80ea811138 run 49644500760: 41/41, 140 expe
 
 ## Blomp ZIP parser candidate audit
 See docs/v1.1/blomp-zip-parser-audit.md. Conditional preference for scoped @zip.js/zip.js; fflate rejected due to known ZIP64 vulnerabilities. Exact version integrity/advisory gate pending; no installation or functional changes. Transport disabled, FREE ONLY.
+
+
+## zip.js exact release audit
+See docs/v1.1/blomp-zip-exact-version-audit.md. v2.27.0 source/release confirmed; registry SHA512 and exact advisory checks pending read-only CI. Existing CSP worker-src none and connect-src self block proposed isolated worker and direct GitHub transport. No package install, no CSP changes, no live transport. FREE ONLY.

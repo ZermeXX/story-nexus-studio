@@ -1,0 +1,19 @@
+name: Read-only zip.js package audit
+on:
+  push:
+    branches: [experiment/blomp-studio-contract]
+    paths:
+      - 'deployment/zip-package-audit.py'
+      - '.github/workflows/zip-package-audit.yml'
+permissions:
+  contents: read
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read metadata and hash archive without installing
+        run: python3 deployment/zip-package-audit.py
