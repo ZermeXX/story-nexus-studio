@@ -3,7 +3,7 @@ import { build } from 'esbuild';
 import { mkdir,writeFile,readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-const origin='http://127.0.0.1:4173',fixture=origin+'/anchor-load-fixture',out='screenshots';
+const origin='http://127.0.0.1:4173',fixture=origin+'/anchor-load-fixture',out=process.env.LOAD_OUT||'screenshots';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const stats=a=>{const s=[...a].sort((a,b)=>a-b);return {n:s.length,p50:s[Math.ceil(s.length*.5)-1],p95:s[Math.ceil(s.length*.95)-1],max:s.at(-1),raw:a}};
 const bundle=await build({stdin:{contents:"export {ProjectStorage,openProjectDatabase} from './src/utils/projectStorage';export {createProject} from './src/design-system/projectRegistry';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'LoadFixture',platform:'browser'});
@@ -38,6 +38,9 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  await page.bringToFront();
  const cdp=await ctx.newCDPSession(page);const heap=async()=>{await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Runtime.getHeapUsage')).usedSize};c.heapBefore=await heap();
  const times={populate:[],edit:[],undo:[],redo:[]};
+ if(process.env.LOAD_AB){
+  await page.evaluate(()=>{performance.clearMarks('anchor-ab-render');performance.clearMeasures('anchor-ab-options');performance.clearMeasures('anchor-ab-guard');const select=document.querySelector('[data-anchor-draft] select');if(!select)throw Error('Missing select');window.__anchorABMutations={childList:0,added:0,removed:0,attributes:0,characterData:0};window.__anchorABObserver=new MutationObserver(records=>{for(const m of records){window.__anchorABMutations[m.type]++;window.__anchorABMutations.added+=m.addedNodes.length;window.__anchorABMutations.removed+=m.removedNodes.length}});window.__anchorABObserver.observe(select,{subtree:true,childList:true,attributes:true,characterData:true})});
+ }
  // Diagnostic samples use browser-native observation; no production hooks or storage overrides.
  const diagnostic=[];
  const profile=async()=>{await cdp.send('Performance.enable');const v=await cdp.send('Performance.getMetrics');return Object.fromEntries(v.metrics.filter(m=>['ScriptDuration','LayoutDuration','RecalcStyleDuration','TaskDuration','Nodes','JSHeapUsedSize'].includes(m.name)).map(m=>[m.name,m.value]))};
@@ -59,6 +62,11 @@ for(const [width,height] of [[1600,1000],[390,844]])for(const [words,marks,edits
  assert(await undo.isDisabled(),'Undo cap');for(let j=history-1;j>=0;j--){const e=expectedState(edits-j);times.redo.push(await click(redo,e.id+' · start · '+e.sample,e.n))}
  assert(await redo.isDisabled(),'Redo exhausted');assert.deepEqual(await rows.allTextContents(),final);c.history=history;c.heapAfterRedo=await heap();
  c.profile={before:profileStart,after:await profile(),longTasks:await page.evaluate(()=>window.__loadLongTasks),snapshotProbe:stats(c.snapshotProbe),limitations:'CDP aggregates include test automation; snapshot probe is independent, not guard timing; React render cost not independently isolated.'};
+ if(process.env.LOAD_AB){
+  c.ab=await page.evaluate(()=>({renderInvocations:performance.getEntriesByName('anchor-ab-render','mark').length,optionConstruction:performance.getEntriesByName('anchor-ab-options','measure').map(e=>e.duration),guard:performance.getEntriesByName('anchor-ab-guard','measure').map(e=>e.duration),mutations:window.__anchorABMutations,options:document.querySelector('[data-anchor-draft] select').options.length}));
+  c.ab.variant=process.env.LOAD_AB;assert.equal(c.ab.guard.length,marks+edits+2*history,'Full guard timing coverage');assert(c.ab.renderInvocations>0);assert.equal(c.ab.options,words);if(process.env.LOAD_AB==='A')assert(c.ab.optionConstruction.length>0);else assert.equal(c.ab.optionConstruction.length,0);
+  c.ab.guardStats=stats(c.ab.guard);c.ab.optionsStats=c.ab.optionConstruction.length?stats(c.ab.optionConstruction):null;
+ }
  c.timings=Object.fromEntries(Object.entries(times).map(([k,v])=>[k,stats(v)]));
  c.layout=await page.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));assert(c.layout.scroll<=width+1);
  await page.screenshot({path:out+'/anchor-load-'+width+'-'+words+'.png'});c.backupAfter=hash(JSON.stringify(await backup()));assert.equal(c.backupAfter,c.backupBefore);

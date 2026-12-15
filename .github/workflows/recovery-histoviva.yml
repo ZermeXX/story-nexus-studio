@@ -146,3 +146,59 @@ jobs:
           path: screenshots/
           if-no-files-found: error
           retention-days: 7
+
+  anchor-ab:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Prepare original local Premium Neon assets
+        if: success() || failure()
+        run: python deployment/prepare-premium-neon.py
+      - name: Install test browser
+        if: success() || failure()
+        run: |
+          npm install --prefix /tmp/recovery-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/recovery-playwright/node_modules/playwright node_modules/playwright
+          /tmp/recovery-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Paired same-runner full load diagnostic
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots/ab /tmp/recovery-ab-web/story-nexus-studio
+          source=src/design-system/HistovivaAnchorDraft.tsx
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/recovery-ab-web >/tmp/recovery-ab-web.log 2>&1 &
+          pid=$!
+          trap 'git restore -- "$source"; kill "$pid" || true' EXIT
+          status=0
+          for variant in A B; do
+            git restore -- "$source"
+            node deployment/histoviva-anchor-ab-prepare.mjs "$variant"
+            bun run build
+            git restore -- "$source"
+            rm -rf /tmp/recovery-ab-web/story-nexus-studio
+            mkdir -p /tmp/recovery-ab-web/story-nexus-studio "screenshots/ab/$variant"
+            cp -r dist/. /tmp/recovery-ab-web/story-nexus-studio/
+            curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null
+            LOAD_AB="$variant" LOAD_WIDTH=1600 LOAD_WORDS=8000 LOAD_OUT="screenshots/ab/$variant" node deployment/histoviva-anchor-load.mjs 2>&1 | tee "screenshots/ab/$variant/anchor-load.log" || status=1
+          done
+          exit "$status"
+      - name: Paired diagnostic hashes
+        if: always()
+        run: |
+          mkdir -p screenshots/ab
+          find screenshots/ab -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 -r sha256sum > screenshots/ab/manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anchor-ab-same-runner
+          path: screenshots/ab/
+          if-no-files-found: error
+          retention-days: 7
