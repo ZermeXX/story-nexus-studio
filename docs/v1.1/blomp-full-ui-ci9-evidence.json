@@ -1,0 +1,67 @@
+{
+  "tested_head": "d52fb4372c3f7988df1ae22a1324b5e036c1943d",
+  "run_id": 49637883044,
+  "workflow_id": 455238946,
+  "conclusion": "success",
+  "unit": {
+    "job_id": 152876435777,
+    "tests": 23,
+    "failures": 0,
+    "expect_calls": 74,
+    "files": 3,
+    "milliseconds": 7
+  },
+  "browser": {
+    "job_id": 152876436530,
+    "fixture_widths": [
+      1600,
+      390
+    ],
+    "full_app": [
+      {
+        "width": 1600,
+        "height": 900,
+        "external_routed_requests": 0,
+        "page_errors": 0,
+        "external_websockets_observed": 0,
+        "synthetic_nonempty_pat": true,
+        "legacy_blomp_button_absent": true,
+        "read_only_no_write_claim": true,
+        "write_simulation_positive_capacity_unconfirmed": true,
+        "consent_reset": true,
+        "branch_path_reset": true,
+        "provider_switch": true,
+        "modal_and_document_horizontal_overflow_gate": true,
+        "montage_to_ambient_close_reopen": true,
+        "unsaved_pat_cleared": true
+      },
+      {
+        "width": 390,
+        "height": 900,
+        "external_routed_requests": 0,
+        "page_errors": 0,
+        "external_websockets_observed": 0,
+        "synthetic_nonempty_pat": true,
+        "legacy_blomp_button_absent": true,
+        "read_only_no_write_claim": true,
+        "write_simulation_positive_capacity_unconfirmed": true,
+        "consent_reset": true,
+        "branch_path_reset": true,
+        "provider_switch": true,
+        "modal_and_document_horizontal_overflow_gate": true,
+        "montage_to_ambient_close_reopen": true,
+        "unsaved_pat_cleared": true
+      }
+    ],
+    "screenshots": "panel capture calls succeeded; artifact count 0; PNG bytes unavailable"
+  },
+  "limitations": [
+    "No live calls or save/export exercised",
+    "Other providers' selector and enabled buttons tested, not actual connectivity",
+    "Token-only changes and workspace/project switching not exercised",
+    "WebSocket observation only; routed HTTP requests blocked",
+    "No manual visual review of full application; prior isolated visual acceptance remains valid",
+    "No production transport or export readiness"
+  ],
+  "source": "original GitHub Actions job logs and pinned deployment/blomp-full-ui-check.mjs"
+}
