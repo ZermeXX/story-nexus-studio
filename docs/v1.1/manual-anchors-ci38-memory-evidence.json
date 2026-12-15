@@ -1,0 +1,167 @@
+{
+  "baseline": {
+    "rssKiB": 424056,
+    "heapUsedBytes": 1425720,
+    "backingBytes": 719199
+  },
+  "run": 49447179180,
+  "job": 152211270262,
+  "status": "success",
+  "regression": {
+    "pass": 217,
+    "fail": 0,
+    "financial": 20,
+    "fontHashes": 75,
+    "opfsDisabled": true
+  },
+  "artifact": {
+    "id": 16837275439,
+    "bytes": 15337859,
+    "sha256": "899cd608e426ee16cb407082dec1a7716bafa80b966248c8e93e52a0103764cd",
+    "localHashMatch": true,
+    "zipCRC": "pass",
+    "memoryJsonSha256": "e69aaad4ff5dcd41cc9416e57855130913509e9669a9a5bcbeeda92d9f868b76",
+    "unitLogSha256": "2d1978a72575dac627edf137bd379a583855ee0740633bd766b7f35dc6be1ecc"
+  },
+  "browser": "141.0.7390.37",
+  "fixture": {
+    "bytes": 115200044,
+    "frames": 57600000,
+    "rate": 48000,
+    "bits": 16,
+    "channels": 1,
+    "sha256": "c3b2063aad71259162956406750eecace3d46780f5e1c31576e5eb66d5517bf7"
+  },
+  "samples": 822,
+  "medianIntervalMs": 25,
+  "peak": {
+    "rssKiB": 692440,
+    "ms": 16445,
+    "phase": "cycle-5-hash-and-initial-waveform"
+  },
+  "individualObservedVmHWMKiB": {
+    "3866": 107112,
+    "3868": 46456,
+    "3869": 45860,
+    "3885": 71180,
+    "3888": 66000,
+    "3895": 360908
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "peakRSSKiB": 656388,
+      "naturalRSSKiB": 530284,
+      "gcRSSKiB": 461724,
+      "naturalHeapUsedBytes": 3894588,
+      "gcHeapUsedBytes": 3148848,
+      "naturalBackingBytes": 68742571,
+      "gcBackingBytes": 720950,
+      "digestMs": 245,
+      "sliceMarkers": 259,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 2,
+      "peakRSSKiB": 688656,
+      "naturalRSSKiB": 468164,
+      "gcRSSKiB": 463760,
+      "naturalHeapUsedBytes": 3956616,
+      "gcHeapUsedBytes": 3081044,
+      "naturalBackingBytes": 49867285,
+      "gcBackingBytes": 720924,
+      "digestMs": 233.1,
+      "sliceMarkers": 259,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 3,
+      "peakRSSKiB": 689972,
+      "naturalRSSKiB": 533832,
+      "gcRSSKiB": 463164,
+      "naturalHeapUsedBytes": 5519432,
+      "gcHeapUsedBytes": 3114580,
+      "naturalBackingBytes": 68412688,
+      "gcBackingBytes": 720954,
+      "digestMs": 234,
+      "sliceMarkers": 259,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 4,
+      "peakRSSKiB": 689972,
+      "naturalRSSKiB": 535392,
+      "gcRSSKiB": 464252,
+      "naturalHeapUsedBytes": 5357556,
+      "gcHeapUsedBytes": 3114656,
+      "naturalBackingBytes": 69461242,
+      "gcBackingBytes": 720954,
+      "digestMs": 231.2,
+      "sliceMarkers": 259,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    },
+    {
+      "cycle": 5,
+      "peakRSSKiB": 692440,
+      "naturalRSSKiB": 468488,
+      "gcRSSKiB": 463916,
+      "naturalHeapUsedBytes": 4475540,
+      "gcHeapUsedBytes": 3080652,
+      "naturalBackingBytes": 59304511,
+      "gcBackingBytes": 720924,
+      "digestMs": 237.7,
+      "sliceMarkers": 259,
+      "zoom": [
+        4,
+        16,
+        64,
+        256,
+        1024,
+        1
+      ]
+    }
+  ],
+  "external": [],
+  "pageErrors": [],
+  "blockers": [],
+  "limitations": [
+    "Sampled summed RSS may double count shared pages; not continuous peak or unique physical RAM.",
+    "CDP stage snapshots, not heap peaks. Digest marker excludes preceding full-file arrayBuffer; phase combines hash and initial waveform.",
+    "Five cycles reload between first four; no proof of same-document long-term leak freedom. Natural cleanup variable; GC returns backing storage near baseline. Post-GC RSS plateau above initial baseline not proof of leak.",
+    "Isolated component only, no real speech or full app memory acceptance. No numerical memory threshold was approved. No confirmed production defect; no code changes."
+  ],
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  }
+}
