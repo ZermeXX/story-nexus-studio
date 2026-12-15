@@ -720,3 +720,7 @@ Original audit run 49650382370 job 152921231466 completed SUCCESS. ZIP_NPM verif
 
 ## Blomp local report import — NO GO (2026-12-15)
 Final architecture decision docs/v1.1/blomp-local-import-decision.md supersedes conditional prototype. Under unchanged CSP/no workers/no external requests/no dependencies, no trusted run-metadata channel and no verified bounded ZIP parser. Retain accepted offline Mock UI and scoped settings; stop further ZIP audit/import work under these constraints. CI18 run 49651796180 original logs: 41/41, 140 expect, isolated/full/persistence PASS desktop/mobile, external=0 errors=0 sockets=0. No functional changes or transport activation. FREE ONLY.
+
+
+## Blomp stage closed — minimal transfer plan
+See docs/v1.1/blomp-minimal-transfer-plan.md. Source CI19 verified 41/41 140 expect, full/isolated/persistence desktop/mobile PASS. Closest base recovery f532db7c0ce2c8ba52389ba4f606d4517bed381b; only six product files proposed, tests retained. Static hashes show seven banners, design system, CSP, dependencies and named export gate modules unchanged. No integration branch or functional changes made. Runtime regression of future candidate required before any merge. NO GO for import remains. FREE ONLY.
