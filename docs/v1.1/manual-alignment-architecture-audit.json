@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-15",
+  "baseline": "1bc99823f47ec889e093246f3a193f512519dce2",
+  "scope": "Documentary architecture only; no code, standards, runtime tests, packages, models or renderer changes.",
+  "governance": {
+    "docs/PROJECT_RULES.md": "7afc7df2804fd4af83124ced3d9be55b67c23d1c",
+    "AGENTS.md": "aa086c4c24b41ba57eae9cae5ba68c321ee56869",
+    "docs/v1.1/histoviva-av-sync.md": "c3cf56615c4b8b206ac379e09362137d91d267b8",
+    "docs/v1.1/histoviva-production-standard.md": "b6416412e7731cf5ab9dcc673082c66763f0a2aa",
+    "docs/PROJECT_STATE.md": "907993f1ebd83bfbc2c76214547d8ea301d6d1bf"
+  },
+  "sourceEvidence": [
+    {
+      "path": "src/utils/histovivaVoiceInput.ts",
+      "blob": "9787eee04ed5395cb3fd88bf37a4c502fc520c51",
+      "lines": "12-44,90",
+      "finding": "PCM integer WAV validated, sample frames per channel, data offset, block alignment, SHA256, UTF16 normalization. Existing 128 MiB inspection limit unchanged. Whole-file allocation; no alignment."
+    },
+    {
+      "path": "src/utils/histovivaMasterBinding.ts",
+      "blob": "4bd8b0bf0ee15c90e6339c2da1c394241e73cf27",
+      "lines": "7-13,22-46",
+      "finding": "Exact schema; unresolved/false mandatory; project revision and source/spoken/map/WAV verified; any revision change stales binding, missing WAV unavailable."
+    },
+    {
+      "path": "src/design-system/HistovivaMasterPanel.tsx",
+      "blob": "89a4a4db998802d0148e96b939972b9b42c7a1b2",
+      "lines": "21-50",
+      "finding": "Local file input, metadata only, WAV reselected after reload; no playback/waveform in inspected panel."
+    },
+    {
+      "path": "src/utils/histovivaShots.ts",
+      "blob": "165feed7c21aeded040b8fc902cf042a671d22fc",
+      "lines": "29",
+      "finding": "Explicit refusal of anchor/sample/frame/manual override fields; retain gate until approved migration."
+    },
+    {
+      "path": "src/utils/projectPayload.ts",
+      "blob": "cdf0227f4de6efb5d3f55495eb8ffefc951a2a76",
+      "lines": "35,48-65,73-75",
+      "finding": "Schema 1/2, explicit projection; new canonical fields need versioned migration and roundtrip."
+    },
+    {
+      "path": "src/utils/projectStorage.ts",
+      "blob": "db7f4e0796da93132e3c59bb7921001369154a9b",
+      "lines": "23,63-67,199-219",
+      "finding": "Existing IndexedDB transactions/revisions; master authority guarded; use existing registry, not sidecar or duplicate audio."
+    },
+    {
+      "path": "src/utils/scopedModulePersistence.ts",
+      "blob": "10635c6d5b01df7e591299335e370cf5b9d53978",
+      "lines": "15,31-34",
+      "finding": "Explicit module patches and expected revision; no alignment patch shown."
+    },
+    {
+      "path": "src/components/art/artHistory.ts",
+      "blob": "ecd751be111af267f5123415181b478e4bb96e8a",
+      "lines": "1-12",
+      "finding": "Generic undo/redo pattern exists; no evidence of master anchor history. Do not change Art."
+    },
+    {
+      "path": "src/utils/histovivaLegacyGate.ts",
+      "blob": "5d3b0c6efaa07e2aab3f8c38ef23a0754c14a4cd",
+      "lines": "11",
+      "finding": "Legacy rejects v2/shots; ensure future schema refuses downgrade too."
+    },
+    {
+      "path": "src/utils/histovivaShotAssets.ts",
+      "blob": "489b9a243b742c2c2ea342151e52214c71f260d6",
+      "lines": "63-81",
+      "finding": "Readiness blocks alignment and renderer."
+    },
+    {
+      "path": "deployment/histoviva-master-storage.mjs",
+      "blob": "514907ec24ee89b6cee33d48dd0792e68e437c4c",
+      "lines": "32-64",
+      "finding": "Existing fixture source covers reopen, conflict, concurrent writers, backup stale, forged binding and changed WAV; not rerun."
+    }
+  ],
+  "proposal": {
+    "playback": "Native browser local Blob URL, revoke on change/unmount; playback currentTime only navigation, not exact timing; no network. Validate same selected WAV before playback. No persisted audio, OPFS or quota change.",
+    "waveform": "Direct PCM DataView parsing using validated data_offset/block_align, bounded Blob slices and min/max buckets, canvas, zoom and exact sample cursor. Avoid decodeAudioData resampling and whole float PCM expansion. Handle 8/16/24/32-bit signedness and channels. Worker optional only if needed, no new packages.",
+    "anchor": "Use existing spoken text UTF16 spans and normalization map; stable word_id/shot_id, language and occurrence scoped to scene; exact text span, edge start/end, integer sample index, explicit missing/ambiguous status, reviewer and evidence. Phrase anchor spans several words. No fabricated confidence. Human onset precision measured separately from sample grid.",
+    "storage": "One versioned payload extension only after approval; retain current v2 guards, historical bindings, source/spoken/map/master SHA and project identity. Persist transaction with expected revision; no automatic trust from imported hashes. Existing strict global revision staleness means anchor saves require explicit authority transition design; never blindly rewrite binding revision. Re-select and verify WAV after reload. Undo/redo scoped to draft anchors; commit as new revision, no restore of obsolete authority, clear history on source changes.",
+    "timing": "sample index per channel; [start,end), absolute rational frame conversion nearest, end ceil; 48kHz index grid 0.020833ms not human precision; 24fps frame 41.667ms. Pauses and tail explicit. No renderer invocation."
+  },
+  "estimates": {
+    "assumptions": "15–20 min, 120–140 words/min => 1800–2800 words, 90–100 shots, assume 90–100 semantic anchors plus explicit start/end; no measured timings.",
+    "anchorOnly": "15–20 min full listening + 90–100 * 15–40 sec marking/replay + 10–20 min QC = 47.5–106.7 min, rounded 48–107 min; excludes corrections/re-recording and onboarding.",
+    "fullWords": "1800–2800 * 5–12 sec per word for both edges = 150–560 min + 15–20 min listening + 15–30 min QC = 180–610 min (3–10.2 h); optimistic hypothetical, no benchmark.",
+    "memory": "48kHz mono PCM16 20min 115200000 data bytes + typical 44-byte header under current 134217728-byte cap; actual chunks count. Float32 expansion 230400000 bytes avoid; existing whole-file SHA memory still needs profiling."
+  },
+  "standardDecision": "Anchor-only does not meet mandatory full word intervals and forced alignment requirement. Manual full word timings potentially fulfill data intent and import option, but process equivalence requires approval; no automatic verification. Recommend explicit proposed anchor-only fallback standard with separate coverage, human full listening and discrepancy review, no word-level claims, no final export until approved gates. Standards unchanged. Current audio_text_verified=false and alignment_status=unresolved unchanged.",
+  "acceptancePlan": [
+    "Short RU/EN fixtures with known PCM sample markers and independent human annotation; test median <=100ms p95 <=250ms against reference separately from frame rounding",
+    "Repeated words, dates, numbers, omitted/extra words, silence, ambiguous anchors; reject invented timestamps",
+    "Malformed WAV, boundary sample indices, all supported PCM widths/channels, no resampling, long file memory, no network",
+    "Revision conflicts, concurrent tabs, stale master/text/map, import foreign identity, undo/redo, migration roundtrip, legacy refusal, reload/reselect, quota unchanged",
+    "Desktop/mobile actual screenshots and CI only after implementation authorization; no renderer"
+  ],
+  "decision": "Conditional architecture feasibility only; no implementation or production admission. Seek explicit standard amendment approval for anchor-only path before any code. Four external candidates remain blocked.",
+  "constraints": {
+    "FREE_ONLY": true,
+    "OPFS": false,
+    "audio_text_verified": false,
+    "alignment_status": "unresolved"
+  },
+  "ci": "Baseline combined status returned empty array; no new run or PASS claimed."
+}
