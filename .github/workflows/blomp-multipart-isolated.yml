@@ -1,0 +1,29 @@
+name: Blomp multipart isolated server acceptance
+on:
+  push:
+    branches: ['experiment/cloud-upload-tabs-20261216']
+    paths:
+      - '.github/workflows/blomp-multipart-isolated.yml'
+      - 'src/lib/blompMockLedger.server.ts'
+      - 'src/lib/blompMultipart.server.ts'
+      - 'tests/blomp-multipart-server.test.ts'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Targeted server mock tests
+        run: bun test tests/blomp-multipart-server.test.ts
+      - name: Typecheck
+        if: success() || failure()
+        run: bun run typecheck

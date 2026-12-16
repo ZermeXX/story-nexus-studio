@@ -688,3 +688,7 @@ Accepted experimental functional/test HEAD `71578afee9f42a9e78d8a6226c739b50eb7b
 
 ## 2026-12-16 — Isolated Blomp multipart server prototype
 Accepted UI base 47eae37426215f3374169f783ba25e7f2a016135 unchanged. Added unmounted server-only mock multipart contract (5 MiB part buffer, incremental SHA256, exact length and receipt checks, existing Gateway Auth), SQLite atomic persistent synthetic storage ledger (128 MiB test cap with existing 10% headroom), cancellation/abort and conservative uncertain reservations. No live S3 adapter or quota evidence; no route mounted, no cloud credentials, no renderer, no CSP/FREE ONLY changes, no dependencies. Crash leaves reserved bytes fail-closed; reconciliation, stalled I/O deadlines, persistent remote multipart IDs and real quota hard-stop verification remain required before live use. Eight targeted tests authored, execution pending. No repeat UI regression. FREE ONLY.
+
+
+## 2026-12-16 — Multipart targeted CI
+Added isolated branch/path-scoped server verification: eight unchanged mock tests and TypeScript, standard ubuntu-24.04 runner, eight-minute timeout, read-only permissions, no browser or renderer, no real S3. Existing browser workflow paths excluded. Runtime acceptance pending. Two-connection SQLite test checks shared reservation visibility and sequential contention, not simultaneous processes or crash recovery. Mock receipt is not remote persistence evidence. FREE ONLY; actual billing not independently verified.
