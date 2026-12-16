@@ -18,6 +18,22 @@ export function assertRealCloudOutputAllowed(o:unknown):void{
  if(provider==='blomp')throw Error(BLOMP_REAL_EXPORT_BLOCKED);
  if(provider!=='drive'&&provider!=='mega'&&provider!=='koofr'&&provider!=='webdav')throw Error('REAL_CLOUD_OUTPUT_PROVIDER_BLOCKED');
 }
+/** Inspect routing fields only, not arbitrary text or local roundtrip metadata. */
+export function assertManifestOutputAllowed(value:unknown,driveOnly=false):void{
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('INVALID_EXPORT_MANIFEST');
+ const root=value as Record<string,unknown>;
+ const check=(provider:unknown)=>{
+  assertRealCloudOutputAllowed({provider});
+  if(driveOnly&&provider!=='drive')throw Error('DRIVE_ONLY_OUTPUT_REQUIRED');
+ };
+ if(Object.prototype.hasOwnProperty.call(root,'output_provider'))check(root.output_provider);
+ if(Object.prototype.hasOwnProperty.call(root,'cloud_export')){
+  const raw=root.cloud_export;
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('INVALID_EXPORT_MANIFEST');
+  const cloud=raw as Record<string,unknown>;
+  for(const key of ['provider','output_provider'])if(Object.prototype.hasOwnProperty.call(cloud,key))check(cloud[key]);
+ }
+}
 export function cloudDispatchInputs(o:CloudOutput,repo:string,branch:string):Record<string,string>{
  validateCloudOutput(o);
  if(o.provider==='drive')return {};

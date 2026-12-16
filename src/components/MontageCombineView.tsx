@@ -1,6 +1,6 @@
 import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 import type {HistovivaShot} from '../utils/histovivaShots';
-import {cloudDispatchInputs,assertRealCloudOutputAllowed,DEFAULT_CLOUD_OUTPUT,CLOUD_NAMES,type CloudOutput} from '../lib/cloudOutput';
+import {cloudDispatchInputs,assertRealCloudOutputAllowed,assertManifestOutputAllowed,DEFAULT_CLOUD_OUTPUT,CLOUD_NAMES,type CloudOutput} from '../lib/cloudOutput';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -4116,6 +4116,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       onNotify('Сборка уже выполняется в GitHub Actions! Дождитесь завершения или отмените текущий запуск.', 'info');
       return;
     }
+    let fullManifestToDispatch: NarrativeMontageManifest;
+    try { fullManifestToDispatch = prepareValidatedManifestForOutput(); assertManifestOutputAllowed(fullManifestToDispatch); }
+    catch (err) { onNotify(err instanceof Error ? err.message : String(err), 'error'); return; }
     const githubToken = ghToken.trim();
     if (!githubToken) {
       onNotify('Настройте GitHub Personal Access Token (PAT) в параметрах раннера!', 'error');
@@ -4125,9 +4128,6 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
     let cloudInputs:Record<string,string>;
     try{cloudInputs=cloudDispatchInputs(cloudOutput,'ZermeXX/story-nexus-render','main');}catch(err){onNotify(err instanceof Error?err.message:String(err),'error');return;}
-    let fullManifestToDispatch: NarrativeMontageManifest;
-    try { fullManifestToDispatch = prepareValidatedManifestForOutput(); }
-    catch (err) { onNotify(err instanceof Error ? err.message : String(err), 'error'); return; }
     if(requireExplicitDriveFolder&&!gdriveFolderId.trim()){
       onNotify('Укажите папку Google Drive для этой производственной копии.','error');return;
     }
@@ -5769,6 +5769,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
       {isolatedEditing && projectScope && projectRevision && projectStorage && <NarrativeCloudPanel storage={projectStorage} key={projectScope.workspaceId+':'+projectScope.projectId+':'+projectRevision} scope={{...projectScope,revision:projectRevision}} prepare={folder=>{
         const manifest=prepareValidatedManifestForOutput();
+        assertManifestOutputAllowed(manifest,true);
         const scoped={...manifest,gdrive_folder_id:folder};
         if(narrativeAssetIssues(scoped).length||validateManifestV8(scoped).some(x=>x.severity==='error'))throw new Error('Manifest invalid');
         const serialized=serializeCompactDispatchJson(scoped);
