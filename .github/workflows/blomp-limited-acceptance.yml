@@ -8,11 +8,12 @@ permissions:
 jobs:
   evidence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
@@ -23,38 +24,79 @@ jobs:
           npm install --prefix /tmp/acceptance-playwright --no-save --package-lock=false playwright@1.56.1
           ln -s /tmp/acceptance-playwright/node_modules/playwright node_modules/playwright
           /tmp/acceptance-playwright/node_modules/.bin/playwright install --with-deps chromium
-      - name: Capture and test integration
+      - name: Capture integration and independently test CSP and PAT
         run: |
           set -euo pipefail
           mkdir -p /tmp/acceptance-web/story-nexus-studio evidence/integration
           cp -r dist/. /tmp/acceptance-web/story-nexus-studio/
           python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/acceptance-web >/tmp/acceptance-http.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" || true' EXIT
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
-          node deployment/recovery-seven-studios.mjs
-          cp screenshots/recovery-*.png screenshots/recovery-seven-studios.json evidence/integration/
-          node deployment/blomp-limited-acceptance.mjs
+          curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null
+          visual=0
+          security=0
+          node deployment/recovery-seven-studios.mjs || visual=$?
+          if [ -d screenshots ]; then find screenshots -maxdepth 1 -type f -name 'recovery-*.png' -exec cp {} evidence/integration/ \;; fi
+          if [ -f screenshots/recovery-seven-studios.json ]; then
+            python -c 'import json; p=json.load(open("screenshots/recovery-seven-studios.json")); print(json.dumps({"passed":p["passed"],"externalCount":len(p["external"]),"pageErrorCount":len(p["pageErrors"]),"checks":[{k:c[k] for k in ("name","width","height","passed","layout") if k in c} for c in p["checks"]]}))' > evidence/integration/recovery-seven-studios.json
+          fi
+          node deployment/blomp-limited-acceptance.mjs || security=$?
+          printf 'VISUAL=%s SECURITY=%s\n' "$visual" "$security"
+          test "$visual" -eq 0 && test "$security" -eq 0
       - name: Capture pinned Recovery baseline
+        if: success() || failure()
         run: |
           set -euo pipefail
+          git cat-file -e f532db7c0ce2c8ba52389ba4f606d4517bed381b^{commit}
           git worktree add --detach /tmp/acceptance-baseline f532db7c0ce2c8ba52389ba4f606d4517bed381b
           cd /tmp/acceptance-baseline
+          test "$(git rev-parse HEAD)" = f532db7c0ce2c8ba52389ba4f606d4517bed381b
           bun install --frozen-lockfile
           ln -s /tmp/acceptance-playwright/node_modules/playwright node_modules/playwright
           python deployment/prepare-premium-neon.py
           bun run build
-          mkdir -p /tmp/acceptance-baseline-web/story-nexus-studio
+          mkdir -p /tmp/acceptance-baseline-web/story-nexus-studio "$GITHUB_WORKSPACE/evidence/baseline"
           cp -r dist/. /tmp/acceptance-baseline-web/story-nexus-studio/
           python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/acceptance-baseline-web >/tmp/acceptance-baseline-http.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" || true' EXIT
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
-          node deployment/recovery-seven-studios.mjs
-          mkdir -p "$GITHUB_WORKSPACE/evidence/baseline"
-          cp screenshots/recovery-*.png screenshots/recovery-seven-studios.json "$GITHUB_WORKSPACE/evidence/baseline/"
+          curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null
+          visual=0
+          node deployment/recovery-seven-studios.mjs || visual=$?
+          if [ -d screenshots ]; then find screenshots -maxdepth 1 -type f -name 'recovery-*.png' -exec cp {} "$GITHUB_WORKSPACE/evidence/baseline/" \;; fi
+          if [ -f screenshots/recovery-seven-studios.json ]; then
+            python -c 'import json; p=json.load(open("screenshots/recovery-seven-studios.json")); print(json.dumps({"passed":p["passed"],"externalCount":len(p["external"]),"pageErrorCount":len(p["pageErrors"]),"checks":[{k:c[k] for k in ("name","width","height","passed","layout") if k in c} for c in p["checks"]]}))' > "$GITHUB_WORKSPACE/evidence/baseline/recovery-seven-studios.json"
+          fi
+          test "$visual" -eq 0
+      - name: Evidence integrity and comparison
+        if: always()
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import pathlib,hashlib,json,os
+          root=pathlib.Path('evidence')
+          files=[]
+          for p in sorted(root.rglob('*')):
+              if p.is_file() and p.suffix in ('.png','.json') and p.name!='integrity.json':
+                  b=p.read_bytes()
+                  if p.suffix=='.png': assert b.startswith(b'\x89PNG\r\n\x1a\n')
+                  else: json.loads(b)
+                  files.append(dict(path=str(p.relative_to(root)),bytes=len(b),sha256=hashlib.sha256(b).hexdigest()))
+          by={x['path']:x for x in files}
+          pairs=[]
+          for studio in ('verbaflow','voice','art','combine','loop','thumb','seo'):
+              for width in (1600,390):
+                  n=f'recovery-{studio}-{width}.png'
+                  a=by.get('integration/'+n); b=by.get('baseline/'+n)
+                  pairs.append(dict(studio=studio,width=width,available=bool(a and b),byteIdentical=bool(a and b and a['sha256']==b['sha256'])))
+          (root/'integrity.json').write_text(json.dumps(dict(head=os.environ['GITHUB_SHA'],baseline='f532db7c0ce2c8ba52389ba4f606d4517bed381b',files=files,pairs=pairs),indent=2))
+          print('EVIDENCE_FILES',len(files),'PAIRS',sum(x['available'] for x in pairs),'BYTE_IDENTICAL',sum(x['byteIdentical'] for x in pairs))
+          assert all(x['available'] for x in pairs)
+          PY
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
           name: blomp-limited-png-json
           path: |
