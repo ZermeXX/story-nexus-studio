@@ -11,9 +11,10 @@ try{
   const context=await browser.newContext({viewport:{width,height:900},acceptDownloads:true,serviceWorkers:'block'});const external=[],errors=[];
   try{
    await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin||['blob:','data:'].includes(u.protocol))return r.continue();external.push(u.href);return r.abort()});
+   await context.route(origin+'/__montage_test_fixture.js',r=>r.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text}));
    const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(origin+'/story-nexus-studio/');await page.locator('#crown-splash').waitFor({state:'detached'});
-   await page.addScriptTag({content:bundle.outputFiles[0].text});
+   await page.addScriptTag({url:origin+'/__montage_test_fixture.js'});
    await page.evaluate(async f=>{const A=window.MontageFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{await s.createProject(f.content.project,f.content.payload);await s.setActiveProject('histoviva',f.content.project.projectId)}finally{s.close()}},fixture);
    await page.reload();await page.locator('#crown-splash').waitFor({state:'detached'});
    const panel=page.locator('[data-histoviva-montage-diagnostic]');await panel.locator('summary').click();
