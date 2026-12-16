@@ -23,12 +23,17 @@ jobs:
           ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
           path: pinned-renderer
           persist-credentials: false
+      - name: Install FFmpeg from Ubuntu repositories
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Verify pinned renderer and local tools
         run: |
           set -euo pipefail
           test "$(git -C pinned-renderer rev-parse HEAD)" = cdde33c74eb58f8ed78b43005bca23a2036c6724
-          command -v ffmpeg && command -v ffprobe
-          ffmpeg -version | head -n 1
+          command -v ffmpeg
+          command -v ffprobe
+          ffmpeg -version
       - name: Generate synthetic inputs and run existing CLI
         run: |
           set -euo pipefail
