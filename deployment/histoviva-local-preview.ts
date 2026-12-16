@@ -25,7 +25,7 @@ async function main(){
   const name='diagnostic_unsynchronized_720p_preview.mp4',file=join(work,'output',name);
   const probe=JSON.parse(run('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',file],true).toString());
   const video=probe.streams.find((s:any)=>s.codec_type==='video'),audio=probe.streams.find((s:any)=>s.codec_type==='audio');
-  if(video?.codec_name!=='h264'||video.width!==1280||video.height!==720||video.avg_frame_rate!=='30/1'||Number(video.nb_read_frames)!==plan.evidence.frames||audio?.codec_name!=='aac'||Number(audio.sample_rate)!==48000||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.evidence.frames/30)>1/30+1e-6)throw Error('Physical MP4 validation failed');
+  if(video?.codec_name!=='h264'||video.width!==1280||video.height!==720||video.avg_frame_rate!=='30/1'||Number(video.nb_read_frames)!==plan.evidence.frames||audio?.codec_name!=='aac'||Number(audio.sample_rate)!==48000||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.evidence.frames/30)>1/30+1e-6)throw Error('Physical MP4 validation failed: '+JSON.stringify({expectedFrames:plan.evidence.frames,video,audio}));
   run('ffmpeg',['-v','error','-xerror','-i',file,'-map','0:v:0','-map','0:a:0','-f','null','-']);
   const result={...plan.evidence,physical_mp4_verified:true,output_sha256:sha256(readFileSync(file)),output_bytes:statSync(file).size};
   const out=resolve(target);mkdirSync(out);
