@@ -1,0 +1,58 @@
+name: Histoviva full 16-minute UHD disk physical
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-full-16min.yml'
+      - 'deployment/histoviva-long-16min-fixture.ts'
+      - 'deployment/histoviva-long-monitor.py'
+      - 'deployment/histoviva-long-16min-verify.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical-full:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Physical 960-second PCM24 source and UHD assets
+        run: |
+          set -euo pipefail
+          mkdir fixture metrics
+          df -h .
+          for spec in 0:red 1:green 2:blue; do ffmpeg -v error -f lavfi -i color=c=${spec#*:}:s=3840x2160 -frames:v 1 -threads 1 fixture/still-${spec%:*}.png; done
+          python3 - <<'PY'
+          import math,wave
+          with wave.open('fixture/master.wav','wb') as w:
+              w.setparams((1,3,48000,0,'NONE','not compressed'))
+              for f,seconds in [(440,319),(660,322),(880,319)]:
+                  block=b''.join(int(2000000*math.sin(2*math.pi*f*i/48000)).to_bytes(3,'little',signed=True) for i in range(48000))
+                  for _ in range(seconds): w.writeframesraw(block)
+          PY
+          bun deployment/histoviva-long-16min-fixture.ts fixture
+      - name: Full 16-minute physical render with resource measurements
+        run: |
+          python3 deployment/histoviva-long-monitor.py metrics/resources.json . bun deployment/histoviva-long-render.ts fixture/project.json fixture/master.wav fixture/boundaries.json fixture/art.json pinned-renderer evidence
+      - name: Independent 28800 frame and continuous audio verification
+        run: python3 deployment/histoviva-long-16min-verify.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-full-16min-uhd
+          path: |
+            evidence/
+            metrics/
+          retention-days: 1
+          if-no-files-found: warn
