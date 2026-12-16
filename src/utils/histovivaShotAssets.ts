@@ -53,7 +53,7 @@ async function inspectHistovivaShotAssets(project:ProjectRecord){
   if(JSON.stringify(items.map(fingerprint).sort())!==JSON.stringify(after.map(fingerprint).sort()))throw Error('Art catalog changed during check');
   const latest=await storage.getSnapshot(project.workspaceId,project.projectId);
   if(!latest||latest.project.archived||latest.project.revision!==project.revision)throw Error('Histoviva revision changed');
-  return {checks:result,scenes};
+  return {checks:result,scenes,files:new Map(result.filter(c=>c.status==='matched').map(c=>{const shot=scenes.flatMap(s=>s.shots!).find(s=>s.shot_id===c.shot_id)!;return [c.shot_id,catalog.get(shot.asset_id!)!.file] as const;}))};
  }finally{store?.close();storage.close();}
 }
 
@@ -80,4 +80,11 @@ export async function checkHistovivaProductionReadiness(project:ProjectRecord){
  }));
  const blockers=['renderer-incompatible','alignment-unavailable',...(shots.length===0?['no-shots']:[]),...(scenes.some(s=>s.shots!.length===0)?['empty-scene-shots']:[])];
  return {project_id:project.projectId,revision:project.revision,ready:false as const,blockers,shots};
+}
+
+/** Immutable verified local files, never a permission to render production. */
+export async function resolveHistovivaDiagnosticImages(project:ProjectRecord){
+ const {checks,files}=await inspectHistovivaShotAssets(project);
+ if(checks.length<2||checks.length>8||checks.some(c=>c.status!=='matched'))throw Error('Art bindings unavailable or stale');
+ return checks.map(c=>{const file=files.get(c.shot_id);if(!file||file.type!=='image/png'||file.size>1024*1024)throw Error('Diagnostic PNG limit');return {shotId:c.shot_id,file};});
 }

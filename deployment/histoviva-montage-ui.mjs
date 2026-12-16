@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const origin='http://127.0.0.1:3000',fixture=JSON.parse(readFileSync('fixture/project.json','utf8'));
-const bundle=await build({stdin:{contents:"export {ProjectStorage,openProjectDatabase} from './src/utils/projectStorage';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'MontageFixture',platform:'browser'});
+const bundle=await build({stdin:{contents:"export {ProjectStorage,openProjectDatabase} from './src/utils/projectStorage';export {AssetStore} from './src/components/art/assetStore';export {createAssetMetadata} from './src/components/art/assetMetadata';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'iife',globalName:'MontageFixture',platform:'browser'});
 const browser=await chromium.launch({headless:true});const results=[];
 try{
  for(const width of [1600,390]){
@@ -15,11 +15,12 @@ try{
    const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(origin+'/story-nexus-studio/');await page.locator('#crown-splash').waitFor({state:'detached'});
    await page.addScriptTag({url:origin+'/__montage_test_fixture.js'});
-   await page.evaluate(async ({f,wav})=>{const A=window.MontageFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const {histoviva_master:master,...payload}=f.content.payload;await s.createProject(f.content.project,payload);await s.bindHistovivaMaster(f.content.project.projectId,f.content.project.revision,master.spoken_text,master.normalization_map,new Blob([Uint8Array.from(wav)],{type:'audio/wav'}));await s.setActiveProject('histoviva',f.content.project.projectId)}finally{s.close()}},{f:fixture,wav:Array.from(readFileSync('fixture/master.wav'))});
+   await page.evaluate(async ({f,wav,pngs})=>{const A=window.MontageFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const {histoviva_master:master,...payload}=f.content.payload;await s.createProject(f.content.project,payload);await s.bindHistovivaMaster(f.content.project.projectId,f.content.project.revision,master.spoken_text,master.normalization_map,new Blob([Uint8Array.from(wav)],{type:'audio/wav'}));const current=await s.getProject('histoviva',f.content.project.projectId);const art=await A.AssetStore.open();try{for(let i=0;i<3;i++){const file=new File([Uint8Array.from(pngs[i])],'still-'+i+'.png',{type:'image/png'});await art.add(current,{id:'asset'+(i+1),file,category:'image',metadata:await A.createAssetMetadata(file)});}}finally{art.close()}await s.setActiveProject('histoviva',f.content.project.projectId)}finally{s.close()}},{f:fixture,wav:Array.from(readFileSync('fixture/master.wav')),pngs:[0,1,2].map(i=>Array.from(readFileSync('fixture/still-'+i+'.png')))});
    await page.reload();await page.locator('#crown-splash').waitFor({state:'detached'});
    const panel=page.locator('[data-histoviva-montage-diagnostic]');await panel.locator('summary').click();
    await panel.getByLabel('Diagnostic WAV').setInputFiles('fixture/master.wav');
-   for(let i=0;i<3;i++){await panel.getByLabel('Diagnostic PNG '+i).setInputFiles('fixture/still-'+i+'.png');await panel.getByLabel('Diagnostic word '+i).selectOption(['word:0:5','word:6:12','word:13:18'][i]);await panel.getByLabel('Diagnostic sample '+i).fill(String(i*48000));}
+   await panel.getByText('Связанные PNG из Nexus Art проверены.').waitFor();if(await panel.locator('[data-art-bound=true]').count()!==3||await panel.locator('input[accept=".png"]').count())throw Error('Art binding UI mismatch');
+   for(let i=0;i<3;i++){await panel.getByLabel('Diagnostic word '+i).selectOption(['word:0:5','word:6:12','word:13:18'][i]);await panel.getByLabel('Diagnostic sample '+i).fill(String(i*48000));}
    await panel.getByRole('button',{name:'Создать диагностический MP4'}).click();
    await panel.getByText('Физический диагностический MP4 проверен.').waitFor({timeout:240000});
    const [download]=await Promise.all([page.waitForEvent('download'),panel.getByRole('link',{name:'Скачать MP4'}).click()]);
@@ -35,7 +36,7 @@ try{
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Horizontal overflow');
    await panel.screenshot({path:'evidence/montage-'+width+'.png'});writeFileSync('evidence/ffprobe-'+width+'.json',JSON.stringify(probe,null,2));
    if(external.length||errors.length)throw Error(JSON.stringify({external,errors}));
-   results.push({width,sha,frames:90,external,errors,passed:true});
+   results.push({width,sha,frames:90,artBindings:3,manualPngSelection:false,external,errors,passed:true});
   }finally{await context.close()}
  }
 }finally{await browser.close();writeFileSync('evidence/report.json',JSON.stringify(results,null,2))}
