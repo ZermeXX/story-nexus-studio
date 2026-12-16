@@ -5,11 +5,12 @@ import {prepareLocalPreview,sha256} from './histoviva-local-preview-core';
 type Boundary={shotId:string;wordId:string;edge:'start'|'end';sample:number};
 export async function prepareMultiPreview(raw:any,wav:Uint8Array,images:Uint8Array[],request:any){
  const payload=projectPayload(raw?.content?.payload,'histoviva'),binding=payload.histoviva_master;
- if(!binding||request?.mode!=='synthetic-diagnostic'||request.project_id!==binding.project_id||request.revision!==binding.revision||request.wav_sha256!==binding.master_audio.sha256||request.spoken_sha256!==binding.spoken_sha256)throw Error('Diagnostic anchor scope mismatch');
+ if(!binding||!['synthetic-diagnostic','manual-fullhd-preview'].includes(request?.mode)||request.project_id!==binding.project_id||request.revision!==binding.revision||request.wav_sha256!==binding.master_audio.sha256||request.spoken_sha256!==binding.spoken_sha256)throw Error('Diagnostic anchor scope mismatch');
  const shots=payload.production?.narrative_scenes?.flatMap(s=>s.shots??[])??[];
  if(shots.length<2||shots.length>8||images.length!==shots.length||!Array.isArray(request.boundaries)||request.boundaries.length!==shots.length)throw Error('Require two to eight canonical shots and explicit boundaries');
+ const full=request.mode==='manual-fullhd-preview';
  const rate=binding.master_audio.sample_rate,count=binding.master_audio.sample_count;
- if(rate!==48000||count%1600!==0||count>480000)throw Error('Diagnostic requires frame-aligned 48k PCM up to 10 seconds');
+ if(rate!==48000||count%1600!==0||count>(full?2880000:480000))throw Error('Diagnostic requires frame-aligned 48k PCM within the selected duration limit');
  const words=draftWords(binding.spoken_text);
  let history=emptyDraft();
  const boundaries:Boundary[]=request.boundaries;
@@ -24,5 +25,5 @@ export async function prepareMultiPreview(raw:any,wav:Uint8Array,images:Uint8Arr
  const ranges=boundaries.map((b,i)=>({shot_id:b.shotId,word_id:b.wordId,start_sample:b.sample,end_sample:boundaries[i+1]?.sample??count,start_frame:b.sample/1600,end_frame:(boundaries[i+1]?.sample??count)/1600,image_sha256:sha256(images[i])}));
  const first=plans[0];
  const timeline=ranges.map((r,i)=>({...first.manifest.timeline[0],file_name:'still-'+i+'.png',duration_sec:(r.end_frame-r.start_frame)/30,ambient_audio:{file_name:'segment-'+i+'.wav',volume:1}}));
- return {manifest:{...first.manifest,timeline},evidence:{...first.evidence,mode:'synthetic-multishot-diagnostic',frames:count/1600,ranges,anchor_status:'synthetic-only',production_ready:false,audio_text_verified:false,alignment_status:'unresolved'}};
+ return {manifest:{...first.manifest,timeline,export_settings:{...first.manifest.export_settings,resolution:full?'1080p':'720p',...(full?{preset:'veryfast',crf:20,bitrate_mbps:12}: {})}},evidence:{...first.evidence,mode:full?'manual-fullhd-preview':'synthetic-multishot-diagnostic',resolution:full?'1080p':'720p',frames:count/1600,ranges,anchor_status:full?'manual-unverified':'synthetic-only',production_ready:false,audio_text_verified:false,alignment_status:'unresolved'}};
 }
