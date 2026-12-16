@@ -30,7 +30,7 @@ export async function prepareLocalPreview(raw:unknown,wav:Uint8Array,shotId:stri
  if(image.byteLength<8||image.byteLength>32*1024*1024||![137,80,78,71,13,10,26,10].every((v,i)=>image[i]===v))throw Error('PNG required');
  const fps=30,frames=Math.min(300,Math.floor(binding.master_audio.sample_count*fps/binding.master_audio.sample_rate));
  if(frames<30)throw Error('At least one second of PCM required');
- const manifest={project_name:'diagnostic_unsynchronized',timeline:[{file_name:'still.png',duration_sec:frames/fps,video_duration_mode:'freeze',camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false}],master_audio:{file_name:'master.wav'},export_settings:{fps,resolution:'720p',preset:'ultrafast',crf:24,brand_identity:{enabled:false},lower_third_config:{enabled:false}}};
+ const manifest={project_name:'diagnostic_unsynchronized',timeline:[{file_name:'still.png',ambient_audio:{file_name:'master.wav',volume:1},duration_sec:frames/fps,video_duration_mode:'freeze',camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false}],master_audio:{file_name:'master.wav'},export_settings:{fps,resolution:'720p',preset:'ultrafast',crf:24,brand_identity:{enabled:false},lower_third_config:{enabled:false}}};
  const evidence={mode:'diagnostic-unsynchronized' as const,project_id:project.projectId,revision:project.revision,shot_id:shotId,image_sha256:shot.sha256,wav_sha256:binding.master_audio.sha256,backup_sha256:backup.sha256,renderer_commit:RENDERER_COMMIT,frames,fps,audio_text_verified:false as const,alignment_status:'unresolved' as const,production_ready:false as const};
  return {manifest,evidence};
 }
