@@ -8,7 +8,9 @@ const montage=readFileSync(new URL('../src/components/MontageCombineView.tsx',im
 function slice(source:string,start:string,end:string){const i=source.indexOf(start),j=source.indexOf(end,i+start.length);if(i<0||j<0)throw Error('Missing handler');return source.slice(i,j);}
 function compile(source:string,bindings:Record<string,unknown>,result:string){
  const js=new Transpiler({loader:'ts',target:'bun'}).transformSync(source+'\n;return '+result);
- return new Function(...Object.keys(bindings),js)(...Object.values(bindings));
+ const env={...bindings};
+ if(result==='dispatchLoopWorkflow')delete env.dispatchLoopWorkflow;
+ return new Function(...Object.keys(env),js)(...Object.values(env));
 }
 function forbidden(){throw Error('Forbidden side effect');}
 function setup(output:unknown=blocked){
@@ -103,5 +105,52 @@ describe('Manifest dispatch boundaries',()=>{
   const request=async (url:any,init:any)=>{requests.push({url,init});return requests.length===1?new Response(JSON.stringify({object:{sha:NARRATIVE_RENDER_SHA}}),{status:200}):new Response(null,{status:204});};
   await dispatchNarrativeCandidate(payload,'preview','12345678-1234-4234-8234-123456789012','SYNTHETIC',new AbortController().signal,request as any);
   expect(requests.length).toBe(2);expect(JSON.parse(requests[1].init.body).inputs.manifest_payload).toBe(payload);expect(JSON.parse(requests[1].init.body).inputs.preflight_only).toBe('true');
+ });
+});
+
+import {normalizeRunnerRepo,CLOUD_NAMES} from '../src/lib/cloudOutput';
+import {serializeCompactDispatchJson} from '../src/utils/manifestDispatch';
+import {redactManifestCredentials,validateManifestSubtitles,createRenderRequest} from '../src/utils/narrativeRenderIntegrity';
+const ambientSource=slice(app,'  const dispatchLoopWorkflow = async (','  dispatchLoopWorkflowRef.current = dispatchLoopWorkflow;');
+const montageSource=slice(montage,'  const startNarrativeScenesRender = async () => {','\n  };')+'\n  };';
+describe('Additional dispatch coverage',()=>{
+ for(const phase of ['restored','changed-during-timer'])test('automatic queue rejects manifest '+phase,()=>{
+  const {bindings,notices}=setup(DEFAULT_CLOUD_OUTPUT);
+  let callback:(()=>void)|undefined;
+  const marker={current:null};const before=JSON.stringify(bindings.batchQueue);
+  if(phase==='restored')bindings.batchQueue[0].manifest=malicious[1];
+  compile(slice(app,"  useEffect(() => {\n    if (\n      renderStatus.status !== 'success'",'  const formatTime ='),{...bindings,renderStatus:{status:'success',runId:1},lastDispatchWasPreflightRef:{current:false},queueAutoConsumedRunRef:marker,dispatchLoopWorkflowRef:{current:forbidden},useEffect:(fn:()=>void)=>fn(),setTimeout:(fn:()=>void)=>{callback=fn;return 1},clearTimeout:()=>{},appendTerminalLog:forbidden},'undefined');
+  if(phase==='restored')expect(callback).toBeUndefined();
+  else{expect(callback).toBeDefined();bindings.batchQueue[0].manifest=malicious[1];callback!();}
+  expect(notices).toEqual([BLOMP_REAL_EXPORT_BLOCKED]);expect(marker.current).toBeNull();expect(bindings.batchQueue.length).toBe(JSON.parse(before).length);expect(bindings.batchQueue[0].manifest).toEqual(malicious[1]);
+ });
+ for(const payload of malicious)test('Ambient current manifest rejects '+JSON.stringify(payload),async()=>{
+  const {bindings,notices}=setup(DEFAULT_CLOUD_OUTPUT);const fn=compile(ambientSource,{...bindings,currentManifest:payload},'dispatchLoopWorkflow');
+  await fn(false);expect(notices.length).toBe(1);expect(notices[0]).toMatch(/BLOCKED/);
+ });
+ for(const provider of ['drive','mega','koofr','webdav'] as const)test('Ambient allowed '+provider+' dispatches synthetic request',async()=>{
+  const output={provider,path:provider==='drive'?'':'fixture/out',requiredBytes:42};const {bindings,notices}=setup(output);
+  const calls:any[]=[],states:boolean[]=[];
+  const manifest={project_name:'Fixture',hours:3,calculated_project_duration_sec:10800,resolution:'1080p',video_codec:'h264',crf:23,export_settings:{},cloud_export:{target_folder_id:'fixture'},timeline_slots:[{file_name:'clip.mp4',inserts:[]}]};
+  const fn=compile(ambientSource,{...bindings,currentManifest:manifest,ghToken:'SYNTHETIC',productionCopy:null,exportYoutubeSeoBlock:{},toEnglishChapterTitle:()=> 'Fixture',normalizeRunnerRepo,ghRepo:RUNNER_REPO,ghBranch:'main',cloudDispatchInputs,getScaleFilter:()=> '1080p',serializeCompactDispatchJson,lastDispatchWasPreflightRef:{current:false},setIsLoopDispatching:(v:boolean)=>states.push(v),fetch:async(url:string,init:any)=>{calls.push({url,init});return new Response(null,{status:204})},formatTimeHMS:()=> '03:00:00',showStatusBar:()=>{},appendTerminalLog:()=>{},sanitizeLogText:(x:string)=>x,setRenderStatus:forbidden},'dispatchLoopWorkflow');
+  await fn(false);expect(calls.length).toBe(1);expect(calls[0].url).toEndWith('/render_loop.yml/dispatches');const body=JSON.parse(calls[0].init.body);expect(body.inputs.preflight_only).toBe('false');expect(body.inputs.output_provider).toBe(provider==='drive'?undefined:provider);expect(JSON.parse(body.inputs.manifest_payload).cloud_export).toEqual(manifest.cloud_export);expect(states).toEqual([true,false]);expect(notices.length).toBe(1);
+ });
+ for(const provider of ['drive','mega','koofr','webdav'] as const)for(const renderMode of ['preview','master'])test('Montage allowed '+provider+' '+renderMode+' synthetic dispatch',async()=>{
+  const output={provider,path:provider==='drive'?'':'fixture/out',requiredBytes:42};const {bindings,notices}=setup(output);const calls:any[]=[],states:boolean[]=[];
+  const manifest={project_name:'Fixture',total_scenes:1,cloud_export:{target_folder_id:'fixture'}};
+  const fn=compile(montageSource,{...bindings,ghToken:'SYNTHETIC',prepareValidatedManifestForOutput:()=>manifest,cloudDispatchInputs,requireExplicitDriveFolder:false,gdriveFolderId:'fixture',buildCompactDispatchManifest:(v:unknown)=>v,narrativeAssetIssues:()=>[],validateManifestV8:()=>[],serializeCompactDispatchJson,createRenderRequest,setIsDispatching:(v:boolean)=>states.push(v),fetch:async(url:string,init:any)=>{calls.push({url,init});return new Response(null,{status:204})},onStartRenderStatus:()=>{},calcTotalDuration:()=>1,narrativeScenes:[],CLOUD_NAMES,renderMode},'startNarrativeScenesRender');
+  await fn();expect(calls.length).toBe(1);expect(calls[0].url).toEndWith('/render_scenes.yml/dispatches');const body=JSON.parse(calls[0].init.body);expect(body.inputs.render_mode).toBe(renderMode);expect(body.inputs.output_provider).toBe(provider==='drive'?undefined:provider);expect(JSON.parse(body.inputs.manifest_payload)).toEqual(manifest);expect(states).toEqual([true,false]);expect(notices.length).toBe(1);
+ });
+ test('imported original survives actual roundtrip merge and is denied at dispatch',async()=>{
+  const {bindings,notices}=setup(DEFAULT_CLOUD_OUTPUT);
+  const mergeSource=slice(montage,'export function mergeManifestRoundTrip','export function validateManifestV8').replace('export function','function');
+  const merge=compile(mergeSource,{},'mergeManifestRoundTrip');
+  const baseline={project_name:'Fixture',cloud_export:{target_folder_id:'fixture'}};
+  const original={...baseline,cloud_export:{...baseline.cloud_export,provider:'blomp'}};
+  const generated={...baseline,project_name:'Edited'};
+  const prepareSource=slice(montage,'  const prepareValidatedManifestForOutput =','  // Полный JSON-манифест');
+  const prepare=compile(prepareSource,{roundTripRef:{current:{original,baseline}},buildNormalizedManifestForScenes:()=>generated,narrativeScenes:[],mergeManifestRoundTrip:merge,redactManifestCredentials,validateManifestSubtitles},'prepareValidatedManifestForOutput');
+  expect(prepare().cloud_export.provider).toBe('blomp');expect(prepare().project_name).toBe('Edited');expect(original.project_name).toBe('Fixture');
+  const fn=compile(montageSource,{...bindings,prepareValidatedManifestForOutput:prepare},'startNarrativeScenesRender');await fn();expect(notices).toEqual([BLOMP_REAL_EXPORT_BLOCKED]);
  });
 });

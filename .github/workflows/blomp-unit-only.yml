@@ -1,0 +1,22 @@
+name: Blomp targeted and full offline units
+on:
+  push:
+    branches: ['experiment/blomp-v11-minimal-integration']
+    paths: ['tests/blomp-real-export-guard.test.ts', '.github/workflows/blomp-unit-only.yml']
+permissions:
+  contents: read
+jobs:
+  units:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Targeted guard tests
+        run: bun test tests/blomp-real-export-guard.test.ts
+      - name: Full offline unit regression
+        if: success() || failure()
+        run: bun test

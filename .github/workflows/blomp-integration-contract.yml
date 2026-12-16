@@ -2,7 +2,7 @@ name: Blomp integration contract offline
 on:
   push:
     branches: ['experiment/blomp-v11-minimal-integration']
-    paths-ignore: ['docs/**', 'deployment/blomp-limited-acceptance.mjs', '.github/workflows/blomp-limited-acceptance.yml', '.github/workflows/blomp-integration-recovery.yml', '.github/workflows/blomp-integration-contract.yml', 'deployment/blomp-csp-cdp.mjs', '.github/workflows/blomp-csp-cdp.yml', 'deployment/blomp-csp-fixture.mjs', '.github/workflows/blomp-csp-fixture.yml']
+    paths-ignore: ['docs/**', 'deployment/blomp-limited-acceptance.mjs', '.github/workflows/blomp-limited-acceptance.yml', '.github/workflows/blomp-integration-recovery.yml', '.github/workflows/blomp-integration-contract.yml', 'deployment/blomp-csp-cdp.mjs', '.github/workflows/blomp-csp-cdp.yml', 'deployment/blomp-csp-fixture.mjs', '.github/workflows/blomp-csp-fixture.yml', 'tests/blomp-real-export-guard.test.ts', '.github/workflows/blomp-unit-only.yml']
 permissions:
   contents: read
 jobs:
