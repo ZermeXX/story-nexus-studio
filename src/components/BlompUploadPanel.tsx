@@ -1,14 +1,14 @@
 import {useEffect,useRef,useState} from 'react';
-import {createLocalUploadMock,MOCK_LIMIT,sha256,verifyReceipt} from '../lib/blompUploadMock';
+import {createLocalUploadMock,MOCK_LIMIT,sha256,verifyReceipt,type UploadTransport} from '../lib/blompUploadMock';
 
 type Item={id:number;file:File;bytes:number;status:'queued'|'uploading'|'verified'|'error'|'cancelled';error?:string};
 const btn='min-h-[44px] rounded-lg border border-cyan-400/40 px-3 py-2 text-sm text-cyan-100 disabled:opacity-50';
-export function BlompUploadPanel(){
+export function BlompUploadPanel({testTransport}:{testTransport?:UploadTransport}={}){
  const [items,setItems]=useState<Item[]>([]);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const seq=useRef(0),locked=useRef(false),abort=useRef<AbortController|null>(null);
- const transport=useRef(createLocalUploadMock());
+ const transport=useRef(testTransport??createLocalUploadMock());
  const input=useRef<HTMLInputElement>(null);
  useEffect(()=>()=>abort.current?.abort(),[]);
  function add(files:File[]){
@@ -43,7 +43,7 @@ export function BlompUploadPanel(){
  }
  return <div className="min-w-0 space-y-3 rounded-2xl border border-cyan-500/35 bg-[#0b0f17] p-4" data-blomp-upload-mock>
   <h3 className="text-sm font-bold text-cyan-100">Blomp · локальная проверка загрузчика</h3>
-  <p className="text-xs text-amber-200">OFFLINE MOCK: байты обрабатываются локально, в Blomp ничего не отправляется. Лимит симуляции 64 МиБ, резерв безопасности 10%. Реальная квота не проверена.</p>
+  <p className="text-xs text-amber-200">OFFLINE MOCK: байты обрабатываются локально, в Blomp ничего не отправляется. {testTransport?'Изолированный HTTP MOCK; очистка списка не сбрасывает серверную квоту.':'Лимит симуляции 64 МиБ, резерв безопасности 10%.'} Реальная квота не проверена.</p>
   <div className="rounded-xl border-2 border-dashed border-cyan-500/40 p-4 text-center" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();add(Array.from(e.dataTransfer.files));}}>
    <input ref={input} type="file" multiple hidden onChange={e=>{add(Array.from(e.target.files??[]));e.target.value='';}}/>
    <p className="text-sm text-slate-100">Перетащите ZIP, видео, аудио или другие файлы</p>
@@ -52,7 +52,7 @@ export function BlompUploadPanel(){
   <div className="flex flex-wrap gap-2">
    <button type="button" className={btn} disabled={busy||!items.some(x=>x.status!=='verified')} onClick={()=>void start()}>Проверить локально / повторить</button>
    <button type="button" className={btn} disabled={!busy} onClick={()=>abort.current?.abort()}>Отменить</button>
-   <button type="button" className={btn} disabled={busy} onClick={()=>{setItems([]);transport.current=createLocalUploadMock();setMessage('');}}>Очистить</button>
+   <button type="button" className={btn} disabled={busy} onClick={()=>{setItems([]);transport.current=testTransport??createLocalUploadMock();setMessage('');}}>Очистить</button>
   </div>
   {message&&<p role="status" className="text-xs text-amber-200">{message}</p>}
   <div className="max-h-64 overflow-y-auto space-y-2">{items.map(x=><div key={x.id} className="min-w-0 rounded-lg border border-slate-700 p-2">
