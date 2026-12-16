@@ -1,0 +1,43 @@
+name: Blomp CSP CDP only
+on:
+  push:
+    branches: ['experiment/blomp-v11-minimal-integration']
+    paths: ['deployment/blomp-csp-cdp.mjs', '.github/workflows/blomp-csp-cdp.yml']
+permissions:
+  contents: read
+jobs:
+  csp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bun install --frozen-lockfile
+      - run: python deployment/prepare-premium-neon.py && bun run build
+      - run: |
+          npm install --prefix /tmp/csp-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/csp-playwright/node_modules/playwright node_modules/playwright
+          /tmp/csp-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Local CSP only
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/csp-web/story-nexus-studio
+          cp -r dist/. /tmp/csp-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/csp-web >/tmp/csp-http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null
+          node deployment/blomp-csp-cdp.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blomp-csp-cdp-json
+          path: evidence/csp-cdp.json
+          retention-days: 1
+          if-no-files-found: error
