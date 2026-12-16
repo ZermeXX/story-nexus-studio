@@ -1,3 +1,4 @@
+import {prepareMultiPreview} from './histoviva-local-preview-multi';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,statSync,copyFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -9,18 +10,25 @@ async function main(){
  if(args.length!==6)throw Error('Usage: bun deployment/histoviva-local-preview.ts project.json master.wav shot-id still.png renderer-checkout new-output-directory');
  const [backup,wavPath,shotId,imagePath,checkout,target]=args;
  const read=(p:string,max:number)=>{if(statSync(p).size>max)throw Error('Input size limit');const data=readFileSync(p);if(data.length>max)throw Error('Input size limit');return data;};
- const wav=read(wavPath,128*1024*1024),image=read(imagePath,32*1024*1024);
- const plan=await prepareLocalPreview(JSON.parse(read(backup,128*1024*1024).toString('utf8')),wav,shotId,image);
+ const wav=read(wavPath,128*1024*1024),raw=JSON.parse(read(backup,128*1024*1024).toString('utf8'));
+ const multi=shotId==='--synthetic-multi';
+ const request=multi?JSON.parse(read(imagePath,1024*1024).toString('utf8')):null;
+ const images=multi?(Array.isArray(request.boundaries)&&request.boundaries.length>=2&&request.boundaries.length<=8?request.boundaries.map((_:unknown,i:number)=>read(resolve(imagePath,'..','still-'+i+'.png'),32*1024*1024)):(()=>{throw Error('Invalid diagnostic boundaries')})()):[read(imagePath,32*1024*1024)];
+ const plan=multi?await prepareMultiPreview(raw,wav,images,request):await prepareLocalPreview(raw,wav,shotId,images[0]);
  const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});
  assertRendererBytes(source);
  const work=mkdtempSync(join(tmpdir(),'nexus-diagnostic-'));
  try{
   const assets=join(work,'assets');mkdirSync(assets);
-  writeFileSync(join(assets,'still.png'),image);writeFileSync(join(assets,'master.wav'),wav);
+  if(multi){for(let i=0;i<images.length;i++)writeFileSync(join(assets,'still-'+i+'.png'),images[i]);}else writeFileSync(join(assets,'still.png'),images[0]);writeFileSync(join(assets,'master.wav'),wav);
   writeFileSync(join(work,'assemble_scenes.py'),source);
   writeFileSync(join(work,'manifest.json'),JSON.stringify(plan.manifest));
   const env={PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,TMPDIR:work,NEXUS_LOCAL_ONLY:'1',PYTHONNOUSERSITE:'1',LANG:'C.UTF-8'};
   const run=(command:string,args:string[],capture=false)=>execFileSync(command,args,{cwd:work,env,timeout:180000,maxBuffer:8*1024*1024,stdio:capture?['ignore','pipe','pipe']:['ignore','ignore','pipe']});
+  if(multi){
+   const ranges=(plan.evidence as Awaited<ReturnType<typeof prepareMultiPreview>>['evidence']).ranges;
+   for(let i=0;i<ranges.length;i++){const r=ranges[i];run('ffmpeg',['-v','error','-xerror','-i',join(assets,'master.wav'),'-af','atrim=start_sample='+r.start_sample+':end_sample='+r.end_sample+',asetpts=N/SR/TB','-c:a','pcm_s16le',join(assets,'segment-'+i+'.wav')]);}
+  }
   run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets','--preview-only']);
   const name='diagnostic_unsynchronized_720p_preview.mp4',rawFile=join(work,'output',name),file=join(work,name);
   // Renderer concat/mux can introduce AAC priming offset into video timestamps.
