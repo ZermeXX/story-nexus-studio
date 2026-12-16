@@ -1,6 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {mkdir,writeFile,mkdtemp,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const origin='http://127.0.0.1:4173';
@@ -59,9 +59,14 @@ try{
     const quotaFiles=['quota-a.zip','quota-b.zip'].map(name=>join(quotaDir,name));
     for(const file of quotaFiles)await writeFile(file,Buffer.alloc(32*1024*1024));
     await input.setInputFiles(quotaFiles);
-   }finally{await rm(quotaDir,{recursive:true,force:true});}
+    console.log('QUOTA_FIXTURES',width,JSON.stringify(await Promise.all(quotaFiles.map(async file=>({name:file.split('/').pop(),bytes:(await stat(file)).size})))));
+    console.log('QUOTA_QUEUE_BEFORE',width,await panel.innerText());
    await start.click();await panel.getByText(/LOCAL_MOCK_QUOTA_EXCEEDED/).waitFor();
    assert.equal(await panel.getByText(/SHA256 совпал/).count(),1);
+   }finally{
+    try{console.log('QUOTA_QUEUE_FINAL',width,await panel.innerText());}
+    finally{await rm(quotaDir,{recursive:true,force:true});}
+   }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    assert.deepEqual(external,[]);assert.deepEqual(errors,[]);assert.deepEqual(sockets,[]);
    report.push({width,passed:true,external,errors,sockets});console.log('BLOMP_UPLOAD_PASS',width);

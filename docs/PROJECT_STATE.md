@@ -676,3 +676,7 @@ Local environment lacks Bun and project dependencies; isolated CI uses standard 
 
 ## 2026-12-16 — Blomp upload browser harness repair
 CI 49759092764/job 153289219886: five mock tests PASS, typecheck/build PASS; browser FAILURE due to Playwright aggregate buffer limit 50 MB for two 32 MiB quota fixtures. Preserve sizes and all assertions; use temporary disk paths with finally cleanup. No product or workflow changes. Artifact 16980202064 GitHub digest 261520302bc28e0b78a7f28401da81aa4e31761dd1be7b15f3ded298c2c9a128; independent verification separate. Targeted automatic CI expected, result pending. FREE ONLY; no live cloud calls.
+
+
+## 2026-12-16 — Blomp quota fixture lifetime repair
+CI 49760178168/job 153292865142 FAILURE at quota error wait; five mock tests, TypeScript and build PASS. Source confirms disk fixtures were removed before start.click and asynchronous File reads. Causal hypothesis not yet proven by runtime. Retain both 32 MiB files through quota assertions, then guaranteed finally cleanup; log actual disk byte sizes and queue before/final (including failure). All prior assertions and timeouts unchanged. No product, CSP, finance or workflow changes. Targeted automatic CI pending; offline acceptance HOLD. FREE ONLY.
