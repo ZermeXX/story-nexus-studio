@@ -34,8 +34,12 @@ test('HTTP disconnect followed by stopped-owner cleanup holds uncertain bytes',(
  req.on('error',()=>{});req.write(bytes.subarray(0,1024));
  for(let i=0;i<100&&!l.pending(s.owner).length;i++)await new Promise(r=>setTimeout(r,10));
  expect(l.pending(s.owner).length).toBe(1);
+ const id=String(l.pending(s.owner)[0].id);
  req.destroy();
  await s.close();
  await recoverStoppedMockOwner(l,a,s.owner,true);
  for(const row of l.pending(s.owner))expect(row.phase).toBe('uncertain');
+ const final=l.state(id);expect(['aborted','uncertain']).toContain(final);
+ if(final==='aborted'){expect(a.inspect(id)?.state).toBe('aborted');expect(a.partCount(id)).toBe(0);expect(l.reserve(Math.floor(MOCK_STORAGE_CAP*.9))).toBeTruthy();}
+ else{expect(()=>l.reserve(Math.floor(MOCK_STORAGE_CAP*.9))).toThrow('MOCK_QUOTA_DENIED');}
 }),10000);
