@@ -11,6 +11,13 @@ export function validateCloudOutput(o:CloudOutput){
  if(!Number.isSafeInteger(o.requiredBytes)||o.requiredBytes<0)throw Error('Некорректная оценка объёма');
  if(o.path.length>240||!(o.provider==='blomp'?/^[A-Za-z0-9 _./@+-]+$/:/^[A-Za-z0-9 _./-]+$/).test(o.path)||o.path.split('/').some(p=>!p||p==='.'||p==='..'||p.trim()!==p))throw Error('Укажите папку латиницей, без начального /, двоеточия и ..');
 }
+/** Real dispatch policy only; local settings and pure serialization remain supported. */
+export const BLOMP_REAL_EXPORT_BLOCKED='BLOMP_REAL_EXPORT_BLOCKED: Blomp доступен только в локальной симуляции. Выберите другое хранилище явно.';
+export function assertRealCloudOutputAllowed(o:unknown):void{
+ const provider=o&&typeof o==='object'?(o as {provider?:unknown}).provider:undefined;
+ if(provider==='blomp')throw Error(BLOMP_REAL_EXPORT_BLOCKED);
+ if(provider!=='drive'&&provider!=='mega'&&provider!=='koofr'&&provider!=='webdav')throw Error('REAL_CLOUD_OUTPUT_PROVIDER_BLOCKED');
+}
 export function cloudDispatchInputs(o:CloudOutput,repo:string,branch:string):Record<string,string>{
  validateCloudOutput(o);
  if(o.provider==='drive')return {};

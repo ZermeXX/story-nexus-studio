@@ -1,6 +1,6 @@
 import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 import type {HistovivaShot} from '../utils/histovivaShots';
-import {cloudDispatchInputs,DEFAULT_CLOUD_OUTPUT,CLOUD_NAMES,type CloudOutput} from '../lib/cloudOutput';
+import {cloudDispatchInputs,assertRealCloudOutputAllowed,DEFAULT_CLOUD_OUTPUT,CLOUD_NAMES,type CloudOutput} from '../lib/cloudOutput';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -4110,6 +4110,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // Прямой и чистый запуск облачной сборки N-сцен: ровно один POST workflow_dispatch
   const startNarrativeScenesRender = async () => {
+    try{assertRealCloudOutputAllowed(cloudOutput);}catch(err){onNotify(err instanceof Error?err.message:String(err),'error');return;}
     if (isolatedEditing) { onNotify('Это действие недоступно в изолированном редакторе.', 'info'); return; }
     if (isRunnerBusy || isDispatching || activeRenderRequest.current) {
       onNotify('Сборка уже выполняется в GitHub Actions! Дождитесь завершения или отмените текущий запуск.', 'info');
