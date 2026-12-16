@@ -50,7 +50,7 @@ async function main(){
    if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
   }
   // Private verified master copy, only bounded piece WAVs; exact PCM24 retained.
-  const timeline=[];const bits=plan.master_audio.bits_per_sample,align=bits/8;
+  const timeline=[];let previousPiece:typeof plan.batches[number]['pieces'][number]|undefined;const bits=plan.master_audio.bits_per_sample,align=bits/8;
   for(const b of plan.batches)for(const piece of b.pieces){
    const i=timeline.length,segment='pcm-'+i+'.wav',bytes=(piece.end_sample-piece.start_sample)*align;
    const h=Buffer.alloc(44);h.write('RIFF');h.writeUInt32LE(bytes+36+(bytes%2),4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(48000,24);h.writeUInt32LE(48000*align,28);h.writeUInt16LE(align,32);h.writeUInt16LE(bits,34);h.write('data',36);h.writeUInt32LE(bytes,40);
@@ -58,7 +58,9 @@ async function main(){
    await pipeline(createReadStream(master,{start:plan.master_audio.data_offset+piece.start_sample*align,end:plan.master_audio.data_offset+piece.end_sample*align-1,highWaterMark:1024*1024}),createWriteStream(dest,{flags:'a'}));
    if(bytes%2)writeFileSync(dest,Buffer.alloc(1),{flag:'a'});
    if(statSync(dest).size!==44+bytes+(bytes%2))throw Error('PCM piece size mismatch');
-   timeline.push({file_name:catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
+   const continuation=previousPiece!==undefined&&previousPiece.shot_id===piece.shot_id&&previousPiece.asset_id===piece.asset_id&&previousPiece.end_frame===piece.start_frame&&previousPiece.end_sample===piece.start_sample;
+   timeline.push({...(continuation?{allow_video_reuse:true}:{}),file_name:catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
+   previousPiece=piece;
   }
   const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});assertRendererBytes(source);
   writeFileSync(join(work,'assemble_scenes.py'),source);
