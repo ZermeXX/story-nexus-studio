@@ -1,0 +1,87 @@
+name: Histoviva long UHD disk physical pilot
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-long-uhd.yml'
+      - 'deployment/histoviva-long-render.ts'
+      - 'deployment/histoviva-long-plan.ts'
+      - 'deployment/histoviva-long-fixture.ts'
+      - 'src/utils/histovivaVoiceInput.ts'
+      - 'src/utils/histovivaMasterBinding.ts'
+permissions:
+  contents: read
+jobs:
+  physical-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Real PCM24 and native UHD pilot
+        run: |
+          set -euo pipefail
+          mkdir fixture
+          for spec in 0:red 1:green 2:blue; do ffmpeg -v error -f lavfi -i color=c=${spec#*:}:s=3840x2160 -frames:v 1 -threads 1 fixture/still-${spec%:*}.png; done
+          python3 - <<'PY'
+          import math,wave
+          with wave.open('fixture/master.wav','wb') as w:
+              w.setparams((1,3,48000,0,'NONE','not compressed'))
+              for second in range(12):
+                  f=(440,660,880)[second//4]
+                  w.writeframes(b''.join(int(2000000*math.sin(2*math.pi*f*i/48000)).to_bytes(3,'little',signed=True) for i in range(48000)))
+          PY
+          bun deployment/histoviva-long-fixture.ts fixture
+          bun deployment/histoviva-long-render.ts fixture/project.json fixture/master.wav fixture/boundaries.json fixture/art.json pinned-renderer evidence
+          test -z "$(find . -maxdepth 1 -name '.nexus-long-*' -print)"
+      - name: Independently verify every decoded frame and continuous audio
+        run: |
+          python3 - <<'PY'
+          import json,hashlib,subprocess,struct,math
+          from pathlib import Path
+          p=Path('evidence/histoviva-4k-draft.mp4')
+          r=json.loads(Path('evidence/report.json').read_text())
+          probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(p)]))
+          v=next(s for s in probe['streams'] if s['codec_type']=='video')
+          a=next(s for s in probe['streams'] if s['codec_type']=='audio')
+          assert (v['width'],v['height'],v['avg_frame_rate'],v['nb_read_frames'],v['codec_name'])==(3840,2160,'30/1','360','h264')
+          assert all(v[k]=='bt709' for k in ['color_space','color_primaries','color_transfer'])
+          assert a['codec_name']=='aac' and a['sample_rate']=='48000' and a['channels']==2 and abs(float(a['duration'])-12)<=1/30
+          assert float(v['start_time'])==0 and float(v['duration'])==12
+          assert r['physical_mp4_verified'] and not r['production_ready'] and not r['audio_text_verified'] and r['alignment_status']=='unresolved'
+          assert r['master_audio']['bits_per_sample']==24 and r['frames']==360 and [(b['start_frame'],b['end_frame']) for b in r['batches']]==[(0,300),(300,360)]
+          assert hashlib.file_digest(p.open('rb'),'sha256').hexdigest()==r['output_sha256']
+          subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(p),'-f','null','-'],check=True)
+          rgb=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-vf','scale=1:1','-f','rawvideo','-pix_fmt','rgb24','-'])
+          assert len(rgb)==1080
+          for i in range(360):
+              x=rgb[3*i:3*i+3];j=i//120
+              assert x[j]>100 and all(x[j]>x[k]+50 for k in range(3) if k!=j),i
+          pcm=subprocess.check_output(['ffmpeg','-v','error','-i',str(p),'-map','0:a:0','-ac','1','-ar','48000','-f','s16le','-'])
+          samples=struct.unpack('<'+'h'*(len(pcm)//2),pcm)
+          # Check source tone changes and continuity across the internal 10s batch boundary.
+          checks=[]
+          for sec,expected in [(1,440),(3.8,440),(4.1,660),(7.8,660),(8.1,880),(9.8,880),(10.1,880),(11.5,880)]:
+              start=round(sec*48000);x=samples[start:start+4800]
+              assert len(x)==4800 and math.sqrt(sum(i*i for i in x)/len(x))>100
+              freq=sum(1 for a,b in zip(x,x[1:]) if a<=0<b)*10
+              assert abs(freq-expected)<=20,(sec,freq,expected)
+              checks.append({'second':sec,'frequency_hz':freq})
+          Path('evidence/independent.json').write_text(json.dumps({'frames':360,'transitions':[120,240],'batch_boundary':300,'audio_checks':checks,'sha256':r['output_sha256'],'passed':True},indent=2))
+          print('LONG_UHD_PILOT_PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-long-uhd-pilot
+          path: evidence/
+          retention-days: 1
