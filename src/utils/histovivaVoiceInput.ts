@@ -9,39 +9,48 @@ async function sha256(bytes:ArrayBuffer):Promise<string>{
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-/** sample_count counts sample frames per channel, not interleaved scalar values. */
-export async function inspectHistovivaWav(file:Blob){
- if(!(file instanceof Blob)||file.size<44||file.size>WAV_INSPECTION_LIMIT)throw Error('WAV inspection size limit');
- const buffer=await file.arrayBuffer();
- if(buffer.byteLength!==file.size)throw Error('WAV size mismatch');
- const v=new DataView(buffer);
- const tag=(offset:number)=>String.fromCharCode(v.getUint8(offset),v.getUint8(offset+1),v.getUint8(offset+2),v.getUint8(offset+3));
- const u16=(offset:number)=>v.getUint16(offset,true),u32=(offset:number)=>v.getUint32(offset,true);
- if(tag(0)!=='RIFF'||tag(8)!=='WAVE'||u32(4)+8!==buffer.byteLength)throw Error('Invalid RIFF/WAVE size or signature');
+/** Shared PCM layout validator. Reads bounded headers only; no audio bytes are materialized here. */
+export async function inspectHistovivaWavLayout(fileSize:number,read:(offset:number,length:number)=>Promise<Uint8Array>){
+ if(!Number.isSafeInteger(fileSize)||fileSize<44||fileSize>WAV_INSPECTION_LIMIT)throw Error('WAV inspection size limit');
+ const bytes=async(offset:number,length:number)=>{const b=await read(offset,length);if(b.byteLength!==length)throw Error('WAV size mismatch');return b;};
+ const view=(b:Uint8Array)=>new DataView(b.buffer,b.byteOffset,b.byteLength);
+ const tag=(b:Uint8Array,offset=0)=>String.fromCharCode(...b.subarray(offset,offset+4));
+ const header=await bytes(0,12);
+ if(tag(header)!=='RIFF'||tag(header,8)!=='WAVE'||view(header).getUint32(4,true)+8!==fileSize)throw Error('Invalid RIFF/WAVE size or signature');
  let fmt:{channels:number;sample_rate:number;bits_per_sample:number;block_align:number;byte_rate:number}|undefined;
  let data:{offset:number;bytes:number}|undefined;
  let offset=12,chunks=0;
- while(offset<buffer.byteLength){
-  if(++chunks>MAX_CHUNKS||buffer.byteLength-offset<8)throw Error('Invalid WAV chunk header or count');
-  const kind=tag(offset),size=u32(offset+4),start=offset+8,end=start+size,next=end+(size%2);
-  if(end>buffer.byteLength||next>buffer.byteLength)throw Error('Invalid WAV chunk bounds or padding');
-  if(size%2&&v.getUint8(end)!==0)throw Error('Invalid WAV padding');
+ while(offset<fileSize){
+  if(++chunks>MAX_CHUNKS||fileSize-offset<8)throw Error('Invalid WAV chunk header or count');
+  const h=await bytes(offset,8),kind=tag(h),size=view(h).getUint32(4,true),start=offset+8,end=start+size,next=end+(size%2);
+  if(end>fileSize||next>fileSize)throw Error('Invalid WAV chunk bounds or padding');
+  if(size%2&&(await bytes(end,1))[0]!==0)throw Error('Invalid WAV padding');
   if(kind==='fmt '){
    if(fmt||data||(size!==16&&size!==18))throw Error('Invalid or duplicate WAV fmt');
-   if(u16(start)!==1||(size===18&&u16(start+16)!==0))throw Error('Unsupported WAV PCM format');
-   const channels=u16(start+2),sample_rate=u32(start+4),byte_rate=u32(start+8),block_align=u16(start+12),bits_per_sample=u16(start+14);
+   const v=view(await bytes(start,size)),u16=(n:number)=>v.getUint16(n,true),u32=(n:number)=>v.getUint32(n,true);
+   if(u16(0)!==1||(size===18&&u16(16)!==0))throw Error('Unsupported WAV PCM format');
+   const channels=u16(2),sample_rate=u32(4),byte_rate=u32(8),block_align=u16(12),bits_per_sample=u16(14);
    if(![1,2].includes(channels)||sample_rate<8000||sample_rate>192000||![8,16,24,32].includes(bits_per_sample))throw Error('Unsupported PCM parameters');
    if(block_align!==channels*bits_per_sample/8||byte_rate!==sample_rate*block_align)throw Error('Invalid PCM blockAlign or byteRate');
    fmt={channels,sample_rate,bits_per_sample,block_align,byte_rate};
   }else if(kind==='data'){
    if(!fmt||data||!size||size%fmt.block_align!==0)throw Error('Invalid or duplicate WAV data');
    data={offset:start,bytes:size};
-  }else if(kind==='LIST'&&size>=4&&tag(start)==='wavl')throw Error('Unsupported segmented WAV data');
+  }else if(kind==='LIST'&&size>=4&&tag(await bytes(start,4))==='wavl')throw Error('Unsupported segmented WAV data');
   offset=next;
  }
- if(!fmt||!data||offset!==buffer.byteLength)throw Error('Missing WAV fmt or data');
+ if(!fmt||!data||offset!==fileSize)throw Error('Missing WAV fmt or data');
  const sample_count=data.bytes/fmt.block_align;
- return {format:'pcm-integer' as const,...fmt,sample_count,duration_sec:sample_count/fmt.sample_rate,data_offset:data.offset,data_bytes:data.bytes,file_bytes:file.size,sha256:await sha256(buffer),within_existing_asset_byte_limit:file.size<=EXISTING_ASSET_LIMIT,storage_supported:false as const,alignment_status:'unresolved' as const};
+ return {format:'pcm-integer' as const,...fmt,sample_count,duration_sec:sample_count/fmt.sample_rate,data_offset:data.offset,data_bytes:data.bytes,file_bytes:fileSize};
+}
+/** Browser inspection retains existing size limit and WebCrypto checksum. */
+export async function inspectHistovivaWav(file:Blob){
+ if(!(file instanceof Blob)||file.size<44||file.size>WAV_INSPECTION_LIMIT)throw Error('WAV inspection size limit');
+ const buffer=await file.arrayBuffer();
+ if(buffer.byteLength!==file.size)throw Error('WAV size mismatch');
+ const all=new Uint8Array(buffer);
+ const layout=await inspectHistovivaWavLayout(file.size,async(offset,length)=>all.subarray(offset,offset+length));
+ return {...layout,sha256:await sha256(buffer),within_existing_asset_byte_limit:file.size<=EXISTING_ASSET_LIMIT,storage_supported:false as const,alignment_status:'unresolved' as const};
 }
 
 export type NarrationMapEntry={source_start:number;source_end:number;spoken_start:number;spoken_end:number;kind:'copy'|'replace';reason?:string};
