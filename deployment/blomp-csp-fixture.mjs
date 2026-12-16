@@ -1,0 +1,64 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {mkdir,writeFile} from 'node:fs/promises';
+const a='http://127.0.0.1:4173',b='http://127.0.0.1:4174';
+const report={passed:false,controls:{},fixture:{},network:[],logs:[]};
+await mkdir('evidence',{recursive:true});
+const save=()=>writeFile('evidence/csp-fixture.json',JSON.stringify(report,null,2));
+let hits=0,failHits=0,browser;
+const serverA=createServer((req,res)=>{
+ if(req.url==='/fail'){failHits++;req.socket.destroy();return;}
+ if(req.url==='/fixture')res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self'");
+ res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Local fixture</title>');
+});
+const serverB=createServer((req,res)=>{if(req.url==='/probe')hits++;res.writeHead(200,{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'});res.end('ok')});
+const listen=(s,p)=>new Promise((resolve,reject)=>{s.once('error',reject);s.listen(p,'127.0.0.1',resolve)});
+try{
+ await listen(serverA,4173);await listen(serverB,4174);
+ browser=await chromium.launch();
+ const ctx=await browser.newContext({serviceWorkers:'block'});
+ await ctx.addInitScript(()=>{window.__events=[];document.addEventListener('securitypolicyviolation',e=>{if(e.effectiveDirective==='connect-src')window.__events.push({directive:e.effectiveDirective,blocked:e.blockedURI,disposition:e.disposition})})});
+ const page=await ctx.newPage(),cdp=await ctx.newCDPSession(page);
+ const {targetInfo}=await cdp.send('Target.getTargetInfo');
+ report.target={type:targetInfo.type,attached:targetInfo.attached};
+ let phase='setup';
+ const requests=new Map(),failures=[];
+ cdp.on('Network.requestWillBeSent',e=>{const u=e.request.url;requests.set(e.requestId,{phase,kind:u===a+'/fail'?'fail':u===b+'/probe'?'probe':'other'});});
+ cdp.on('Network.loadingFailed',e=>failures.push({id:e.requestId,phase,blockedReason:e.blockedReason??null,errorText:e.errorText?.startsWith('net::')?e.errorText:null}));
+ cdp.on('Log.entryAdded',({entry:e})=>{if(e.source==='security'&&e.text.includes(b+'/probe'))report.logs.push({phase,source:e.source,level:e.level,mentionsCsp:/content security policy/i.test(e.text)})});
+ await cdp.send('Network.enable');await cdp.send('Log.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
+ await page.goto(a+'/control');
+ phase='positive';
+ report.controls.crossOrigin=await page.evaluate(async u=>(await(await fetch(u)).text())==='ok',b+'/probe');
+ report.controls.positiveHits=hits;
+ phase='network-failure';
+ report.controls.failureRejected=await page.evaluate(async()=>{try{await fetch('/fail');return false}catch{return true}});
+ await new Promise(r=>setTimeout(r,500));
+ report.controls.failureServerHits=failHits;
+ const response=await page.goto(a+'/fixture');
+ report.fixture.header=response.headers()['content-security-policy'];
+ phase='same-origin';
+ report.fixture.sameOrigin=await page.evaluate(async()=> (await fetch('/control')).ok);
+ phase='csp';
+ const before=hits;
+ report.fixture.rejected=await page.evaluate(async u=>{try{await fetch(u);return false}catch{return true}},b+'/probe');
+ await new Promise(r=>setTimeout(r,1500));
+ report.fixture.events=await page.evaluate(()=>window.__events);
+ report.fixture.hits=hits-before;
+ report.network=failures.map(f=>({...f,request:requests.get(f.id)??null}));
+ report.controls.loadingFailed=report.network.some(f=>f.phase==='network-failure'&&f.request?.kind==='fail');
+ report.fixture.blockedReasonCsp=report.network.some(f=>f.phase==='csp'&&f.blockedReason==='csp'&&f.request?.kind==='probe');
+ await save();
+ assert(report.target.type==='page'&&report.target.attached);
+ assert(report.controls.crossOrigin&&report.controls.positiveHits===1);
+ assert(report.controls.failureRejected&&report.controls.failureServerHits>0&&report.controls.loadingFailed);
+ assert(report.fixture.header==="default-src 'self'; connect-src 'self'"&&report.fixture.sameOrigin);
+ assert(report.fixture.rejected&&report.fixture.hits===0);
+ assert(report.fixture.events.some(e=>e.directive==='connect-src'&&e.disposition==='enforce'&&e.blocked===b+'/probe'));
+ assert(report.logs.some(e=>e.phase==='csp'&&e.mentionsCsp));
+ assert(report.fixture.blockedReasonCsp);
+ report.passed=true;
+}catch(e){report.errorType=e.name;}
+finally{if(browser)await browser.close();for(const s of [serverA,serverB])if(s.listening)await new Promise(r=>s.close(r));await save();console.log('CSP_FIXTURE_RESULT',JSON.stringify(report))}
+if(!report.passed)process.exitCode=1;
