@@ -15,7 +15,7 @@ try{
    const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));
    await page.goto(origin+'/story-nexus-studio/');await page.locator('#crown-splash').waitFor({state:'detached'});
    await page.addScriptTag({url:origin+'/__montage_test_fixture.js'});
-   await page.evaluate(async f=>{const A=window.MontageFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{await s.createProject(f.content.project,f.content.payload);await s.setActiveProject('histoviva',f.content.project.projectId)}finally{s.close()}},fixture);
+   await page.evaluate(async ({f,wav})=>{const A=window.MontageFixture,s=new A.ProjectStorage(await A.openProjectDatabase());try{const {histoviva_master:master,...payload}=f.content.payload;await s.createProject(f.content.project,payload);await s.bindHistovivaMaster(f.content.project.projectId,f.content.project.revision,master.spoken_text,master.normalization_map,new Blob([Uint8Array.from(wav)],{type:'audio/wav'}));await s.setActiveProject('histoviva',f.content.project.projectId)}finally{s.close()}},{f:fixture,wav:Array.from(readFileSync('fixture/master.wav'))});
    await page.reload();await page.locator('#crown-splash').waitFor({state:'detached'});
    const panel=page.locator('[data-histoviva-montage-diagnostic]');await panel.locator('summary').click();
    await panel.getByLabel('Diagnostic WAV').setInputFiles('fixture/master.wav');
