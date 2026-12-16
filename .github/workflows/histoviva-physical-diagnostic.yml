@@ -1,0 +1,69 @@
+name: Histoviva physical diagnostic MP4
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-physical-diagnostic.yml'
+      - 'deployment/histoviva-local-preview*.ts'
+      - 'deployment/histoviva-physical-fixture.ts'
+permissions:
+  contents: read
+jobs:
+  physical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - name: Verify pinned renderer and local tools
+        run: |
+          set -euo pipefail
+          test "$(git -C pinned-renderer rev-parse HEAD)" = cdde33c74eb58f8ed78b43005bca23a2036c6724
+          command -v ffmpeg && command -v ffprobe
+          ffmpeg -version | head -n 1
+      - name: Generate synthetic inputs and run existing CLI
+        run: |
+          set -euo pipefail
+          mkdir fixture
+          ffmpeg -v error -f lavfi -i color=c=navy:s=1280x720 -frames:v 1 -threads 1 fixture/still.png
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000 -t 2 -ac 1 -c:a pcm_s16le fixture/master.wav
+          bun deployment/histoviva-physical-fixture.ts fixture
+          bun deployment/histoviva-local-preview.ts fixture/project.json fixture/master.wav shot1 fixture/still.png pinned-renderer diagnostic
+      - name: Independently verify actual output
+        run: |
+          set -euo pipefail
+          cd diagnostic
+          file=diagnostic_unsynchronized_720p_preview.mp4
+          ffprobe -v error -count_frames -show_streams -show_format -of json "$file" > ffprobe.json
+          ffmpeg -v error -xerror -i "$file" -map 0:v:0 -map 0:a:0 -f null -
+          sha256sum "$file" > SHA256SUMS.txt
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path('diagnostic_unsynchronized_720p_preview.mp4')
+          r=json.loads(pathlib.Path('diagnostic-report.json').read_text())
+          q=json.loads(pathlib.Path('ffprobe.json').read_text())
+          v=next(s for s in q['streams'] if s['codec_type']=='video')
+          a=next(s for s in q['streams'] if s['codec_type']=='audio')
+          assert r['physical_mp4_verified'] is True and r['production_ready'] is False
+          assert r['audio_text_verified'] is False and r['alignment_status']=='unresolved'
+          assert int(v['nb_read_frames'])==60==r['frames']
+          assert v['codec_name']=='h264' and v['avg_frame_rate']=='30/1' and (v['width'],v['height'])==(1280,720)
+          assert a['codec_name']=='aac' and a['sample_rate']=='48000' and a['channels']==2
+          assert abs(float(a['duration'])-float(v['duration']))<=1/30+1e-6
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==r['output_sha256']
+          print('PHYSICAL_DIAGNOSTIC_PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: histoviva-physical-diagnostic
+          path: diagnostic/
+          if-no-files-found: error
+          retention-days: 1

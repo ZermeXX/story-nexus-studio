@@ -1,0 +1,15 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {buildHistovivaMasterBinding} from '../src/utils/histovivaMasterBinding';
+import {createProject} from '../src/design-system/projectRegistry';
+import {sha256} from './histoviva-local-preview-core';
+const root=process.argv[2];
+if(!root)throw Error('Fixture directory required');
+const wav=readFileSync(root+'/master.wav'),image=readFileSync(root+'/still.png');
+const project=createProject('histoviva','Synthetic diagnostic');
+const script='Synthetic tone, not narration';
+const map=[{source_start:0,source_end:script.length,spoken_start:0,spoken_end:script.length,kind:'copy'}];
+const binding=await buildHistovivaMasterBinding(project.projectId,project.revision,script,script,map,new Blob([Uint8Array.from(wav)]));
+const shot={shot_id:'shot1',image_prompt:'',motion_prompt:'',timing_status:'unresolved',asset_id:'asset1',asset_project_id:project.projectId,sha256:sha256(image),provenance_revision:0,sources:['synthetic fixture'],rights_status:'cleared',rights_evidence:'Generated color test pattern',review_status:'reviewed',review_evidence:'Synthetic test only'};
+const payload={schemaVersion:2,script,seoScript:'',thumbnailTitle:'',thumbnailBadge:'',chapters:'',histoviva_master:binding,production:{fps:24,codec:'libx264',resolution:'1080p',loopHours:0,scenes:[],narrative_scenes:[{scene_id:'s1',scene_index:0,file_name:'',text_overlay:'',duration:2,start_time:0,transition:{type:'cut',duration_sec:0},shots:[shot]}]}};
+const content={project,payload,assets:[]};
+writeFileSync(root+'/project.json',JSON.stringify({format:'story-nexus-project',version:1,content,sha256:sha256(JSON.stringify(content))}));
