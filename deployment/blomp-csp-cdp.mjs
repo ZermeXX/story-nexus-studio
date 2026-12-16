@@ -27,24 +27,45 @@ try{
   Object.defineProperty(window,'__localCspTest',{value:{native,events},configurable:false});
  });
  const page=await ctx.newPage();
+ const cdp=await ctx.newCDPSession(page);
+ const {targetInfo}=await cdp.send('Target.getTargetInfo');
+ report.cdp.session={type:targetInfo.type,attached:targetInfo.attached};
+ let phase='setup';
+ const requests=new Map();
+ const failures=[];
+ const controls=[];
+ cdp.on('Network.requestWillBeSent',e=>{
+  const u=e.request.url;
+  const kind=u===target?'probe':u===origin+'/story-nexus-studio/?cdp-control=1'?'same-origin-control':'other';
+  requests.set(e.requestId,{kind,phase});
+  if(kind!=='other')controls.push({id:e.requestId,kind,phase,event:'request'});
+ });
+ cdp.on('Network.responseReceived',e=>{
+  const r=requests.get(e.requestId);
+  if(r&&r.kind!=='other')controls.push({id:e.requestId,kind:r.kind,phase:r.phase,event:'response',status:e.response.status});
+ });
+ cdp.on('Network.loadingFailed',e=>{
+  failures.push({id:e.requestId,phase,blockedReason:e.blockedReason??null,errorText:e.errorText?.startsWith('net::')?e.errorText:null,type:e.type??null,canceled:!!e.canceled});
+ });
+ cdp.on('Log.entryAdded',({entry:e})=>{if(e.source==='security'&&e.text.includes(target))report.cdp.log.push({source:e.source,level:e.level,phase,mentionsTarget:true,mentionsCsp:/content security policy/i.test(e.text)})});
+ await cdp.send('Network.enable');await cdp.send('Log.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
  await page.goto('http://127.0.0.1:4174/control');
+ phase='positive';
  report.positive.ok=await page.evaluate(async t=>(await (await fetch(t,{cache:'no-store'})).text())==='probe-ok',target);
  report.positive.hits=hits;
+ phase='navigation';
  const response=await page.goto(origin+'/story-nexus-studio/');
  await page.locator('#crown-splash').waitFor({state:'detached'});
  report.httpStatus=response?.status();
  report.meta=await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
  report.header=response?.headers()['content-security-policy']??null;
- const cdp=await ctx.newCDPSession(page);
- await cdp.send('Network.enable');await cdp.send('Log.enable');
- const requestIds=new Set();
- cdp.on('Network.requestWillBeSent',e=>{if(e.request.url===target)requestIds.add(e.requestId)});
- cdp.on('Network.loadingFailed',e=>{if(requestIds.has(e.requestId)||e.blockedReason==='csp')report.cdp.network.push({matchedTarget:requestIds.has(e.requestId),blockedReason:e.blockedReason??null})});
- cdp.on('Log.entryAdded',({entry:e})=>{if(e.source==='security'&&e.text.includes(target))report.cdp.log.push({source:e.source,level:e.level,mentionsTarget:true,mentionsCsp:/content security policy/i.test(e.text)})});
- report.sameOrigin=await page.evaluate(async()=> (await fetch(location.href,{cache:'no-store'})).ok);
+ phase='same-origin-control';
+ report.sameOrigin=await page.evaluate(async()=> (await fetch(location.origin+'/story-nexus-studio/?cdp-control=1',{cache:'no-store'})).ok);
+ phase='application';
  let before=hits;
  report.application=await page.evaluate(async t=>{let rejected=false,guard=false;try{await fetch(t)}catch(e){rejected=true;guard=e.message==='EXTERNAL_NETWORK_DISABLED'}return {rejected,guard}},target);
  report.application.hits=hits-before;
+ phase='native';
  before=hits;
  report.native=await page.evaluate(async t=>{
   let rejected=false;try{await window.__localCspTest.native(t,{cache:'no-store'})}catch{rejected=true}
@@ -52,6 +73,11 @@ try{
   return {rejected,events:[...window.__localCspTest.events]};
  },target);
  report.native.hits=hits-before;
+ await new Promise(r=>setTimeout(r,1000));
+ report.cdp.controls=controls;
+ report.cdp.network=failures.map(f=>({...f,request:requests.get(f.id)??null,matchedTarget:requests.get(f.id)?.kind==='probe'}));
+ report.cdp.controlPassed=['positive','same-origin-control'].every(p=>controls.some(c=>c.phase===p&&c.event==='response'&&c.status===200));
+ report.cdp.session.pageType=targetInfo.type==='page';
  await save();
  assert.equal(report.httpStatus,200);
  assert(report.positive.ok&&report.positive.hits===1&&report.sameOrigin);
@@ -59,7 +85,8 @@ try{
  assert(report.application.rejected&&report.application.guard&&report.application.hits===0);
  assert(report.native.rejected&&report.native.hits===0);
  assert(report.native.events.some(e=>e.directive==='connect-src'&&e.disposition==='enforce'&&e.blocked.startsWith('http://127.0.0.1:4174')));
- assert(report.cdp.network.some(e=>e.blockedReason==='csp'));
+ assert(report.cdp.controlPassed&&report.cdp.session.pageType);
+ assert(report.cdp.network.some(e=>e.phase==='native'&&e.blockedReason==='csp'&&e.matchedTarget));
  assert(report.cdp.log.some(e=>e.mentionsCsp));
  report.passed=true;
 }catch(e){report.errorType=e.name;console.error('CSP_CDP_FAILED',e.name)}
