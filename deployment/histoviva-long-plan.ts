@@ -17,7 +17,7 @@ export async function inspectLongMasterFile(path:string){
   const layout=await inspectHistovivaWavLayout(before.size,async(offset,length)=>{
    const b=Buffer.alloc(length);const {bytesRead}=await f.read(b,0,length,offset);
    return b.subarray(0,bytesRead);
-  });
+  },true);
   const hash=createHash('sha256'),buffer=Buffer.alloc(LONG_PCM_READ_BYTES);
   for(let pos=0;pos<before.size;){
    const length=Math.min(buffer.length,before.size-pos),{bytesRead}=await f.read(buffer,0,length,pos);
@@ -39,12 +39,12 @@ export async function prepareLongMontagePlan(raw:any,masterPath:string,request:a
  const payload=projectPayload(raw.content.payload,'histoviva');
  if(payload.schemaVersion!==2||!payload.histoviva_master)throw Error('V2 master required');
  const binding=projectHistovivaMasterBinding(payload.histoviva_master);
- if(!request||request.mode!=='manual-long-4k-draft'||request.project_id!==project.projectId||request.revision!==project.revision||binding.project_id!==project.projectId||binding.revision!==project.revision||request.wav_sha256!==binding.master_audio.sha256||request.spoken_sha256!==binding.spoken_sha256||payload.script!==binding.source_text)throw Error('Long draft scope mismatch');
+ if(!request||!['manual-long-4k-draft','synthetic-long-4k-pilot'].includes(request.mode)||request.project_id!==project.projectId||request.revision!==project.revision||binding.project_id!==project.projectId||binding.revision!==project.revision||request.wav_sha256!==binding.master_audio.sha256||request.spoken_sha256!==binding.spoken_sha256||payload.script!==binding.source_text)throw Error('Long draft scope mismatch');
  const narration=await inspectHistovivaNarration(payload.script,binding.spoken_text,binding.normalization_map);
  if(narration.script_sha256!==binding.script_sha256||narration.spoken_sha256!==binding.spoken_sha256||JSON.stringify(narration.normalization_map)!==JSON.stringify(binding.normalization_map))throw Error('Narration mismatch');
  const actual=await inspectLongMasterFile(masterPath),master=binding.master_audio;
  for(const key of ['sha256','format','sample_rate','sample_count','channels','bits_per_sample','file_bytes','data_bytes','data_offset'] as const)if(actual[key]!==master[key])throw Error('Master binding mismatch: '+key);
- if(master.sample_rate!==48000||master.channels!==1||master.bits_per_sample!==16||master.sample_count%1600||master.sample_count<16*60*48000||master.sample_count>20*60*48000)throw Error('Long draft requires 16–20 minutes of frame-aligned 48k mono PCM16 under existing WAV limit');
+ if(master.sample_rate!==48000||master.channels!==1||![16,24].includes(master.bits_per_sample)||master.sample_count%1600||(request.mode==='synthetic-long-4k-pilot'?(master.sample_count<11*48000||master.sample_count>20*48000):(master.sample_count<16*60*48000||master.sample_count>20*60*48000)))throw Error('Long draft requires frame-aligned 48k mono PCM16/24 in selected duration range');
  const shots=payload.production?.narrative_scenes?.flatMap(s=>s.shots??[])??[];
  if(shots.length<2||shots.length>1000||!Array.isArray(request.boundaries)||request.boundaries.length!==shots.length)throw Error('Explicit canonical shot boundaries required');
  const words=new Map(draftWords(binding.spoken_text).map((w,i)=>[w.id,i]));
@@ -67,5 +67,5 @@ export async function prepareLongMontagePlan(raw:any,masterPath:string,request:a
    batch.pieces.push({shot_id:r.shot_id,asset_id:r.asset_id,start_frame:pos,end_frame:end,start_sample:pos*1600,end_sample:end*1600});batch.end_frame=end;pos=end;
   }
  }
- return {project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,frames:master.sample_count/1600,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
+ return {mode:request.mode,project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,master_audio:master,frames:master.sample_count/1600,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
 }

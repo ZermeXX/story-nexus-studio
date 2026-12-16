@@ -1,4 +1,4 @@
-import {inspectHistovivaNarration,inspectHistovivaWav,validateHistovivaNarration,WAV_INSPECTION_LIMIT,type NarrationMapEntry} from './histovivaVoiceInput';
+import {inspectHistovivaNarration,inspectHistovivaWav,validateHistovivaNarration,WAV_INSPECTION_LIMIT,LONG_WAV_INSPECTION_LIMIT,type NarrationMapEntry} from './histovivaVoiceInput';
 export interface HistovivaMasterBinding {
  project_id:string;
  revision:number;
@@ -25,7 +25,8 @@ export function projectHistovivaMasterBinding(input:unknown):HistovivaMasterBind
  const a=obj(x.master_audio);
  exact(a,['sha256','format','sample_rate','sample_count','channels','bits_per_sample','file_bytes','data_bytes','data_offset']);
  if(a.format!=='pcm-integer')fail();
- const sample_rate=int(a.sample_rate,8000,192000),sample_count=int(a.sample_count,1,WAV_INSPECTION_LIMIT),channels=int(a.channels,1,2),bits_per_sample=int(a.bits_per_sample,8,32),file_bytes=int(a.file_bytes,44,WAV_INSPECTION_LIMIT),data_bytes=int(a.data_bytes,1,file_bytes),data_offset=int(a.data_offset,44,file_bytes);
+ const sample_rate=int(a.sample_rate,8000,192000),sample_count=int(a.sample_count,1,WAV_INSPECTION_LIMIT),channels=int(a.channels,1,2),bits_per_sample=int(a.bits_per_sample,8,32),file_bytes=int(a.file_bytes,44,LONG_WAV_INSPECTION_LIMIT),data_bytes=int(a.data_bytes,1,file_bytes),data_offset=int(a.data_offset,44,file_bytes);
+ if(file_bytes>WAV_INSPECTION_LIMIT&&(sample_rate!==48000||channels!==1||bits_per_sample!==24||sample_count>20*60*48000))fail();
  if(![8,16,24,32].includes(bits_per_sample)||data_bytes!==sample_count*channels*bits_per_sample/8||data_offset+data_bytes+(data_bytes%2)>file_bytes)fail();
  return {project_id:x.project_id,revision:int(x.revision,1,Number.MAX_SAFE_INTEGER),source_text:source,spoken_text:spoken,script_sha256:hash(x.script_sha256),spoken_sha256:hash(x.spoken_sha256),normalization_map,span_units:'utf16',master_audio:{sha256:hash(a.sha256),format:'pcm-integer',sample_rate,sample_count,channels,bits_per_sample,file_bytes,data_bytes,data_offset},audio_text_verified:false,alignment_status:'unresolved'};
 }

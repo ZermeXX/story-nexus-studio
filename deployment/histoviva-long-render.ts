@@ -1,0 +1,85 @@
+import {createHash} from 'node:crypto';
+import {createReadStream,createWriteStream,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,statSync,statfsSync,renameSync,copyFileSync} from 'node:fs';
+import {pipeline} from 'node:stream/promises';
+import {execFileSync} from 'node:child_process';
+import {join,resolve,dirname} from 'node:path';
+import {prepareLongMontagePlan} from './histoviva-long-plan';
+import {assertRendererBytes,RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
+import {verifyAssetIntegrity,type AssetMetadata} from '../src/components/art/assetMetadata';
+import {validateProject} from '../src/design-system/projectRegistry';
+const readJson=(p:string,max:number)=>{if(!statSync(p).isFile()||statSync(p).size>max)throw Error('Input limit');const b=readFileSync(p);if(b.length>max)throw Error('Input limit');return JSON.parse(b.toString('utf8'));};
+const hashFile=async(p:string)=>{const h=createHash('sha256');for await(const b of createReadStream(p,{highWaterMark:1024*1024}))h.update(b);return h.digest('hex');};
+async function main(){
+ const [projectPath,masterPath,requestPath,artPath,checkout,target,...extra]=process.argv.slice(2);
+ if(!target||extra.length)throw Error('Usage: bun deployment/histoviva-long-render.ts project.json master.wav boundaries.json existing-art-catalog.json renderer-checkout new-output-dir');
+ const raw=readJson(projectPath,16*1024*1024),request=readJson(requestPath,2*1024*1024),art=readJson(artPath,80*1024*1024);
+ const targetPath=resolve(target),parent=dirname(targetPath),disk=statfsSync(parent);
+ // Reserve for source, segments, cache, master, preview and clock repair at capped bitrate.
+ const durationCap=request.mode==='synthetic-long-4k-pilot'?20:1200;
+ const reserve=Math.ceil(durationCap*52e6/8*5+512*1024*1024);
+ if(disk.bavail*disk.bsize<reserve)throw Error('Insufficient free disk for conservative UHD budget');
+ const work=mkdtempSync(join(parent,'.nexus-long-'));
+ let ownedOutput=false,success=false;
+ try{
+  const assets=join(work,'assets');mkdirSync(assets);
+  const master=join(assets,'master.wav'),size=statSync(masterPath).size;
+  if(size<44||size>180*1024*1024||!statSync(masterPath).isFile())throw Error('Master input limit');
+  await pipeline(createReadStream(masterPath,{start:0,end:size-1,highWaterMark:1024*1024}),createWriteStream(master,{flags:'wx'}));
+  const plan=await prepareLongMontagePlan(raw,master,request);
+  const a=art?.content,project=raw.content.project;
+  if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>30||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
+  const catalog=new Map<string,{meta:AssetMetadata;name:string}>();
+  let total=0;
+  for(const entry of a.assets){
+   if(!entry||typeof entry.id!=='string'||!entry.id||entry.id.length>256||catalog.has(entry.id)||!a.usedIds.includes(entry.id)||!Number.isSafeInteger(entry.size)||entry.size<=0||entry.size>32*1024*1024||typeof entry.base64!=='string'||entry.base64.length!==Math.ceil(entry.size/3)*4||typeof entry.name!=='string'||!['image/png','image/jpeg','image/webp'].includes(entry.mime)||!entry.metadata)throw Error('Invalid Art entry');
+   total+=entry.size;if(total>32*1024*1024)throw Error('Art quota');
+   const data=Buffer.from(entry.base64,'base64');
+   if(data.length!==entry.size||data.toString('base64')!==entry.base64||sha256(data)!==entry.sha256)throw Error('Art bytes mismatch');
+   const file=new File([new Uint8Array(data)],entry.name,{type:entry.mime});
+   await verifyAssetIntegrity({id:entry.id,file,category:entry.category,metadata:entry.metadata});
+   const name='art-'+catalog.size+(entry.mime==='image/png'?'.png':entry.mime==='image/jpeg'?'.jpg':'.webp');
+   if(plan.ranges.some(r=>r.asset_id===entry.id)){
+    if(entry.mime!=='image/png'||data.length<24||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||data.toString('ascii',12,16)!=='IHDR'||data.readUInt32BE(16)<3840||data.readUInt32BE(20)<2160||data.readUInt32BE(16)>8192||data.readUInt32BE(20)>8192||data.readUInt32BE(16)*data.readUInt32BE(20)>24000000)throw Error('UHD source dimensions required');
+    writeFileSync(join(assets,name),data,{flag:'wx'});
+   }
+   catalog.set(entry.id,{meta:entry.metadata,name});
+  }
+  const provenance=(m:AssetMetadata)=>JSON.stringify(m.provenance?[m.provenance.sourceType,m.provenance.sourceUrl,m.provenance.author,m.provenance.license,m.provenance.comment,m.provenance.reconstruction]:null);
+  for(const r of plan.ranges){
+   const e=catalog.get(r.asset_id);if(!e||e.meta.sha256!==r.image_sha256||(e.meta.provenanceRevision??0)!==r.provenance_revision)throw Error('Art binding stale');
+   if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
+  }
+  // Private verified master copy, only bounded piece WAVs; exact PCM24 retained.
+  const timeline=[];const bits=plan.master_audio.bits_per_sample,align=bits/8;
+  for(const b of plan.batches)for(const piece of b.pieces){
+   const i=timeline.length,segment='pcm-'+i+'.wav',bytes=(piece.end_sample-piece.start_sample)*align;
+   const h=Buffer.alloc(44);h.write('RIFF');h.writeUInt32LE(bytes+36+(bytes%2),4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(48000,24);h.writeUInt32LE(48000*align,28);h.writeUInt16LE(align,32);h.writeUInt16LE(bits,34);h.write('data',36);h.writeUInt32LE(bytes,40);
+   const dest=join(assets,segment);writeFileSync(dest,h,{flag:'wx'});
+   await pipeline(createReadStream(master,{start:plan.master_audio.data_offset+piece.start_sample*align,end:plan.master_audio.data_offset+piece.end_sample*align-1,highWaterMark:1024*1024}),createWriteStream(dest,{flags:'a'}));
+   if(bytes%2)writeFileSync(dest,Buffer.alloc(1),{flag:'a'});
+   if(statSync(dest).size!==44+bytes+(bytes%2))throw Error('PCM piece size mismatch');
+   timeline.push({file_name:catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
+  }
+  const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});assertRendererBytes(source);
+  writeFileSync(join(work,'assemble_scenes.py'),source);
+  writeFileSync(join(work,'manifest.json'),JSON.stringify({project_name:'long_unverified_draft',timeline,master_audio:{file_name:'master.wav'},export_settings:{fps:30,resolution:'4k',preset:'veryfast',crf:20,bitrate_mbps:35,preview_duration_sec:3,brand_identity:{enabled:false},lower_third_config:{enabled:false}}}));
+  const env={PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,TMPDIR:work,NEXUS_LOCAL_ONLY:'1',PYTHONNOUSERSITE:'1',LANG:'C.UTF-8'};
+  const run=(command:string,args:string[],capture=false)=>execFileSync(command,args,{cwd:work,env,timeout:3*60*60*1000,maxBuffer:8*1024*1024,stdio:capture?['ignore','pipe','inherit']:['ignore','inherit','inherit']});
+  run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets']);
+  const sourceVideo=join(work,'output','long_unverified_draft.mp4'),file=join(work,'draft.mp4');
+  const probe=(p:string)=>JSON.parse(run('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',p],true).toString());
+  const before=probe(sourceVideo).streams.find((s:any)=>s.codec_type==='video');
+  if(before?.codec_name!=='h264'||before.width!==3840||before.height!==2160||Number(before.nb_read_frames)!==plan.frames)throw Error('Renderer output mismatch');
+  // Same clock repair as accepted short export, no rescaling and no per-batch audio concat.
+  run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,'-map','0:v:0','-map','0:a:0','-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-c:a','copy','-movflags','+faststart',file]);
+  const result=probe(file),v=result.streams.find((s:any)=>s.codec_type==='video'),audio=result.streams.find((s:any)=>s.codec_type==='audio');
+  if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_read_frames)!==plan.frames||Number(v.start_time)!==0||Math.abs(Number(v.duration)-plan.frames/30)>1e-6||v.color_space!=='bt709'||v.color_primaries!=='bt709'||v.color_transfer!=='bt709'||audio?.codec_name!=='aac'||audio.sample_rate!=='48000'||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.frames/30)>1/30+1e-6)throw Error('Long physical output mismatch');
+  run('ffmpeg',['-v','error','-xerror','-i',file,'-map','0:v:0','-map','0:a:0','-f','null','-']);
+  const report={...plan,renderer_commit:RENDERER_COMMIT,physical_mp4_verified:true,output_sha256:await hashFile(file),output_bytes:statSync(file).size,art_catalog_sha256:art.sha256,network_policy:'pinned renderer local-only; no independent capture',production_ready:false};
+  mkdirSync(targetPath);ownedOutput=true;
+  renameSync(file,join(targetPath,'histoviva-4k-draft.mp4'));
+  writeFileSync(join(targetPath,'report.json'),JSON.stringify(report,null,2));writeFileSync(join(targetPath,'ffprobe.json'),JSON.stringify(result,null,2));
+  success=true;console.log('LONG_UHD_DRAFT_PHYSICAL_PASS');
+ }finally{if(ownedOutput&&!success)rmSync(targetPath,{recursive:true,force:true});rmSync(work,{recursive:true,force:true});}
+}
+main().catch(e=>{console.error('Long draft failed:',e instanceof Error?e.message:String(e));process.exitCode=1;});

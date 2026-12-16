@@ -1,6 +1,8 @@
 // Read-only Histoviva Voice input diagnostics; not an alignment or publication path.
 // A deliberately bounded PCM subset. Inspection limit is NOT a storage quota.
 export const WAV_INSPECTION_LIMIT=128*1024*1024;
+// Metadata and local streaming inspection only; browser full-buffer limit stays 128 MiB.
+export const LONG_WAV_INSPECTION_LIMIT=180*1024*1024;
 const EXISTING_ASSET_LIMIT=32*1024*1024;
 const MAX_CHUNKS=4096,MAX_TEXT_UNITS=262144,MAX_MAP_ENTRIES=16384;
 
@@ -10,8 +12,8 @@ async function sha256(bytes:ArrayBuffer):Promise<string>{
 }
 
 /** Shared PCM layout validator. Reads bounded headers only; no audio bytes are materialized here. */
-export async function inspectHistovivaWavLayout(fileSize:number,read:(offset:number,length:number)=>Promise<Uint8Array>){
- if(!Number.isSafeInteger(fileSize)||fileSize<44||fileSize>WAV_INSPECTION_LIMIT)throw Error('WAV inspection size limit');
+export async function inspectHistovivaWavLayout(fileSize:number,read:(offset:number,length:number)=>Promise<Uint8Array>,localLong=false){
+ if(!Number.isSafeInteger(fileSize)||fileSize<44||fileSize>(localLong?LONG_WAV_INSPECTION_LIMIT:WAV_INSPECTION_LIMIT))throw Error('WAV inspection size limit');
  const bytes=async(offset:number,length:number)=>{const b=await read(offset,length);if(b.byteLength!==length)throw Error('WAV size mismatch');return b;};
  const view=(b:Uint8Array)=>new DataView(b.buffer,b.byteOffset,b.byteLength);
  const tag=(b:Uint8Array,offset=0)=>String.fromCharCode(...b.subarray(offset,offset+4));

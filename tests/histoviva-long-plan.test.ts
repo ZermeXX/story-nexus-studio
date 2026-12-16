@@ -5,16 +5,16 @@ import {join} from 'node:path';
 import {inspectLongMasterFile,prepareLongMontagePlan,LONG_PCM_READ_BYTES} from '../deployment/histoviva-long-plan';
 import {createProject} from '../src/design-system/projectRegistry';
 import {sha256} from '../deployment/histoviva-local-preview-core';
-function wav(path:string,seconds:number){
- const size=seconds*48000*2,h=Buffer.alloc(44);h.write('RIFF');h.writeUInt32LE(size+36,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(48000,24);h.writeUInt32LE(96000,28);h.writeUInt16LE(2,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(size,40);
+function wav(path:string,seconds:number,bits:number){
+ const size=seconds*48000*(bits/8),h=Buffer.alloc(44);h.write('RIFF');h.writeUInt32LE(size+36,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(1,22);h.writeUInt32LE(48000,24);h.writeUInt32LE(48000*bits/8,28);h.writeUInt16LE(bits/8,32);h.writeUInt16LE(bits,34);h.write('data',36);h.writeUInt32LE(size,40);
  const fd=openSync(path,'wx');try{writeSync(fd,h);ftruncateSync(fd,size+44);}finally{closeSync(fd);}
 }
 test('16 and 20 minute disk PCM preflight covers all frames with bounded batches; rejects mismatches',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'nexus-long-test-'));
  try{
- for(const seconds of [960,1200]){
-  const path=join(dir,seconds+'.wav');wav(path,seconds);const a=await inspectLongMasterFile(path);
-  expect(a.sample_count).toBe(seconds*48000);
+ for(const [seconds,bits] of [[960,16],[1200,24]]){
+  const path=join(dir,seconds+'.wav');wav(path,seconds,bits);const a=await inspectLongMasterFile(path);
+  expect(a.sample_count).toBe(seconds*48000);expect(a.bits_per_sample).toBe(bits);
   const project=createProject('histoviva','Synthetic long PCM preflight'),script='First second third',map=[{source_start:0,source_end:script.length,spoken_start:0,spoken_end:script.length,kind:'copy'}];
   const master_audio=Object.fromEntries(['sha256','format','sample_rate','sample_count','channels','bits_per_sample','file_bytes','data_bytes','data_offset'].map(k=>[k,a[k as keyof typeof a]]));
   const binding={project_id:project.projectId,revision:project.revision,source_text:script,spoken_text:script,script_sha256:sha256(script),spoken_sha256:sha256(script),normalization_map:map,span_units:'utf16',master_audio,audio_text_verified:false,alignment_status:'unresolved'};
