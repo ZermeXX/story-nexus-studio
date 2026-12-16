@@ -1,3 +1,4 @@
+import {HistovivaMontageDiagnostic} from './HistovivaMontageDiagnostic';
 import {HistovivaMasterPanel} from './HistovivaMasterPanel';
 import {assertLegacyCompatible} from '../utils/histovivaLegacyGate';
 import {AppShell,type NeonStudio} from './NeonDashboard';
@@ -430,6 +431,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  }}/>}
 
 
+ {legacyBlocked&&active?.payload&&active.project.workspaceId==='histoviva'&&!active.project.archived&&storage.current&&<HistovivaMontageDiagnostic key={active.project.projectId+':'+active.project.revision} snapshot={active} storage={storage.current} disabled={busy||assetBusy||dirty}/>}
  {hubOpen&&<div className="neon-hub-overlay"><section role="dialog" aria-modal="true" aria-label="Connection Hub"><div className="neon-hub-topbar"><div><strong>Подключения и доступ</strong><small>Выберите сервис, добавьте ключ и разрешите доступ проекту.</small></div><button type="button" onClick={()=>setHubOpen(false)}>{t("Close","Закрыть")}</button></div><ConnectionHubPanel language={language} hub={hub} scope={busy?null:hubScope} projectName={active?.project.name}/> <details><summary>{t("Production capabilities","Возможности производства")}</summary><p>{t("Project-scoped editing. Production rendering is disabled. Authorized strict preflight is available in ambient projects only.","Изолированное редактирование проектов. Полный рендер доступен в производственном черновике. Изолированные проекты пока поддерживают предварительную проверку в эмбиент-проектах.")}</p></details>
  </section></div>}
  {returnPreview&&productionCopy&&<NexusConfirmDialog title="Вернуть изменения в библиотеку?" message={productionCopy.name+' — обновится только исходная ревизия проекта, если она не менялась. Общий черновик и производственная копия сохраняются. Новых вложений: '+returnPreview.media.length+' ('+(returnPreview.media.reduce((n,f)=>n+f.size,0)/1048576).toFixed(2)+' МБ). Исходные файлы не заменяются. Ограничения: '+returnPreview.omitted.map(migrationNoticeRu).join('; ')} cancelLabel="Отмена" confirmLabel="Сохранить новую ревизию" onCancel={()=>setReturnPreview(null)} onConfirm={()=>void confirmProductionReturn()}/>}
