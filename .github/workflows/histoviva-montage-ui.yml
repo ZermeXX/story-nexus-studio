@@ -1,0 +1,57 @@
+name: Histoviva Montage local UI physical
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-montage-ui.yml'
+      - 'deployment/histoviva-montage-ui.mjs'
+      - 'src/design-system/HistovivaMontageDiagnostic.tsx'
+      - 'src/lib/histoviva-local-diagnostic.server.ts'
+permissions:
+  contents: read
+jobs:
+  physical-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: bun install --frozen-lockfile
+      - run: python deployment/prepare-premium-neon.py
+      - run: GITHUB_ACTIONS=false bun run build
+      - run: |
+          npm install --prefix /tmp/montage-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/montage-playwright/node_modules/playwright node_modules/playwright
+          /tmp/montage-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Real browser export
+        run: |
+          set -euo pipefail
+          mkdir fixture evidence
+          for spec in 0:red 1:green 2:blue; do ffmpeg -v error -f lavfi -i color=c=${spec#*:}:s=1280x720 -frames:v 1 -threads 1 fixture/still-${spec%:*}.png; done
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000 -t 3 -ac 1 -c:a pcm_s16le fixture/master.wav
+          bun deployment/histoviva-physical-multishot-fixture.ts fixture
+          NODE_ENV=production NEXUS_QUOTA_DB=/tmp/montage-quota.sqlite NEXUS_LOCAL_DIAGNOSTIC_RENDERER="$PWD/pinned-renderer" bun run start >/tmp/montage-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/histoviva-montage-ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-montage-ui
+          path: |
+            evidence/
+            /tmp/montage-server.log
+          retention-days: 1
