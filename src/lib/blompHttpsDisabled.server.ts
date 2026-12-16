@@ -16,7 +16,10 @@ export function blompHttpsOptions(path:string,timeoutMs:number){
 // reservation and credential provisioning are reviewed. No exported network hook.
 async function preparedRequest(o:{method:'GET'|'POST'|'PUT'|'DELETE';path:string;query:Record<string,string>;body:Uint8Array;timeoutMs:number;signal:AbortSignal}):Promise<Buffer>{
  // Unconditional preflight precedes even environment access; no caller policy.
- openBlompHttps(undefined,undefined);
+ // Keep the unconditional block, but avoid a never-returning call making
+ // TypeScript control-flow narrowing in the prepared body unreachable.
+ const deny:()=>void=()=>{openBlompHttps(undefined,undefined);};
+ deny();
  const access=process.env.BLOMP_S3_ACCESS_KEY,secret=process.env.BLOMP_S3_SECRET_KEY;
  if(!access||!/^BLMP[A-Za-z0-9]+$/.test(access)||!secret)throw Error('SERVER_CREDENTIALS_UNAVAILABLE');
  const options=blompHttpsOptions(o.path,o.timeoutMs);
