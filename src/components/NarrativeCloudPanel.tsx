@@ -1,3 +1,4 @@
+import {assertManifestOutputAllowed} from '../lib/cloudOutput';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectStorage} from '../utils/projectStorage';
 import type {ProjectIdentity} from '../lib/connection-hub';
@@ -23,13 +24,15 @@ export function NarrativeCloudPanel({scope,prepare,storage}:{scope:ProjectIdenti
  }
  async function start(){
   if(!loaded||lock.current||session.current||task||saved.current)return;
-  const secret=token.current?.value.trim()??'',root=folder.current?.value.trim()??'';
+  const root=folder.current?.value.trim()??'';
+  if(!(/^[A-Za-z0-9_-]{10,200}$/.test(root))){setMessage('Session token and explicit Drive folder ID required');return;}
+  let payload:string;
+  try{payload=prepare(root);assertManifestOutputAllowed(JSON.parse(payload),true);}catch{setMessage('Manifest or asset references rejected');return;}
+  const secret=token.current?.value.trim()??'';
   const driveSecret=driveToken.current?.value.trim()??'';
   if(token.current)token.current.value='';if(driveToken.current)driveToken.current.value='';
   if(!driveSecret){setMessage('Drive session authorization required');return;}
   if(!secret||!(/^[A-Za-z0-9_-]{10,200}$/.test(root))){setMessage('Session token and explicit Drive folder ID required');return;}
-  let payload:string;
-  try{payload=prepare(root);}catch{setMessage('Manifest or asset references rejected');return;}
   const s={secret,identity,requestId:crypto.randomUUID(),controller:new AbortController()};
   session.current=s;lock.current=true;setBusy(true);setMessage('');
   let submitted=false;

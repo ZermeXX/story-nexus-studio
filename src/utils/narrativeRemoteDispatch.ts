@@ -1,3 +1,4 @@
+import {assertManifestOutputAllowed} from '../lib/cloudOutput';
 import {assertLegacyCompatible} from './histovivaLegacyGate';
 export const NARRATIVE_RENDER_REPO='ZermeXX/story-nexus-render';
 export const NARRATIVE_RENDER_REF='feature/ci323-narrative-identity';
@@ -14,7 +15,9 @@ export function exactNarrativeRun(runs:NarrativeRun[],requestId:string):Narrativ
 }
 export async function dispatchNarrativeCandidate(payload:string,mode:'preview'|'master',requestId:string,token:string,signal:AbortSignal,request:typeof fetch=fetch,preflightOnly=true){
  if(!uuid.test(requestId))throw new Error('Invalid request identity');
- assertLegacyCompatible(JSON.parse(payload));
+ const manifest=JSON.parse(payload);
+ assertLegacyCompatible(manifest);
+ assertManifestOutputAllowed(manifest,true);
  const h=headers(token);
  const ref=await request(API+'/git/ref/heads/'+encodeURIComponent(NARRATIVE_RENDER_REF),{headers:h,signal,redirect:'error',cache:'no-store'});
  if(!ref.ok||(await ref.json())?.object?.sha!==NARRATIVE_RENDER_SHA)throw new Error('Renderer SHA not confirmed');

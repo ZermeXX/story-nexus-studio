@@ -9,7 +9,7 @@ import type {ProjectAsset} from './utils/projectStorage';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {createPortal} from 'react-dom';
 import {CloudOutputSettings} from './components/CloudOutputSettings';
-import {CLOUD_NAMES,DEFAULT_CLOUD_OUTPUT,cloudDispatchInputs,normalizeRunnerRepo,type CloudOutput} from './lib/cloudOutput';
+import {CLOUD_NAMES,DEFAULT_CLOUD_OUTPUT,cloudDispatchInputs,assertRealCloudOutputAllowed,assertManifestOutputAllowed,normalizeRunnerRepo,loadCloudOutputPreference,saveCloudOutputPreference,type CloudOutput} from './lib/cloudOutput';
 import { motion, AnimatePresence } from 'motion/react';
 import type {NeonStudio} from './design-system/NeonDashboard';
 import {VoiceStudioView} from './components/VoiceStudioView';
@@ -530,7 +530,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
   const outputScope=productionCopy?.key??'draft:'+workspace;
   const [cloudOutputs,setCloudOutputs]=useState<Record<string,CloudOutput>>({});
-  const cloudOutput=cloudOutputs[outputScope]??DEFAULT_CLOUD_OUTPUT;
+  const cloudOutput=cloudOutputs[outputScope]??loadCloudOutputPreference(outputScope);
+  const currentCloudRoute=useRef({scope:outputScope,output:cloudOutput});
+  currentCloudRoute.current={scope:outputScope,output:cloudOutput};
   const [modalCloudOutput,setModalCloudOutput]=useState<CloudOutput>(DEFAULT_CLOUD_OUTPUT);
   useEffect(()=>{onWorkspaceChange?.(workspace);},[workspace,onWorkspaceChange]);
   const handleWorkspaceChange = (next:WorkspaceId) => {
@@ -1743,10 +1745,16 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     if (queueAutoConsumedRunRef.current === completedKey) {
       return;
     }
-    queueAutoConsumedRunRef.current = completedKey;
+    try{assertRealCloudOutputAllowed(cloudOutput);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const [nextItem, ...restQueue] = batchQueue;
     if (!nextItem) return;
+    try{assertManifestOutputAllowed(nextItem.manifest);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const timer = setTimeout(() => {
+      if(currentCloudRoute.current.scope!==outputScope)return;
+      try{assertRealCloudOutputAllowed(currentCloudRoute.current.output);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+      try{assertManifestOutputAllowed(nextItem.manifest);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+      if(queueAutoConsumedRunRef.current===completedKey||!dispatchLoopWorkflowRef.current)return;
+      queueAutoConsumedRunRef.current=completedKey;
       setBatchQueue(restQueue);
       localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify(restQueue));
       appendTerminalLog(
@@ -1768,6 +1776,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     renderStatus.seconds,
     renderStatus.runUrl,
     batchQueue,
+    outputScope,
+    cloudOutput.provider,
     appendTerminalLog,
     showToast
   ]);
@@ -1880,6 +1890,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     const trimmedTgToken = modalTelegramBotToken.trim();
     const trimmedTgChat = modalTelegramChatId.trim();
     try{cloudDispatchInputs(modalCloudOutput,trimmedRepo,trimmedBranch);if(modalCloudOutput.provider!=='drive'&&batchQueue.length)throw Error('Сначала завершите или очистите очередь Ambient: альтернативное облако пока доступно только одиночным рендерам.');}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+    try{saveCloudOutputPreference(outputScope,modalCloudOutput);}catch{showToast('Не удалось сохранить настройки облачного хранилища в браузере. Проверьте доступность локального хранилища.','error');return;}
     setCloudOutputs(prev=>({...prev,[outputScope]:{...modalCloudOutput}}));
 
     setGhToken(trimmedToken);
@@ -3717,7 +3728,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   };
 
   const enqueueCurrentManifest = () => {
+    try{assertRealCloudOutputAllowed(currentCloudRoute.current.output);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const manifestSnapshot = JSON.parse(JSON.stringify(currentManifest)) as LoopBuildManifest;
+    try{assertManifestOutputAllowed(manifestSnapshot);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const item: QueuedManifestItem = {
       id: `q-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       projectName: manifestSnapshot.project_name || 'Ambient Loop 4K',
@@ -3756,6 +3769,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   };
 
   const startNextFromBatchQueue = () => {
+    try{assertRealCloudOutputAllowed(currentCloudRoute.current.output);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     if (isRunnerActive || isLoopDispatching) {
       showToast(
         'Дождитесь завершения активного run — следующий манифест стартует автоматически!',
@@ -3765,6 +3779,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     }
     const [nextItem, ...restQueue] = batchQueue;
     if (!nextItem) return;
+    try{assertManifestOutputAllowed(nextItem.manifest);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     setBatchQueue(restQueue);
     localStorage.setItem(productionCopy?productionCopy.key+':batch':BATCH_QUEUE_STORAGE_KEY, JSON.stringify(restQueue));
     void dispatchLoopWorkflow(false, nextItem.manifest);
@@ -3775,6 +3790,8 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     overrideManifest?: LoopBuildManifest,
     options?: { bypassActiveGuard?: boolean }
   ) => {
+    const selectedOutput=currentCloudRoute.current.output;
+    try{assertRealCloudOutputAllowed(selectedOutput);assertManifestOutputAllowed(overrideManifest||currentManifest);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     if (!options?.bypassActiveGuard && (isRunnerActive || isLoopDispatching)) {
       showToast(
         'Сборщик уже выполняет задачу или ожидает в очереди. Дождитесь завершения или отмените текущий запуск.',
@@ -3824,7 +3841,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
 
     const targetRepo = normalizeRunnerRepo(ghRepo || 'ZermeXX/story-nexus-render');
     const targetBranch = (ghBranch || 'main').trim();
-    let cloudInputs:Record<string,string>;try{cloudInputs=cloudDispatchInputs(preflightOnly || overrideManifest ? DEFAULT_CLOUD_OUTPUT : cloudOutput,targetRepo,targetBranch);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
+    let cloudInputs:Record<string,string>;try{cloudInputs=cloudDispatchInputs(preflightOnly || overrideManifest ? DEFAULT_CLOUD_OUTPUT : selectedOutput,targetRepo,targetBranch);}catch(err){showToast(err instanceof Error?err.message:String(err),'error');return;}
     const startTime = Date.now();
     const scaleFlag = getScaleFilter(manifestToSend.resolution);
     const crfVal = manifestToSend.crf;
