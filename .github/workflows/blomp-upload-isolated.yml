@@ -1,0 +1,55 @@
+name: Blomp upload isolated acceptance
+on:
+  push:
+    branches: ['experiment/cloud-upload-tabs-20261216']
+    paths:
+      - '.github/workflows/blomp-upload-isolated.yml'
+      - 'deployment/blomp-upload-check.mjs'
+      - 'src/components/BlompUploadPanel.tsx'
+      - 'src/components/CloudUploadTabs.tsx'
+      - 'src/lib/blompUploadMock.ts'
+      - 'src/lib/blompUploadPreflight.server.ts'
+      - 'tests/blomp-upload-mock.test.ts'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Targeted mock tests
+        run: bun test tests/blomp-upload-mock.test.ts
+      - name: Typecheck
+        run: bun run typecheck
+      - run: python deployment/prepare-premium-neon.py
+      - run: bun run build
+      - name: Install isolated browser
+        run: |
+          npm install --prefix /tmp/blomp-upload-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/blomp-upload-playwright/node_modules/playwright node_modules/playwright
+          /tmp/blomp-upload-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Actual Studio offline browser checks
+        run: |
+          set -euo pipefail
+          mkdir -p screenshots /tmp/blomp-upload-web/story-nexus-studio
+          cp -r dist/. /tmp/blomp-upload-web/story-nexus-studio/
+          python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/blomp-upload-web >/tmp/blomp-upload-web.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/blomp-upload-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blomp-upload-isolated
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 7

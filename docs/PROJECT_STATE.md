@@ -668,3 +668,7 @@ Base accepted Recovery e8d37cd2fb61264f09a8c81ed78f35345b87fbca; prior CI 497528
 
 ## 2026-12-16 — Blomp independent upload offline prototype
 Local drag/drop and file selection (including ZIP), separate bounded queue, byte progress, abort/retry, SHA256 comparison, synthetic quota reservation with 10% headroom. Explicit OFFLINE MOCK; no actual cloud transfer. Unmounted server preflight contract always rejects live transport, existing FREE ONLY middleware/Gateway Auth/CSP/renderer guards unchanged. No provider credentials or new dependencies. Mock quota is session-local, not provider capacity or production persistence; 64 MiB cap, whole-file digest memory, cancellation cannot interrupt WebCrypto digest. New targeted tests authored, execution pending. Recovery and V1.0 untouched; no publish or live calls. FREE ONLY.
+
+
+## 2026-12-16 — Blomp upload targeted verification
+Local environment lacks Bun and project dependencies; isolated CI uses standard public ubuntu-24.04, 15 minute cap, read-only contents, exact experimental branch and paths. Five unchanged mock tests, typecheck/build and actual Studio browser checks 1600/390, external network blocked, no real credentials, Blomp/renderer not invoked. Results pending, no accepted assertion changes. FREE ONLY.
