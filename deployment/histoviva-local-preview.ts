@@ -1,0 +1,37 @@
+import {execFileSync} from 'node:child_process';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,statSync,copyFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {resolve,join} from 'node:path';
+import {prepareLocalPreview,assertRendererBytes,sha256,RENDERER_COMMIT} from './histoviva-local-preview-core';
+
+async function main(){
+ const args=process.argv.slice(2);
+ if(args.length!==6)throw Error('Usage: bun deployment/histoviva-local-preview.ts project.json master.wav shot-id still.png renderer-checkout new-output-directory');
+ const [backup,wavPath,shotId,imagePath,checkout,target]=args;
+ const read=(p:string,max:number)=>{if(statSync(p).size>max)throw Error('Input size limit');const data=readFileSync(p);if(data.length>max)throw Error('Input size limit');return data;};
+ const wav=read(wavPath,128*1024*1024),image=read(imagePath,32*1024*1024);
+ const plan=await prepareLocalPreview(JSON.parse(read(backup,128*1024*1024).toString('utf8')),wav,shotId,image);
+ const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});
+ assertRendererBytes(source);
+ const work=mkdtempSync(join(tmpdir(),'nexus-diagnostic-'));
+ try{
+  const assets=join(work,'assets');mkdirSync(assets);
+  writeFileSync(join(assets,'still.png'),image);writeFileSync(join(assets,'master.wav'),wav);
+  writeFileSync(join(work,'assemble_scenes.py'),source);
+  writeFileSync(join(work,'manifest.json'),JSON.stringify(plan.manifest));
+  const env={PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,TMPDIR:work,NEXUS_LOCAL_ONLY:'1',PYTHONNOUSERSITE:'1',LANG:'C.UTF-8'};
+  const run=(command:string,args:string[],capture=false)=>execFileSync(command,args,{cwd:work,env,timeout:180000,maxBuffer:8*1024*1024,stdio:capture?['ignore','pipe','pipe']:['ignore','ignore','pipe']});
+  run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets','--preview-only']);
+  const name='diagnostic_unsynchronized_720p_preview.mp4',file=join(work,'output',name);
+  const probe=JSON.parse(run('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',file],true).toString());
+  const video=probe.streams.find((s:any)=>s.codec_type==='video'),audio=probe.streams.find((s:any)=>s.codec_type==='audio');
+  if(video?.codec_name!=='h264'||video.width!==1280||video.height!==720||video.avg_frame_rate!=='30/1'||Number(video.nb_read_frames)!==plan.evidence.frames||audio?.codec_name!=='aac'||Number(audio.sample_rate)!==48000||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.evidence.frames/30)>1/30+1e-6)throw Error('Physical MP4 validation failed');
+  run('ffmpeg',['-v','error','-xerror','-i',file,'-map','0:v:0','-map','0:a:0','-f','null','-']);
+  const result={...plan.evidence,physical_mp4_verified:true,output_sha256:sha256(readFileSync(file)),output_bytes:statSync(file).size};
+  const out=resolve(target);mkdirSync(out);
+  try{copyFileSync(file,join(out,name));writeFileSync(join(out,'diagnostic-report.json'),JSON.stringify(result,null,2));}
+  catch(e){rmSync(out,{recursive:true,force:true});throw e;}
+  console.log(JSON.stringify(result,null,2));
+ }finally{rmSync(work,{recursive:true,force:true});}
+}
+main().catch(e=>{console.error('Diagnostic export failed:',e instanceof Error?e.message:String(e));process.exitCode=1;});
