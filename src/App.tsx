@@ -61,6 +61,7 @@ import type { User } from 'firebase/auth';
 import { initDriveAuth, getRestoredGoogleSession } from './googleDriveAuth';
 import { sanitizeLogText } from './utils/logSanitizer';
 import { GoogleDriveDirectUploader } from './components/GoogleDriveDirectUploader';
+import { CloudUploadTabs } from './components/CloudUploadTabs';
 import {
   MontageCombineView,
   NarrativeSceneItem,
@@ -4506,6 +4507,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             </div>
 
             <div data-ambient-panel="manifest" style={{display:ambientVisible("manifest")?undefined:"none"}} id="production-drive-upload" className="scroll-mt-6">
+            <CloudUploadTabs>
             <GoogleDriveDirectUploader
               requireExplicitFolder={!!productionCopy}
               targetFolderId={gdriveFolderId}
@@ -4525,6 +4527,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
               title="Перетащите исходные видеоклипы сюда или выберите файлы (Прямая выгрузка в Google Drive)"
               subtitle="Верхняя дропзона — единственное место загрузки файлов на Google Диск. Имена файлов сразу заполняют слоты таймлайна."
             />
+            </CloudUploadTabs>
             </div>
 
             <div data-ambient-panel="audio" style={{display:ambientVisible("audio")?undefined:"none"}} className="bg-[#0b0f17] border border-slate-800 rounded-xl p-4 space-y-4">
