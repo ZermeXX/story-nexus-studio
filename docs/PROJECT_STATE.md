@@ -664,3 +664,7 @@ Run 49502459455/job 152396106023, 7/7 jobs SUCCESS; original targeted log 15 pas
 
 ## 2026-12-16 — Ambient cloud upload tabs (experimental)
 Base accepted Recovery e8d37cd2fb61264f09a8c81ed78f35345b87fbca; prior CI 49752883741 SUCCESS. Added CloudUploadTabs wrapper to existing Ambient uploader; Google Drive remains mounted and unchanged, Blomp opens official dashboard for manual upload only. No automatic Blomp upload, credentials, network transport, export preference changes, CSP changes, renderer calls, or new dependencies. Direct drag/drop into Studio for Blomp remains unimplemented; provider CORS/server relay and financial/security audit required. No new CI or browser evidence yet. FREE ONLY; Recovery and accepted branches untouched; no publication.
+
+
+## 2026-12-16 — Blomp independent upload offline prototype
+Local drag/drop and file selection (including ZIP), separate bounded queue, byte progress, abort/retry, SHA256 comparison, synthetic quota reservation with 10% headroom. Explicit OFFLINE MOCK; no actual cloud transfer. Unmounted server preflight contract always rejects live transport, existing FREE ONLY middleware/Gateway Auth/CSP/renderer guards unchanged. No provider credentials or new dependencies. Mock quota is session-local, not provider capacity or production persistence; 64 MiB cap, whole-file digest memory, cancellation cannot interrupt WebCrypto digest. New targeted tests authored, execution pending. Recovery and V1.0 untouched; no publish or live calls. FREE ONLY.

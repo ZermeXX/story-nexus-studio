@@ -1,3 +1,4 @@
+import {BlompUploadPanel} from './BlompUploadPanel';
 import {useId,useState,type ReactNode} from 'react';
 
 /** Manual file upload navigation; independent of render output preferences. */
@@ -12,12 +13,7 @@ export function CloudUploadTabs({children}:{children:ReactNode}){
   </div>
   <div id={id+'-drive'} hidden={active!=='drive'}>{children}</div>
   <div id={id+'-blomp'} hidden={active!=='blomp'}>
-   <div className="min-w-0 space-y-3 rounded-2xl border border-cyan-500/35 bg-[#0b0f17] p-4">
-    <h3 className="text-sm font-bold text-cyan-100">Blomp · ручная загрузка</h3>
-    <p className="text-xs text-slate-300">Откройте официальный кабинет и перетащите файлы в его окно загрузки. ZIP, видео, аудио и другие файлы выбираются там.</p>
-    <a href="https://dashboard.blomp.com/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center rounded-lg border border-cyan-400/50 bg-cyan-950/40 px-3 py-2 text-sm font-semibold text-cyan-100">Открыть загрузку Blomp</a>
-    <p className="text-xs text-amber-200">Прямая загрузка из Studio пока недоступна. Файлы не передаются автоматически, не добавляются в таймлайн и не меняют маршрут экспорта.</p>
-   </div>
+   <BlompUploadPanel/>
   </div>
  </section>;
 }
