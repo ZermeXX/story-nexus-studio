@@ -3,7 +3,8 @@ import {createReadStream,createWriteStream,readFileSync,writeFileSync,mkdirSync,
 import {pipeline} from 'node:stream/promises';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {bindHcqsDraftReceipt,HCQS_VALIDATOR_SHA256,HCQS_RECEIPT_FILE} from './histoviva-hcqs-handoff';
+import {HCQS_VALIDATOR_SHA256,HCQS_RECEIPT_FILE} from './histoviva-hcqs-handoff';
+import {bindLongDraftInputs,buildLongDraftReport} from './histoviva-long-package';
 import {join,resolve,dirname} from 'node:path';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
 import {assertRendererBytes,RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
@@ -88,15 +89,14 @@ async function main(){
   if(qc.error||qc.signal||![0,2].includes(qc.status??-1))throw Error('HCQS technical validator failed');
   const receipt:unknown=JSON.parse(qc.stdout);
   const output_sha256=await hashFile(file),output_bytes=statSync(file).size;
-  const verdict=bindHcqsDraftReceipt(qc.status,receipt,{frames:plan.frames,bytes:output_bytes,sha256:output_sha256});
   const receiptText=JSON.stringify(receipt,null,2)+'\n';
-  const technical_qc={...verdict,media_sha256:output_sha256,validator_sha256:HCQS_VALIDATOR_SHA256,report_file:HCQS_RECEIPT_FILE,report_sha256:sha256(receiptText)};
-  const report={...plan,renderer_commit:RENDERER_COMMIT,physical_mp4_verified:true,output_sha256,output_bytes,technical_qc,art_catalog_sha256:art.sha256,network_policy:'pinned renderer local-only; no independent capture',production_ready:false};
+  const ffprobeText=JSON.stringify(result,null,2);
+  const report=buildLongDraftReport(plan,bindLongDraftInputs(plan,raw,request,art),{sha256:output_sha256,bytes:output_bytes},receiptText,ffprobeText,qc.status!,RENDERER_COMMIT);
   mkdirSync(targetPath);ownedOutput=true;
   renameSync(file,join(targetPath,'histoviva-4k-draft.mp4'));
   writeFileSync(join(targetPath,HCQS_RECEIPT_FILE),receiptText,{flag:'wx'});
-  writeFileSync(join(targetPath,'report.json'),JSON.stringify(report,null,2));writeFileSync(join(targetPath,'ffprobe.json'),JSON.stringify(result,null,2));
-  console.log('HCQS_DRAFT_QC',verdict.status);
+  writeFileSync(join(targetPath,'report.json'),JSON.stringify(report,null,2));writeFileSync(join(targetPath,'ffprobe.json'),ffprobeText);
+  console.log('HCQS_DRAFT_QC',report.technical_qc.status);
   success=true;console.log('LONG_UHD_DRAFT_PHYSICAL_PASS');
  }finally{if(ownedOutput&&!success)rmSync(targetPath,{recursive:true,force:true});rmSync(work,{recursive:true,force:true});}
 }
