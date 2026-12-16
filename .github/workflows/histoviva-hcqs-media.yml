@@ -1,0 +1,71 @@
+name: Histoviva HCQS technical media physical gate
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-hcqs-media.yml'
+      - 'deployment/histoviva-hcqs-media.py'
+permissions:
+  contents: read
+jobs:
+  physical-profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Encode actual native UHD technical fixtures without CBR filler
+        run: |
+          set -euo pipefail
+          mkdir -p fixture evidence
+          ffmpeg -v error -nostdin -f lavfi -i "testsrc2=size=3840x2160:rate=30:duration=6,noise=alls=22:allf=t+u:all_seed=42" -f lavfi -i "sine=frequency=440:sample_rate=48000:duration=6" -map 0:v -map 1:a -c:v libx264 -preset veryfast -threads 4 -b:v 40M -maxrate 45M -bufsize 90M -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart -t 6 fixture/positive.mp4
+          ffmpeg -v error -nostdin -f lavfi -i "color=c=blue:s=3840x2160:r=30:d=3" -f lavfi -i "sine=frequency=660:sample_rate=48000:duration=3" -map 0:v -map 1:a -c:v libx264 -preset veryfast -threads 4 -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart -t 3 fixture/low-bitrate.mp4
+          # Set all three explicit synthetic Rec.709 signaling values, without re-encoding or padding.
+          for n in positive low-bitrate; do
+            ffmpeg -v error -nostdin -i "fixture/$n.mp4" -map 0 -c copy -bsf:v 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1' -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart+write_colr "evidence/$n.mp4"
+          done
+          # An explicit non-Rec.709 value is used instead of relying on encoder defaults.
+          ffmpeg -v error -nostdin -i evidence/positive.mp4 -map 0 -c copy -bsf:v 'h264_metadata=colour_primaries=6:transfer_characteristics=6:matrix_coefficients=6' -color_primaries smpte170m -color_trc smpte170m -colorspace smpte170m -movflags +faststart+write_colr fixture/wrong-color.mp4
+          sha256sum evidence/*.mp4 fixture/wrong-color.mp4 > fixture/before.sha256
+      - name: Actual packet-bitrate, profile and fail-closed tests
+        run: |
+          set -euo pipefail
+          check_blocked() {
+            set +e
+            python3 deployment/histoviva-hcqs-media.py "$1" --expected-frames "$2" > "$3"
+            status=$?
+            set -e
+            test "$status" = 2
+          }
+          python3 deployment/histoviva-hcqs-media.py evidence/positive.mp4 --expected-frames 180 > evidence/positive.json
+          check_blocked evidence/low-bitrate.mp4 90 evidence/low-bitrate.json
+          check_blocked fixture/wrong-color.mp4 180 evidence/wrong-color.json
+          check_blocked evidence/positive.mp4 179 evidence/wrong-frame-count.json
+          check_blocked evidence/positive.mp4 36001 evidence/out-of-range.json
+          sha256sum -c fixture/before.sha256
+          python3 - <<'PY'
+          import json, pathlib, hashlib
+          root=pathlib.Path('evidence')
+          reports={p.stem:json.loads(p.read_text()) for p in root.glob('*.json')}
+          assert all(r['production_ready'] is False for r in reports.values())
+          assert all(r['technical_profile_pass'] is (name=='positive') for name,r in reports.items())
+          assert len(reports)==5
+          positive=reports['positive']; low=reports['low-bitrate']; wrong=reports['wrong-color']
+          assert positive['decoded_frames']==180 and all(positive['checks'].values())
+          assert 35_000_000 <= positive['packet_measurements']['measured_video_bitrate_bps'] <= 45_000_000
+          assert low['decoded_frames']==90 and low['blocked_checks']==['bitrate_in_range']
+          assert wrong['decoded_frames']==180 and wrong['blocked_checks']==['rec709_tags']
+          for name in ('positive','low-bitrate'):
+              with (root/(name+'.mp4')).open('rb') as f:
+                  assert hashlib.file_digest(f,'sha256').hexdigest()==reports[name]['sha256']
+          print('HCQS_TECHNICAL_MEDIA_PHYSICAL_PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-hcqs-technical-media
+          path: evidence/
+          retention-days: 1
+          if-no-files-found: warn
