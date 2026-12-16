@@ -47,11 +47,28 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/story-nexus-studio/ >/dev/null && break; sleep 1; done
           node deployment/histoviva-montage-ui.mjs
+      - name: Full HD browser export
+        env:
+          MONTAGE_FULLHD: '1'
+        run: |
+          set -euo pipefail
+          mv evidence evidence-720p
+          mkdir evidence
+          for spec in 0:red 1:green 2:blue; do ffmpeg -v error -y -f lavfi -i color=c=${spec#*:}:s=1920x1080 -frames:v 1 -threads 1 fixture/still-${spec%:*}.png; done
+          ffmpeg -v error -y -f lavfi -i sine=frequency=440:sample_rate=48000 -t 15 -ac 1 -c:a pcm_s16le fixture/master.wav
+          bun deployment/histoviva-physical-multishot-fixture.ts fixture
+          NODE_ENV=production NEXUS_QUOTA_DB=/tmp/montage-quota-full.sqlite NEXUS_LOCAL_DIAGNOSTIC_RENDERER="$PWD/pinned-renderer" bun run start >/tmp/montage-full-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          node deployment/histoviva-montage-ui.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: histoviva-montage-ui
           path: |
             evidence/
+            evidence-720p/
+            /tmp/montage-full-server.log
             /tmp/montage-server.log
           retention-days: 1
