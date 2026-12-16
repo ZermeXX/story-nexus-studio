@@ -12,7 +12,7 @@ permissions:
 jobs:
   physical-ui:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +62,26 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/story-nexus-studio/ >/dev/null && break; sleep 1; done
           node deployment/histoviva-montage-ui.mjs
+      - name: QHD and UHD browser export
+        run: |
+          set -euo pipefail
+          mv evidence evidence-1080p
+          for profile in qhd 4k; do
+            mkdir evidence
+            if [ "$profile" = qhd ]; then size=2560x1440; else size=3840x2160; fi
+            for spec in 0:red 1:green 2:blue; do ffmpeg -v error -y -f lavfi -i color=c=${spec#*:}:s=$size -frames:v 1 -threads 1 fixture/still-${spec%:*}.png; done
+            ffmpeg -v error -y -f lavfi -i sine=frequency=440:sample_rate=48000 -t 6 -ac 1 -c:a pcm_s16le fixture/master.wav
+            bun deployment/histoviva-physical-multishot-fixture.ts fixture
+            NODE_ENV=production NEXUS_QUOTA_DB=/tmp/montage-quota-$profile.sqlite NEXUS_LOCAL_DIAGNOSTIC_RENDERER="$PWD/pinned-renderer" bun run start >/tmp/montage-$profile-server.log 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/story-nexus-studio/ >/dev/null && break; sleep 1; done
+            MONTAGE_PROFILE=manual-$profile-preview node deployment/histoviva-montage-ui.mjs
+            kill "$pid" || true
+            wait "$pid" || true
+            trap - EXIT
+            mv evidence evidence-$profile
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,6 +89,11 @@ jobs:
           path: |
             evidence/
             evidence-720p/
+            evidence-1080p/
+            evidence-qhd/
+            evidence-4k/
+            /tmp/montage-qhd-server.log
+            /tmp/montage-4k-server.log
             /tmp/montage-full-server.log
             /tmp/montage-server.log
           retention-days: 1

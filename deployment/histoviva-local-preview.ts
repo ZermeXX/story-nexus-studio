@@ -1,3 +1,4 @@
+import {histovivaPreviewProfile} from '../src/utils/histovivaPreviewProfiles';
 import {prepareMultiPreview} from './histoviva-local-preview-multi';
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,statSync,copyFileSync} from 'node:fs';
@@ -29,8 +30,8 @@ async function main(){
    const ranges=(plan.evidence as Awaited<ReturnType<typeof prepareMultiPreview>>['evidence']).ranges;
    for(let i=0;i<ranges.length;i++){const r=ranges[i];run('ffmpeg',['-v','error','-xerror','-i',join(assets,'master.wav'),'-af','atrim=start_sample='+r.start_sample+':end_sample='+r.end_sample+',asetpts=N/SR/TB','-c:a','pcm_s16le',join(assets,'segment-'+i+'.wav')]);}
   }
-  const full=multi&&request.mode==='manual-fullhd-preview';
-  const width=full?1920:1280,height=full?1080:720;
+  const profile=histovivaPreviewProfile(multi?request.mode:'synthetic-diagnostic'),full=profile.resolution!=='720p';
+  const {width,height}=profile;
   run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets',...(full?[]:['--preview-only'])]);
   const name='diagnostic_unsynchronized_720p_preview.mp4',rawFile=join(work,'output',full?'diagnostic_unsynchronized.mp4':name),file=join(work,name);
   // Renderer concat/mux can introduce AAC priming offset into video timestamps.
@@ -38,10 +39,11 @@ async function main(){
   const rawProbe=JSON.parse(run('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',rawFile],true).toString());
   const rawVideo=rawProbe.streams.find((s:any)=>s.codec_type==='video');
   if(rawVideo?.codec_name!=='h264'||rawVideo.width!==width||rawVideo.height!==height||Number(rawVideo.nb_read_frames)!==plan.evidence.frames)throw Error('Unexpected source video before clock repair');
-  run('ffmpeg',['-v','error','-xerror','-i',rawFile,'-map','0:v:0','-map','0:a:0','-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset',full?'veryfast':'ultrafast','-crf',full?'20':'24','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',file]);
+  run('ffmpeg',['-v','error','-xerror','-i',rawFile,'-map','0:v:0','-map','0:a:0','-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset',full?'veryfast':'ultrafast','-crf',full?'20':'24','-pix_fmt','yuv420p',...(profile.resolution==='4k'?['-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M']:[]),'-c:a','copy','-movflags','+faststart',file]);
   const probe=JSON.parse(run('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',file],true).toString());
   const video=probe.streams.find((s:any)=>s.codec_type==='video'),audio=probe.streams.find((s:any)=>s.codec_type==='audio');
   if(video?.codec_name!=='h264'||video.width!==width||video.height!==height||video.avg_frame_rate!=='30/1'||Number(video.start_time)!==0||Math.abs(Number(video.duration)-plan.evidence.frames/30)>1e-6||Number(video.nb_read_frames)!==plan.evidence.frames||audio?.codec_name!=='aac'||Number(audio.sample_rate)!==48000||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.evidence.frames/30)>1/30+1e-6)throw Error('Physical MP4 validation failed: '+JSON.stringify({expectedFrames:plan.evidence.frames,video,audio}));
+  if(profile.resolution==='4k'&&(video.color_space!=='bt709'||video.color_primaries!=='bt709'||video.color_transfer!=='bt709'))throw Error('Rec.709 metadata mismatch');
   run('ffmpeg',['-v','error','-xerror','-i',file,'-map','0:v:0','-map','0:a:0','-f','null','-']);
   const result={...plan.evidence,physical_mp4_verified:true,output_sha256:sha256(readFileSync(file)),output_bytes:statSync(file).size};
   const out=resolve(target);mkdirSync(out);

@@ -1,3 +1,4 @@
+import {histovivaPreviewProfile} from '../utils/histovivaPreviewProfiles';
 import express,{type Express} from 'express';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -15,18 +16,19 @@ export function registerHistovivaLocalDiagnostic(app:Express,root:string,checkou
   if(busy){res.sendStatus(409);return;}busy=true;let work:string|undefined;
   try{
    const b=req.body;
-   if(!b||!b.project||!['synthetic-diagnostic','manual-fullhd-preview'].includes(b.request?.mode)||!Array.isArray(b.images)||b.images.length<2||b.images.length>8)throw Error('Invalid request');
+   if(!b||!b.project||!Array.isArray(b.images)||b.images.length<2||b.images.length>8)throw Error('Invalid request');
+   const profile=histovivaPreviewProfile(b.request?.mode);
    const decode=(s:unknown,max:number)=>{if(typeof s!=='string'||s.length>Math.ceil(max/3)*4||!/^[A-Za-z0-9+/]+={0,2}$/.test(s))throw Error('Invalid media');const data=Buffer.from(s,'base64');if(data.length>max||data.toString('base64')!==s)throw Error('Invalid media');return data;};
    work=await mkdtemp(join(tmpdir(),'nexus-ui-diagnostic-'));
    await writeFile(join(work,'project.json'),JSON.stringify(b.project));
    await writeFile(join(work,'boundaries.json'),JSON.stringify(b.request));
-   await writeFile(join(work,'master.wav'),decode(b.wav,b.request.mode==='manual-fullhd-preview'?12*1024*1024:2*1024*1024));
+   await writeFile(join(work,'master.wav'),decode(b.wav,profile.maxSeconds===60?12*1024*1024:2*1024*1024));
    for(let i=0;i<b.images.length;i++)await writeFile(join(work,'still-'+i+'.png'),decode(b.images[i],1024*1024));
    const out=join(work,'output');
    await execute('bun',[resolve(root,'deployment/histoviva-local-preview.ts'),join(work,'project.json'),join(work,'master.wav'),'--synthetic-multi',join(work,'boundaries.json'),resolve(checkout),out],{cwd:root,env:{PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,TMPDIR:work,LANG:'C.UTF-8'},timeout:240000,maxBuffer:2*1024*1024});
    const report=JSON.parse(await readFile(join(out,'diagnostic-report.json'),'utf8'));
    const video=await readFile(join(out,'diagnostic_unsynchronized_720p_preview.mp4'));
-   if(report.physical_mp4_verified!==true||report.production_ready!==false||report.audio_text_verified!==false||report.alignment_status!=='unresolved'||report.output_sha256!==createHash('sha256').update(video).digest('hex'))throw Error('Invalid physical output');
+   if(report.resolution!==profile.resolution||report.physical_mp4_verified!==true||report.production_ready!==false||report.audio_text_verified!==false||report.alignment_status!=='unresolved'||report.output_sha256!==createHash('sha256').update(video).digest('hex'))throw Error('Invalid physical output');
    if(video.length>96*1024*1024)throw Error('Output limit');
    res.set('Cache-Control','no-store').json({report,mp4:video.toString('base64')});
   }catch{if(!res.headersSent)res.status(422).json({error:'LOCAL_DIAGNOSTIC_FAILED'});}
