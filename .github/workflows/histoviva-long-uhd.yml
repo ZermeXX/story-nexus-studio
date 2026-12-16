@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/histoviva-long-uhd.yml'
       - 'deployment/histoviva-long-render.ts'
+      - 'deployment/histoviva-hcqs-handoff.ts'
+      - 'deployment/histoviva-hcqs-media.py'
       - 'deployment/histoviva-long-plan.ts'
       - 'deployment/histoviva-long-fixture.ts'
       - 'src/utils/histovivaVoiceInput.ts'
@@ -20,6 +22,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
+      - name: Fail-closed HCQS draft receipt binding tests
+        run: bun test tests/histoviva-hcqs-handoff.test.ts
       - uses: actions/checkout@v4
         with:
           repository: ZermeXX/story-nexus-render
@@ -50,6 +54,24 @@ jobs:
           from pathlib import Path
           p=Path('evidence/histoviva-4k-draft.mp4')
           r=json.loads(Path('evidence/report.json').read_text())
+          qcfile=Path('evidence/hcqs-technical-qc.json')
+          qc=json.loads(qcfile.read_text())
+          summary=r['technical_qc']
+          actual=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          assert summary['report_file']==qcfile.name and summary['report_sha256']==hashlib.file_digest(qcfile.open('rb'),'sha256').hexdigest()
+          assert summary['validator_sha256']==hashlib.file_digest(Path('deployment/histoviva-hcqs-media.py').open('rb'),'sha256').hexdigest()
+          assert summary['media_sha256']==actual==qc['sha256']==r['output_sha256']
+          assert qc['file_bytes']==p.stat().st_size==r['output_bytes']
+          assert qc['expected_frames']==qc['decoded_frames']==r['frames']==360
+          assert summary['status']==qc['status']=='technical_profile_blocked'
+          assert not summary['technical_profile_pass'] and not qc['technical_profile_pass'] and not summary['production_ready'] and not qc['production_ready']
+          assert summary['blocked_checks']==qc['blocked_checks']==['bitrate_in_range']
+          assert qc['checks']['full_decode'] and all(ok for key,ok in qc['checks'].items() if key!='bitrate_in_range')
+          packets=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_packets','-show_entries','packet=size','-of','json',str(p)]))['packets']
+          payload=sum(int(x['size']) for x in packets)
+          assert len(packets)==360 and qc['packet_measurements']['video_payload_bytes']==payload
+          assert abs(qc['packet_measurements']['measured_video_bitrate_bps']-payload*8/12)<0.001 and payload*8/12<35000000
+          print('HCQS_DRAFT_RECEIPT_BOUND_AND_RELEASE_BLOCKED')
           probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-count_frames','-show_streams','-of','json',str(p)]))
           v=next(s for s in probe['streams'] if s['codec_type']=='video')
           a=next(s for s in probe['streams'] if s['codec_type']=='audio')
@@ -76,7 +98,7 @@ jobs:
               freq=sum(1 for a,b in zip(x,x[1:]) if a<=0<b)*10
               assert abs(freq-expected)<=20,(sec,freq,expected)
               checks.append({'second':sec,'frequency_hz':freq})
-          Path('evidence/independent.json').write_text(json.dumps({'frames':360,'transitions':[120,240],'batch_boundary':300,'audio_checks':checks,'sha256':r['output_sha256'],'passed':True},indent=2))
+          Path('evidence/independent.json').write_text(json.dumps({'frames':360,'transitions':[120,240],'batch_boundary':300,'audio_checks':checks,'sha256':r['output_sha256'],'technical_qc_report_sha256':summary['report_sha256'],'technical_qc_status':summary['status'],'production_ready':False,'passed':True},indent=2))
           print('LONG_UHD_PILOT_PASS')
           PY
       - uses: actions/upload-artifact@v4
