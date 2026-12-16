@@ -1,6 +1,8 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 const origin='http://127.0.0.1:4173';
 await mkdir('screenshots',{recursive:true});
 const browser=await chromium.launch();
@@ -52,7 +54,12 @@ try{
    await input.setInputFiles({name:'empty.zip',mimeType:'application/zip',buffer:Buffer.alloc(0)});
    await panel.getByRole('status').getByText(/отклонены/).waitFor();
    assert.equal(await start.isDisabled(),true);
-   await input.setInputFiles([{name:'quota-a.zip',mimeType:'application/zip',buffer:Buffer.alloc(32*1024*1024)},{name:'quota-b.zip',mimeType:'application/zip',buffer:Buffer.alloc(32*1024*1024)}]);
+   const quotaDir=await mkdtemp(join(tmpdir(),'blomp-quota-'));
+   try{
+    const quotaFiles=['quota-a.zip','quota-b.zip'].map(name=>join(quotaDir,name));
+    for(const file of quotaFiles)await writeFile(file,Buffer.alloc(32*1024*1024));
+    await input.setInputFiles(quotaFiles);
+   }finally{await rm(quotaDir,{recursive:true,force:true});}
    await start.click();await panel.getByText(/LOCAL_MOCK_QUOTA_EXCEEDED/).waitFor();
    assert.equal(await panel.getByText(/SHA256 совпал/).count(),1);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
