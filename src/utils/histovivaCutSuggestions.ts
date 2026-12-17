@@ -9,7 +9,7 @@ function cuts(starts:number[],count:number){
 }
 
 // 10 ms windows. Leading and trailing silence never create a scene.
-export function pauseCuts(pcm:DataView,channels:number,bits:number,scenes:number){
+function pauseOnsets(pcm:DataView,channels:number,bits:number){
  const stride=channels*bits/8,count=pcm.byteLength/stride;
  if(![1,2].includes(channels)||![8,16,24,32].includes(bits)||!count||count%1600||count>60*48000)throw Error('Нужен PCM 48 кГц до 60 секунд с целым числом кадров.');
  const levels:number[]=[];
@@ -37,7 +37,14 @@ export function pauseCuts(pcm:DataView,channels:number,bits:number,scenes:number
   if(silence>=25&&voiced>=10){starts.push(pos);voiced=0}
   silence=0;voiced++;
  }
- if(voiced<10||starts.length!==scenes-1)throw Error('Найдено пауз: '+starts.length+'. Нужно '+(scenes-1)+'. Уточните метки вручную.');
+ if(voiced<10)throw Error('Недостаточно речи после паузы.');
+ return starts;
+}
+
+export function pauseCuts(pcm:DataView,channels:number,bits:number,scenes:number){
+ const starts=pauseOnsets(pcm,channels,bits);
+ const count=pcm.byteLength/(channels*bits/8);
+ if(starts.length!==scenes-1)throw Error('Найдено пауз: '+starts.length+'. Нужно '+(scenes-1)+'. Уточните метки вручную.');
  return cuts([0,...starts],count);
 }
 
@@ -100,8 +107,15 @@ export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,
  });
  if(starts.some((v,i)=>i&&v<=starts[i-1]))throw Error('Неоднозначные времена слов.');
  // Prefer a nearby measured onset only if all scene boundaries agree.
- let pauses:number[]|undefined;
- try{pauses=pauseCuts(pcm,a.channels,a.bits_per_sample,selected.length)}catch{/* no unambiguous pauses */}
- if(pauses&&pauses.every((s,i)=>!i||Math.abs(s-starts[i])<=19200))return pauses;
+ try{
+  const onsets=pauseOnsets(pcm,a.channels,a.bits_per_sample);
+  const refined=[0];
+  for(const start of starts.slice(1)){
+   const nearby=onsets.filter(s=>Math.abs(s-start)<=19200);
+   if(nearby.length!==1||nearby[0]<=refined[refined.length-1])break;
+   refined.push(nearby[0]);
+  }
+  if(refined.length===starts.length)return cuts(refined,a.sample_count);
+ }catch{/* No reliable pause sequence. Keep the word timings. */}
  return cuts(starts,a.sample_count);
 }
