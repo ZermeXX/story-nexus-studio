@@ -27,6 +27,13 @@ try{
    const monitor=panel.locator('audio');
    const master=fixture.content.payload.histoviva_master,interval=seconds*16000;
    await panel.getByLabel('Diagnostic sample 1').fill('1600');
+   await panel.getByText('Метки сохранены в этом браузере.',{exact:true}).waitFor();
+   await page.reload();await page.locator('#crown-splash').waitFor({state:'detached'});
+   await panel.locator('summary').first().click();
+   await panel.getByLabel('Montage preview profile').selectOption(mode);
+   await panel.getByLabel('Diagnostic WAV').setInputFiles('fixture/master.wav');
+   await panel.getByText('Метки восстановлены.',{exact:true}).waitFor();
+   if(await panel.getByLabel('Diagnostic sample 1').inputValue()!=='1600')throw Error('Lost saved mark');
    await panel.getByText('По таймкодам слов',{exact:true}).click();
    const timing={version:1,wav_sha256:master.master_audio.sha256,spoken_sha256:master.spoken_sha256,
     words:['First','second','third'].map((text,i)=>({text,start_sample:i*interval,end_sample:(i+1)*interval}))};
@@ -36,6 +43,12 @@ try{
    await panel.getByRole("button",{name:/Слушать · сцена 2/}).click();
    await monitor.evaluate(async (el,expected)=>{if(el.seeking)await new Promise(resolve=>el.addEventListener("seeked",resolve,{once:true}));el.pause();if(el.currentTime<expected-0.05||el.currentTime>expected+0.6)throw Error("Incorrect draft preview")},seconds/3-0.4);
    if(await panel.getByLabel('Diagnostic sample 1').inputValue()!=='1600')throw Error('Draft overwrote mark');
+   const protection=panel.getByLabel('Защитить метку 2');
+   if(!await protection.isChecked())throw Error('Manual mark not locked');
+   await apply.click();
+   if(await panel.getByLabel('Diagnostic sample 1').inputValue()!=='1600')throw Error('Protected mark overwritten');
+   await protection.uncheck();
+   await panel.getByLabel('Таймкоды слов').setInputFiles({name:'words.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(timing))});
    await apply.click();
    if(Number(await panel.getByLabel('Diagnostic sample 1').inputValue())!==interval)throw Error('Word timing not applied');
    await monitor.evaluate(async el=>{
