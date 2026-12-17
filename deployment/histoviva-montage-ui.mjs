@@ -25,6 +25,17 @@ try{
    await panel.getByText('Связанные PNG из Nexus Art проверены.').waitFor();if(await panel.locator('[data-art-bound=true]').count()!==3||await panel.locator('input[accept=".png"]').count())throw Error('Art binding UI mismatch');
    for(let i=0;i<3;i++){await panel.getByLabel('Diagnostic word '+i).selectOption(['word:0:5','word:6:12','word:13:18'][i]);await panel.getByLabel('Diagnostic sample '+i).fill(String(i*48000*seconds/3));}
    const monitor=panel.locator('audio');
+   const master=fixture.content.payload.histoviva_master,interval=seconds*16000;
+   await panel.getByLabel('Diagnostic sample 1').fill('1600');
+   await panel.getByText('По таймкодам слов',{exact:true}).click();
+   const timing={version:1,wav_sha256:master.master_audio.sha256,spoken_sha256:master.spoken_sha256,
+    words:['First','second','third'].map((text,i)=>({text,start_sample:i*interval,end_sample:(i+1)*interval}))};
+   await panel.getByLabel('Таймкоды слов').setInputFiles({name:'words.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(timing))});
+   const apply=panel.getByRole('button',{name:'Заменить метки этим черновиком'});
+   await apply.waitFor();
+   if(await panel.getByLabel('Diagnostic sample 1').inputValue()!=='1600')throw Error('Draft overwrote mark');
+   await apply.click();
+   if(Number(await panel.getByLabel('Diagnostic sample 1').inputValue())!==interval)throw Error('Word timing not applied');
    await monitor.evaluate(async el=>{
     if(el.readyState<1)await new Promise(resolve=>el.addEventListener('loadedmetadata',resolve,{once:true}));
     el.currentTime=0;

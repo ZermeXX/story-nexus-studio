@@ -2,11 +2,12 @@ import {useEffect,useRef,useState} from 'react';
 import {inspectHistovivaWav} from '../utils/histovivaVoiceInput';
 
 type Props={
+ suggestions:import("react").ReactNode;
  wav:File; hash:string; shots:string[]; images:Record<string,File>;
  samples:string[]; mark:(id:string,sample:number)=>void;
 };
 
-export function HistovivaSyncMonitor({wav,hash,shots,images,samples,mark}:Props){
+export function HistovivaSyncMonitor({wav,hash,shots,images,samples,mark,suggestions}:Props){
  const audio=useRef<HTMLAudioElement>(null);
  const [source,setSource]=useState<{url:string;count:number;file:File;hash:string}>();
  const [error,setError]=useState('');
@@ -61,5 +62,6 @@ export function HistovivaSyncMonitor({wav,hash,shots,images,samples,mark}:Props)
    el.pause();mark(id,i?Math.min(source.count-1600,Math.round(el.currentTime*30)*1600):0);
   }}>{i?'Начало сцены '+(i+1):'Сцена 1 с нуля'}</button>)}</div>
   {!valid&&<p>Для просмотра нужны возрастающие метки в пределах WAV.</p>}
+  {suggestions}
  </section>;
 }
