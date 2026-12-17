@@ -122,7 +122,7 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:P
      <label>Границы секций (секунды и номер последнего слова, по одной в строке)
       <textarea aria-label="Long speech sections" className={field} rows={5} value={boundaries} onChange={e=>{setBoundaries(e.target.value);setDraft(null)}} placeholder={'35.5 120\n71.25 240'}/>
      </label>
-     <small>Конец последней секции добавляется автоматически. Указанные слова и время должны совпадать на слух. Максимум 60 с и 512 слов в секции.</small>
+     <small>Конец последней секции добавляется автоматически. Указанные слова и время должны совпадать на слух. Для английской речи предпочтительны секции около 30 секунд с границами по фразам. Максимум 60 с и 512 слов в секции.</small>
      <button type="button" onClick={()=>void align()}>Рассчитать длинную озвучку</button>
     </>}
    </fieldset>
@@ -131,6 +131,7 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:P
    {draft&&<>
     <strong>Черновик: {draft.sections.length} секций, {draft.candidates.filter(Boolean).length}/{words.length} интервалов</strong>
     <small>Сохранение в браузере и экспорт JSON. Автоматическое применение в 4K-монтаж пока недоступно. Проверка речи не подтверждена.</small>
+    {draft.candidates.some(r=>r===null)&&<p>Без интервала: {draft.candidates.filter(r=>r===null).length} слов. Прослушайте запись, уточните границы и разделите проблемные секции перед повторным расчётом.</p>}
     <button type="button" onClick={download}>Скачать черновик меток JSON</button>
     <div className="grid gap-1">
      {draft.candidates.slice(page*50,page*50+50).map((r,i)=><button type="button" key={page*50+i} disabled={!r} className="text-left break-words" onClick={()=>{if(r&&audio.current){audio.current.currentTime=Math.max(0,r.start_sample/48000-.4);void audio.current.play().catch(()=>{})}}}>

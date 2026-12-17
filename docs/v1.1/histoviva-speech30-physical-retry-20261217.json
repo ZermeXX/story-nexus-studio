@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-17",
+  "base": "7293ec37fdb48b3021b800b5a722fe4a6de3c927",
+  "prior_failed_ci": 49988785320,
+  "confirmed_failure": "nested summary locator matched two elements; direct-child selector fixed without weakening export assertions",
+  "ci": {
+    "physical_ui": {
+      "run": 49994822514,
+      "result": "success",
+      "steps": [
+        "Real browser export",
+        "Full HD browser export",
+        "QHD and UHD browser export"
+      ]
+    },
+    "isolated_regression": {
+      "run": 49994822519,
+      "result": "success"
+    }
+  },
+  "fixture": {
+    "duration_sec": 1800,
+    "bytes": 259200044,
+    "format": "PCM24 mono 48000 Hz",
+    "sample_count": 86400000,
+    "sha256": "3023e085961900de60150785e179499d290db5c05072b277de695c9aaa4218da",
+    "text_sha256": "59a1c21f1084b940388492a2ca22b72c71d31c237e6f433795897a9f7d6e7edf",
+    "sections": 30,
+    "words": 2160,
+    "scope": "synthetic repeated 60-second speech sections; not human narration"
+  },
+  "http": {
+    "inspect": 200,
+    "align": 200,
+    "elapsed_sec": 497.49,
+    "sha256": "64d9c2f66beaf8c78096ce0034e46e687cc01b7daf14c76cfbda0a700cba2cb1"
+  },
+  "browser": {
+    "inspect": 200,
+    "align": 200,
+    "elapsed_sec": 540.35,
+    "desktop": 1600,
+    "mobile": 390,
+    "download_json": true,
+    "browser_restart_restore": true,
+    "browser_external_requests": [],
+    "page_errors": [],
+    "download_sha256": "ae0fb530f9e040e7aee33cfc9fd5d78b3ac95e21fd53d5ae66ed6cdd6468633d",
+    "equal_http_sections_and_candidates": true,
+    "initial_automation": "two Chromium closures during Playwright set_input_files, direct local DevTools DOM.setFileInputFiles succeeded; internal cause not established",
+    "warning_after_restore": "PASS desktop"
+  },
+  "quality": {
+    "valid_intervals": 2010,
+    "missing_intervals": 150,
+    "expected_phrase_starts": 720,
+    "available_phrase_starts": 630,
+    "missing_phrase_starts": 90,
+    "max_abs_available_phrase_start_error_ms": 65.104,
+    "median_abs_available_phrase_start_error_ms": 20,
+    "split_test": {
+      "duration_sec": 60,
+      "section_durations_sec": [
+        29.2,
+        30.8
+      ],
+      "before_valid": 67,
+      "after_valid": 72,
+      "after_missing": 0,
+      "after_max_abs_phrase_start_error_ms": 48.896,
+      "scope": "one identical section, not whole 30-minute retry"
+    }
+  },
+  "previous_30m_failure": "not reproduced; cause remains unknown, no change to Qwen or strict model validation",
+  "cleanup": "no remaining route temp directories observed",
+  "flags": {
+    "audio_text_verified": false,
+    "alignment_status": "unresolved",
+    "production_ready": false
+  },
+  "acceptance": "Physical 30-minute draft route and browser lifecycle PASS on synthetic fixture; word-complete synchronization and canonical long rendering not accepted; no counter advance."
+}
