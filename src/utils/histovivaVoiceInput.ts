@@ -56,6 +56,24 @@ export async function inspectHistovivaWav(file:Blob){
  return {...layout,sha256:await sha256(buffer),within_existing_asset_byte_limit:file.size<=EXISTING_ASSET_LIMIT,storage_supported:false as const,alignment_status:'unresolved' as const};
 }
 
+/** Large master verification is confined to the existing local streaming inspector.
+ * Small WAVs keep the original browser hashing path. No full browser buffer for large WAVs. */
+export function histovivaMasterWavLimit(){
+ return typeof location!=='undefined'&&location.origin==='http://127.0.0.1:3000'?SPEECH30_WAV_INSPECTION_LIMIT:WAV_INSPECTION_LIMIT;
+}
+export async function inspectHistovivaMasterWav(file:Blob){
+ if(!(file instanceof Blob))throw Error('Invalid WAV');
+ if(file.size<=WAV_INSPECTION_LIMIT)return inspectHistovivaWav(file);
+ if(file.size>histovivaMasterWavLimit())throw Error('Local WAV inspection required');
+ const layout=await inspectHistovivaWavLayout(file.size,async(offset,length)=>new Uint8Array(await file.slice(offset,offset+length).arrayBuffer()),'speech30');
+ if(layout.sample_rate!==48000||layout.channels!==1||![16,24].includes(layout.bits_per_sample)||layout.sample_count%1600||layout.sample_count>86400000)throw Error('Invalid long PCM master');
+ const response=await fetch('/local/histoviva/long-speech/inspect',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/octet-stream'},body:file});
+ if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('Local WAV inspection failed');
+ const result=await response.json();
+ if(!result||typeof result.sha256!=='string'||!/^[a-f0-9]{64}$/.test(result.sha256)||Object.entries(layout).some(([k,v])=>result[k]!==v))throw Error('Local WAV parameters mismatch');
+ return {...layout,sha256:result.sha256,within_existing_asset_byte_limit:false,storage_supported:false as const,alignment_status:'unresolved' as const};
+}
+
 export type NarrationMapEntry={source_start:number;source_end:number;spoken_start:number;spoken_end:number;kind:'copy'|'replace';reason?:string};
 function text(value:unknown):string{
  if(typeof value!=='string'||!value.trim()||value.length>MAX_TEXT_UNITS)throw Error('Invalid narration text');
@@ -101,3 +119,4 @@ export async function inspectHistovivaNarration(sourceInput:unknown,spokenInput:
  const encoder=new TextEncoder();
  return {script_sha256:await sha256(encoder.encode(source).buffer),spoken_sha256:await sha256(encoder.encode(spoken).buffer),source_units:source.length,spoken_units:spoken.length,span_units:'utf16' as const,normalization_map,audio_text_verified:false as const,alignment_status:'unresolved' as const};
 }
+

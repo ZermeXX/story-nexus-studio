@@ -4,7 +4,7 @@ import {HistovivaPcmPreview} from './HistovivaPcmPreview';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
 import {checkHistovivaMasterBinding} from '../utils/histovivaMasterBinding';
-import {WAV_INSPECTION_LIMIT,validateHistovivaNarration,inspectHistovivaWav} from '../utils/histovivaVoiceInput';
+import {WAV_INSPECTION_LIMIT,validateHistovivaNarration,inspectHistovivaMasterWav,histovivaMasterWavLimit} from '../utils/histovivaVoiceInput';
 
 type Status='current'|'stale'|'unavailable';
 export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapshot:ProjectSnapshot;storage:ProjectStorage;disabled:boolean;onBind:(spoken:string,map:unknown,wav:Blob)=>Promise<void>}){
@@ -48,7 +48,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    const fresh=await storage.getSnapshot('histoviva',snapshot.project.projectId);
    if(!fresh||fresh.project.archived||fresh.project.revision!==snapshot.project.revision||fresh.payload?.schemaVersion!==2||fresh.payload.script!==source){setStatus('stale');setMessage('Конфликт ревизий. Повторно откройте проект.');return;}
    failureMessage='Некорректный PCM WAV или файл не выбран.';
-   if(wav&&!save)await inspectHistovivaWav(wav);
+   if(wav&&!save&&!fresh.payload.histoviva_master)await inspectHistovivaMasterWav(wav);
    if(save){if(!wav)throw Error('WAV missing');try{await onBind(spoken,map,wav);}catch(e){const latest=await storage.getSnapshot('histoviva',snapshot.project.projectId);if(!latest||latest.project.revision!==snapshot.project.revision){failureStatus='stale';failureMessage='Конфликт ревизий. Повторно откройте проект.';}else failureMessage='Сохранение не выполнено: проверьте PCM WAV и хранилище.';throw e;}return;}
    const actual=fresh.payload.histoviva_master;
    setStatus(actual?await checkHistovivaMasterBinding(actual,fresh.project.projectId,fresh.project.revision,source,spoken,map,wav??undefined):'unavailable');
@@ -60,15 +60,16 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
  return <details data-histoviva-master-panel className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Voice — привязка мастер-аудио V2</summary>
   <div className="grid gap-3 min-w-0 mt-3">
-   <p>Сохраняются только текст и метаданные. WAV остаётся на вашем устройстве. После сохранения или перезагрузки выберите его снова для проверки.</p>
+   <p>Сохраняются только текст и метаданные. WAV не сохраняется в проекте. Для больших WAV доступна локальная потоковая проверка PCM16/24, моно, 48 кГц, до 30 минут. После сохранения или перезагрузки выберите его снова для проверки.</p>
    <p>Ревизия: {snapshot.project.revision}. Статус последней проверки: <strong data-master-status aria-live="polite" className="inline-block rounded px-2 py-1 font-bold" style={{background:status==='current'?'#153e32':status==='stale'?'#553b18':'#303447',color:status==='current'?'#b5f5d5':status==='stale'?'#ffe1a0':'#e0e4f4'}}>{status}</strong>. Речь не проверена; выравнивание не выполнено.</p>
    {binding&&<p className="break-all">SHA-256 WAV: {binding.master_audio.sha256}<br/>PCM: {binding.master_audio.sample_rate} Гц, {binding.master_audio.sample_count} семплов на канал.</p>}
    <label className="grid gap-1 min-w-0">Исходный текст<textarea aria-label="Master source" className={field} rows={4} readOnly value={source}/></label>
    <label className="grid gap-1 min-w-0">Дикторский текст<textarea aria-label="Master spoken" className={field} rows={4} maxLength={262144} disabled={disabled||busy} value={spoken} onChange={e=>{setSpoken(e.target.value);reset()}}/></label>
    <label className="grid gap-1 min-w-0">Карта нормализации (JSON, UTF-16)<small>Укажите точные диапазоны исходного и дикторского текста. Для замен необходима причина. Соответствия не создаются автоматически.</small><textarea aria-label="Master map" className={field} rows={6} maxLength={8*1024*1024} disabled={disabled||busy} value={mapText} onChange={e=>{setMapText(e.target.value);reset()}}/></label>
-   <label className="grid gap-1 min-w-0">Локальный PCM WAV<input aria-label="Master WAV" className={field} type="file" accept=".wav,audio/wav,audio/x-wav" disabled={disabled||busy} onChange={e=>{const f=e.target.files?.[0];reset();if(f&&f.size>WAV_INSPECTION_LIMIT){e.target.value='';setWav(null);setMessage('Файл превышает предел проверки WAV.');}else setWav(f??null)}}/></label>
+   <label className="grid gap-1 min-w-0">Локальный PCM WAV<input aria-label="Master WAV" className={field} type="file" accept=".wav,audio/wav,audio/x-wav" disabled={disabled||busy} onChange={e=>{const f=e.target.files?.[0];reset();if(f&&f.size>histovivaMasterWavLimit()){e.target.value='';setWav(null);setMessage('Файл превышает предел проверки WAV.');}else setWav(f??null)}}/></label>
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy||!wav} onClick={()=>void act(true)}>Сохранить привязку</button><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy} onClick={()=>void act(false)}>Проверить привязку</button></div>
-   {status==='current'&&wav&&binding&&binding.project_id===snapshot.project.projectId&&binding.revision===snapshot.project.revision&&binding.source_text===source&&binding.spoken_text===spoken&&<HistovivaPcmPreview key={binding.master_audio.sha256+":"+binding.revision} file={wav} sha={binding.master_audio.sha256} draftText={spoken} draftDisabled={disabled||busy} draftGuard={guardDraft}/>}
+   {status==='current'&&wav&&binding&&binding.project_id===snapshot.project.projectId&&binding.revision===snapshot.project.revision&&binding.source_text===source&&binding.spoken_text===spoken&&wav.size<=WAV_INSPECTION_LIMIT&&<HistovivaPcmPreview key={binding.master_audio.sha256+":"+binding.revision} file={wav} sha={binding.master_audio.sha256} draftText={spoken} draftDisabled={disabled||busy} draftGuard={guardDraft}/>}
+   {status==='current'&&wav&&wav.size>WAV_INSPECTION_LIMIT&&<p>Длинный мастер проверен. Прослушивание и пословный черновик доступны в Nexus Montage.</p>}
    <p role="status">{busy?'Локальная проверка…':message}</p>
   </div>
  </details>

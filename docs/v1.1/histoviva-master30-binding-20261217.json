@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-17",
+  "base": "e88d3967d25087125b76368b8789b982ed6a0db3",
+  "scope": "Canonical local 30-minute master metadata binding via original ProjectStorage CAS; not scene mapping or render",
+  "implementation": {
+    "browser_small_buffer_limit_unchanged": 134217728,
+    "large_streaming_limit": 272629760,
+    "local_origin": "http://127.0.0.1:3000",
+    "reuse_existing_inspector": true,
+    "binding_schema_unchanged": true,
+    "old_disk_metadata_compatibility": true,
+    "model_required_for_existing_route_registration": true,
+    "wav_persistence": false
+  },
+  "physical": [
+    {
+      "bits": 24,
+      "bytes": 259200044,
+      "samples": 86400000,
+      "rate": 48000,
+      "sha256": "3023e085961900de60150785e179499d290db5c05072b277de695c9aaa4218da",
+      "wrong_file": "one byte changed",
+      "revision_from": 1,
+      "revision_to": 2
+    },
+    {
+      "bits": 16,
+      "bytes": 172800078,
+      "samples": 86400000,
+      "rate": 48000,
+      "sha256": "28d300558c4f27b4b1e39e4a377b49dfd9ce6b79486ee01cbffb6f31d477f9ad",
+      "wrong_file": "PCM24 original",
+      "revision_from": 1,
+      "revision_to": 2
+    }
+  ],
+  "browser": {
+    "production_build": true,
+    "desktop": 1600,
+    "restart_mobile": 390,
+    "each_profile_saved_and_rechecked": true,
+    "wrong_file_status": "stale",
+    "original_file_status": "current",
+    "before_reselect": "unavailable",
+    "indexeddb_assets": 0,
+    "previous_revision_retained": true,
+    "metadata_equal_desktop_mobile": true,
+    "external_requests": [],
+    "page_errors": [],
+    "large_waveform_not_mounted": true
+  },
+  "export_import": {
+    "bytes": 61289,
+    "backup_file_sha256": "2d2d0e8542eae51592ede6cc1e5b6e2e6ec506983966ed93f66fd570d65a6ed0",
+    "content_sha256": "8b549f4fff4e1f7b7bf0aaa757565a3bd142081bd105e6084abb551888f3bc20",
+    "assets": 0,
+    "imported_copy_separately_selected": true,
+    "imported_scope": "stale"
+  },
+  "checks": {
+    "node_adapted_focused_tests": 4,
+    "typescript": "PASS",
+    "vite": "PASS existing chunk warning",
+    "cleanup": "no scoped upload temp directories remained",
+    "prior_sync_not_repeated": true,
+    "CI": "pending"
+  },
+  "limitations": [
+    "Local inspector must be configured using existing Qwen environment, no model inference performed",
+    "new binding increments project revision; earlier long draft remains scoped to old revision, not automatically migrated",
+    "canonical long disk renderer and HCQS media guard still cap 20 minutes, no long scene link or new physical MP4 claim",
+    "audio_text_verified=false; alignment_status=unresolved"
+  ],
+  "evidence": [
+    {
+      "file": "canonical-master30-pcm16-1600.png",
+      "library_file_id": "libfile_099ec199bde081918936f8fbcc380334"
+    },
+    {
+      "file": "canonical-master30-pcm16-390.png",
+      "library_file_id": "libfile_9aaba639be2c819191f64da3ed1bd43e"
+    },
+    {
+      "file": "canonical-master30-1600.json",
+      "library_file_id": "libfile_6db5fb5989ac81918c247561e0b2414b"
+    },
+    {
+      "file": "canonical-master30-pcm16-1600.json",
+      "library_file_id": "libfile_2990d84cffcc8191b72ad7ccba54dec9"
+    }
+  ]
+}
