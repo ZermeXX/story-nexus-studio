@@ -81,7 +81,7 @@ export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,
    observed.push({text:word.text,sample:t*480,score:Math.min(...parts.map(s=>s.token.p))});
   }
  }
- const normalize=(s:string)=>s.normalize('NFC').toLowerCase().replace(/ё/g,'е');
+ const normalize=(s:string)=>s.normalize('NFC').toLowerCase().replace(/’/g,"'").replace(/ё/g,'е');
  const mismatch=expected.findIndex((w,i)=>!observed[i]||normalize(w.text)!==normalize(observed[i].text));
  if(observed.length!==expected.length||mismatch>=0){
   const i=mismatch<0?expected.length:mismatch;
