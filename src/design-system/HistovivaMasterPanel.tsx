@@ -48,7 +48,9 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    const fresh=await storage.getSnapshot('histoviva',snapshot.project.projectId);
    if(!fresh||fresh.project.archived||fresh.project.revision!==snapshot.project.revision||fresh.payload?.schemaVersion!==2||fresh.payload.script!==source){setStatus('stale');setMessage('Конфликт ревизий. Повторно откройте проект.');return;}
    failureMessage='Некорректный PCM WAV или файл не выбран.';
-   if(wav&&!save&&!fresh.payload.histoviva_master)await inspectHistovivaMasterWav(wav);
+   // Preserve explicit malformed-WAV diagnostics for the existing short-file workflow.
+   // Large files with a binding are hashed once by the binding check.
+   if(wav&&!save&&(!fresh.payload.histoviva_master||wav.size<=WAV_INSPECTION_LIMIT))await inspectHistovivaMasterWav(wav);
    if(save){if(!wav)throw Error('WAV missing');try{await onBind(spoken,map,wav);}catch(e){const latest=await storage.getSnapshot('histoviva',snapshot.project.projectId);if(!latest||latest.project.revision!==snapshot.project.revision){failureStatus='stale';failureMessage='Конфликт ревизий. Повторно откройте проект.';}else failureMessage='Сохранение не выполнено: проверьте PCM WAV и хранилище.';throw e;}return;}
    const actual=fresh.payload.histoviva_master;
    setStatus(actual?await checkHistovivaMasterBinding(actual,fresh.project.projectId,fresh.project.revision,source,spoken,map,wav??undefined):'unavailable');
