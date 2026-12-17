@@ -13,6 +13,29 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  const seq=useRef(0);
  const words=proposal.length?draftWords(binding.spoken_text):[];
  useEffect(()=>()=>{seq.current++},[]);
+ const [language,setLanguage]=useState<'en'|'ru'>('en');
+ async function alignQwen(){
+  const id=++seq.current;
+  setProposal([]);setError('');setBusy(true);
+  try{
+   if(selected.some(s=>!s))throw Error('Выберите первое слово каждой сцены.');
+   const a=binding.master_audio;
+   if(location.origin!=='http://127.0.0.1:3000'||a.sample_count>2880000)throw Error('Только локальный режим до 60 секунд.');
+   const text=new TextEncoder().encode(binding.spoken_text);
+   if(text.length>32768||draftWords(binding.spoken_text).length>512)throw Error('Слишком длинный текст для Qwen3.');
+   const size=new ArrayBuffer(4);
+   new DataView(size).setUint32(0,text.length);
+   const response=await fetch('/local/histoviva/qwen',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
+    headers:{'Content-Type':'application/octet-stream','x-speech-language':language,
+     'x-wav-sha256':a.sha256,'x-spoken-sha256':binding.spoken_sha256},body:new Blob([size,text,wav])});
+   if(response.status===409)throw Error('Qwen3 уже обрабатывает запись.');
+   if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))
+    throw Error('Qwen3 не вернул метки. Проверьте локальную установку, WAV и текст.');
+   const result=wordCuts(await response.json(),binding,selected);
+   if(id===seq.current){setSource('Qwen3 · '+language.toUpperCase()+' · проверьте на слух');setProposal(result)}
+  }catch(e){if(id===seq.current)setError(String(e))}
+  finally{if(id===seq.current)setBusy(false)}
+ }
  async function recognize(language:'ru'|'en'){
   const id=++seq.current;
   setProposal([]);setError('');setBusy(true);
@@ -46,6 +69,15 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  return <div className="grid gap-2 min-w-0">
   <button type="button" disabled={busy} onClick={()=>void suggest()}>Найти смены сцен по паузам</button>
   <small>Паузы от 0,25 с. Порог подстраивается под громкость. Проверьте на слух и укажите слова начала сцен перед экспортом.</small>
+  <details><summary>Qwen3 · синхронизация с текстом</summary>
+   <p>Нужна локальная модель. До 60 секунд и 512 слов. Выберите первые слова сцен. Модель предполагает, что текст совпадает с озвучкой.</p>
+   <div className="flex flex-wrap gap-2">
+    <select aria-label="Язык Qwen3" disabled={busy} value={language} onChange={e=>{setLanguage(e.target.value==='ru'?'ru':'en');setProposal([]);setError('')}}>
+     <option value="en">Английский</option><option value="ru">Русский</option>
+    </select>
+    <button type="button" disabled={busy} onClick={()=>void alignQwen()}>Рассчитать метки Qwen3</button>
+   </div>
+  </details>
   <details><summary>По речи · локальный эксперимент</summary>
    <p>Нужен установленный Whisper Tiny. Возможны ошибки, особенно в русской речи. Выберите слова начала сцен и язык записи. Проверьте предложенные границы на слух.</p>
    <div className="flex flex-wrap gap-2">{(['ru','en'] as const).map(l=><button key={l} type="button" disabled={busy} onClick={()=>void recognize(l)}>{l==='ru'?'Русская речь':'Английская речь'}</button>)}</div>
