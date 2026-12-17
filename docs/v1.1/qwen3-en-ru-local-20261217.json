@@ -1,0 +1,828 @@
+{
+  "base": "a2feab930236dd86dc49fa5e4a7e10cbf47520c5",
+  "model": "Qwen/Qwen3-ForcedAligner-0.6B",
+  "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+  "weights_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+  "generator": "espeakng-loader 0.2.4, en-us / ru, 135 or 175 wpm setting. Trim at 1% phrase peak, mono PCM16 48000 Hz. starts are sample offsets.",
+  "units": "raw and cuts are signed ms relative to phrase starts 2-4, seconds is elapsed time. Replays use the same model directly, 16 kHz.",
+  "records": [
+    {
+      "id": "en135",
+      "sha256": "0aa043fe2f4d0719feac470bf63e81d6fea2b76add22f4491dd07dacbfe5fead",
+      "lang": "en",
+      "starts": [
+        4800,
+        94375,
+        199608,
+        313655
+      ],
+      "lines": [
+        "The city was silent",
+        "Before dawn the gates opened",
+        "Soldiers crossed the river",
+        "The city woke to a new age"
+      ],
+      "count": 411200,
+      "status": 422,
+      "zero_length_words_from_replay": [
+        "a"
+      ],
+      "replay_seconds": [
+        {
+          "text": "The",
+          "start": 0.08,
+          "end": 0.24
+        },
+        {
+          "text": "city",
+          "start": 0.24,
+          "end": 0.64
+        },
+        {
+          "text": "was",
+          "start": 0.64,
+          "end": 0.96
+        },
+        {
+          "text": "silent",
+          "start": 0.96,
+          "end": 1.44
+        },
+        {
+          "text": "Before",
+          "start": 1.92,
+          "end": 2.32
+        },
+        {
+          "text": "dawn",
+          "start": 2.32,
+          "end": 2.72
+        },
+        {
+          "text": "the",
+          "start": 2.72,
+          "end": 2.88
+        },
+        {
+          "text": "gates",
+          "start": 2.88,
+          "end": 3.36
+        },
+        {
+          "text": "opened",
+          "start": 3.36,
+          "end": 3.84
+        },
+        {
+          "text": "Soldiers",
+          "start": 4.16,
+          "end": 4.8
+        },
+        {
+          "text": "crossed",
+          "start": 4.8,
+          "end": 5.28
+        },
+        {
+          "text": "the",
+          "start": 5.28,
+          "end": 5.44
+        },
+        {
+          "text": "river",
+          "start": 5.44,
+          "end": 5.92
+        },
+        {
+          "text": "The",
+          "start": 6.56,
+          "end": 6.64
+        },
+        {
+          "text": "city",
+          "start": 6.64,
+          "end": 7.04
+        },
+        {
+          "text": "woke",
+          "start": 7.04,
+          "end": 7.44
+        },
+        {
+          "text": "to",
+          "start": 7.52,
+          "end": 7.68
+        },
+        {
+          "text": "a",
+          "start": 7.68,
+          "end": 7.68
+        },
+        {
+          "text": "new",
+          "start": 7.68,
+          "end": 7.84
+        },
+        {
+          "text": "age",
+          "start": 7.92,
+          "end": 8.32
+        }
+      ]
+    },
+    {
+      "id": "en135b",
+      "sha256": "7d779eaed841fb7c2dd6561446373fd1b610faccc2c50f948bebe730746a9151",
+      "lang": "en",
+      "starts": [
+        4800,
+        108587,
+        236460,
+        377035
+      ],
+      "lines": [
+        "Ancient cities vanished",
+        "Archaeologists discovered pottery",
+        "Careful excavations continued",
+        "History became clearer"
+      ],
+      "count": 467200,
+      "status": 200,
+      "measurements": {
+        "name": "en135b",
+        "words": 12,
+        "raw": [
+          -22,
+          -46,
+          65
+        ],
+        "cuts": [
+          -29,
+          -60,
+          78
+        ],
+        "seconds": 13.238
+      },
+      "scene_samples": [
+        0,
+        107200,
+        233600,
+        380800
+      ],
+      "words": [
+        {
+          "text": "Ancient",
+          "start_sample": 3840,
+          "end_sample": 46080
+        },
+        {
+          "text": "cities",
+          "start_sample": 46080,
+          "end_sample": 53760
+        },
+        {
+          "text": "vanished",
+          "start_sample": 53760,
+          "end_sample": 84480
+        },
+        {
+          "text": "Archaeologists",
+          "start_sample": 107520,
+          "end_sample": 157440
+        },
+        {
+          "text": "discovered",
+          "start_sample": 157440,
+          "end_sample": 192000
+        },
+        {
+          "text": "pottery",
+          "start_sample": 195840,
+          "end_sample": 222720
+        },
+        {
+          "text": "Careful",
+          "start_sample": 234240,
+          "end_sample": 261120
+        },
+        {
+          "text": "excavations",
+          "start_sample": 261120,
+          "end_sample": 307200
+        },
+        {
+          "text": "continued",
+          "start_sample": 307200,
+          "end_sample": 345600
+        },
+        {
+          "text": "History",
+          "start_sample": 380160,
+          "end_sample": 403200
+        },
+        {
+          "text": "became",
+          "start_sample": 403200,
+          "end_sample": 426240
+        },
+        {
+          "text": "clearer",
+          "start_sample": 430080,
+          "end_sample": 449280
+        }
+      ]
+    },
+    {
+      "id": "en175",
+      "sha256": "b3f7266725f445fbf9ae8aa527f65045fd39b0885c6249a09a7206e0a96d1342",
+      "lang": "en",
+      "starts": [
+        4800,
+        64307,
+        143641,
+        219446
+      ],
+      "lines": [
+        "The city was silent",
+        "Before dawn the gates opened",
+        "Soldiers crossed the river",
+        "The city woke to a new age"
+      ],
+      "count": 296000,
+      "status": 422,
+      "zero_length_words_from_replay": [
+        "a",
+        "new"
+      ],
+      "replay_seconds": [
+        {
+          "text": "The",
+          "start": 0.08,
+          "end": 0.16
+        },
+        {
+          "text": "city",
+          "start": 0.16,
+          "end": 0.48
+        },
+        {
+          "text": "was",
+          "start": 0.48,
+          "end": 0.64
+        },
+        {
+          "text": "silent",
+          "start": 0.64,
+          "end": 1.2
+        },
+        {
+          "text": "Before",
+          "start": 1.28,
+          "end": 1.6
+        },
+        {
+          "text": "dawn",
+          "start": 1.6,
+          "end": 1.92
+        },
+        {
+          "text": "the",
+          "start": 1.92,
+          "end": 2.0
+        },
+        {
+          "text": "gates",
+          "start": 2.0,
+          "end": 2.4
+        },
+        {
+          "text": "opened",
+          "start": 2.4,
+          "end": 2.8
+        },
+        {
+          "text": "Soldiers",
+          "start": 3.04,
+          "end": 3.44
+        },
+        {
+          "text": "crossed",
+          "start": 3.52,
+          "end": 3.84
+        },
+        {
+          "text": "the",
+          "start": 3.84,
+          "end": 4.0
+        },
+        {
+          "text": "river",
+          "start": 4.0,
+          "end": 4.32
+        },
+        {
+          "text": "The",
+          "start": 4.56,
+          "end": 4.64
+        },
+        {
+          "text": "city",
+          "start": 4.72,
+          "end": 4.96
+        },
+        {
+          "text": "woke",
+          "start": 4.96,
+          "end": 5.2
+        },
+        {
+          "text": "to",
+          "start": 5.36,
+          "end": 5.44
+        },
+        {
+          "text": "a",
+          "start": 5.44,
+          "end": 5.44
+        },
+        {
+          "text": "new",
+          "start": 5.44,
+          "end": 5.44
+        },
+        {
+          "text": "age",
+          "start": 5.6,
+          "end": 6.0
+        }
+      ]
+    },
+    {
+      "id": "en175b",
+      "sha256": "66fc16d7c25c002dd0bd01d2e93cfea6d35f0108600fc65bee7f47e1e6da84e0",
+      "lang": "en",
+      "starts": [
+        4800,
+        75097,
+        173582,
+        273492
+      ],
+      "lines": [
+        "Ancient cities vanished",
+        "Archaeologists discovered pottery",
+        "Careful excavations continued",
+        "History became clearer"
+      ],
+      "count": 345600,
+      "status": 200,
+      "measurements": {
+        "name": "en175b",
+        "words": 12,
+        "raw": [
+          -45,
+          -16,
+          -18
+        ],
+        "cuts": [
+          -31,
+          -16,
+          -31
+        ],
+        "seconds": 12.534
+      },
+      "scene_samples": [
+        0,
+        73600,
+        172800,
+        272000
+      ],
+      "words": [
+        {
+          "text": "Ancient",
+          "start_sample": 3840,
+          "end_sample": 38400
+        },
+        {
+          "text": "cities",
+          "start_sample": 38400,
+          "end_sample": 46080
+        },
+        {
+          "text": "vanished",
+          "start_sample": 46080,
+          "end_sample": 69120
+        },
+        {
+          "text": "Archaeologists",
+          "start_sample": 72960,
+          "end_sample": 115200
+        },
+        {
+          "text": "discovered",
+          "start_sample": 115200,
+          "end_sample": 142080
+        },
+        {
+          "text": "pottery",
+          "start_sample": 142080,
+          "end_sample": 165120
+        },
+        {
+          "text": "Careful",
+          "start_sample": 172800,
+          "end_sample": 192000
+        },
+        {
+          "text": "excavations",
+          "start_sample": 192000,
+          "end_sample": 230400
+        },
+        {
+          "text": "continued",
+          "start_sample": 230400,
+          "end_sample": 261120
+        },
+        {
+          "text": "History",
+          "start_sample": 272640,
+          "end_sample": 295680
+        },
+        {
+          "text": "became",
+          "start_sample": 295680,
+          "end_sample": 307200
+        },
+        {
+          "text": "clearer",
+          "start_sample": 314880,
+          "end_sample": 337920
+        }
+      ]
+    },
+    {
+      "id": "ru135",
+      "sha256": "751c80e49fb633870f1a5d2c811dad3aca24d247fac76c74d959a710a8489c22",
+      "lang": "ru",
+      "starts": [
+        4800,
+        63066,
+        178868,
+        269629
+      ],
+      "lines": [
+        "Город молчал",
+        "Перед рассветом ворота открылись",
+        "Солдаты перешли реку",
+        "Город проснулся в новой эпохе"
+      ],
+      "count": 360000,
+      "status": 422,
+      "zero_length_words_from_replay": [
+        "в"
+      ],
+      "replay_seconds": [
+        {
+          "text": "Город",
+          "start": 0.0,
+          "end": 0.32
+        },
+        {
+          "text": "молчал",
+          "start": 0.32,
+          "end": 0.8
+        },
+        {
+          "text": "Перед",
+          "start": 1.36,
+          "end": 1.6
+        },
+        {
+          "text": "рассветом",
+          "start": 1.6,
+          "end": 2.4
+        },
+        {
+          "text": "ворота",
+          "start": 2.4,
+          "end": 2.8
+        },
+        {
+          "text": "открылись",
+          "start": 2.8,
+          "end": 3.36
+        },
+        {
+          "text": "Солдаты",
+          "start": 3.68,
+          "end": 4.16
+        },
+        {
+          "text": "перешли",
+          "start": 4.16,
+          "end": 4.64
+        },
+        {
+          "text": "реку",
+          "start": 4.72,
+          "end": 5.04
+        },
+        {
+          "text": "Город",
+          "start": 5.6,
+          "end": 5.92
+        },
+        {
+          "text": "проснулся",
+          "start": 5.92,
+          "end": 6.56
+        },
+        {
+          "text": "в",
+          "start": 6.56,
+          "end": 6.56
+        },
+        {
+          "text": "новой",
+          "start": 6.64,
+          "end": 6.96
+        },
+        {
+          "text": "эпохе",
+          "start": 6.96,
+          "end": 7.28
+        }
+      ]
+    },
+    {
+      "id": "ru135b",
+      "sha256": "b1f55ca72dba3558bca6f04644e8eaf6fc3c6bdf0428dcf91bfef0e8bfa02831",
+      "lang": "ru",
+      "starts": [
+        4800,
+        91671,
+        183178,
+        275570
+      ],
+      "lines": [
+        "Древние города исчезли",
+        "Археологи обнаружили керамику",
+        "Раскопки продолжались",
+        "История стала понятнее"
+      ],
+      "count": 353600,
+      "status": 200,
+      "measurements": {
+        "name": "ru135b",
+        "words": 11,
+        "raw": [
+          10,
+          24,
+          19
+        ],
+        "cuts": [
+          24,
+          17,
+          26
+        ],
+        "seconds": 12.316
+      },
+      "scene_samples": [
+        0,
+        92800,
+        184000,
+        276800
+      ],
+      "words": [
+        {
+          "text": "Древние",
+          "start_sample": 3840,
+          "end_sample": 30720
+        },
+        {
+          "text": "города",
+          "start_sample": 30720,
+          "end_sample": 46080
+        },
+        {
+          "text": "исчезли",
+          "start_sample": 46080,
+          "end_sample": 69120
+        },
+        {
+          "text": "Археологи",
+          "start_sample": 92160,
+          "end_sample": 115200
+        },
+        {
+          "text": "обнаружили",
+          "start_sample": 115200,
+          "end_sample": 138240
+        },
+        {
+          "text": "керамику",
+          "start_sample": 138240,
+          "end_sample": 168960
+        },
+        {
+          "text": "Раскопки",
+          "start_sample": 184320,
+          "end_sample": 215040
+        },
+        {
+          "text": "продолжались",
+          "start_sample": 215040,
+          "end_sample": 249600
+        },
+        {
+          "text": "История",
+          "start_sample": 276480,
+          "end_sample": 299520
+        },
+        {
+          "text": "стала",
+          "start_sample": 299520,
+          "end_sample": 314880
+        },
+        {
+          "text": "понятнее",
+          "start_sample": 314880,
+          "end_sample": 345600
+        }
+      ]
+    },
+    {
+      "id": "ru175",
+      "sha256": "8801c46c6a8493aec96de3333e7551d06638ad6f7f1b6d87f8735b42c11442ad",
+      "lang": "ru",
+      "starts": [
+        4800,
+        41000,
+        135446,
+        196863
+      ],
+      "lines": [
+        "Город молчал",
+        "Перед рассветом ворота открылись",
+        "Солдаты перешли реку",
+        "Город проснулся в новой эпохе"
+      ],
+      "count": 273600,
+      "status": 422,
+      "zero_length_words_from_replay": [
+        "молчал",
+        "в"
+      ],
+      "replay_seconds": [
+        {
+          "text": "Город",
+          "start": 0.0,
+          "end": 0.8
+        },
+        {
+          "text": "молчал",
+          "start": 0.8,
+          "end": 0.8
+        },
+        {
+          "text": "Перед",
+          "start": 0.8,
+          "end": 0.96
+        },
+        {
+          "text": "рассветом",
+          "start": 1.12,
+          "end": 1.84
+        },
+        {
+          "text": "ворота",
+          "start": 1.84,
+          "end": 2.24
+        },
+        {
+          "text": "открылись",
+          "start": 2.24,
+          "end": 2.72
+        },
+        {
+          "text": "Солдаты",
+          "start": 2.88,
+          "end": 3.2
+        },
+        {
+          "text": "перешли",
+          "start": 3.2,
+          "end": 3.68
+        },
+        {
+          "text": "реку",
+          "start": 3.68,
+          "end": 3.84
+        },
+        {
+          "text": "Город",
+          "start": 4.0,
+          "end": 4.48
+        },
+        {
+          "text": "проснулся",
+          "start": 4.48,
+          "end": 4.96
+        },
+        {
+          "text": "в",
+          "start": 4.96,
+          "end": 4.96
+        },
+        {
+          "text": "новой",
+          "start": 4.96,
+          "end": 5.28
+        },
+        {
+          "text": "эпохе",
+          "start": 5.28,
+          "end": 5.6
+        }
+      ]
+    },
+    {
+      "id": "ru175b",
+      "sha256": "f9ba6abb30ba8c2294179d653a12a87c0ed9a79040580db06ee60b5b424f1488",
+      "lang": "ru",
+      "starts": [
+        4800,
+        65315,
+        140149,
+        203193
+      ],
+      "lines": [
+        "Древние города исчезли",
+        "Археологи обнаружили керамику",
+        "Раскопки продолжались",
+        "История стала понятнее"
+      ],
+      "count": 270400,
+      "status": 422,
+      "zero_length_words_from_replay": [
+        "обнаружили"
+      ],
+      "replay_seconds": [
+        {
+          "text": "Древние",
+          "start": 0.08,
+          "end": 0.56
+        },
+        {
+          "text": "города",
+          "start": 0.56,
+          "end": 0.8
+        },
+        {
+          "text": "исчезли",
+          "start": 0.88,
+          "end": 1.2
+        },
+        {
+          "text": "Археологи",
+          "start": 1.36,
+          "end": 2.24
+        },
+        {
+          "text": "обнаружили",
+          "start": 2.24,
+          "end": 2.24
+        },
+        {
+          "text": "керамику",
+          "start": 2.24,
+          "end": 2.72
+        },
+        {
+          "text": "Раскопки",
+          "start": 2.88,
+          "end": 3.44
+        },
+        {
+          "text": "продолжались",
+          "start": 3.44,
+          "end": 4.08
+        },
+        {
+          "text": "История",
+          "start": 4.24,
+          "end": 4.64
+        },
+        {
+          "text": "стала",
+          "start": 4.64,
+          "end": 4.88
+        },
+        {
+          "text": "понятнее",
+          "start": 4.88,
+          "end": 5.44
+        }
+      ]
+    }
+  ]
+}
