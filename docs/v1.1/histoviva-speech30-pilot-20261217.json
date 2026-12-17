@@ -1,0 +1,135 @@
+{
+  "scope": "Actual local batch Qwen for two synthetic >60 s recordings, separate 30-minute physical PCM24 pipeline using simulated model timestamps, Ambient existing timeline arithmetic only",
+  "real": [
+    {
+      "language": "en",
+      "sample_count": 3737600,
+      "wav_sha256": "82d7be4c5ae13db7c1ef955e2b8e68383e9e43cdd022fce243bd850877e9ef50",
+      "sections": [
+        {
+          "start_sample": 0,
+          "end_sample": 1868800,
+          "start_word": 0,
+          "end_word": 48
+        },
+        {
+          "start_sample": 1868800,
+          "end_sample": 3737600,
+          "start_word": 48,
+          "end_word": 96
+        }
+      ],
+      "word_count": 96,
+      "missing": 0,
+      "phrase_start_error_ms": [
+        -20.0,
+        -22.229,
+        -46.25,
+        -14.896,
+        6.667,
+        4.438,
+        -19.583,
+        11.771,
+        -46.667,
+        -48.896,
+        7.083,
+        -41.562,
+        -20.0,
+        -22.229,
+        -46.25,
+        -14.896,
+        -20.0,
+        -22.229,
+        -46.25,
+        -14.896,
+        6.667,
+        4.438,
+        -19.583,
+        11.771,
+        -46.667,
+        -48.896,
+        7.083,
+        -41.562,
+        -20.0,
+        -22.229,
+        -46.25,
+        -14.896
+      ]
+    },
+    {
+      "language": "ru",
+      "sample_count": 3456000,
+      "wav_sha256": "baff16253d7c5445c6a37be1a48ed29fd62b3f395d15baab6780daae54fa77d7",
+      "sections": [
+        {
+          "start_sample": 0,
+          "end_sample": 1728000,
+          "start_word": 0,
+          "end_word": 44
+        },
+        {
+          "start_sample": 1728000,
+          "end_sample": 3456000,
+          "start_word": 44,
+          "end_word": 88
+        }
+      ],
+      "word_count": 88,
+      "missing": 0,
+      "phrase_start_error_ms": [
+        -20.0,
+        10.188,
+        23.792,
+        18.958,
+        -26.667,
+        3.521,
+        17.125,
+        12.292,
+        206.667,
+        -203.146,
+        10.458,
+        -634.375,
+        -120.0,
+        -9.812,
+        -76.208,
+        -1.042,
+        -20.0,
+        10.188,
+        23.792,
+        18.958,
+        -26.667,
+        3.521,
+        17.125,
+        12.292,
+        206.667,
+        -203.146,
+        10.458,
+        -634.375,
+        -120.0,
+        -9.812,
+        -76.208,
+        -1.042
+      ]
+    }
+  ],
+  "full30_mock": {
+    "sha256": "28c72620a9c71d8e6fff452ad915c638b4dfafdf670ff1b3888b7779babf1d02",
+    "sample_count": 86400000,
+    "sections": 30,
+    "last_end_sample": 86400000,
+    "file_bytes": 259200044
+  },
+  "ambient": {
+    "seconds": 10800,
+    "fps": [
+      24,
+      30,
+      60
+    ],
+    "frames": [
+      259200,
+      324000,
+      648000
+    ]
+  }
+}

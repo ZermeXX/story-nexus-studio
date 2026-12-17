@@ -9,7 +9,7 @@ import {inspectHistovivaWav} from '../utils/histovivaVoiceInput';
 import {draftWords} from '../utils/histovivaAnchorDraft';
 
 const run=promisify(execFile);
-const token=(s:string)=>s.replace(/’/g,"'").replace(/-/g,'');
+export const qwenToken=(s:string)=>s.replace(/’/g,"'").replace(/-/g,'');
 export function qwenRows(text:string,rows:unknown,count:number){
  return checkedRows(text,rows,count,false);
 }
@@ -25,7 +25,7 @@ function checkedRows(text:string,rows:unknown,count:number,sceneOnly:boolean){
  let previous=0;
  return words.map(({text},i)=>{
   const row=rows[i];
-  if(row?.text!==token(text)||!Number.isFinite(row.start)||!Number.isFinite(row.end))throw Error('Word mismatch');
+  if(row?.text!==qwenToken(text)||!Number.isFinite(row.start)||!Number.isFinite(row.end))throw Error('Word mismatch');
   const start_sample=Math.round(row.start*48000),end_sample=Math.round(row.end*48000);
   if(row.start<0||start_sample<previous||row.end<row.start||end_sample<start_sample||(end_sample===start_sample&&(!sceneOnly||row.end!==row.start||start_sample>=count))||end_sample>count)throw Error('Interval');
   previous=end_sample;
@@ -66,7 +66,7 @@ export function registerQwen(app:Express){
     HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',HF_HUB_DISABLE_TELEMETRY:'1',TOKENIZERS_PARALLELISM:'false'},
     timeout:180000,maxBuffer:1024*1024,killSignal:'SIGKILL' as const};
    await writeFile(join(work,'raw.pcm'),wav.subarray(a.data_offset,a.data_offset+a.data_bytes));
-   await writeFile(join(work,'request.json'),JSON.stringify({language:req.get('x-speech-language'),text:words.map(w=>token(w.text)).join(' ')}));
+   await writeFile(join(work,'request.json'),JSON.stringify({language:req.get('x-speech-language'),text:words.map(w=>qwenToken(w.text)).join(' ')}));
    await run('ffmpeg',['-nostdin','-v','error','-f',a.bits_per_sample===8?'u8':'s'+a.bits_per_sample+'le',
     '-ar','48000','-ac',String(a.channels),'-i','raw.pcm','-ar','16000','-ac','1','voice.wav'],opts);
    await run(python,['-I',worker,model],opts);
