@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-17",
+  "tested_commit": "244fbdf371b935286ea5d1f81211e994874dc0ff",
+  "ci": {
+    "isolated_regression": 49998216506,
+    "conclusion": "success",
+    "prior_physical_export": 49994822514,
+    "prior_physical_export_conclusion": "success (not repeated)"
+  },
+  "fixture": {
+    "scope": "Repeated synthetic English phrases, same source and same 1800-second PCM24 mono 48000Hz WAV as preceding test",
+    "bytes": 259200044,
+    "duration_sec": 1800,
+    "sample_count": 86400000,
+    "wav_sha256": "3023e085961900de60150785e179499d290db5c05072b277de695c9aaa4218da",
+    "script_sha256": "59a1c21f1084b940388492a2ca22b72c71d31c237e6f433795897a9f7d6e7edf",
+    "section_count": 60,
+    "section_durations_sec": [
+      29.2,
+      30.8
+    ],
+    "words_per_section": 36,
+    "boundaries": "manually supplied from known fixture phrase boundaries"
+  },
+  "browser": {
+    "real_production_build": true,
+    "real_local_qwen3_cpu": true,
+    "inspect_http": 200,
+    "align_http": 200,
+    "alignment_elapsed_sec": 486.54,
+    "desktop_width": 1600,
+    "restart_mobile_width": 390,
+    "restored_json_byte_identical": true,
+    "external_requests": [],
+    "page_errors": [],
+    "draft_sha256": "49b6a70e09d9b4262fa5b3267564e9eb952cb7501ef0845929e1c045f70abbb6"
+  },
+  "quality": {
+    "before": {
+      "sections": 30,
+      "intervals": 2010,
+      "missing": 150
+    },
+    "after": {
+      "sections": 60,
+      "intervals": 2160,
+      "missing": 0,
+      "phrase_starts": 720,
+      "max_abs_phrase_start_error_ms": 48.895833333333336,
+      "median_abs_phrase_start_error_ms": 19.791666666666664,
+      "p95_abs_phrase_start_error_ms": 48.895833333333336
+    },
+    "independently_checked": "source hashes, exact word order, sequential nonzero intervals within matching sections, contiguous full sample coverage, byte identical restored download, untouched flags"
+  },
+  "flags": {
+    "audio_text_verified": false,
+    "alignment_status": "unresolved",
+    "production_ready": false
+  },
+  "cleanup": "No scoped upload work directories remained",
+  "acceptance": "PASS for local English 30-minute manually-sectioned draft generation and restore on the synthetic fixture. No automatic boundary generation, human narration accuracy, long-form Russian quality, canonical 4K montage or long Ambient export acceptance.",
+  "counter": "1/5 new functional cycle (one accepted scoped implementation, prior tests and documentation not counted)",
+  "private_evidence": [
+    {
+      "file": "full30-split-1600.png",
+      "library_file_id": "libfile_15d67922ab508191937a6a4524e6f4b1"
+    },
+    {
+      "file": "full30-split-390.png",
+      "library_file_id": "libfile_e4e9b16cec4081918cc02b91a6451606"
+    },
+    {
+      "file": "full30-split-actual-draft.json",
+      "library_file_id": "libfile_a592ea34d5508191bfb2c67fb640a50d"
+    }
+  ]
+}
