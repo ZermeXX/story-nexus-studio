@@ -1,0 +1,920 @@
+{
+  "base": "0c0d969f754071f3d47e28391c8e6a64f5e54c80",
+  "model": "Qwen/Qwen3-ForcedAligner-0.6B",
+  "revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+  "weights_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+  "scope": "Eight byte-identical synthetic WAVs, real local HTTP worker and sceneCuts, no speech verification; agreement only means a unique pause within 100 ms of rounded cut",
+  "records": [
+    {
+      "id": "en135",
+      "baseline_status": 422,
+      "sha256": "0aa043fe2f4d0719feac470bf63e81d6fea2b76add22f4491dd07dacbfe5fead",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "0aa043fe2f4d0719feac470bf63e81d6fea2b76add22f4491dd07dacbfe5fead",
+        "spoken_sha256": "7c4b7f8f91921bc9da993eac90e97b8644ebf6cbc5727308b3aed3d203bbe6dc",
+        "candidates": [
+          {
+            "text": "The",
+            "start_sample": 3840,
+            "end_sample": 11520
+          },
+          {
+            "text": "city",
+            "start_sample": 11520,
+            "end_sample": 30720
+          },
+          {
+            "text": "was",
+            "start_sample": 30720,
+            "end_sample": 46080
+          },
+          {
+            "text": "silent",
+            "start_sample": 46080,
+            "end_sample": 69120
+          },
+          {
+            "text": "Before",
+            "start_sample": 92160,
+            "end_sample": 111360
+          },
+          {
+            "text": "dawn",
+            "start_sample": 111360,
+            "end_sample": 130560
+          },
+          {
+            "text": "the",
+            "start_sample": 130560,
+            "end_sample": 138240
+          },
+          {
+            "text": "gates",
+            "start_sample": 138240,
+            "end_sample": 161280
+          },
+          {
+            "text": "opened",
+            "start_sample": 161280,
+            "end_sample": 184320
+          },
+          {
+            "text": "Soldiers",
+            "start_sample": 199680,
+            "end_sample": 230400
+          },
+          {
+            "text": "crossed",
+            "start_sample": 230400,
+            "end_sample": 253440
+          },
+          {
+            "text": "the",
+            "start_sample": 253440,
+            "end_sample": 261120
+          },
+          {
+            "text": "river",
+            "start_sample": 261120,
+            "end_sample": 284160
+          },
+          {
+            "text": "The",
+            "start_sample": 314880,
+            "end_sample": 318720
+          },
+          {
+            "text": "city",
+            "start_sample": 318720,
+            "end_sample": 337920
+          },
+          {
+            "text": "woke",
+            "start_sample": 337920,
+            "end_sample": 357120
+          },
+          {
+            "text": "to",
+            "start_sample": 360960,
+            "end_sample": 368640
+          },
+          null,
+          {
+            "text": "new",
+            "start_sample": 368640,
+            "end_sample": 376320
+          },
+          {
+            "text": "age",
+            "start_sample": 380160,
+            "end_sample": 399360
+          }
+        ]
+      },
+      "stats": {
+        "name": "en135",
+        "missing": 1,
+        "agreed": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "words": 20,
+        "raw": [
+          -46,
+          2,
+          26
+        ],
+        "cuts": [
+          -33,
+          8,
+          32
+        ],
+        "seconds": 12.534
+      },
+      "starts": [
+        4800,
+        94375,
+        199608,
+        313655
+      ],
+      "cuts": [
+        0,
+        92800,
+        200000,
+        315200
+      ]
+    },
+    {
+      "id": "en135b",
+      "baseline_status": 200,
+      "sha256": "7d779eaed841fb7c2dd6561446373fd1b610faccc2c50f948bebe730746a9151",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "7d779eaed841fb7c2dd6561446373fd1b610faccc2c50f948bebe730746a9151",
+        "spoken_sha256": "b1775215147f4126279bec7b17819b44d4195e04df599b28f5c113311fef4673",
+        "candidates": [
+          {
+            "text": "Ancient",
+            "start_sample": 3840,
+            "end_sample": 46080
+          },
+          {
+            "text": "cities",
+            "start_sample": 46080,
+            "end_sample": 53760
+          },
+          {
+            "text": "vanished",
+            "start_sample": 53760,
+            "end_sample": 84480
+          },
+          {
+            "text": "Archaeologists",
+            "start_sample": 107520,
+            "end_sample": 157440
+          },
+          {
+            "text": "discovered",
+            "start_sample": 157440,
+            "end_sample": 192000
+          },
+          {
+            "text": "pottery",
+            "start_sample": 195840,
+            "end_sample": 222720
+          },
+          {
+            "text": "Careful",
+            "start_sample": 234240,
+            "end_sample": 261120
+          },
+          {
+            "text": "excavations",
+            "start_sample": 261120,
+            "end_sample": 307200
+          },
+          {
+            "text": "continued",
+            "start_sample": 307200,
+            "end_sample": 345600
+          },
+          {
+            "text": "History",
+            "start_sample": 380160,
+            "end_sample": 403200
+          },
+          {
+            "text": "became",
+            "start_sample": 403200,
+            "end_sample": 426240
+          },
+          {
+            "text": "clearer",
+            "start_sample": 430080,
+            "end_sample": 449280
+          }
+        ]
+      },
+      "stats": {
+        "name": "en135b",
+        "missing": 0,
+        "agreed": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "words": 12,
+        "raw": [
+          -22,
+          -46,
+          65
+        ],
+        "cuts": [
+          -29,
+          -60,
+          78
+        ],
+        "seconds": 12.908
+      },
+      "starts": [
+        4800,
+        108587,
+        236460,
+        377035
+      ],
+      "cuts": [
+        0,
+        107200,
+        233600,
+        380800
+      ]
+    },
+    {
+      "id": "en175",
+      "baseline_status": 422,
+      "sha256": "b3f7266725f445fbf9ae8aa527f65045fd39b0885c6249a09a7206e0a96d1342",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "b3f7266725f445fbf9ae8aa527f65045fd39b0885c6249a09a7206e0a96d1342",
+        "spoken_sha256": "7c4b7f8f91921bc9da993eac90e97b8644ebf6cbc5727308b3aed3d203bbe6dc",
+        "candidates": [
+          {
+            "text": "The",
+            "start_sample": 3840,
+            "end_sample": 7680
+          },
+          {
+            "text": "city",
+            "start_sample": 7680,
+            "end_sample": 23040
+          },
+          {
+            "text": "was",
+            "start_sample": 23040,
+            "end_sample": 30720
+          },
+          {
+            "text": "silent",
+            "start_sample": 30720,
+            "end_sample": 57600
+          },
+          {
+            "text": "Before",
+            "start_sample": 61440,
+            "end_sample": 76800
+          },
+          {
+            "text": "dawn",
+            "start_sample": 76800,
+            "end_sample": 92160
+          },
+          {
+            "text": "the",
+            "start_sample": 92160,
+            "end_sample": 96000
+          },
+          {
+            "text": "gates",
+            "start_sample": 96000,
+            "end_sample": 115200
+          },
+          {
+            "text": "opened",
+            "start_sample": 115200,
+            "end_sample": 134400
+          },
+          {
+            "text": "Soldiers",
+            "start_sample": 145920,
+            "end_sample": 165120
+          },
+          {
+            "text": "crossed",
+            "start_sample": 168960,
+            "end_sample": 184320
+          },
+          {
+            "text": "the",
+            "start_sample": 184320,
+            "end_sample": 192000
+          },
+          {
+            "text": "river",
+            "start_sample": 192000,
+            "end_sample": 207360
+          },
+          {
+            "text": "The",
+            "start_sample": 218880,
+            "end_sample": 222720
+          },
+          {
+            "text": "city",
+            "start_sample": 226560,
+            "end_sample": 238080
+          },
+          {
+            "text": "woke",
+            "start_sample": 238080,
+            "end_sample": 249600
+          },
+          {
+            "text": "to",
+            "start_sample": 257280,
+            "end_sample": 261120
+          },
+          null,
+          null,
+          {
+            "text": "age",
+            "start_sample": 268800,
+            "end_sample": 288000
+          }
+        ]
+      },
+      "stats": {
+        "name": "en175",
+        "missing": 2,
+        "agreed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "words": 20,
+        "raw": [
+          -60,
+          47,
+          -12
+        ],
+        "cuts": [
+          -73,
+          41,
+          -5
+        ],
+        "seconds": 11.982
+      },
+      "starts": [
+        4800,
+        64307,
+        143641,
+        219446
+      ],
+      "cuts": [
+        0,
+        60800,
+        145600,
+        219200
+      ]
+    },
+    {
+      "id": "en175b",
+      "baseline_status": 200,
+      "sha256": "66fc16d7c25c002dd0bd01d2e93cfea6d35f0108600fc65bee7f47e1e6da84e0",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "66fc16d7c25c002dd0bd01d2e93cfea6d35f0108600fc65bee7f47e1e6da84e0",
+        "spoken_sha256": "b1775215147f4126279bec7b17819b44d4195e04df599b28f5c113311fef4673",
+        "candidates": [
+          {
+            "text": "Ancient",
+            "start_sample": 3840,
+            "end_sample": 38400
+          },
+          {
+            "text": "cities",
+            "start_sample": 38400,
+            "end_sample": 46080
+          },
+          {
+            "text": "vanished",
+            "start_sample": 46080,
+            "end_sample": 69120
+          },
+          {
+            "text": "Archaeologists",
+            "start_sample": 72960,
+            "end_sample": 115200
+          },
+          {
+            "text": "discovered",
+            "start_sample": 115200,
+            "end_sample": 142080
+          },
+          {
+            "text": "pottery",
+            "start_sample": 142080,
+            "end_sample": 165120
+          },
+          {
+            "text": "Careful",
+            "start_sample": 172800,
+            "end_sample": 192000
+          },
+          {
+            "text": "excavations",
+            "start_sample": 192000,
+            "end_sample": 230400
+          },
+          {
+            "text": "continued",
+            "start_sample": 230400,
+            "end_sample": 261120
+          },
+          {
+            "text": "History",
+            "start_sample": 272640,
+            "end_sample": 295680
+          },
+          {
+            "text": "became",
+            "start_sample": 295680,
+            "end_sample": 307200
+          },
+          {
+            "text": "clearer",
+            "start_sample": 314880,
+            "end_sample": 337920
+          }
+        ]
+      },
+      "stats": {
+        "name": "en175b",
+        "missing": 0,
+        "agreed": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "words": 12,
+        "raw": [
+          -45,
+          -16,
+          -18
+        ],
+        "cuts": [
+          -31,
+          -16,
+          -31
+        ],
+        "seconds": 12.479
+      },
+      "starts": [
+        4800,
+        75097,
+        173582,
+        273492
+      ],
+      "cuts": [
+        0,
+        73600,
+        172800,
+        272000
+      ]
+    },
+    {
+      "id": "ru135",
+      "baseline_status": 422,
+      "sha256": "751c80e49fb633870f1a5d2c811dad3aca24d247fac76c74d959a710a8489c22",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "751c80e49fb633870f1a5d2c811dad3aca24d247fac76c74d959a710a8489c22",
+        "spoken_sha256": "f755ad6a398885284ea978d0c13601f6d2e3c823cb10cbd5db3458123ea61479",
+        "candidates": [
+          {
+            "text": "Город",
+            "start_sample": 0,
+            "end_sample": 15360
+          },
+          {
+            "text": "молчал",
+            "start_sample": 15360,
+            "end_sample": 38400
+          },
+          {
+            "text": "Перед",
+            "start_sample": 65280,
+            "end_sample": 76800
+          },
+          {
+            "text": "рассветом",
+            "start_sample": 76800,
+            "end_sample": 115200
+          },
+          {
+            "text": "ворота",
+            "start_sample": 115200,
+            "end_sample": 134400
+          },
+          {
+            "text": "открылись",
+            "start_sample": 134400,
+            "end_sample": 161280
+          },
+          {
+            "text": "Солдаты",
+            "start_sample": 176640,
+            "end_sample": 199680
+          },
+          {
+            "text": "перешли",
+            "start_sample": 199680,
+            "end_sample": 222720
+          },
+          {
+            "text": "реку",
+            "start_sample": 226560,
+            "end_sample": 241920
+          },
+          {
+            "text": "Город",
+            "start_sample": 268800,
+            "end_sample": 284160
+          },
+          {
+            "text": "проснулся",
+            "start_sample": 284160,
+            "end_sample": 314880
+          },
+          null,
+          {
+            "text": "новой",
+            "start_sample": 318720,
+            "end_sample": 334080
+          },
+          {
+            "text": "эпохе",
+            "start_sample": 334080,
+            "end_sample": 349440
+          }
+        ]
+      },
+      "stats": {
+        "name": "ru135",
+        "missing": 1,
+        "agreed": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "words": 14,
+        "raw": [
+          46,
+          -46,
+          -17
+        ],
+        "cuts": [
+          53,
+          -60,
+          -17
+        ],
+        "seconds": 12.112
+      },
+      "starts": [
+        4800,
+        63066,
+        178868,
+        269629
+      ],
+      "cuts": [
+        0,
+        65600,
+        176000,
+        268800
+      ]
+    },
+    {
+      "id": "ru135b",
+      "baseline_status": 200,
+      "sha256": "b1f55ca72dba3558bca6f04644e8eaf6fc3c6bdf0428dcf91bfef0e8bfa02831",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "b1f55ca72dba3558bca6f04644e8eaf6fc3c6bdf0428dcf91bfef0e8bfa02831",
+        "spoken_sha256": "c1768168591df182bec0c1c61a20e00e3cb1be4ab8d14cf1d60c9183a1f1ec7e",
+        "candidates": [
+          {
+            "text": "Древние",
+            "start_sample": 3840,
+            "end_sample": 30720
+          },
+          {
+            "text": "города",
+            "start_sample": 30720,
+            "end_sample": 46080
+          },
+          {
+            "text": "исчезли",
+            "start_sample": 46080,
+            "end_sample": 69120
+          },
+          {
+            "text": "Археологи",
+            "start_sample": 92160,
+            "end_sample": 115200
+          },
+          {
+            "text": "обнаружили",
+            "start_sample": 115200,
+            "end_sample": 138240
+          },
+          {
+            "text": "керамику",
+            "start_sample": 138240,
+            "end_sample": 168960
+          },
+          {
+            "text": "Раскопки",
+            "start_sample": 184320,
+            "end_sample": 215040
+          },
+          {
+            "text": "продолжались",
+            "start_sample": 215040,
+            "end_sample": 249600
+          },
+          {
+            "text": "История",
+            "start_sample": 276480,
+            "end_sample": 299520
+          },
+          {
+            "text": "стала",
+            "start_sample": 299520,
+            "end_sample": 314880
+          },
+          {
+            "text": "понятнее",
+            "start_sample": 314880,
+            "end_sample": 345600
+          }
+        ]
+      },
+      "stats": {
+        "name": "ru135b",
+        "missing": 0,
+        "agreed": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "words": 11,
+        "raw": [
+          10,
+          24,
+          19
+        ],
+        "cuts": [
+          24,
+          17,
+          26
+        ],
+        "seconds": 12.602
+      },
+      "starts": [
+        4800,
+        91671,
+        183178,
+        275570
+      ],
+      "cuts": [
+        0,
+        92800,
+        184000,
+        276800
+      ]
+    },
+    {
+      "id": "ru175",
+      "baseline_status": 422,
+      "sha256": "8801c46c6a8493aec96de3333e7551d06638ad6f7f1b6d87f8735b42c11442ad",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "8801c46c6a8493aec96de3333e7551d06638ad6f7f1b6d87f8735b42c11442ad",
+        "spoken_sha256": "f755ad6a398885284ea978d0c13601f6d2e3c823cb10cbd5db3458123ea61479",
+        "candidates": [
+          {
+            "text": "Город",
+            "start_sample": 0,
+            "end_sample": 38400
+          },
+          null,
+          {
+            "text": "Перед",
+            "start_sample": 38400,
+            "end_sample": 46080
+          },
+          {
+            "text": "рассветом",
+            "start_sample": 53760,
+            "end_sample": 88320
+          },
+          {
+            "text": "ворота",
+            "start_sample": 88320,
+            "end_sample": 107520
+          },
+          {
+            "text": "открылись",
+            "start_sample": 107520,
+            "end_sample": 130560
+          },
+          {
+            "text": "Солдаты",
+            "start_sample": 138240,
+            "end_sample": 153600
+          },
+          {
+            "text": "перешли",
+            "start_sample": 153600,
+            "end_sample": 176640
+          },
+          {
+            "text": "реку",
+            "start_sample": 176640,
+            "end_sample": 184320
+          },
+          {
+            "text": "Город",
+            "start_sample": 192000,
+            "end_sample": 215040
+          },
+          {
+            "text": "проснулся",
+            "start_sample": 215040,
+            "end_sample": 238080
+          },
+          null,
+          {
+            "text": "новой",
+            "start_sample": 238080,
+            "end_sample": 253440
+          },
+          {
+            "text": "эпохе",
+            "start_sample": 253440,
+            "end_sample": 268800
+          }
+        ]
+      },
+      "stats": {
+        "name": "ru175",
+        "missing": 2,
+        "agreed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "words": 14,
+        "raw": [
+          -54,
+          58,
+          -101
+        ],
+        "cuts": [
+          -54,
+          45,
+          -101
+        ],
+        "seconds": 11.589
+      },
+      "starts": [
+        4800,
+        41000,
+        135446,
+        196863
+      ],
+      "cuts": [
+        0,
+        38400,
+        137600,
+        192000
+      ]
+    },
+    {
+      "id": "ru175b",
+      "baseline_status": 422,
+      "sha256": "f9ba6abb30ba8c2294179d653a12a87c0ed9a79040580db06ee60b5b424f1488",
+      "data": {
+        "version": "scene-draft-1",
+        "wav_sha256": "f9ba6abb30ba8c2294179d653a12a87c0ed9a79040580db06ee60b5b424f1488",
+        "spoken_sha256": "c1768168591df182bec0c1c61a20e00e3cb1be4ab8d14cf1d60c9183a1f1ec7e",
+        "candidates": [
+          {
+            "text": "Древние",
+            "start_sample": 3840,
+            "end_sample": 26880
+          },
+          {
+            "text": "города",
+            "start_sample": 26880,
+            "end_sample": 38400
+          },
+          {
+            "text": "исчезли",
+            "start_sample": 42240,
+            "end_sample": 57600
+          },
+          {
+            "text": "Археологи",
+            "start_sample": 65280,
+            "end_sample": 107520
+          },
+          null,
+          {
+            "text": "керамику",
+            "start_sample": 107520,
+            "end_sample": 130560
+          },
+          {
+            "text": "Раскопки",
+            "start_sample": 138240,
+            "end_sample": 165120
+          },
+          {
+            "text": "продолжались",
+            "start_sample": 165120,
+            "end_sample": 195840
+          },
+          {
+            "text": "История",
+            "start_sample": 203520,
+            "end_sample": 222720
+          },
+          {
+            "text": "стала",
+            "start_sample": 222720,
+            "end_sample": 234240
+          },
+          {
+            "text": "понятнее",
+            "start_sample": 234240,
+            "end_sample": 261120
+          }
+        ]
+      },
+      "stats": {
+        "name": "ru175b",
+        "missing": 1,
+        "agreed": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "words": 11,
+        "raw": [
+          -1,
+          -40,
+          7
+        ],
+        "cuts": [
+          6,
+          -53,
+          0
+        ],
+        "seconds": 12.248
+      },
+      "starts": [
+        4800,
+        65315,
+        140149,
+        203193
+      ],
+      "cuts": [
+        0,
+        65600,
+        137600,
+        203200
+      ]
+    }
+  ]
+}
+

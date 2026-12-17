@@ -1,12 +1,13 @@
 import {draftWords} from '../utils/histovivaAnchorDraft';
 import {useEffect,useRef,useState} from 'react';
 import type {HistovivaMasterBinding} from '../utils/histovivaMasterBinding';
-import {pauseCuts,wordCuts,speechCuts} from '../utils/histovivaCutSuggestions';
+import {pauseCuts,wordCuts,speechCuts,sceneCuts} from '../utils/histovivaCutSuggestions';
 
 export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  listen:(sample:number)=>Promise<void>;binding:HistovivaMasterBinding;wav:File;selected:string[];apply:(starts:number[])=>void;
 }){
  const [proposal,setProposal]=useState<number[]>([]);
+ const [agreement,setAgreement]=useState<boolean[]>([]);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const [source,setSource]=useState('');
@@ -16,7 +17,7 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  const [language,setLanguage]=useState<'en'|'ru'>('en');
  async function alignQwen(){
   const id=++seq.current;
-  setProposal([]);setError('');setBusy(true);
+  setProposal([]);setAgreement([]);setError('');setBusy(true);
   try{
    if(selected.some(s=>!s))throw Error('Выберите первое слово каждой сцены.');
    const a=binding.master_audio;
@@ -26,19 +27,23 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
    const size=new ArrayBuffer(4);
    new DataView(size).setUint32(0,text.length);
    const response=await fetch('/local/histoviva/qwen',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
-    headers:{'Content-Type':'application/octet-stream','x-speech-language':language,
+    headers:{'Content-Type':'application/octet-stream','x-speech-language':language,'x-qwen-mode':'scenes',
      'x-wav-sha256':a.sha256,'x-spoken-sha256':binding.spoken_sha256},body:new Blob([size,text,wav])});
    if(response.status===409)throw Error('Qwen3 уже обрабатывает запись.');
    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))
     throw Error('Qwen3 не вернул метки. Проверьте локальную установку, WAV и текст.');
-   const result=wordCuts(await response.json(),binding,selected);
-   if(id===seq.current){setSource('Qwen3 · '+language.toUpperCase()+' · проверьте на слух');setProposal(result)}
+   const pcm=new DataView(await wav.slice(a.data_offset,a.data_offset+a.data_bytes).arrayBuffer());
+   const result=sceneCuts(await response.json(),binding,selected,pcm);
+   if(id===seq.current){
+    setSource('Сцены Qwen3 · '+language.toUpperCase()+' · слов без длительности: '+result.missing+'. Для субтитров нужна отдельная проверка.');
+    setAgreement(result.agreed);setProposal(result.samples);
+   }
   }catch(e){if(id===seq.current)setError(String(e))}
   finally{if(id===seq.current)setBusy(false)}
  }
  async function recognize(language:'ru'|'en'){
   const id=++seq.current;
-  setProposal([]);setError('');setBusy(true);
+  setProposal([]);setAgreement([]);setError('');setBusy(true);
   try{
    if(selected.some(s=>!s))throw Error('Сначала выберите начальное слово для каждой сцены.');
    const a=binding.master_audio;
@@ -56,7 +61,7 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  }
  async function suggest(file?:File){
   const id=++seq.current;
-  setProposal([]);setError('');setBusy(true);
+  setProposal([]);setAgreement([]);setError('');setBusy(true);
   try{
    const a=binding.master_audio;
    if(file&&file.size>2000000)throw Error('JSON больше 2 МБ.');
@@ -96,7 +101,7 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
    {proposal.map((sample,i)=>{
     const anchor=words.find(w=>w.id===selected[i]);
     return <button type="button" key={i} className="text-left break-words" onClick={()=>void listen(sample).catch(()=>setError('Не удалось запустить WAV. Проверьте плеер.'))}>
-     Слушать · сцена {i+1} · {(sample/48000).toFixed(3)} с {anchor?'· «'+anchor.text+'» №'+anchor.occurrence:''}
+     {agreement.length>0&&i>0&&(agreement[i]?'Совпадает с паузой · ':'Проверить вручную · ')}Слушать · сцена {i+1} · {(sample/48000).toFixed(3)} с {anchor?'· «'+anchor.text+'» №'+anchor.occurrence:''}
     </button>;
    })}
    <button type="button" onClick={()=>{apply(proposal);setProposal([])}}>Заменить метки этим черновиком</button></>}

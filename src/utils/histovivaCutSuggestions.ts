@@ -119,3 +119,34 @@ export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,
  }catch{/* No reliable pause sequence. Keep the word timings. */}
  return cuts(starts,a.sample_count);
 }
+
+// A draft can omit internal word intervals. It cannot certify subtitles or speech.
+export function sceneCuts(raw:unknown,b:HistovivaMasterBinding,selected:string[],pcm:DataView){
+ const data=raw as Record<string,unknown>,a=b.master_audio,words=draftWords(b.spoken_text);
+ if(data?.version!=='scene-draft-1'||data.wav_sha256!==a.sha256||data.spoken_sha256!==b.spoken_sha256||
+    !Array.isArray(data.candidates)||data.candidates.length!==words.length||selected.length<2||selected.length>8||
+    a.sample_rate!==48000||a.sample_count%1600||a.sample_count>2880000||pcm.byteLength!==a.data_bytes)
+  throw Error('Проверьте WAV, текст и выбранные сцены.');
+ const starts=new Map<string,number>();
+ let end=0,missing=0;
+ for(const [i,row] of data.candidates.entries()){
+  if(row===null){missing++;continue}
+  if(row?.text!==words[i].text||!Number.isSafeInteger(row.start_sample)||!Number.isSafeInteger(row.end_sample)||
+     row.start_sample<end||row.end_sample<=row.start_sample||row.end_sample>a.sample_count)
+   throw Error('Неверный интервал слова №'+(i+1));
+  starts.set(words[i].id,row.start_sample);
+  end=row.end_sample;
+ }
+ const times=selected.map((id,i)=>{
+  const start=starts.get(id);
+  if(start===undefined)throw Error('Сцена '+(i+1)+': нет точного начала слова. Проверьте метку вручную.');
+  return start;
+ });
+ if(times.some((t,i)=>i&&t<=times[i-1]))throw Error('Проверьте порядок сцен.');
+ let onsets:number[]=[];
+ try{onsets=pauseOnsets(pcm,a.channels,a.bits_per_sample)}catch{/* No independent pause evidence. */}
+ const samples=cuts(times,a.sample_count);
+ const agreed=samples.map((s,i)=>i>0&&onsets.filter(p=>Math.abs(s-p)<=4800).length===1&&
+  onsets.some(p=>Math.abs(s-p)<=4800&&samples.slice(1).filter(t=>Math.abs(t-p)<=4800).length===1));
+ return {samples,agreed,missing};
+}

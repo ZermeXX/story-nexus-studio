@@ -11,6 +11,15 @@ import {draftWords} from '../utils/histovivaAnchorDraft';
 const run=promisify(execFile);
 const token=(s:string)=>s.replace(/’/g,"'").replace(/-/g,'');
 export function qwenRows(text:string,rows:unknown,count:number){
+ return checkedRows(text,rows,count,false);
+}
+
+// Scene candidates are never a word-timing file. Missing durations remain explicit.
+export function qwenSceneCandidates(text:string,rows:unknown,count:number){
+ return checkedRows(text,rows,count,true).map(r=>r.start_sample===r.end_sample?null:r);
+}
+
+function checkedRows(text:string,rows:unknown,count:number,sceneOnly:boolean){
  const words=draftWords(text);
  if(!Array.isArray(rows)||!words.length||rows.length!==words.length)throw Error('Word count');
  let previous=0;
@@ -18,7 +27,7 @@ export function qwenRows(text:string,rows:unknown,count:number){
   const row=rows[i];
   if(row?.text!==token(text)||!Number.isFinite(row.start)||!Number.isFinite(row.end))throw Error('Word mismatch');
   const start_sample=Math.round(row.start*48000),end_sample=Math.round(row.end*48000);
-  if(row.start<0||start_sample<previous||end_sample<=start_sample||end_sample>count)throw Error('Interval');
+  if(row.start<0||start_sample<previous||row.end<row.start||end_sample<start_sample||(end_sample===start_sample&&(!sceneOnly||row.end!==row.start||start_sample>=count))||end_sample>count)throw Error('Interval');
   previous=end_sample;
   return {text,start_sample,end_sample};
  });
@@ -64,7 +73,9 @@ export function registerQwen(app:Express){
    const path=join(work,'result.json');
    if((await stat(path)).size>1000000)throw Error();
    const rows=JSON.parse(await readFile(path,'utf8'));
-   result={version:1,wav_sha256:a.sha256,spoken_sha256,words:qwenRows(text,rows,a.sample_count)};
+   result=req.get('x-qwen-mode')==='scenes'
+    ?{version:'scene-draft-1',wav_sha256:a.sha256,spoken_sha256,candidates:qwenSceneCandidates(text,rows,a.sample_count)}
+    :{version:1,wav_sha256:a.sha256,spoken_sha256,words:qwenRows(text,rows,a.sample_count)};
   }catch{result=undefined}
   finally{
    try{if(work)await rm(work,{recursive:true,force:true,maxRetries:2})}
