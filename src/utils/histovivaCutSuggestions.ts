@@ -70,7 +70,7 @@ export function wordCuts(raw:unknown,b:HistovivaMasterBinding,selected:string[])
 }
 
 type Token={text:string;t_dtw:number;p:number};
-export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,selected:string[],pcm:DataView){
+export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,selected:string[],pcm:DataView,refinePauses=true){
  const a=b.master_audio,expected=draftWords(b.spoken_text);
  if(a.sample_rate!==48000||a.sample_count%1600||a.sample_count>2880000||pcm.byteLength!==a.data_bytes)throw Error('Проверьте WAV.');
  const observed:{text:string;sample:number;score:number}[]=[];
@@ -106,6 +106,7 @@ export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,
   return row.sample;
  });
  if(starts.some((v,i)=>i&&v<=starts[i-1]))throw Error('Неоднозначные времена слов.');
+ if(!refinePauses)return cuts(starts,a.sample_count);
  // Prefer a nearby measured onset only if all scene boundaries agree.
  try{
   const onsets=pauseOnsets(pcm,a.channels,a.bits_per_sample);

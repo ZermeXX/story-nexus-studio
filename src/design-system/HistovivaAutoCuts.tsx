@@ -1,13 +1,14 @@
 import {draftWords} from '../utils/histovivaAnchorDraft';
 import {useEffect,useRef,useState} from 'react';
 import type {HistovivaMasterBinding} from '../utils/histovivaMasterBinding';
-import {pauseCuts,wordCuts,speechCuts,sceneCuts} from '../utils/histovivaCutSuggestions';
+import {hybridSceneDraft} from '../utils/histovivaHybridCuts';
+import {pauseCuts,wordCuts,speechCuts} from '../utils/histovivaCutSuggestions';
 
 export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  listen:(sample:number)=>Promise<void>;binding:HistovivaMasterBinding;wav:File;selected:string[];apply:(starts:number[])=>void;
 }){
  const [proposal,setProposal]=useState<number[]>([]);
- const [agreement,setAgreement]=useState<boolean[]>([]);
+ const [agreement,setAgreement]=useState<string[]>([]);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const [source,setSource]=useState('');
@@ -26,17 +27,27 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
    if(text.length>32768||draftWords(binding.spoken_text).length>512)throw Error('Слишком длинный текст для Qwen3.');
    const size=new ArrayBuffer(4);
    new DataView(size).setUint32(0,text.length);
+   const pcm=new DataView(await wav.slice(a.data_offset,a.data_offset+a.data_bytes).arrayBuffer());
+   const result=await hybridSceneDraft(binding,selected,pcm,async()=>{
    const response=await fetch('/local/histoviva/qwen',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
     headers:{'Content-Type':'application/octet-stream','x-speech-language':language,'x-qwen-mode':'scenes',
      'x-wav-sha256':a.sha256,'x-spoken-sha256':binding.spoken_sha256},body:new Blob([size,text,wav])});
    if(response.status===409)throw Error('Qwen3 уже обрабатывает запись.');
    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))
     throw Error('Qwen3 не вернул метки. Проверьте локальную установку, WAV и текст.');
-   const pcm=new DataView(await wav.slice(a.data_offset,a.data_offset+a.data_bytes).arrayBuffer());
-   const result=sceneCuts(await response.json(),binding,selected,pcm);
+   return response.json();
+   },async()=>{
+    if(id!==seq.current)throw Error('Проект изменился.');
+    const response=await fetch('/local/histoviva/speech',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
+     headers:{'Content-Type':'audio/wav','x-speech-language':language,'x-wav-sha256':a.sha256},body:wav});
+    if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error('Whisper недоступен.');
+    return response.json();
+   });
    if(id===seq.current){
-    setSource('Сцены Qwen3 · '+language.toUpperCase()+' · слов без длительности: '+result.missing+'. Для субтитров нужна отдельная проверка.');
-    setAgreement(result.agreed);setProposal(result.samples);
+    const note=result.whisperStatus==='failed'?' · Whisper не подтвердил: '+result.whisperFailure:'';
+    setSource((result.missing===null?'Резервный черновик Whisper':'Сцены Qwen3 · слов без длительности: '+result.missing)+
+     ' · '+language.toUpperCase()+note+'. Проверьте переходы на слух.');
+    setAgreement(result.evidence);setProposal(result.samples);
    }
   }catch(e){if(id===seq.current)setError(String(e))}
   finally{if(id===seq.current)setBusy(false)}
@@ -74,13 +85,13 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
  return <div className="grid gap-2 min-w-0">
   <button type="button" disabled={busy} onClick={()=>void suggest()}>Найти смены сцен по паузам</button>
   <small>Паузы от 0,25 с. Порог подстраивается под громкость. Проверьте на слух и укажите слова начала сцен перед экспортом.</small>
-  <details><summary>Qwen3 · синхронизация с текстом</summary>
-   <p>Нужна локальная модель. До 60 секунд и 512 слов. Выберите первые слова сцен. Модель предполагает, что текст совпадает с озвучкой.</p>
+  <details><summary>Автоматическая синхронизация</summary>
+   <p>Qwen3 и паузы, при расхождении — локальный Whisper. До 60 секунд и 512 слов. Выберите первые слова сцен.</p>
    <div className="flex flex-wrap gap-2">
     <select aria-label="Язык Qwen3" disabled={busy} value={language} onChange={e=>{setLanguage(e.target.value==='ru'?'ru':'en');setProposal([]);setError('')}}>
      <option value="en">Английский</option><option value="ru">Русский</option>
     </select>
-    <button type="button" disabled={busy} onClick={()=>void alignQwen()}>Рассчитать метки Qwen3</button>
+    <button type="button" disabled={busy} onClick={()=>void alignQwen()}>Рассчитать переходы</button>
    </div>
   </details>
   <details><summary>По речи · локальный эксперимент</summary>
@@ -101,7 +112,7 @@ export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
    {proposal.map((sample,i)=>{
     const anchor=words.find(w=>w.id===selected[i]);
     return <button type="button" key={i} className="text-left break-words" onClick={()=>void listen(sample).catch(()=>setError('Не удалось запустить WAV. Проверьте плеер.'))}>
-     {agreement.length>0&&i>0&&(agreement[i]?'Совпадает с паузой · ':'Проверить вручную · ')}Слушать · сцена {i+1} · {(sample/48000).toFixed(3)} с {anchor?'· «'+anchor.text+'» №'+anchor.occurrence:''}
+     {agreement.length>0&&i>0&&(({pause:'Совпадает с паузой',whisper:'Совпадает с Whisper',both:'Пауза и Whisper',conflict:'Расхождение · проверить вручную',review:'Проверить вручную','whisper-only':'Только Whisper · проверить вручную'} as Record<string,string>)[agreement[i]]+' · ')}Слушать · сцена {i+1} · {(sample/48000).toFixed(3)} с {anchor?'· «'+anchor.text+'» №'+anchor.occurrence:''}
     </button>;
    })}
    <button type="button" onClick={()=>{apply(proposal);setProposal([])}}>Заменить метки этим черновиком</button></>}

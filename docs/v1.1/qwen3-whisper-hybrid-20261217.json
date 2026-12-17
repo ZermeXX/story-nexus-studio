@@ -1,0 +1,422 @@
+{
+  "model_revision": "c7cbfc2048c462b0d63a45797104fc9db3ad62b7",
+  "weights_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+  "whisper_cpp_commit": "96ec4d9823e9d0211944172da35f9f29134af990",
+  "whisper_cli_sha256": "a76b3cd3da89d98c3cbaece41a8c90ea12f89ff9b6c32a778328efef2455ae20",
+  "tiny_sha256": "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21",
+  "small_sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+  "scope": "8 byte-identical synthetic WAVs; actual hybrid local HTTP routes using Tiny; Small direct CLI comparison only, not installed in studio route; raw DTW rounded to frame, pause refinement disabled for independent comparison. First scene fixed to zero, errors for subsequent scenes. No human speech verification.",
+  "records": [
+    {
+      "name": "en135",
+      "sha256": "0aa043fe2f4d0719feac470bf63e81d6fea2b76add22f4491dd07dacbfe5fead",
+      "starts": [
+        4800,
+        94375,
+        199608,
+        313655
+      ],
+      "actual": {
+        "samples": [
+          0,
+          92800,
+          200000,
+          315200
+        ],
+        "evidence": [
+          "start",
+          "pause",
+          "pause",
+          "pause"
+        ],
+        "missing": 1,
+        "whisperStatus": "skipped",
+        "whisperFailure": "",
+        "qwenFailure": ""
+      },
+      "used": false,
+      "asrError": "Error: Речь расходится с текстом. Слово №6 в сценарии «dawn», распознано «non-negate». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+      "errors": [
+        -33,
+        8,
+        32
+      ],
+      "seconds": 16.243,
+      "tiny_recognized_segments": [
+        " The city was silent, before non-negate so opened, soldiers crossed the river.",
+        " The city woke to a new age."
+      ],
+      "tiny_raw_response_sha256": "b9d6c1b3a34992c17b9864186ec6513a5dfdab5ce86597952ca5e04bafc3ebf8",
+      "qwen_missing": 1,
+      "small": {
+        "id": "en135",
+        "sha256": "0aa043fe2f4d0719feac470bf63e81d6fea2b76add22f4491dd07dacbfe5fead",
+        "error": "Error: Низкая уверенность в начале сцены 4. Проверьте вручную.",
+        "seconds": 8.524
+      }
+    },
+    {
+      "name": "en135b",
+      "sha256": "7d779eaed841fb7c2dd6561446373fd1b610faccc2c50f948bebe730746a9151",
+      "starts": [
+        4800,
+        108587,
+        236460,
+        377035
+      ],
+      "actual": {
+        "samples": [
+          0,
+          107200,
+          233600,
+          380800
+        ],
+        "evidence": [
+          "start",
+          "pause",
+          "pause",
+          "pause"
+        ],
+        "missing": 0,
+        "whisperStatus": "skipped",
+        "whisperFailure": "",
+        "qwenFailure": ""
+      },
+      "used": false,
+      "asrError": "Error: Речь расходится с текстом. Слово №2 в сценарии «cities», распознано «city's». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+      "errors": [
+        -29,
+        -60,
+        78
+      ],
+      "seconds": 14.286,
+      "tiny_recognized_segments": [
+        " ancient city's managed. Archaeologists discovered pottery, careful excavations continued. History became clearer."
+      ],
+      "tiny_raw_response_sha256": "1c57f4ecb4ba1f3a76d3c189039be62e4f5205295b24d26d25525e14ce844921",
+      "qwen_missing": 0,
+      "small": {
+        "id": "en135b",
+        "sha256": "7d779eaed841fb7c2dd6561446373fd1b610faccc2c50f948bebe730746a9151",
+        "samples": [
+          0,
+          116800,
+          254400,
+          395200
+        ],
+        "error": "",
+        "errors": [
+          171,
+          374,
+          378
+        ],
+        "seconds": 8.014
+      }
+    },
+    {
+      "name": "en175",
+      "sha256": "b3f7266725f445fbf9ae8aa527f65045fd39b0885c6249a09a7206e0a96d1342",
+      "starts": [
+        4800,
+        64307,
+        143641,
+        219446
+      ],
+      "actual": {
+        "samples": [
+          0,
+          60800,
+          145600,
+          219200
+        ],
+        "evidence": [
+          "start",
+          "review",
+          "review",
+          "review"
+        ],
+        "missing": 2,
+        "whisperStatus": "failed",
+        "whisperFailure": "Error: Речь расходится с текстом. Слово №6 в сценарии «dawn», распознано «non-negate». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "qwenFailure": ""
+      },
+      "used": true,
+      "asrError": "Error: Речь расходится с текстом. Слово №6 в сценарии «dawn», распознано «non-negate». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+      "errors": [
+        -73,
+        41,
+        -5
+      ],
+      "seconds": 13.994,
+      "tiny_recognized_segments": [
+        " The city was silent, before non-negate opened, soldiers crossed the river, the city walked to the age."
+      ],
+      "tiny_raw_response_sha256": "09e8dd156118fb83438f22406cb27313db26b23de2e125ae171bf76c68f1965b",
+      "qwen_missing": 2,
+      "small": {
+        "id": "en175",
+        "sha256": "b3f7266725f445fbf9ae8aa527f65045fd39b0885c6249a09a7206e0a96d1342",
+        "samples": [
+          0,
+          76800,
+          156800,
+          225600
+        ],
+        "error": "",
+        "errors": [
+          260,
+          274,
+          128
+        ],
+        "seconds": 8.359
+      }
+    },
+    {
+      "name": "en175b",
+      "sha256": "66fc16d7c25c002dd0bd01d2e93cfea6d35f0108600fc65bee7f47e1e6da84e0",
+      "starts": [
+        4800,
+        75097,
+        173582,
+        273492
+      ],
+      "actual": {
+        "samples": [
+          0,
+          73600,
+          172800,
+          272000
+        ],
+        "evidence": [
+          "start",
+          "review",
+          "review",
+          "pause"
+        ],
+        "missing": 0,
+        "whisperStatus": "failed",
+        "whisperFailure": "Error: Речь расходится с текстом. Слово №2 в сценарии «cities», распознано «City's». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "qwenFailure": ""
+      },
+      "used": true,
+      "asrError": "Error: Речь расходится с текстом. Слово №2 в сценарии «cities», распознано «City's». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+      "errors": [
+        -31,
+        -16,
+        -31
+      ],
+      "seconds": 13.634,
+      "tiny_recognized_segments": [
+        " Ancient City's managed, archaeologist's discovered pottery, careful excavations continued, history became clearer."
+      ],
+      "tiny_raw_response_sha256": "420a39167e84df58783618622e6df263d32da5037b3f20494330584c62714d74",
+      "qwen_missing": 0,
+      "small": {
+        "id": "en175b",
+        "sha256": "66fc16d7c25c002dd0bd01d2e93cfea6d35f0108600fc65bee7f47e1e6da84e0",
+        "samples": [
+          0,
+          84800,
+          188800,
+          289600
+        ],
+        "error": "",
+        "errors": [
+          202,
+          317,
+          336
+        ],
+        "seconds": 8.325
+      }
+    },
+    {
+      "name": "ru135",
+      "sha256": "751c80e49fb633870f1a5d2c811dad3aca24d247fac76c74d959a710a8489c22",
+      "starts": [
+        4800,
+        63066,
+        178868,
+        269629
+      ],
+      "actual": {
+        "samples": [
+          0,
+          65600,
+          176000,
+          268800
+        ],
+        "evidence": [
+          "start",
+          "pause",
+          "pause",
+          "pause"
+        ],
+        "missing": 1,
+        "whisperStatus": "skipped",
+        "whisperFailure": "",
+        "qwenFailure": ""
+      },
+      "used": false,
+      "asrError": "Error: Нет точного времени слова.",
+      "errors": [
+        53,
+        -60,
+        -17
+      ],
+      "seconds": 15.592,
+      "tiny_recognized_segments": [
+        " Говорот мачар. Иговорот расснетом молотать, крылья, саматльпивший и геоку. Говорот браснёйся в нормальной пробвении."
+      ],
+      "tiny_raw_response_sha256": "2a40eecb7902081f59c6ec8e543b67b1ef31888014e8aec5306b28bf23034c18",
+      "qwen_missing": 1,
+      "small": {
+        "id": "ru135",
+        "sha256": "751c80e49fb633870f1a5d2c811dad3aca24d247fac76c74d959a710a8489c22",
+        "error": "Error: Речь расходится с текстом. Слово №1 в сценарии «Город», распознано «Гобот». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "seconds": 9.193
+      }
+    },
+    {
+      "name": "ru135b",
+      "sha256": "b1f55ca72dba3558bca6f04644e8eaf6fc3c6bdf0428dcf91bfef0e8bfa02831",
+      "starts": [
+        4800,
+        91671,
+        183178,
+        275570
+      ],
+      "actual": {
+        "samples": [
+          0,
+          92800,
+          184000,
+          276800
+        ],
+        "evidence": [
+          "start",
+          "pause",
+          "pause",
+          "pause"
+        ],
+        "missing": 0,
+        "whisperStatus": "skipped",
+        "whisperFailure": "",
+        "qwenFailure": ""
+      },
+      "used": false,
+      "asrError": "Error: Нет точного времени слова.",
+      "errors": [
+        24,
+        17,
+        26
+      ],
+      "seconds": 17.525,
+      "tiny_recognized_segments": [
+        " Дрямники, дорога, кем. А фиолетовому, кем Амику, Распорк, и Брадокарь. История Стара Банартин."
+      ],
+      "tiny_raw_response_sha256": "f0d4bb6713b64006635a62ac21584eda2000e6050366815e84a3a2042a2e9fb4",
+      "qwen_missing": 0,
+      "small": {
+        "id": "ru135b",
+        "sha256": "b1f55ca72dba3558bca6f04644e8eaf6fc3c6bdf0428dcf91bfef0e8bfa02831",
+        "error": "Error: Речь расходится с текстом. Слово №1 в сценарии «Древние», распознано «Древний». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "seconds": 8.991
+      }
+    },
+    {
+      "name": "ru175",
+      "sha256": "8801c46c6a8493aec96de3333e7551d06638ad6f7f1b6d87f8735b42c11442ad",
+      "starts": [
+        4800,
+        41000,
+        135446,
+        196863
+      ],
+      "actual": {
+        "samples": [
+          0,
+          38400,
+          137600,
+          192000
+        ],
+        "evidence": [
+          "start",
+          "review",
+          "review",
+          "review"
+        ],
+        "missing": 2,
+        "whisperStatus": "failed",
+        "whisperFailure": "Error: Речь расходится с текстом. Слово №1 в сценарии «Город», распознано «Гобот-мача». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "qwenFailure": ""
+      },
+      "used": true,
+      "asrError": "Error: Речь расходится с текстом. Слово №1 в сценарии «Город», распознано «Гобот-мача». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+      "errors": [
+        -54,
+        45,
+        -101
+      ],
+      "seconds": 18.781,
+      "tiny_recognized_segments": [
+        " Гобот-мача, и Этра с Нетом, Молодец, Киры, Садат и Ивиши Эту, Гобот-мача, Нужно Молепофии."
+      ],
+      "tiny_raw_response_sha256": "8efea70b4a6979b77032fd991b75110310fd371b23e8d3856a704e0486d63037",
+      "qwen_missing": 2,
+      "small": {
+        "id": "ru175",
+        "sha256": "8801c46c6a8493aec96de3333e7551d06638ad6f7f1b6d87f8735b42c11442ad",
+        "error": "Error: Речь расходится с текстом. Слово №1 в сценарии «Город», распознано «Гобот». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "seconds": 9.479
+      }
+    },
+    {
+      "name": "ru175b",
+      "sha256": "f9ba6abb30ba8c2294179d653a12a87c0ed9a79040580db06ee60b5b424f1488",
+      "starts": [
+        4800,
+        65315,
+        140149,
+        203193
+      ],
+      "actual": {
+        "samples": [
+          0,
+          65600,
+          137600,
+          203200
+        ],
+        "evidence": [
+          "start",
+          "review",
+          "review",
+          "review"
+        ],
+        "missing": 1,
+        "whisperStatus": "failed",
+        "whisperFailure": "Error: Речь расходится с текстом. Слово №1 в сценарии «Древние», распознано «Прям». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "qwenFailure": ""
+      },
+      "used": true,
+      "asrError": "Error: Речь расходится с текстом. Слово №1 в сценарии «Древние», распознано «Прям». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+      "errors": [
+        6,
+        -53,
+        0
+      ],
+      "seconds": 21.884,
+      "tiny_recognized_segments": [
+        " Прям не еноровать, а я не знаю, что я не знаю, что я не знаю, что я не знаю."
+      ],
+      "tiny_raw_response_sha256": "63c32ed6a6085f846acd9ecec88d4a2bd33a66037232d52c98a760704649bac7",
+      "qwen_missing": 1,
+      "small": {
+        "id": "ru175b",
+        "sha256": "f9ba6abb30ba8c2294179d653a12a87c0ed9a79040580db06ee60b5b424f1488",
+        "error": "Error: Речь расходится с текстом. Слово №1 в сценарии «Древние», распознано «Время». Метки сохранены. Можно отдельно найти смены сцен по паузам.",
+        "seconds": 11.166
+      }
+    }
+  ]
+}
+
