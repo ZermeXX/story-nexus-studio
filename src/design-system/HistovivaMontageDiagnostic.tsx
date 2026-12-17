@@ -55,7 +55,7 @@ export function HistovivaMontageDiagnostic({snapshot,storage,disabled}:{snapshot
  <label>Разрешение черновика<select aria-label="Montage preview profile" className={field} value={mode} onChange={e=>{setMode(e.target.value as HistovivaPreviewMode);setResult(null)}}>{Object.entries(HISTOVIVA_PREVIEW_PROFILES).map(([key,value])=><option key={key} value={key}>{value.width}×{value.height} · {value.maxSeconds} сек</option>)}</select></label>
  <label>PCM WAV<input aria-label="Diagnostic WAV" className={field} type="file" accept=".wav" onChange={e=>{setWav(e.target.files?.[0]??null);setResult(null)}}/></label>
  {wav&&binding&&<HistovivaSyncMonitor wav={wav} hash={binding.master_audio.sha256} images={images}
-  suggestions={<HistovivaAutoCuts key={JSON.stringify([binding.project_id,binding.revision,shots.map(s=>[s.shot_id,marks[s.shot_id]])])}
+  suggestions={listen=><HistovivaAutoCuts listen={listen} key={JSON.stringify([binding.project_id,binding.revision,shots.map(s=>[s.shot_id,marks[s.shot_id]])])}
    binding={binding} wav={wav} selected={shots.map(s=>marks[s.shot_id]?.wordId??'')}
    apply={starts=>{
     setMarks(Object.fromEntries(shots.map((s,i)=>[s.shot_id,{wordId:marks[s.shot_id]?.wordId??'',sample:String(starts[i])}])));

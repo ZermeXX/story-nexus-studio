@@ -46,3 +46,23 @@ test('speech pilot refines nearby starts from measured pauses',()=>{
  const tokens=[' Да',' да',' Yes'].map((text,i)=>({text,t_dtw:i*100+20,p:0.95}));
  expect(speechCuts([{tokens}],master,ids,pcm)).toEqual([0,48000,96000]);
 });
+test('quiet Russian phrase gaps survive attenuation and a single loud click',()=>{
+ for(const amplitude of [160,6400]){
+  const pcm=new DataView(new ArrayBuffer(288000));
+  for(const start of [0,48000,96000])for(let i=start;i<start+24000;i++)pcm.setInt16(i*2,i%2?amplitude:-amplitude,true);
+  pcm.setInt16(100,32000,true);
+  expect(pauseCuts(pcm,1,16,3)).toEqual([0,48000,96000]);
+ }
+});
+test('constant background is not a phrase and a single impulse cannot create a draft',()=>{
+ const pcm=new DataView(new ArrayBuffer(288000));
+ for(let i=0;i<144000;i++)pcm.setInt16(i*2,80,true);
+ pcm.setInt16(122,31000,true);
+ expect(()=>pauseCuts(pcm,1,16,3)).toThrow();
+});
+test('Russian mismatch reports the first divergent occurrence and never returns pause marks',()=>{
+ const pcm=new DataView(new ArrayBuffer(288000));
+ const master={...b,master_audio:{...b.master_audio,data_bytes:288000,channels:1,bits_per_sample:16}};
+ const tokens=[' Да',' нет',' Yes'].map((text,i)=>({text,t_dtw:i*100,p:1}));
+ expect(()=>speechCuts([{tokens}],master,ids,pcm)).toThrow('Слово №2 в сценарии «да», распознано «нет»');
+});

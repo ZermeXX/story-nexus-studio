@@ -33,6 +33,8 @@ try{
    await panel.getByLabel('Таймкоды слов').setInputFiles({name:'words.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(timing))});
    const apply=panel.getByRole('button',{name:'Заменить метки этим черновиком'});
    await apply.waitFor();
+   await panel.getByRole("button",{name:/Слушать · сцена 2/}).click();
+   await monitor.evaluate(async (el,expected)=>{if(el.seeking)await new Promise(resolve=>el.addEventListener("seeked",resolve,{once:true}));el.pause();if(el.currentTime<expected-0.05||el.currentTime>expected+0.6)throw Error("Incorrect draft preview")},seconds/3-0.4);
    if(await panel.getByLabel('Diagnostic sample 1').inputValue()!=='1600')throw Error('Draft overwrote mark');
    await apply.click();
    if(Number(await panel.getByLabel('Diagnostic sample 1').inputValue())!==interval)throw Error('Word timing not applied');

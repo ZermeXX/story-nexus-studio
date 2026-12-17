@@ -12,8 +12,8 @@ function cuts(starts:number[],count:number){
 export function pauseCuts(pcm:DataView,channels:number,bits:number,scenes:number){
  const stride=channels*bits/8,count=pcm.byteLength/stride;
  if(![1,2].includes(channels)||![8,16,24,32].includes(bits)||!count||count%1600||count>60*48000)throw Error('Нужен PCM 48 кГц до 60 секунд с целым числом кадров.');
- const starts:number[]=[];
- let voiced=0,silence=0;
+ const levels:number[]=[];
+
  for(let pos=0;pos<count;pos+=480){
   const length=Math.min(count-pos,480);
   let energy=0;
@@ -21,7 +21,19 @@ export function pauseCuts(pcm:DataView,channels:number,bits:number,scenes:number
    const x=pcmValue(pcm,pos*stride+i*bits/8,bits);
    energy+=x*x;
   }
-  if(energy<length*channels*0.0001){silence++;continue}
+  levels.push(Math.sqrt(energy/(length*channels)));
+ }
+ // Estimate recording level without scaling the WAV or letting one click set the threshold.
+ const sorted=[...levels].sort((a,b)=>a-b);
+ const floor=sorted[Math.floor(levels.length*0.1)];
+ const speech=sorted[Math.floor(levels.length*0.95)];
+ if(speech<0.001||speech<floor*5)throw Error('Нет уверенного разделения речи и тишины.');
+ const threshold=Math.min(0.01,Math.max(0.0002,speech*0.05,floor*3));
+ const starts:number[]=[];
+ let voiced=0,silence=0;
+ for(let i=0;i<levels.length;i++){
+  const pos=i*480;
+  if(levels[i]<threshold){silence++;continue}
   if(silence>=25&&voiced>=10){starts.push(pos);voiced=0}
   silence=0;voiced++;
  }
@@ -70,8 +82,13 @@ export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,
   }
  }
  const normalize=(s:string)=>s.normalize('NFC').toLowerCase().replace(/ё/g,'е');
- if(observed.length!==expected.length||expected.some((w,i)=>normalize(w.text)!==normalize(observed[i].text)))
-  throw Error('Речь расходится с текстом. Проверьте слова или используйте ручные метки.');
+ const mismatch=expected.findIndex((w,i)=>!observed[i]||normalize(w.text)!==normalize(observed[i].text));
+ if(observed.length!==expected.length||mismatch>=0){
+  const i=mismatch<0?expected.length:mismatch;
+  const wanted=expected[i]?.text.slice(0,64)??'конец текста';
+  const heard=observed[i]?.text.slice(0,64)??'конец записи';
+  throw Error('Речь расходится с текстом. Слово №'+(i+1)+' в сценарии «'+wanted+'», распознано «'+heard+'». Метки сохранены. Можно отдельно найти смены сцен по паузам.');
+ }
  let previous=-1;
  const starts=selected.map((id,i)=>{
   const index=expected.findIndex(w=>w.id===id);

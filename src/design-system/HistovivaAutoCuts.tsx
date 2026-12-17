@@ -1,14 +1,17 @@
+import {draftWords} from '../utils/histovivaAnchorDraft';
 import {useEffect,useRef,useState} from 'react';
 import type {HistovivaMasterBinding} from '../utils/histovivaMasterBinding';
 import {pauseCuts,wordCuts,speechCuts} from '../utils/histovivaCutSuggestions';
 
-export function HistovivaAutoCuts({binding,wav,selected,apply}:{
- binding:HistovivaMasterBinding;wav:File;selected:string[];apply:(starts:number[])=>void;
+export function HistovivaAutoCuts({binding,wav,selected,apply,listen}:{
+ listen:(sample:number)=>Promise<void>;binding:HistovivaMasterBinding;wav:File;selected:string[];apply:(starts:number[])=>void;
 }){
  const [proposal,setProposal]=useState<number[]>([]);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
+ const [source,setSource]=useState('');
  const seq=useRef(0);
+ const words=proposal.length?draftWords(binding.spoken_text):[];
  useEffect(()=>()=>{seq.current++},[]);
  async function recognize(language:'ru'|'en'){
   const id=++seq.current;
@@ -24,7 +27,7 @@ export function HistovivaAutoCuts({binding,wav,selected,apply}:{
    if(data.sha!==a.sha256)throw Error('Сменился WAV.');
    const pcm=new DataView(await wav.slice(a.data_offset,a.data_offset+a.data_bytes).arrayBuffer());
    const result=speechCuts(data.segments,binding,selected,pcm);
-   if(id===seq.current)setProposal(result);
+   if(id===seq.current){setSource('По распознанным словам');setProposal(result)}
   }catch(e){if(id===seq.current)setError(String(e))}
   finally{if(id===seq.current)setBusy(false)}
  }
@@ -36,13 +39,13 @@ export function HistovivaAutoCuts({binding,wav,selected,apply}:{
    if(file&&file.size>2000000)throw Error('JSON больше 2 МБ.');
    const result=file?wordCuts(JSON.parse(await file.text()),binding,selected):
     pauseCuts(new DataView(await wav.slice(a.data_offset,a.data_offset+a.data_bytes).arrayBuffer()),a.channels,a.bits_per_sample,selected.length);
-   if(id===seq.current)setProposal(result);
+   if(id===seq.current){setSource(file?'По таймкодам слов':'По паузам · совпадение слов не проверено');setProposal(result)}
   }catch(e){if(id===seq.current)setError(e instanceof SyntaxError?'Некорректный JSON.':String(e))}
   finally{if(id===seq.current)setBusy(false)}
  }
  return <div className="grid gap-2 min-w-0">
   <button type="button" disabled={busy} onClick={()=>void suggest()}>Найти смены сцен по паузам</button>
-  <small>Паузы от 0,25 с. Проверьте на слух и укажите слова начала сцен перед экспортом.</small>
+  <small>Паузы от 0,25 с. Порог подстраивается под громкость. Проверьте на слух и укажите слова начала сцен перед экспортом.</small>
   <details><summary>По речи · локальный эксперимент</summary>
    <p>Нужен установленный Whisper Tiny. Возможны ошибки, особенно в русской речи. Выберите слова начала сцен и язык записи. Проверьте предложенные границы на слух.</p>
    <div className="flex flex-wrap gap-2">{(['ru','en'] as const).map(l=><button key={l} type="button" disabled={busy} onClick={()=>void recognize(l)}>{l==='ru'?'Русская речь':'Английская речь'}</button>)}</div>
@@ -56,7 +59,14 @@ export function HistovivaAutoCuts({binding,wav,selected,apply}:{
    }}/>
   </details>
   {error&&<p role="alert">{error}</p>}
-  {proposal.length>0&&<><p>Предложенные начала сцен, с · {proposal.map(s=>(s/48000).toFixed(3)).join(' · ')}</p>
+  {proposal.length>0&&<><strong>{source}</strong>
+   <small>Прослушивание начнётся за 0,4 с до метки. До применения изображение следует прежним меткам.</small>
+   {proposal.map((sample,i)=>{
+    const anchor=words.find(w=>w.id===selected[i]);
+    return <button type="button" key={i} className="text-left break-words" onClick={()=>void listen(sample).catch(()=>setError('Не удалось запустить WAV. Проверьте плеер.'))}>
+     Слушать · сцена {i+1} · {(sample/48000).toFixed(3)} с {anchor?'· «'+anchor.text+'» №'+anchor.occurrence:''}
+    </button>;
+   })}
    <button type="button" onClick={()=>{apply(proposal);setProposal([])}}>Заменить метки этим черновиком</button></>}
  </div>;
 }
