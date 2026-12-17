@@ -4,6 +4,7 @@
  */
 
 import express from 'express';
+import {registerSpeechPilot} from './src/lib/histoviva-speech.server';
 import {registerHistovivaLocalDiagnostic} from './src/lib/histoviva-local-diagnostic.server';
 import {createFreeOnly} from './src/lib/v11/free-only.server';
 import {mockRoute} from './src/lib/v11/mock-gateway.server';
@@ -31,6 +32,7 @@ async function startServer() {
   app.use(createFreeOnly(()=>quota.recordBlocked()));
   httpServer.on('close',()=>quota.close());
   if(process.env.NEXUS_LOCAL_DIAGNOSTIC_RENDERER)registerHistovivaLocalDiagnostic(app,__dirname,process.env.NEXUS_LOCAL_DIAGNOSTIC_RENDERER);
+  registerSpeechPilot(app);
   app.use(express.json({ limit: '15mb' }));
   registerV11ConnectionApi(app,quota);
 

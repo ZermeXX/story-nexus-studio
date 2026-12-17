@@ -27,3 +27,22 @@ test('stereo pauses ignore leading/trailing silence, short gaps and refuse ambig
  expect(()=>pauseCuts(pcm,2,16,2)).toThrow();
  expect(()=>pauseCuts(new DataView(new ArrayBuffer(96000)),1,16,2)).toThrow();
 });
+
+import {speechCuts} from '../src/utils/histovivaCutSuggestions';
+test('speech pilot ignores decoder timestamps and rejects an incorrect or uncertain word',()=>{
+ const pcm=new DataView(new ArrayBuffer(288000));
+ const master={...b,master_audio:{...b.master_audio,data_bytes:288000,channels:1,bits_per_sample:16}};
+ const tokens=['[_BEG_]',' Да',' да',' Yes','[_TT_145]'].map((text,i)=>({text,t_dtw:(i-1)*100,p:0.94}));
+ const run=()=>speechCuts([{tokens}],master,ids,pcm);
+ expect(run()).toEqual([0,48000,96000]);
+ tokens[2].p=0.1;expect(run).toThrow();
+ tokens[2].p=0.99;tokens[2].text=' нет';expect(run).toThrow();
+ tokens[2].text=' да';tokens[2].t_dtw=-1;expect(run).toThrow();
+});
+test('speech pilot refines nearby starts from measured pauses',()=>{
+ const pcm=new DataView(new ArrayBuffer(288000));
+ for(const start of [0,48000,96000])for(let j=start;j<start+24000;j++)pcm.setInt16(j*2,10000,true);
+ const master={...b,master_audio:{...b.master_audio,data_bytes:288000,channels:1,bits_per_sample:16}};
+ const tokens=[' Да',' да',' Yes'].map((text,i)=>({text,t_dtw:i*100+20,p:0.95}));
+ expect(speechCuts([{tokens}],master,ids,pcm)).toEqual([0,48000,96000]);
+});

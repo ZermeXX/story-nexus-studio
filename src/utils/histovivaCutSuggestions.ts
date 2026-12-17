@@ -49,3 +49,42 @@ export function wordCuts(raw:unknown,b:HistovivaMasterBinding,selected:string[])
   last=start;return start;
  }),master.sample_count);
 }
+
+type Token={text:string;t_dtw:number;p:number};
+export function speechCuts(segments:{tokens:Token[]}[],b:HistovivaMasterBinding,selected:string[],pcm:DataView){
+ const a=b.master_audio,expected=draftWords(b.spoken_text);
+ if(a.sample_rate!==48000||a.sample_count%1600||a.sample_count>2880000||pcm.byteLength!==a.data_bytes)throw Error('Проверьте WAV.');
+ const observed:{text:string;sample:number;score:number}[]=[];
+ for(const segment of segments){
+  let text='';
+  const spans:{start:number;end:number;token:Token}[]=[];
+  for(const token of segment.tokens){
+   if(/^\[_(BEG_|TT_[0-9]+)\]$/.test(token.text))continue;
+   spans.push({start:text.length,end:text.length+token.text.length,token});text+=token.text;
+  }
+  for(const word of draftWords(text)){
+   const parts=spans.filter(s=>s.start<word.end&&s.end>word.start);
+   const t=parts[0].token.t_dtw;
+   if(!Number.isSafeInteger(t)||t<0||t*480>=a.sample_count)throw Error('Нет точного времени слова.');
+   observed.push({text:word.text,sample:t*480,score:Math.min(...parts.map(s=>s.token.p))});
+  }
+ }
+ const normalize=(s:string)=>s.normalize('NFC').toLowerCase().replace(/ё/g,'е');
+ if(observed.length!==expected.length||expected.some((w,i)=>normalize(w.text)!==normalize(observed[i].text)))
+  throw Error('Речь расходится с текстом. Проверьте слова или используйте ручные метки.');
+ let previous=-1;
+ const starts=selected.map((id,i)=>{
+  const index=expected.findIndex(w=>w.id===id);
+  if(index<=previous)throw Error('Выберите слова начала сцен по порядку.');
+  previous=index;
+  const row=observed[index];
+  if(i&&!(row.score>=0.5&&row.score<=1))throw Error('Низкая уверенность в начале сцены '+(i+1)+'. Проверьте вручную.');
+  return row.sample;
+ });
+ if(starts.some((v,i)=>i&&v<=starts[i-1]))throw Error('Неоднозначные времена слов.');
+ // Prefer a nearby measured onset only if all scene boundaries agree.
+ let pauses:number[]|undefined;
+ try{pauses=pauseCuts(pcm,a.channels,a.bits_per_sample,selected.length)}catch{/* no unambiguous pauses */}
+ if(pauses&&pauses.every((s,i)=>!i||Math.abs(s-starts[i])<=19200))return pauses;
+ return cuts(starts,a.sample_count);
+}
