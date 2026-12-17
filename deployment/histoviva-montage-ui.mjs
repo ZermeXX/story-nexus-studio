@@ -24,6 +24,21 @@ try{
    await panel.getByLabel('Diagnostic WAV').setInputFiles('fixture/master.wav');
    await panel.getByText('Связанные PNG из Nexus Art проверены.').waitFor();if(await panel.locator('[data-art-bound=true]').count()!==3||await panel.locator('input[accept=".png"]').count())throw Error('Art binding UI mismatch');
    for(let i=0;i<3;i++){await panel.getByLabel('Diagnostic word '+i).selectOption(['word:0:5','word:6:12','word:13:18'][i]);await panel.getByLabel('Diagnostic sample '+i).fill(String(i*48000*seconds/3));}
+   const monitor=panel.locator('audio');
+   await monitor.evaluate(async el=>{
+    if(el.readyState<1)await new Promise(resolve=>el.addEventListener('loadedmetadata',resolve,{once:true}));
+    el.currentTime=0;
+   });
+   await panel.getByRole('button',{name:'Сцена 1 с нуля'}).click();
+   for(const i of [1,2]){
+    await monitor.evaluate((el,t)=>new Promise(resolve=>{
+     el.addEventListener('seeked',resolve,{once:true});el.currentTime=t;
+    }),i*seconds/3);
+    await panel.getByRole('button',{name:'Начало сцены '+(i+1)}).click();
+    if(Number(await panel.getByLabel('Diagnostic sample '+i).inputValue())!==i*48000*seconds/3)throw Error('Audio cursor mismatch');
+    await panel.locator('section img[alt="shot'+(i+1)+'"]').waitFor();
+   }
+   await panel.locator('section:has(audio)').screenshot({path:'evidence/sync-'+width+'.png'});
    await panel.getByRole('button',{name:'Создать диагностический MP4'}).click();
    await panel.getByText('Физический диагностический MP4 проверен.').waitFor({timeout:240000});
    const [download]=await Promise.all([page.waitForEvent('download'),panel.getByRole('link',{name:'Скачать MP4'}).click()]);
@@ -34,6 +49,18 @@ try{
    if(Number(v.nb_read_frames)!==frames||v.width!==vw||v.height!==vh||v.codec_name!=='h264'||a.codec_name!=='aac'||v.avg_frame_rate!=='30/1'||v.start_time!=='0.000000'||Number(v.duration)!==seconds||a.sample_rate!=='48000'||a.channels!==2||Math.abs(Number(a.duration)-seconds)>1/30)throw Error('Physical output mismatch');
    if(mode==='manual-4k-preview'&&(v.color_space!=='bt709'||v.color_primaries!=='bt709'||v.color_transfer!=='bt709'))throw Error('Rec709 tags');
    execFileSync('ffmpeg',['-v','error','-xerror','-i',file,'-f','null','-']);
+   if(Number(a.start_time)!==0||Number(a.duration_ts)!==seconds*48000||a.time_base!=='1/48000')throw Error('Master clock mismatch');
+   const pcm=path=>execFileSync('ffmpeg',['-v','error','-i',path,'-map','0:a:0','-ac','1','-f','s16le','-'],{maxBuffer:4000000});
+   const reference=pcm('fixture/master.wav'),decoded=pcm(file);
+   if(decoded.length<reference.length||reference.length!==seconds*96000)throw Error('Missing PCM');
+   for(let start=0;start<reference.length;start+=9600){
+    let dot=0,x2=0,y2=0;
+    for(let j=start;j<start+9600;j+=2){
+     const x=reference.readInt16LE(j),y=decoded.readInt16LE(j);
+     dot+=x*y;x2+=x*x;y2+=y*y;
+    }
+    if(x2?dot<0.97*Math.sqrt(x2*y2)||!y2:y2>4800*128*128)throw Error('PCM mismatch at '+start/96000);
+   }
    const rgb=execFileSync('ffmpeg',['-v','error','-i',file,'-vf','scale=1:1','-f','rawvideo','-pix_fmt','rgb24','-']);
    if(rgb.length!==frames*3)throw Error('Frame count');for(let i=0;i<frames;i++){const j=Math.floor(i/segment),p=rgb.subarray(i*3,i*3+3);if(p[j]<100||[0,1,2].some(k=>k!==j&&p[j]<=p[k]+50))throw Error('Frame transition mismatch '+i);}
    if(await page.locator('.neon-dashboard-nav button:enabled,.nexus-workspace-content,.nexus-production-workbench').count())throw Error('Legacy gate changed');

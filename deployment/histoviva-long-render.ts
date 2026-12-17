@@ -1,3 +1,4 @@
+import {masterClockArgs,checkMasterClock} from './histoviva-master-clock';
 import {createHash} from 'node:crypto';
 import {createReadStream,createWriteStream,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,statSync,statfsSync,renameSync,copyFileSync} from 'node:fs';
 import {pipeline} from 'node:stream/promises';
@@ -80,7 +81,8 @@ async function main(){
   const before=probe(sourceVideo).streams.find((s:any)=>s.codec_type==='video');
   if(before?.codec_name!=='h264'||before.width!==3840||before.height!==2160||Number(before.nb_read_frames)!==plan.frames)throw Error('Renderer output mismatch');
   // Same clock repair as accepted short export, no rescaling and no per-batch audio concat.
-  run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,'-map','0:v:0','-map','0:a:0','-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-c:a','copy','-movflags','+faststart',file]);
+  run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,...masterClockArgs(master,plan.frames),'-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file]);
+  checkMasterClock(file,plan.frames);
   const result=probe(file),v=result.streams.find((s:any)=>s.codec_type==='video'),audio=result.streams.find((s:any)=>s.codec_type==='audio');
   if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_read_frames)!==plan.frames||Number(v.start_time)!==0||Math.abs(Number(v.duration)-plan.frames/30)>1e-6||v.color_space!=='bt709'||v.color_primaries!=='bt709'||v.color_transfer!=='bt709'||audio?.codec_name!=='aac'||audio.sample_rate!=='48000'||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.frames/30)>1/30+1e-6)throw Error('Long physical output mismatch');
   // The existing final xerror decode is now performed by the accepted validator,

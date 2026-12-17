@@ -1,3 +1,4 @@
+import {HistovivaSyncMonitor} from './HistovivaSyncMonitor';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -52,6 +53,9 @@ export function HistovivaMontageDiagnostic({snapshot,storage,disabled}:{snapshot
  {!ready?<p>Требуются локальный сервер 127.0.0.1:3000, мастер-привязка и 2–8 канонических изображений.</p>:<fieldset disabled={disabled||busy} className="grid gap-2 min-w-0">
  <label>Разрешение черновика<select aria-label="Montage preview profile" className={field} value={mode} onChange={e=>{setMode(e.target.value as HistovivaPreviewMode);setResult(null)}}>{Object.entries(HISTOVIVA_PREVIEW_PROFILES).map(([key,value])=><option key={key} value={key}>{value.width}×{value.height} · {value.maxSeconds} сек</option>)}</select></label>
  <label>PCM WAV<input aria-label="Diagnostic WAV" className={field} type="file" accept=".wav" onChange={e=>{setWav(e.target.files?.[0]??null);setResult(null)}}/></label>
+ {wav&&binding&&<HistovivaSyncMonitor wav={wav} hash={binding.master_audio.sha256} images={images}
+  shots={shots.map(s=>s.shot_id)} samples={shots.map(s=>marks[s.shot_id]?.sample??'')}
+  mark={(id,sample)=>{setMarks(v=>({...v,[id]:{wordId:v[id]?.wordId??'',sample:String(sample)}}));setResult(null)}}/>}
  {shots.map((s,i)=><div key={s.shot_id} className="grid gap-1 min-w-0"><strong>{s.shot_id}</strong><p data-art-bound={images[s.shot_id]?'true':'false'}>{images[s.shot_id]?'Nexus Art: '+images[s.shot_id].name:'Nexus Art: связь недоступна'}</p><label>Якорь начала<select aria-label={'Diagnostic word '+i} className={field} value={marks[s.shot_id]?.wordId??''} onChange={e=>{const wordId=e.target.value;setMarks(v=>({...v,[s.shot_id]:{wordId,sample:v[s.shot_id]?.sample??''}}));setResult(null)}}><option value="">Выберите слово</option>{words.map(w=><option key={w.id} value={w.id}>{w.text} · {w.start}</option>)}</select></label><label>Семпл начала<input aria-label={'Diagnostic sample '+i} className={field} type="number" min="0" step="1600" value={marks[s.shot_id]?.sample??''} onChange={e=>{const sample=e.target.value;setMarks(v=>({...v,[s.shot_id]:{wordId:v[s.shot_id]?.wordId??'',sample}}));setResult(null)}}/></label></div>)}
  <button type="button" onClick={()=>void loadArt()}>Проверить изображения Nexus Art</button><button type="button" disabled={!artReady||!wav||shots.some(s=>!images[s.shot_id]||!marks[s.shot_id]?.wordId||!marks[s.shot_id]?.sample?.trim())} onClick={()=>void render()}>Создать диагностический MP4</button></fieldset>}
  <p role="status">{busy?'Локальный монтаж…':message}</p>{result&&<div className="grid gap-2 min-w-0"><video className="w-full max-w-full" controls src={result.url}/><p className="break-all">SHA-256: {result.sha}</p><a href={result.url} download="histoviva-diagnostic.mp4">Скачать MP4</a></div>}
