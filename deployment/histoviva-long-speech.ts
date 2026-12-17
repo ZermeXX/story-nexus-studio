@@ -59,17 +59,18 @@ export function mergeSpeechSections(plan:Awaited<ReturnType<typeof planSpeechSec
  if(results.length!==plan.sections.length)throw Error('Missing section results');
  return plan.sections.flatMap((s,i)=>{
   const text=plan.words.slice(s.start_word,s.end_word).map(w=>w.text).join(' ');
-  return qwenSceneCandidates(text,results[i],s.end_sample-s.start_sample).map((r,j)=>
-    r===null?null:{word_id:plan.words[s.start_word+j].id,text:r.text,start_sample:r.start_sample+s.start_sample,end_sample:r.end_sample+s.start_sample});
+  try{return qwenSceneCandidates(text,results[i],s.end_sample-s.start_sample).map((r,j)=>
+    r===null?null:{word_id:plan.words[s.start_word+j].id,text:r.text,start_sample:r.start_sample+s.start_sample,end_sample:r.end_sample+s.start_sample});}
+  catch{throw Error('SPEECH30_SECTION_REJECTED:'+String(i+1))}
  });
 }
-export async function runLongSpeech(masterPath:string,raw:any,output:string,python:string,model:string){
+export async function runLongSpeech(masterPath:string,raw:any,output:string,python:string,model:string,signal?:AbortSignal){
  if(!isAbsolute(python)||!isAbsolute(model))throw Error('Use explicit local Python and model paths');
  const master=await inspectSpeechMaster(masterPath),plan=await planSpeechSections(raw,master);
  const worker=resolve('deployment/histoviva-qwen.py'),target=resolve(output);
  const work=await mkdtemp(resolve(dirname(target),'.nexus-speech30-'));
  const opts={cwd:work,env:{HOME:work,TMPDIR:work,LANG:'C.UTF-8',PATH:'/usr/bin:/bin',HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',HF_HUB_DISABLE_TELEMETRY:'1',TOKENIZERS_PARALLELISM:'false'},
-  timeout:60*60*1000,maxBuffer:1024*1024,killSignal:'SIGKILL' as const};
+  signal,timeout:60*60*1000,maxBuffer:1024*1024,killSignal:'SIGKILL' as const};
  try{
   const f=await open(masterPath,'r');
   try{
@@ -77,6 +78,7 @@ export async function runLongSpeech(masterPath:string,raw:any,output:string,pyth
    // Copy only validated PCM sections in bounded buffers while hashing the exact source bytes.
    async function readRange(start:number,end:number,out?:Awaited<ReturnType<typeof open>>){
     for(let pos=start;pos<end;){
+     signal?.throwIfAborted();
      const len=Math.min(READ,end-pos),{bytesRead}=await f.read(buf,0,len,pos);
      if(bytesRead!==len)throw Error('WAV changed during section read');
      const chunk=buf.subarray(0,len);hash.update(chunk);
@@ -84,8 +86,10 @@ export async function runLongSpeech(masterPath:string,raw:any,output:string,pyth
      pos+=len;
     }
    }
+   signal?.throwIfAborted();
    await readRange(0,master.data_offset);
    for(let i=0;i<plan.sections.length;i++){
+    signal?.throwIfAborted();
     const s=plan.sections[i],name='section-'+i+'.pcm',out=await open(resolve(work,name),'wx',0o600);
     try{await readRange(master.data_offset+s.start_sample*master.block_align,master.data_offset+s.end_sample*master.block_align,out)}
     finally{await out.close()}
@@ -96,7 +100,7 @@ export async function runLongSpeech(masterPath:string,raw:any,output:string,pyth
    if(hash.digest('hex')!==master.sha256||(await f.stat()).size!==master.file_bytes)throw Error('Source hash changed');
   }finally{await f.close()}
   await writeFile(resolve(work,'request.json'),JSON.stringify(plan.sections.map(s=>({language:plan.language,text:plan.words.slice(s.start_word,s.end_word).map(w=>qwenToken(w.text)).join(' ')}))));
-  await run(python,['-I',worker,model,'--batch'],opts);
+  try{await run(python,['-I',worker,model,'--batch'],opts)}catch{signal?.throwIfAborted();throw Error('SPEECH30_MODEL_FAILED')}
   const results=[];
   for(let i=0;i<plan.sections.length;i++){
    const path=resolve(work,'result-'+i+'.json');
@@ -108,6 +112,7 @@ export async function runLongSpeech(masterPath:string,raw:any,output:string,pyth
   const report={version:'long-scene-draft-1',project_id:plan.project_id,script_sha256:plan.script_sha256,spoken_sha256:plan.spoken_sha256,wav_sha256:plan.wav_sha256,
    sample_rate:48000,sample_count:master.sample_count,sections:plan.sections,candidates,
    audio_text_verified:false,alignment_status:'unresolved',production_ready:false};
+  signal?.throwIfAborted();
   await writeFile(target,JSON.stringify(report,null,2),{flag:'wx',mode:0o600});
   return report;
  }finally{await rm(work,{recursive:true,force:true})}
@@ -120,3 +125,4 @@ if(import.meta.url===pathToFileURL(resolve(process.argv[1]??'')).href){
  const result=await runLongSpeech(wav,raw,output,process.env.NEXUS_QWEN_PYTHON??'',process.env.NEXUS_QWEN_DIR??'');
  console.log(JSON.stringify({sections:result.sections.length,words:result.candidates.length,missing:result.candidates.filter(x=>x===null).length}));
 }
+

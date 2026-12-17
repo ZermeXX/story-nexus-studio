@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-17",
+  "scope": "Local real CPU Qwen3 in production-build studio browser; synthetic repeated phrase tests. 30-minute isolated browser stress case failed; no release acceptance.",
+  "model_weights_sha256": "47831d0e82f96b20e9034dba01a075ee06436654719f6a68289e49f1b65ce0e7",
+  "actual_studio": [
+    {
+      "language": "en",
+      "duration_sec": 77.86666666666666,
+      "sample_count": 3737600,
+      "sections": 2,
+      "words": 96,
+      "missing": 0,
+      "phrase_starts": 32,
+      "max_abs_error_ms": 48.896,
+      "wav_sha256": "82d7be4c5ae13db7c1ef955e2b8e68383e9e43cdd022fce243bd850877e9ef50",
+      "draft_sha256": "d076e4ea4334e0e2173f04059564c08563ea7fbcde266dc56710e18c349506c3",
+      "calc_elapsed_sec": 34.7067
+    },
+    {
+      "language": "ru",
+      "duration_sec": 72,
+      "sample_count": 3456000,
+      "sections": 2,
+      "words": 88,
+      "missing": 0,
+      "phrase_starts": 32,
+      "max_abs_error_ms": 634.375,
+      "wav_sha256": "baff16253d7c5445c6a37be1a48ed29fd62b3f395d15baab6780daae54fa77d7",
+      "draft_sha256": "c820deaa7ddb0582fa5de116a735254db3493a05eb4626b7d982cf0e4b78f788",
+      "calc_elapsed_sec": 65.8078
+    }
+  ],
+  "browser": {
+    "desktop": 1600,
+    "mobile": 390,
+    "full_browser_restart": true,
+    "reselect_exact_wav": true,
+    "external_requests": [],
+    "page_errors": [],
+    "json_download": true
+  },
+  "full30": {
+    "duration_sec": 1800,
+    "sample_count": 86400000,
+    "bytes": 259200044,
+    "sections": 30,
+    "words": 2160,
+    "wav_sha256": "3023e085961900de60150785e179499d290db5c05072b277de695c9aaa4218da",
+    "status": "FAIL",
+    "elapsed_sec": 480.92,
+    "actual_model_used": true,
+    "result_files_observed_at_least": 25,
+    "route_rejected": true,
+    "exact_cause": "not retained by initial generic route; one identical 60-second section in independent real CLI succeeded with 67/72 intervals, five null; no inference of cause",
+    "followup": "Allowlisted diagnostics for model execution and rejected section number; full retry required."
+  },
+  "ambient": {
+    "duration_hours": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "fps": [
+      24,
+      30,
+      60
+    ],
+    "exact_timeline_checks": 24,
+    "physical_render": false
+  },
+  "tests": {
+    "focused_node_adapted": 6,
+    "typecheck": "PASS",
+    "vite": "PASS with existing chunk-size warning",
+    "route_negative": "8 checks PASS with intentionally sleeping fixture worker for cancellation",
+    "ci": "not confirmed"
+  },
+  "flags": {
+    "audio_text_verified": false,
+    "alignment_status": "unresolved",
+    "production_ready": false
+  },
+  "manual_sections": true,
+  "acceptance": "NOT ACCEPTED"
+}

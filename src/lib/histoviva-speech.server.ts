@@ -1,3 +1,4 @@
+import {registerLongSpeech} from './histoviva-long-speech.server';
 import {registerQwen} from './histoviva-qwen.server';
 import express,{type Express} from 'express';
 import {execFile} from 'node:child_process';
@@ -12,6 +13,7 @@ const run=promisify(execFile);
 const modelSHA='be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21';
 export function registerSpeechPilot(app:Express){
  registerQwen(app);
+ registerLongSpeech(app);
  const dir=process.env.NEXUS_SPEECH_DIR,cliSHA=process.env.NEXUS_WHISPER_SHA256;
  if(!dir||!isAbsolute(dir)||!cliSHA||!(/^[a-f0-9]{64}$/).test(cliSHA))return;
  let busy=false;
@@ -48,3 +50,4 @@ export function registerSpeechPilot(app:Express){
   finally{try{if(work)await rm(work,{recursive:true,force:true})}finally{busy=false}}
  });
 }
+

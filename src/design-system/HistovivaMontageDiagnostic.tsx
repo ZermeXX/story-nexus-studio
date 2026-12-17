@@ -1,3 +1,4 @@
+import {HistovivaLongSpeechPanel} from './HistovivaLongSpeechPanel';
 import {openCuts,mergeCuts,type CutMap} from '../utils/histovivaSavedCuts';
 import {HistovivaAutoCuts} from './HistovivaAutoCuts';
 import {HistovivaSyncMonitor} from './HistovivaSyncMonitor';
@@ -79,6 +80,7 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
  const field='w-full min-w-0 max-w-full rounded border border-studio-border bg-studio-bg p-2';
  return <details data-histoviva-montage-diagnostic className="rounded border border-studio-border bg-studio-bg p-3 min-w-0"><summary className="cursor-pointer font-semibold">Nexus Montage — локальный диагностический экспорт V2</summary><div className="grid gap-3 min-w-0 mt-3">
  <p>2–8 связанных PNG. 720p/1440p/4K: до 10 секунд; 1080p: до 60 секунд. Для 4K необходимы исходные PNG не менее 3840×2160. Финальный стандарт — 4K; этот экспорт только черновой. Не подтверждает синхронизацию речи. WAV не сохраняется в проекте.</p>
+ <HistovivaLongSpeechPanel snapshot={snapshot} storage={storage} disabled={disabled||busy}/>
  {!ready?<p>Требуются локальный сервер 127.0.0.1:3000, мастер-привязка и 2–8 канонических изображений.</p>:<fieldset disabled={disabled||busy} className="grid gap-2 min-w-0">
  <label>Разрешение черновика<select aria-label="Montage preview profile" className={field} value={mode} onChange={e=>{setMode(e.target.value as HistovivaPreviewMode);setResult(null)}}>{Object.entries(HISTOVIVA_PREVIEW_PROFILES).map(([key,value])=><option key={key} value={key}>{value.width}×{value.height} · {value.maxSeconds} сек</option>)}</select></label>
  <label>PCM WAV<input aria-label="Diagnostic WAV" className={field} type="file" accept=".wav" onChange={e=>{void attach(e.target.files?.[0])}}/></label>
@@ -97,3 +99,4 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
  <p role="status">{busy?'Локальный монтаж…':message}</p>{result&&<div className="grid gap-2 min-w-0"><video className="w-full max-w-full" controls src={result.url}/><p className="break-all">SHA-256: {result.sha}</p><a href={result.url} download="histoviva-diagnostic.mp4">Скачать MP4</a></div>}
  </div></details>
 }
+
