@@ -8,12 +8,13 @@ import {HCQS_VALIDATOR_SHA256,HCQS_RECEIPT_FILE} from './histoviva-hcqs-handoff'
 import {bindLongDraftInputs,buildLongDraftReport} from './histoviva-long-package';
 import {join,resolve,dirname} from 'node:path';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
+import {verifyLongMotion} from './histoviva-long-motion';
 import {assertRendererBytes,RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
 import {verifyAssetIntegrity,type AssetMetadata} from '../src/components/art/assetMetadata';
 import {validateProject} from '../src/design-system/projectRegistry';
 const readJson=(p:string,max:number)=>{if(!statSync(p).isFile()||statSync(p).size>max)throw Error('Input limit');const b=readFileSync(p);if(b.length>max)throw Error('Input limit');return JSON.parse(b.toString('utf8'));};
 const hashFile=async(p:string)=>{const h=createHash('sha256');for await(const b of createReadStream(p,{highWaterMark:1024*1024}))h.update(b);return h.digest('hex');};
-async function verifyInputs(raw:any,master:string,request:any,art:any,assets?:string){
+async function verifyInputs(raw:any,master:string,request:any,art:any,requestPath:string,assets?:string){
   const plan=await prepareLongMontagePlan(raw,master,request);
   const a=art?.content,project=raw.content.project;
   if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>30||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
@@ -42,7 +43,8 @@ async function verifyInputs(raw:any,master:string,request:any,art:any,assets?:st
    const e=catalog.get(r.asset_id);if(!e||e.meta.sha256!==r.image_sha256||(e.meta.provenanceRevision??0)!==r.provenance_revision)throw Error('Art binding missing or stale: '+r.shot_id);
    if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
   }
-  return {plan,catalog};
+  const motionFiles=await verifyLongMotion(plan.motion_sources,requestPath,art,assets);
+  return {plan,catalog,motionFiles};
 }
 async function main(){
  const args=process.argv.slice(2);
@@ -51,7 +53,7 @@ async function main(){
   const [,project,master,boundaries,art]=args;
   const request=readJson(boundaries,2*1024*1024);
   if(request?.mode!=='manual-long-4k-draft')throw Error('Manual long 4K request required');
-  const {plan}=await verifyInputs(readJson(project,16*1024*1024),master,request,readJson(art,80*1024*1024));
+  const {plan}=await verifyInputs(readJson(project,16*1024*1024),master,request,readJson(art,80*1024*1024),boundaries);
   console.log(JSON.stringify({inputs_checked:true,project_id:plan.project_id,revision:plan.revision,shots:plan.ranges.length,
    png_files:new Set(plan.ranges.map(r=>r.asset_id)).size,frames:plan.frames,batches:plan.batches.length,
    production_ready:false,physical_mp4_verified:false,alignment_status:'unresolved',audio_text_verified:false}));
@@ -76,7 +78,7 @@ async function main(){
   const master=join(assets,'master.wav'),size=statSync(masterPath).size;
   if(size<44||size>180*1024*1024||!statSync(masterPath).isFile())throw Error('Master input limit');
   await pipeline(createReadStream(masterPath,{start:0,end:size-1,highWaterMark:1024*1024}),createWriteStream(master,{flags:'wx'}));
-  const {plan,catalog}=await verifyInputs(raw,master,request,art,assets);
+  const {plan,catalog,motionFiles}=await verifyInputs(raw,master,request,art,requestPath,assets);
   // Private verified master copy, only bounded piece WAVs; exact PCM24 retained.
   const timeline=[];let previousPiece:typeof plan.batches[number]['pieces'][number]|undefined;const bits=plan.master_audio.bits_per_sample,align=bits/8;
   for(const b of plan.batches)for(const piece of b.pieces){
@@ -87,7 +89,8 @@ async function main(){
    if(bytes%2)writeFileSync(dest,Buffer.alloc(1),{flag:'a'});
    if(statSync(dest).size!==44+bytes+(bytes%2))throw Error('PCM piece size mismatch');
    const continuation=previousPiece!==undefined&&previousPiece.shot_id===piece.shot_id&&previousPiece.asset_id===piece.asset_id&&previousPiece.end_frame===piece.start_frame&&previousPiece.end_sample===piece.start_sample;
-   timeline.push({...(continuation?{allow_video_reuse:true}:{}),file_name:catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
+   const motion=motionFiles.get(piece.shot_id);
+   timeline.push({...(continuation?{allow_video_reuse:true}:{}),file_name:motion??catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',...(motion?{camera_policy:'native'}:{}),camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
    previousPiece=piece;
   }
   const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});assertRendererBytes(source);

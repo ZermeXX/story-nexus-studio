@@ -1,0 +1,67 @@
+name: Histoviva stage 5 dynamic full UHD physical
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-stage5-motion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Restore exact previous synthetic master and bind native moving clips
+        run: |
+          set -euo pipefail
+          python3 deployment/histoviva-stage5-exact.py prepare deployment/fixtures/histoviva-stage5-synthetic.zip
+          bun deployment/histoviva-stage5-motion-fixture.mjs fixture
+          bun test tests/histoviva-long-motion.test.ts
+      - name: Short physical motion gate on existing code before full render
+        run: |
+          set -euo pipefail
+          bun deployment/histoviva-stage5-motion-short.mjs fixture motion-pilot
+          bun deployment/histoviva-long-render.ts motion-pilot/project.json motion-pilot/master.wav motion-pilot/boundaries.json motion-pilot/art.json pinned-renderer motion-pilot-evidence
+          python3 deployment/histoviva-stage5-motion-smoke.py
+          bun deployment/histoviva-long-reopen.ts motion-pilot/project.json motion-pilot/master.wav motion-pilot/boundaries.json motion-pilot/art.json motion-pilot-evidence
+          rm -r motion-pilot motion-pilot-evidence
+      - name: Full 960-second render with unchanged resource guard
+        run: python3 deployment/histoviva-long-monitor.py metrics/resources.json . bun deployment/histoviva-long-render.ts fixture/project.json fixture/master.wav fixture/boundaries.json fixture/art.json pinned-renderer evidence
+      - name: Independent every-frame motion, cut, AAC master, SHA and no-filler verification
+        run: |
+          set -euo pipefail
+          python3 deployment/histoviva-stage5-motion-verify.py
+          cat evidence/hcqs-technical-qc.json
+      - name: Show exact diagnostics if any gate failed
+        if: failure()
+        run: |
+          for file in motion-pilot-evidence/hcqs-technical-qc.json evidence/hcqs-technical-qc.json evidence/stage5-motion-independent.json metrics/resources.json; do
+            if test -f "$file"; then cat "$file"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: histoviva-stage5-motion-uhd
+          path: |
+            evidence/
+            metrics/
+            fixture/project.json
+            fixture/boundaries.json
+            fixture/art.json
+            fixture/motion-*.mp4
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error

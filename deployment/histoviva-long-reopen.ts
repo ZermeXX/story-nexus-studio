@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
+import {verifyLongMotion} from './histoviva-long-motion';
 import {RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
 import {HCQS_RECEIPT_FILE,HCQS_VALIDATOR_SHA256} from './histoviva-hcqs-handoff';
 import {bindLongDraftInputs,buildLongDraftReport,assertLongDraftReport} from './histoviva-long-package';
@@ -36,6 +37,7 @@ async function main(){
  const master=capture(masterPath,180*MiB);
  const plan=await prepareLongMontagePlan(raw,master.p,request);
  ensure(master.p,master.s);
+ await verifyLongMotion(plan.motion_sources,requestPath,art);
  const inputs=bindLongDraftInputs(plan,raw,request,art);
  const reportBytes=read(join(root,'report.json'),8*MiB),stored=JSON.parse(text(reportBytes));
  if(!isDeepStrictEqual(stored?.input_binding,inputs)||stored.production_ready!==false)throw Error('Stored draft inputs are stale, unbound or invalid');

@@ -1,0 +1,21 @@
+// Short pre-gate for the exact same checked motion path before spending a long run.
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+const [src,dst]=process.argv.slice(2);if(!src||!dst)throw Error('Fixture paths required');
+mkdirSync(dst);
+const read=n=>JSON.parse(readFileSync(join(src,n),'utf8'));
+const write=(n,v)=>writeFileSync(join(dst,n),JSON.stringify(v));
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const raw=read('project.json'),art=read('art.json'),req=read('boundaries.json');
+const wav=readFileSync(join(src,'master.wav')).subarray(0,44+12*48000*3);
+const bytes=wav.length-44,header=Buffer.from(wav);
+header.writeUInt32LE(bytes+36,4);header.writeUInt32LE(bytes,40);
+writeFileSync(join(dst,'master.wav'),header);
+const wavSha=sha(header);
+Object.assign(raw.content.payload.histoviva_master.master_audio,{sha256:wavSha,sample_count:12*48000,file_bytes:header.length,data_bytes:bytes});
+raw.sha256=sha(JSON.stringify(raw.content));
+Object.assign(req,{mode:'synthetic-long-4k-pilot',wav_sha256:wavSha});
+for(const [i,frame] of [0,155,302].entries())req.boundaries[i].sample=frame*1600;
+for(let i=0;i<req.motion_sources.length;i++)copyFileSync(join(src,'motion-'+i+'.mp4'),join(dst,'motion-'+i+'.mp4'));
+write('project.json',raw);write('art.json',art);write('boundaries.json',req);
