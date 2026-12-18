@@ -1,0 +1,57 @@
+name: Histoviva word timeline physical
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-word-timeline-physical.yml'
+      - 'deployment/histoviva-word-timeline-ui.mjs'
+permissions:
+  contents: read
+jobs:
+  physical:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: bun install --frozen-lockfile
+      - run: python deployment/prepare-premium-neon.py
+      - run: GITHUB_ACTIONS= bun run build
+      - run: |
+          npm install --prefix /tmp/word-playwright --no-save --package-lock=false playwright@1.56.1
+          ln -s /tmp/word-playwright/node_modules/playwright node_modules/playwright
+          /tmp/word-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Exact word timeline, complete restart and physical export
+        run: |
+          set -euo pipefail
+          mkdir fixture evidence
+          for spec in 0:red 1:green 2:blue; do ffmpeg -v error -f lavfi -i color=c=${spec#*:}:s=1280x720 -frames:v 1 -threads 1 fixture/still-${spec%:*}.png; done
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=48000 -t 3 -ac 1 -c:a pcm_s16le fixture/master.wav
+          bun deployment/histoviva-physical-multishot-fixture.ts fixture
+          # Import-only test: no Qwen inference or model download. The inspect route uses real WAV bytes.
+          NODE_ENV=production NEXUS_QUOTA_DB=/tmp/word-quota.sqlite NEXUS_LOCAL_DIAGNOSTIC_RENDERER="$PWD/pinned-renderer" NEXUS_QWEN_PYTHON=/usr/bin/python3 NEXUS_QWEN_DIR="$PWD/fixture" bun run start >/tmp/word-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          node deployment/histoviva-word-timeline-ui.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: histoviva-word-timeline-physical
+          path: |
+            evidence/
+            /tmp/word-server.log
+          retention-days: 3
