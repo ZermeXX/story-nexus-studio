@@ -3,7 +3,7 @@ import type {HistovivaMasterBinding} from '../utils/histovivaMasterBinding';
 import type {LongSpeechDraft} from '../utils/histovivaLongSpeechDraft';
 import {draftWords} from '../utils/histovivaAnchorDraft';
 import {openCuts,type CutMap} from '../utils/histovivaSavedCuts';
-import {checkedSceneDraft,sceneCuts,sceneRequest,type SceneChoice} from '../utils/histovivaSceneHandoff';
+import {checkedSceneDraft,sceneCuts,montageWords,sceneRequest,type SceneChoice} from '../utils/histovivaSceneHandoff';
 
 import type {ProjectRecord} from './projectRegistry';
 import {preflightLongScenes} from '../utils/histovivaLongPreflight';
@@ -27,7 +27,7 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
  const [choices,setChoices]=useState<SceneChoice[]>([]),[saved,setSaved]=useState<CutMap>({});
  const [applied,setApplied]=useState(false),[page,setPage]=useState(0);
  useEffect(()=>{live.current=true;return()=>{live.current=false}},[]);
- async function run(action:'open'|'apply'|'export'|'preflight'){
+ async function run(action:'open'|'apply'|'words'|'export'|'preflight'){
   if(disabled||lock.current)return;
   lock.current=true;setBusy(true);setMessage('');
   try{
@@ -66,10 +66,10 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
      store.assertFresh();
      summary='Проверка пройдена. Кадров монтажа: '+ids.length+', PNG: '+report.images+', видеокадров: '+report.frames+'. ';
     }else request.mode='scene-boundaries-only';
-    const url=URL.createObjectURL(new Blob([JSON.stringify(request,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download=action==='preflight'?'histoviva-4k-boundaries.json':'histoviva-scene-boundaries.json';a.click();
+    const url=URL.createObjectURL(new Blob([JSON.stringify(action==='words'?{...request,mode:'scene-word-plan-v1',sample_rate:48000,fps:30,...montageWords(draft,ids,next)}:request,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=action==='words'?'histoviva-scene-words.json':action==='preflight'?'histoviva-4k-boundaries.json':'histoviva-scene-boundaries.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setMessage(summary+'Подготовлен '+(action==='preflight'?'файл границ для 4K':'план границ без рендера')+'. Рендер не запускался.');
+    setMessage(summary+'Подготовлен '+(action==='preflight'?'файл границ для 4K':action==='words'?'пословный план сцен':'план границ без рендера')+'. Рендер не запускался.');
    }
   }catch(e){if(live.current)setMessage((action==='preflight'?'Проверка не пройдена. ':'')+(e instanceof Error?e.message:String(e)))}
   finally{lock.current=false;if(live.current)setBusy(false)}
@@ -78,6 +78,8 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
   setChoices(rows=>rows.map((row,j)=>j===i?{...row,...patch}:row));
   setApplied(false);setMessage('');
  }
+ const [picker,setPicker]=useState(-1);
+ const timeline=useMemo(()=>applied?montageWords(draft,ids,saved):null,[applied,draft,ids,saved]);
  const seconds=draft.sample_count/48000;
  if(ids.length<2||ids.length>1000)return <p>Добавьте от 2 до 1000 кадров в сцены проекта для переноса меток.</p>;
  return <fieldset data-scene-handoff disabled={disabled||busy} className="grid gap-2 min-w-0 rounded border border-studio-border p-2">
@@ -93,6 +95,14 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
      <strong className="break-all">{id}{old?.locked?' · защищено':''}</strong>
      <label>Слово начала<input className={field} aria-label={'Scene word '+(i+1)} type="number" min="1" max={words.length} disabled={!!old?.locked&&!!old.wordId} value={row.word} onChange={e=>change(i,{word:e.target.value})}/></label>
      <span className="break-words">{word?word.text:row.word?'Нет интервала':'Выберите слово'}{frame!==null?' · '+clock(frame):''}</span>
+     <button type="button" disabled={!!old?.locked&&!!old.wordId} aria-expanded={picker===i} onClick={()=>setPicker(picker===i?-1:i)}>Выбрать из текста</button>
+     {picker===i&&<select className={field} size={6} aria-label={'Слова озвучки для кадра '+(i+1)} disabled={!!old?.locked&&!!old.wordId} value={row.word} onChange={e=>{change(i,{word:e.target.value});setPicker(-1)}}>
+      <option disabled value="">Начало кадра</option>
+      {draft.candidates.map((w,k)=><option key={k} disabled={!w} value={k+1}>{k+1} · {words[k].text} · {w?clock(Math.round(w.start_sample/1600)):'нет метки'}</option>)}
+     </select>}
+     {timeline&&<details><summary>Слов в кадре · {timeline.shots[i].words.length}</summary>
+      <div className="grid max-h-48 overflow-auto">{timeline.shots[i].words.map(w=><button type="button" className="text-left break-words" key={w.word_id} onClick={()=>listen(w.start_sample)}>▶ {clock(w.start_sample/1600)} · {w.text}</button>)}</div>
+     </details>}
      {i>0&&<label>Ручной видеокадр<input className={field} aria-label={'Scene frame '+(i+1)} type="number" min="1" max={draft.sample_count/1600-1} placeholder={old?.locked?String(Number(old.sample)/1600):word?String(Math.round(word.start_sample/1600)):'Авто'} value={row.frame} onChange={e=>change(i,{frame:e.target.value})}/></label>}
      {old?.sample&&<small>Сохранено: {clock(Number(old.sample)/1600)}</small>}
      <button type="button" className="mt-auto" disabled={!word||frame===null||frame<0||frame*1600>=draft.sample_count} onClick={()=>listen(frame!*1600)}>Прослушать переход</button>
@@ -102,6 +112,10 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
    {ids.length>12&&<div className="flex gap-2"><button type="button" disabled={!page} onClick={()=>setPage(page-1)}>Назад по кадрам</button><button type="button" disabled={(page+1)*12>=ids.length} onClick={()=>setPage(page+1)}>Следующие кадры</button></div>}
    <button type="button" onClick={()=>void run('apply')}>Применить границы к монтажу</button>
    <button type="button" disabled={!applied} onClick={()=>void run('export')}>Скачать план границ JSON</button>
+   {timeline&&<>
+    <small>Слова распределены по ближайшему видеокадру начала. Без временной метки осталось слов — {timeline.missing.length}.</small>
+    <button type="button" onClick={()=>void run('words')}>Скачать пословный план сцен JSON</button>
+   </>}
    {seconds>=960&&seconds<=1200&&<>
     <small>Для 4K проверяются текущий проект, WAV, метки и связанные PNG из Nexus Art. При изменении файлов повторите проверку.</small>
     <button className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" type="button" disabled={!applied} onClick={()=>void run('preflight')}>Проверить и скачать границы для 4K</button>

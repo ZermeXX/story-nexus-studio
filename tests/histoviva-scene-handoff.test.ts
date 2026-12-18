@@ -1,6 +1,6 @@
 import {test,expect} from 'bun:test';
 import {draftWords} from '../src/utils/histovivaAnchorDraft';
-import {checkedSceneDraft,sceneCuts,sceneRequest} from '../src/utils/histovivaSceneHandoff';
+import {checkedSceneDraft,sceneCuts,montageWords,sceneRequest} from '../src/utils/histovivaSceneHandoff';
 import type {HistovivaMasterBinding} from '../src/utils/histovivaMasterBinding';
 import {speechSections} from '../src/utils/histovivaLongSpeechDraft';
 
@@ -61,5 +61,20 @@ test('Only the existing 16–20 minute range exports a manual long 4K request',(
   expect(request.production_ready).toBe(false);
   expect(request.audio_text_verified).toBe(false);
   expect(request.alignment_status).toBe('unresolved');
+ }
+});
+test('word timeline respects rounded boundaries, locked cuts and missing intervals',()=>{
+ for(const text of ['First second first','Город спит город']){
+  const {draft}=fixture(text);
+  const marks=sceneCuts(draft,ids,{},choices);
+  const groups=()=>montageWords(draft,ids,marks).shots.map(s=>s.words.map(w=>w.ordinal));
+  expect(groups()).toEqual([[1],[2],[3]]);
+  marks.second.locked=true;
+  marks.second.sample='176000';
+  expect(groups()).toEqual([[1,2],[],[3]]);
+  expect(marks.second.sample).toBe('176000');
+  draft.candidates[1]=null;
+  expect(montageWords(draft,ids,marks).missing).toEqual([2]);
+  expect(groups()).toEqual([[1],[],[3]]);
  }
 });

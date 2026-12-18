@@ -47,3 +47,22 @@ export function sceneRequest(b:HistovivaMasterBinding,ids:string[],marks:CutMap)
   boundaries:ids.map(shotId=>({shotId,wordId:marks[shotId].wordId,edge:'start',sample:Number(marks[shotId].sample)})),
   audio_text_verified:false,alignment_status:'unresolved',production_ready:false};
 }
+
+// Same frame clock as sceneCuts. Keep original PCM intervals, including words
+// crossing a manual cut. Missing intervals cannot be assigned by time.
+export function montageWords(draft:LongSpeechDraft,ids:string[],marks:CutMap){
+ const shots=ids.map((shotId,i)=>({
+  shotId,start:Number(marks[shotId].sample),
+  end:i+1<ids.length?Number(marks[ids[i+1]].sample):draft.sample_count,
+  words:[] as (NonNullable<LongSpeechDraft['candidates'][number]>&{ordinal:number})[]
+ }));
+ const missing:number[]=[];
+ let index=0;
+ draft.candidates.forEach((word,i)=>{
+  if(!word){missing.push(i+1);return}
+  const start=Math.round(word.start_sample/1600)*1600;
+  while(index+1<shots.length&&start>=shots[index].end)index++;
+  shots[index].words.push({...word,ordinal:i+1});
+ });
+ return {shots,missing};
+}
