@@ -1,0 +1,48 @@
+name: Histoviva stage 5 exact browser inputs full UHD
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-stage5-exact.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v4
+        with:
+          repository: ZermeXX/story-nexus-render
+          ref: cdde33c74eb58f8ed78b43005bca23a2036c6724
+          path: pinned-renderer
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Restore exact previous synthetic browser inputs
+        run: python3 deployment/histoviva-stage5-exact.py prepare deployment/fixtures/histoviva-stage5-synthetic.zip
+      - name: Physical full render with existing free-space guard
+        run: python3 deployment/histoviva-long-monitor.py metrics/resources.json . bun deployment/histoviva-long-render.ts fixture/project.json fixture/master.wav fixture/boundaries.json fixture/art.json pinned-renderer evidence
+      - name: Independent full frame and master audio verification
+        run: |
+          set -euo pipefail
+          python3 deployment/histoviva-stage5-exact.py verify
+          cat evidence/stage5-independent.json
+          cat evidence/hcqs-technical-qc.json
+      - name: Report resource metrics even on failure
+        if: always()
+        run: if test -f metrics/resources.json; then cat metrics/resources.json; fi
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: histoviva-stage5-exact-synthetic-uhd
+          path: |
+            evidence/
+            metrics/
+          retention-days: 1
+          if-no-files-found: warn
