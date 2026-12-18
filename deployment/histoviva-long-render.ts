@@ -13,8 +13,51 @@ import {verifyAssetIntegrity,type AssetMetadata} from '../src/components/art/ass
 import {validateProject} from '../src/design-system/projectRegistry';
 const readJson=(p:string,max:number)=>{if(!statSync(p).isFile()||statSync(p).size>max)throw Error('Input limit');const b=readFileSync(p);if(b.length>max)throw Error('Input limit');return JSON.parse(b.toString('utf8'));};
 const hashFile=async(p:string)=>{const h=createHash('sha256');for await(const b of createReadStream(p,{highWaterMark:1024*1024}))h.update(b);return h.digest('hex');};
+async function verifyInputs(raw:any,master:string,request:any,art:any,assets?:string){
+  const plan=await prepareLongMontagePlan(raw,master,request);
+  const a=art?.content,project=raw.content.project;
+  if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>30||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
+  const catalog=new Map<string,{meta:AssetMetadata;name:string}>();
+  let total=0;
+  for(const entry of a.assets){
+   if(!entry||typeof entry.id!=='string'||!entry.id||entry.id.length>256||catalog.has(entry.id)||!a.usedIds.includes(entry.id)||!Number.isSafeInteger(entry.size)||entry.size<=0||entry.size>32*1024*1024||typeof entry.base64!=='string'||entry.base64.length!==Math.ceil(entry.size/3)*4||typeof entry.name!=='string'||!['image/png','image/jpeg','image/webp'].includes(entry.mime)||!entry.metadata)throw Error('Invalid Art entry');
+   total+=entry.size;if(total>32*1024*1024)throw Error('Art quota');
+   const data=Buffer.from(entry.base64,'base64');
+   if(data.length!==entry.size||data.toString('base64')!==entry.base64||sha256(data)!==entry.sha256)throw Error('Art bytes mismatch');
+   const file=new File([new Uint8Array(data)],entry.name,{type:entry.mime});
+   await verifyAssetIntegrity({id:entry.id,file,category:entry.category,metadata:entry.metadata});
+   const name='art-'+catalog.size+(entry.mime==='image/png'?'.png':entry.mime==='image/jpeg'?'.jpg':'.webp');
+   if(plan.ranges.some(r=>r.asset_id===entry.id)){
+    if(entry.mime!=='image/png'||data.length<24||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||data.toString('ascii',12,16)!=='IHDR'||data.readUInt32BE(16)<3840||data.readUInt32BE(20)<2160||data.readUInt32BE(16)>8192||data.readUInt32BE(20)>8192||data.readUInt32BE(16)*data.readUInt32BE(20)>24000000)throw Error('UHD source dimensions required');
+    // Decode each referenced PNG once, before writing segments or starting the renderer.
+    const decoded=spawnSync('ffmpeg',['-v','error','-xerror','-err_detect','crccheck+explode','-f','image2pipe','-c:v','png','-i','pipe:0','-frames:v','1','-f','framemd5','pipe:1'],{input:data,timeout:30000,maxBuffer:65536});
+    if(decoded.status!==0||!/^0,\s/m.test(decoded.stdout.toString())||!data.subarray(-12).equals(Buffer.from('0000000049454e44ae426082','hex')))
+     throw Error('UHD PNG decode failed: '+entry.id);
+    if(assets)writeFileSync(join(assets,name),data,{flag:'wx'});
+   }
+   catalog.set(entry.id,{meta:entry.metadata,name});
+  }
+  const provenance=(m:AssetMetadata)=>JSON.stringify(m.provenance?[m.provenance.sourceType,m.provenance.sourceUrl,m.provenance.author,m.provenance.license,m.provenance.comment,m.provenance.reconstruction]:null);
+  for(const r of plan.ranges){
+   const e=catalog.get(r.asset_id);if(!e||e.meta.sha256!==r.image_sha256||(e.meta.provenanceRevision??0)!==r.provenance_revision)throw Error('Art binding missing or stale: '+r.shot_id);
+   if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
+  }
+  return {plan,catalog};
+}
 async function main(){
- const [projectPath,masterPath,requestPath,artPath,checkout,target,...extra]=process.argv.slice(2);
+ const args=process.argv.slice(2);
+ if(args[0]==='--preflight'){
+  if(args.length!==5)throw Error('Usage: --preflight project.json master.wav boundaries.json art.json');
+  const [,project,master,boundaries,art]=args;
+  const request=readJson(boundaries,2*1024*1024);
+  if(request?.mode!=='manual-long-4k-draft')throw Error('Manual long 4K request required');
+  const {plan}=await verifyInputs(readJson(project,16*1024*1024),master,request,readJson(art,80*1024*1024));
+  console.log(JSON.stringify({inputs_checked:true,project_id:plan.project_id,revision:plan.revision,shots:plan.ranges.length,
+   png_files:new Set(plan.ranges.map(r=>r.asset_id)).size,frames:plan.frames,batches:plan.batches.length,
+   production_ready:false,physical_mp4_verified:false,alignment_status:'unresolved',audio_text_verified:false}));
+  return;
+ }
+ const [projectPath,masterPath,requestPath,artPath,checkout,target,...extra]=args;
  if(!target||extra.length)throw Error('Usage: bun deployment/histoviva-long-render.ts project.json master.wav boundaries.json existing-art-catalog.json renderer-checkout new-output-dir');
  const raw=readJson(projectPath,16*1024*1024),request=readJson(requestPath,2*1024*1024),art=readJson(artPath,80*1024*1024);
  const targetPath=resolve(target),parent=dirname(targetPath),disk=statfsSync(parent);
@@ -33,30 +76,7 @@ async function main(){
   const master=join(assets,'master.wav'),size=statSync(masterPath).size;
   if(size<44||size>180*1024*1024||!statSync(masterPath).isFile())throw Error('Master input limit');
   await pipeline(createReadStream(masterPath,{start:0,end:size-1,highWaterMark:1024*1024}),createWriteStream(master,{flags:'wx'}));
-  const plan=await prepareLongMontagePlan(raw,master,request);
-  const a=art?.content,project=raw.content.project;
-  if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>30||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
-  const catalog=new Map<string,{meta:AssetMetadata;name:string}>();
-  let total=0;
-  for(const entry of a.assets){
-   if(!entry||typeof entry.id!=='string'||!entry.id||entry.id.length>256||catalog.has(entry.id)||!a.usedIds.includes(entry.id)||!Number.isSafeInteger(entry.size)||entry.size<=0||entry.size>32*1024*1024||typeof entry.base64!=='string'||entry.base64.length!==Math.ceil(entry.size/3)*4||typeof entry.name!=='string'||!['image/png','image/jpeg','image/webp'].includes(entry.mime)||!entry.metadata)throw Error('Invalid Art entry');
-   total+=entry.size;if(total>32*1024*1024)throw Error('Art quota');
-   const data=Buffer.from(entry.base64,'base64');
-   if(data.length!==entry.size||data.toString('base64')!==entry.base64||sha256(data)!==entry.sha256)throw Error('Art bytes mismatch');
-   const file=new File([new Uint8Array(data)],entry.name,{type:entry.mime});
-   await verifyAssetIntegrity({id:entry.id,file,category:entry.category,metadata:entry.metadata});
-   const name='art-'+catalog.size+(entry.mime==='image/png'?'.png':entry.mime==='image/jpeg'?'.jpg':'.webp');
-   if(plan.ranges.some(r=>r.asset_id===entry.id)){
-    if(entry.mime!=='image/png'||data.length<24||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||data.toString('ascii',12,16)!=='IHDR'||data.readUInt32BE(16)<3840||data.readUInt32BE(20)<2160||data.readUInt32BE(16)>8192||data.readUInt32BE(20)>8192||data.readUInt32BE(16)*data.readUInt32BE(20)>24000000)throw Error('UHD source dimensions required');
-    writeFileSync(join(assets,name),data,{flag:'wx'});
-   }
-   catalog.set(entry.id,{meta:entry.metadata,name});
-  }
-  const provenance=(m:AssetMetadata)=>JSON.stringify(m.provenance?[m.provenance.sourceType,m.provenance.sourceUrl,m.provenance.author,m.provenance.license,m.provenance.comment,m.provenance.reconstruction]:null);
-  for(const r of plan.ranges){
-   const e=catalog.get(r.asset_id);if(!e||e.meta.sha256!==r.image_sha256||(e.meta.provenanceRevision??0)!==r.provenance_revision)throw Error('Art binding stale');
-   if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
-  }
+  const {plan,catalog}=await verifyInputs(raw,master,request,art,assets);
   // Private verified master copy, only bounded piece WAVs; exact PCM24 retained.
   const timeline=[];let previousPiece:typeof plan.batches[number]['pieces'][number]|undefined;const bits=plan.master_audio.bits_per_sample,align=bits/8;
   for(const b of plan.batches)for(const piece of b.pieces){

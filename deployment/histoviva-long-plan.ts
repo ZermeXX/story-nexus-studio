@@ -40,6 +40,11 @@ export async function prepareLongMontagePlan(raw:any,masterPath:string,request:a
  if(payload.schemaVersion!==2||!payload.histoviva_master)throw Error('V2 master required');
  const binding=projectHistovivaMasterBinding(payload.histoviva_master);
  if(!request||!['manual-long-4k-draft','synthetic-long-4k-pilot'].includes(request.mode)||request.project_id!==project.projectId||request.revision!==project.revision||binding.project_id!==project.projectId||binding.revision!==project.revision||request.wav_sha256!==binding.master_audio.sha256||request.spoken_sha256!==binding.spoken_sha256||payload.script!==binding.source_text)throw Error('Long draft scope mismatch');
+ // Legacy boundary files omit these fields. Reject contradicting claims when supplied.
+ if((request.script_sha256!==undefined&&request.script_sha256!==binding.script_sha256)||
+    (request.production_ready!==undefined&&request.production_ready!==false)||
+    (request.audio_text_verified!==undefined&&request.audio_text_verified!==false)||
+    (request.alignment_status!==undefined&&request.alignment_status!=='unresolved'))throw Error('Invalid draft scope or verification claims');
  const narration=await inspectHistovivaNarration(payload.script,binding.spoken_text,binding.normalization_map);
  if(narration.script_sha256!==binding.script_sha256||narration.spoken_sha256!==binding.spoken_sha256||JSON.stringify(narration.normalization_map)!==JSON.stringify(binding.normalization_map))throw Error('Narration mismatch');
  const actual=await inspectLongMasterFile(masterPath),master=binding.master_audio;

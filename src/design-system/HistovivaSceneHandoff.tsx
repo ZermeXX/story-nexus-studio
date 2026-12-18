@@ -5,7 +5,11 @@ import {draftWords} from '../utils/histovivaAnchorDraft';
 import {openCuts,type CutMap} from '../utils/histovivaSavedCuts';
 import {checkedSceneDraft,sceneCuts,sceneRequest,type SceneChoice} from '../utils/histovivaSceneHandoff';
 
+import type {ProjectRecord} from './projectRegistry';
+import {preflightLongScenes} from '../utils/histovivaLongPreflight';
+
 type Props={
+ project:ProjectRecord;
  binding:HistovivaMasterBinding; ids:string[]; wav:File; draft:LongSpeechDraft;
  disabled:boolean; fresh:()=>Promise<void>; listen:(sample:number)=>void;
  onApplied:(marks:CutMap)=>void;
@@ -15,7 +19,7 @@ function clock(frame:number){
  const ms=Math.round(frame*1000/30);
  return String(Math.floor(ms/60000)).padStart(2,'0')+':'+((ms%60000)/1000).toFixed(3).padStart(6,'0');
 }
-export function HistovivaSceneHandoff({binding:b,ids,wav,draft,disabled,fresh,listen,onApplied}:Props){
+export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,fresh,listen,onApplied}:Props){
  const words=useMemo(()=>draftWords(b.spoken_text),[b.spoken_text]);
  const session=useRef<Awaited<ReturnType<typeof openCuts>>|null>(null);
  const live=useRef(true),lock=useRef(false);
@@ -23,7 +27,7 @@ export function HistovivaSceneHandoff({binding:b,ids,wav,draft,disabled,fresh,li
  const [choices,setChoices]=useState<SceneChoice[]>([]),[saved,setSaved]=useState<CutMap>({});
  const [applied,setApplied]=useState(false),[page,setPage]=useState(0);
  useEffect(()=>{live.current=true;return()=>{live.current=false}},[]);
- async function run(action:'open'|'apply'|'export'){
+ async function run(action:'open'|'apply'|'export'|'preflight'){
   if(disabled||lock.current)return;
   lock.current=true;setBusy(true);setMessage('');
   try{
@@ -54,12 +58,20 @@ export function HistovivaSceneHandoff({binding:b,ids,wav,draft,disabled,fresh,li
    }else{
     if(!applied||JSON.stringify(next)!==JSON.stringify(saved))throw Error('Сначала примените изменения.');
     const request=sceneRequest(b,ids,next);
+    let summary='';
+    if(action==='preflight'){
+     const report=await preflightLongScenes(project,b,wav,request);
+     await fresh();
+     if(!live.current)return;
+     store.assertFresh();
+     summary='Проверка пройдена. Кадров монтажа: '+ids.length+', PNG: '+report.images+', видеокадров: '+report.frames+'. ';
+    }else request.mode='scene-boundaries-only';
     const url=URL.createObjectURL(new Blob([JSON.stringify(request,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download='histoviva-scene-boundaries.json';a.click();
+    const a=document.createElement('a');a.href=url;a.download=action==='preflight'?'histoviva-4k-boundaries.json':'histoviva-scene-boundaries.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
-    setMessage('Скачаны границы '+ids.length+' кадров. Рендер не запускался.');
+    setMessage(summary+'Подготовлен '+(action==='preflight'?'файл границ для 4K':'план границ без рендера')+'. Рендер не запускался.');
    }
-  }catch(e){if(live.current)setMessage(String(e))}
+  }catch(e){if(live.current)setMessage((action==='preflight'?'Проверка не пройдена. ':'')+(e instanceof Error?e.message:String(e)))}
   finally{lock.current=false;if(live.current)setBusy(false)}
  }
  function change(i:number,patch:Partial<SceneChoice>){
@@ -89,8 +101,12 @@ export function HistovivaSceneHandoff({binding:b,ids,wav,draft,disabled,fresh,li
    </div>
    {ids.length>12&&<div className="flex gap-2"><button type="button" disabled={!page} onClick={()=>setPage(page-1)}>Назад по кадрам</button><button type="button" disabled={(page+1)*12>=ids.length} onClick={()=>setPage(page+1)}>Следующие кадры</button></div>}
    <button type="button" onClick={()=>void run('apply')}>Применить границы к монтажу</button>
-   <button type="button" disabled={!applied} onClick={()=>void run('export')}>Скачать границы JSON</button>
+   <button type="button" disabled={!applied} onClick={()=>void run('export')}>Скачать план границ JSON</button>
+   {seconds>=960&&seconds<=1200&&<>
+    <small>Для 4K проверяются текущий проект, WAV, метки и связанные PNG из Nexus Art. При изменении файлов повторите проверку.</small>
+    <button className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" type="button" disabled={!applied} onClick={()=>void run('preflight')}>Проверить и скачать границы для 4K</button>
+   </>}
   </>}
-  <small role="status">{busy?'Проверка меток…':message}</small>
+  <small className="break-words" role="status">{busy?'Проверка данных…':message}</small>
  </fieldset>;
 }

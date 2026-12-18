@@ -162,7 +162,7 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{
     {draft.candidates.some(r=>r===null)&&<p>Без интервала: {draft.candidates.filter(r=>r===null).length} слов. Прослушайте запись, уточните границы и разделите проблемные секции перед повторным расчётом.</p>}
     <button type="button" onClick={download}>Скачать черновик меток JSON</button>
     {current&&wav&&master?.sha256===binding.master_audio.sha256?
-     <HistovivaSceneHandoff key={draftKey} binding={binding} ids={ids} wav={wav} draft={draft} fresh={fresh} disabled={disabled||busy||restoring}
+     <HistovivaSceneHandoff project={project} key={draftKey} binding={binding} ids={ids} wav={wav} draft={draft} fresh={fresh} disabled={disabled||busy||restoring}
       onApplied={marks=>onApplied?.(marks)} listen={sample=>{if(audio.current){audio.current.currentTime=Math.max(0,sample/48000-.4);void audio.current.play().catch(()=>{})}}}/>:
      <p>Для переноса меток привяжите этот WAV к текущей ревизии в Nexus Voice.</p>}
     <div className="grid gap-1">

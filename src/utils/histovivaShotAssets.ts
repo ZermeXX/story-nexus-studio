@@ -10,7 +10,7 @@ export type ShotAssetStatus='unbound'|'foreign'|'missing'|'legacy'|'stale'|'corr
 export type ShotAssetCheck={scene_id:string;shot_id:string;status:ShotAssetStatus};
 /** Read-only point-in-time integrity check. Matched is not legal/historical clearance,
  * alignment, or permission to render. Art catalog and project payload stay authoritative. */
-async function inspectHistovivaShotAssets(project:ProjectRecord){
+export async function inspectHistovivaShotAssets(project:ProjectRecord){
  if(!validateProject(project)||project.workspaceId!=='histoviva'||project.archived)throw Error('Invalid Histoviva project');
  const storage=new ProjectStorage(await openProjectDatabase());
  let store:AssetStore|undefined;
