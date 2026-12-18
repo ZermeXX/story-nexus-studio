@@ -1,3 +1,6 @@
+import {HistovivaSceneHandoff} from './HistovivaSceneHandoff';
+import {checkedSceneDraft} from '../utils/histovivaSceneHandoff';
+import type {CutMap} from '../utils/histovivaSavedCuts';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -8,9 +11,11 @@ import {checkDraftFreshness} from '../utils/histovivaDraftFreshness';
 
 type Master=Awaited<ReturnType<typeof inspectHistovivaWavLayout>>&{sha256:string};
 const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
-export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;storage:ProjectStorage;disabled:boolean}){
+export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{snapshot:ProjectSnapshot;storage:ProjectStorage;disabled:boolean;onApplied?:(marks:CutMap)=>void}){
  const project=snapshot.project,source=snapshot.payload?.script??'',binding=snapshot.payload?.histoviva_master;
  const current=binding&&binding.project_id===project.projectId&&binding.revision===project.revision&&binding.source_text===source;
+ const ids=snapshot.payload?.production?.narrative_scenes?.flatMap(s=>s.shots?.map(x=>x.shot_id)??[])??[];
+ const [draftKey,setDraftKey]=useState(0);
  const spoken=current?binding.spoken_text:source;
  const map=current?binding.normalization_map:[{source_start:0,source_end:source.length,spoken_start:0,spoken_end:source.length,kind:'copy'}];
  const words=useMemo(()=>draftWords(spoken),[spoken]);
@@ -25,7 +30,8 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:P
  async function fresh(){
   if(!await checkDraftFreshness(()=>storage.getSnapshot('histoviva',project.projectId),
     s=>!!s&&!s.project.archived&&s.project.revision===project.revision&&s.payload?.script===source&&
-    JSON.stringify(s.payload?.histoviva_master)===JSON.stringify(binding)))throw Error('Проект изменился. Откройте его повторно.');
+    JSON.stringify(s.payload?.histoviva_master)===JSON.stringify(binding)&&
+    JSON.stringify(s.payload?.production?.narrative_scenes?.flatMap(scene=>scene.shots?.map(x=>x.shot_id)??[])??[])===JSON.stringify(ids)))throw Error('Проект изменился. Откройте его повторно.');
  }
  async function makePlan(m:Master,lines:string,l:'en'|'ru'){
   const n=await inspectHistovivaNarration(source,spoken,map);
@@ -91,11 +97,32 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:P
    const result=validateLongSpeechDraft(await post('align',new Blob([size,text,wav]),ac.signal),plan,master.sample_count);
    await fresh();ac.signal.throwIfAborted();
    if(alive.current){
-    setDraft(result);setPage(0);
+    setDraft(result);setPage(0);setDraftKey(v=>v+1);
     try{localStorage.setItem(await saveKey(master,language),JSON.stringify({boundaries,draft:result}));setMessage('Черновик рассчитан и сохранён в браузере. Проверьте слова на слух.')}
     catch{setMessage('Черновик рассчитан. Автосохранение недоступно, скачайте JSON.')}
    }
   }catch(e){if(alive.current)setMessage(ac.signal.aborted?'Расчёт отменён.':String(e))}
+  finally{controller.current=null;if(alive.current)setBusy(false)}
+ }
+ async function importDraft(file?:File){
+  if(!file||!master||!binding||!current||controller.current||disabled)return;
+  const ac=new AbortController();controller.current=ac;setBusy(true);
+  try{
+   if(file.size>16*1024*1024||master.sha256!==binding.master_audio.sha256)throw Error('Проверьте размер JSON и привязку WAV.');
+   const {draft:result,lines}=checkedSceneDraft(JSON.parse(await file.text()),binding);
+   validateLongSpeechDraft(result,await makePlan(master,lines,language),master.sample_count);
+   const key=await saveKey(master,language);
+   await fresh();ac.signal.throwIfAborted();
+   if(alive.current){
+    setBoundaries(lines);setDraft(result);setPage(0);setDraftKey(v=>v+1);
+    try{
+     if(localStorage.getItem(key)===null){
+      localStorage.setItem(key,JSON.stringify({boundaries:lines,draft:result}));
+      setMessage('Черновик сохранён в этом браузере. Для восстановления выберите тот же WAV и язык.');
+     }else setMessage('JSON открыт для этой сессии. Прежний черновик в браузере сохранён.');
+    }catch{setMessage('JSON открыт для этой сессии. Хранилище браузера недоступно.')}
+   }
+  }catch(e){if(alive.current)setMessage('Импорт отклонён. '+String(e))}
   finally{controller.current=null;if(alive.current)setBusy(false)}
  }
  function download(){
@@ -115,6 +142,7 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:P
     <label>Исходный WAV<input className={field} aria-label="Long speech WAV" type="file" accept=".wav" onChange={e=>void attach(e.target.files?.[0])}/></label>
     {master&&<>
      <p>{(master.sample_count/48000).toFixed(3)} с · {words.length} слов · SHA-256 {master.sha256.slice(0,12)}…</p>
+     {current&&master.sha256===binding.master_audio.sha256&&<label>Импорт меток JSON · сохраняется в браузере без замены прежнего черновика<input className={field} type="file" accept=".json" aria-label="Import speech draft" onChange={e=>{void importDraft(e.target.files?.[0]);e.target.value=''}}/></label>}
      {audioURL&&<audio ref={audio} src={audioURL} controls className="w-full"/>}
      <label>Последнее слово секции (номер от 1)<input className={field} type="number" min="1" max={words.length} value={wordEnd} onChange={e=>setWordEnd(e.target.value)}/></label>
      <small>{words.slice(Math.max(0,Number(wordEnd)-3),Number(wordEnd)+2).map((w,i)=>w.text).join(' ')}</small>
@@ -133,6 +161,10 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled}:{snapshot:P
     <small>Сохранение в браузере и экспорт JSON. Автоматическое применение в 4K-монтаж пока недоступно. Проверка речи не подтверждена.</small>
     {draft.candidates.some(r=>r===null)&&<p>Без интервала: {draft.candidates.filter(r=>r===null).length} слов. Прослушайте запись, уточните границы и разделите проблемные секции перед повторным расчётом.</p>}
     <button type="button" onClick={download}>Скачать черновик меток JSON</button>
+    {current&&wav&&master?.sha256===binding.master_audio.sha256?
+     <HistovivaSceneHandoff key={draftKey} binding={binding} ids={ids} wav={wav} draft={draft} fresh={fresh} disabled={disabled||busy||restoring}
+      onApplied={marks=>onApplied?.(marks)} listen={sample=>{if(audio.current){audio.current.currentTime=Math.max(0,sample/48000-.4);void audio.current.play().catch(()=>{})}}}/>:
+     <p>Для переноса меток привяжите этот WAV к текущей ревизии в Nexus Voice.</p>}
     <div className="grid gap-1">
      {draft.candidates.slice(page*50,page*50+50).map((r,i)=><button type="button" key={page*50+i} disabled={!r} className="text-left break-words" onClick={()=>{if(r&&audio.current){audio.current.currentTime=Math.max(0,r.start_sample/48000-.4);void audio.current.play().catch(()=>{})}}}>
       {page*50+i+1}. {words[page*50+i]?.text} · {r?(r.start_sample/48000).toFixed(3)+' с':'нет интервала'}

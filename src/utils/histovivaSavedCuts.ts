@@ -3,10 +3,10 @@ import {draftWords} from './histovivaAnchorDraft';
 
 export type CutMap=Record<string,{wordId:string;sample:string;locked?:boolean}>;
 
-export async function openCuts(b:HistovivaMasterBinding,projectId:string,revision:number,script:string,ids:string[],wav:Blob){
+export async function openCuts(b:HistovivaMasterBinding,projectId:string,revision:number,script:string,ids:string[],wav:Blob,profile:'diagnostic'|'long'='diagnostic'){
  if(await checkHistovivaMasterBinding(b,projectId,revision,script,b.spoken_text,b.normalization_map,wav)!=='current')
   throw Error('Сценарий или WAV не совпадает с привязкой проекта.');
- if(new Set(ids).size!==ids.length||ids.length<2||ids.length>8)throw Error('Проверьте список сцен.');
+ if(new Set(ids).size!==ids.length||ids.length<2||ids.length>(profile==='long'?1000:8))throw Error('Проверьте список сцен.');
  const scope=JSON.stringify([projectId,b.script_sha256,b.spoken_sha256,b.master_audio.sha256,ids]);
  const key='histoviva:montage:1:'+scope;
  const order=new Map(draftWords(b.spoken_text).map((w,i)=>[w.id,i]));
@@ -33,9 +33,12 @@ export async function openCuts(b:HistovivaMasterBinding,projectId:string,revisio
  const saved=previous===null?null:JSON.parse(previous);
  if(previous!==null&&saved?.scope!==scope)throw Error('Неверная привязка меток.');
  const marks=previous===null?{}:validated(saved.marks);
- return {marks,save(next:CutMap){
-  const rows=validated(next);
+ function assertFresh(){
   if(localStorage.getItem(key)!==previous)throw Error('Метки изменены в другой вкладке. Откройте проект повторно.');
+ }
+ return {marks,assertFresh,save(next:CutMap){
+  const rows=validated(next);
+  assertFresh();
   const value=JSON.stringify({scope,marks:rows});
   localStorage.setItem(key,value);
   previous=value;

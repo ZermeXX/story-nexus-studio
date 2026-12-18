@@ -16,12 +16,14 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
  const binding=snapshot.payload?.histoviva_master,shots=snapshot.payload?.production?.narrative_scenes?.flatMap(s=>s.shots??[])??[];
  const words=draftWords(binding?.spoken_text??'');
  const [wav,setWav]=useState<File|null>(null),[images,setImages]=useState<Record<string,File>>({}),[marks,setMarks]=useState<CutMap>({});
+ const [fileKey,setFileKey]=useState(0);
+ const [unsaved,setUnsaved]=useState(false);
  const [notice,setNotice]=useState('');
  const session=useRef<Awaited<ReturnType<typeof openCuts>>|null>(null),generation=useRef(0);
  const ids=shots.map(s=>s.shot_id);
  async function attach(file?:File){
   const n=++generation.current;
-  setWav(null);setResult(null);setMarks({});session.current=null;
+  setWav(null);setResult(null);setMarks({});setUnsaved(false);session.current=null;
   if(!file||!binding){setNotice('');return}
   setNotice('Проверка сценария и WAV…');
   try{
@@ -36,8 +38,8 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
   try{
    if(!session.current)throw Error('Выберите WAV.');
    session.current.save(Object.fromEntries(ids.map(id=>[id,next[id]??{wordId:'',sample:'',locked:false}])));
-   setNotice('Метки сохранены в этом браузере.');
-  }catch(e){setNotice('Изменения не сохранены. '+String(e))}
+   setUnsaved(false);setNotice('Метки сохранены в этом браузере.');
+  }catch(e){setUnsaved(true);setNotice('Изменения не сохранены. '+String(e))}
  }
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[result,setResult]=useState<{url:string;sha:string}|null>(null);
  const lock=useRef(false),alive=useRef(true),controller=useRef<AbortController|null>(null);
@@ -58,6 +60,7 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
   if(!ready||!binding||!wav||lock.current||disabled)return;lock.current=true;setBusy(true);setResult(null);setMessage('');
   const ac=new AbortController();controller.current=ac;
   try{
+   session.current?.assertFresh();
    const verified=await resolveHistovivaDiagnosticImages(snapshot.project);
    const project=await storage.exportProject('histoviva',snapshot.project.projectId,snapshot.project.revision);
    const request={mode,project_id:binding.project_id,revision:binding.revision,wav_sha256:binding.master_audio.sha256,spoken_sha256:binding.spoken_sha256,boundaries:shots.map(s=>({shotId:s.shot_id,wordId:marks[s.shot_id]?.wordId,edge:'start',sample:marks[s.shot_id]?.sample?.trim()?Number(marks[s.shot_id].sample):null}))};
@@ -74,16 +77,21 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
    if(!alive.current||!fresh||fresh.project.archived||fresh.project.revision!==snapshot.project.revision||JSON.stringify(fresh.payload?.histoviva_master)!==JSON.stringify(binding))throw Error('Stale project');
    await resolveHistovivaDiagnosticImages(snapshot.project);
    if(!alive.current)throw Error('Closed project');
+   session.current?.assertFresh();
    setResult({url:URL.createObjectURL(new Blob([bytes],{type:'video/mp4'})),sha});setMessage('Физический диагностический MP4 проверен.');
   }catch{if(alive.current)setMessage('Экспорт не выполнен: проверьте локальный сервер, файлы, границы и ревизию.');}finally{lock.current=false;controller.current=null;if(alive.current)setBusy(false);}
  }
  const field='w-full min-w-0 max-w-full rounded border border-studio-border bg-studio-bg p-2';
  return <details data-histoviva-montage-diagnostic className="rounded border border-studio-border bg-studio-bg p-3 min-w-0"><summary className="cursor-pointer font-semibold">Nexus Montage — локальный диагностический экспорт V2</summary><div className="grid gap-3 min-w-0 mt-3">
  <p>2–8 связанных PNG. 720p/1440p/4K: до 10 секунд; 1080p: до 60 секунд. Для 4K необходимы исходные PNG не менее 3840×2160. Финальный стандарт — 4K; этот экспорт только черновой. Не подтверждает синхронизацию речи. WAV не сохраняется в проекте.</p>
- <HistovivaLongSpeechPanel snapshot={snapshot} storage={storage} disabled={disabled||busy}/>
+ <HistovivaLongSpeechPanel snapshot={snapshot} storage={storage} disabled={disabled||busy||unsaved}
+  onApplied={next=>{
+   generation.current++;session.current=null;setResult(null);setWav(null);setFileKey(v=>v+1);
+   if(ids.length<=8){setMarks(next);setNotice('Границы перенесены. Для ручной правки выберите WAV повторно.');}
+  }}/>
  {!ready?<p>Требуются локальный сервер 127.0.0.1:3000, мастер-привязка и 2–8 канонических изображений.</p>:<fieldset disabled={disabled||busy} className="grid gap-2 min-w-0">
  <label>Разрешение черновика<select aria-label="Montage preview profile" className={field} value={mode} onChange={e=>{setMode(e.target.value as HistovivaPreviewMode);setResult(null)}}>{Object.entries(HISTOVIVA_PREVIEW_PROFILES).map(([key,value])=><option key={key} value={key}>{value.width}×{value.height} · {value.maxSeconds} сек</option>)}</select></label>
- <label>PCM WAV<input aria-label="Diagnostic WAV" className={field} type="file" accept=".wav" onChange={e=>{void attach(e.target.files?.[0])}}/></label>
+ <label>PCM WAV<input key={fileKey} aria-label="Diagnostic WAV" className={field} type="file" accept=".wav" onChange={e=>{void attach(e.target.files?.[0])}}/></label>
  <small role="status">{notice||'Для восстановления меток выберите исходный WAV.'}</small>
  {wav&&binding&&<HistovivaSyncMonitor wav={wav} hash={binding.master_audio.sha256} images={images}
   suggestions={listen=><HistovivaAutoCuts listen={listen} key={JSON.stringify([binding.project_id,binding.revision,shots.map(s=>[s.shot_id,marks[s.shot_id]])])}
@@ -95,7 +103,7 @@ function MontageSession({snapshot,storage,disabled}:{snapshot:ProjectSnapshot;st
   shots={shots.map(s=>s.shot_id)} samples={shots.map(s=>marks[s.shot_id]?.sample??'')}
   mark={(id,sample)=>{edit({...marks,[id]:{wordId:marks[id]?.wordId??'',sample:String(sample),locked:true}})}}/>}
  {shots.map((s,i)=><div key={s.shot_id} className="grid gap-1 min-w-0"><strong>{s.shot_id}</strong><p data-art-bound={images[s.shot_id]?'true':'false'}>{images[s.shot_id]?'Nexus Art: '+images[s.shot_id].name:'Nexus Art: связь недоступна'}</p><label>Якорь начала<select disabled={!wav} aria-label={'Diagnostic word '+i} className={field} value={marks[s.shot_id]?.wordId??''} onChange={e=>{const wordId=e.target.value;edit({...marks,[s.shot_id]:{wordId,sample:marks[s.shot_id]?.sample??'',locked:!!marks[s.shot_id]?.locked}})}}><option value="">Выберите слово</option>{words.map(w=><option key={w.id} value={w.id}>{w.text} · {w.start}</option>)}</select></label><label>Семпл начала<input disabled={!wav} aria-label={'Diagnostic sample '+i} className={field} type="number" min="0" step="1600" value={marks[s.shot_id]?.sample??''} onChange={e=>{const sample=e.target.value;edit({...marks,[s.shot_id]:{wordId:marks[s.shot_id]?.wordId??'',sample,locked:sample!==''}})}}/></label>{marks[s.shot_id]?.sample&&<label><input type="checkbox" aria-label={'Защитить метку '+(i+1)} checked={!!marks[s.shot_id].locked} onChange={e=>edit({...marks,[s.shot_id]:{...marks[s.shot_id],locked:e.target.checked}})}/> Защитить от перерасчёта</label>}</div>)}
- <button type="button" onClick={()=>void loadArt()}>Проверить изображения Nexus Art</button><button type="button" disabled={!artReady||!wav||shots.some(s=>!images[s.shot_id]||!marks[s.shot_id]?.wordId||!marks[s.shot_id]?.sample?.trim())} onClick={()=>void render()}>Создать диагностический MP4</button></fieldset>}
+ <button type="button" onClick={()=>void loadArt()}>Проверить изображения Nexus Art</button><button type="button" disabled={unsaved||!artReady||!wav||shots.some(s=>!images[s.shot_id]||!marks[s.shot_id]?.wordId||!marks[s.shot_id]?.sample?.trim())} onClick={()=>void render()}>Создать диагностический MP4</button></fieldset>}
  <p role="status">{busy?'Локальный монтаж…':message}</p>{result&&<div className="grid gap-2 min-w-0"><video className="w-full max-w-full" controls src={result.url}/><p className="break-all">SHA-256: {result.sha}</p><a href={result.url} download="histoviva-diagnostic.mp4">Скачать MP4</a></div>}
  </div></details>
 }

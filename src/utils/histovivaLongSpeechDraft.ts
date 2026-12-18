@@ -22,7 +22,7 @@ export function speechSections(text:string,count:number,wordCount:number):Speech
  });
 }
 
-export function validateLongSpeechDraft(value:unknown,plan:LongSpeechPlan,count:number):LongSpeechDraft{
+export function validateLongSpeechDraft(value:unknown,plan:Pick<LongSpeechPlan,'project_id'|'spoken_text'|'script_sha256'|'spoken_sha256'|'wav_sha256'|'sections'>,count:number):LongSpeechDraft{
  const d=value as LongSpeechDraft,words=draftWords(plan.spoken_text);
  if(!d||d.version!=='long-scene-draft-1'||d.project_id!==plan.project_id||d.script_sha256!==plan.script_sha256||
     d.spoken_sha256!==plan.spoken_sha256||d.wav_sha256!==plan.wav_sha256||d.sample_rate!==48000||d.sample_count!==count||
