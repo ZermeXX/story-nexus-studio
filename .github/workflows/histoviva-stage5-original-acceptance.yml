@@ -1,0 +1,66 @@
+name: Histoviva stage 5 original artifact acceptance
+on:
+  push:
+    branches: ['recovery/v11-integrity-ae47fd3']
+    paths:
+      - '.github/workflows/histoviva-stage5-original-acceptance.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-original:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 33ecaec974e1375b45814faf813d10528973fb86
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg unzip
+      - name: Download original archive and verify exact CI byte identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --connect-timeout 30 --silent --show-error \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/17222793396/zip" -o original.zip
+          test "$(stat -c %s original.zip)" = 4968563735
+          echo '457290c738b7dd0b15f577722303106853b388a3213c4cf72a097af3fbe9e0d1  original.zip' | sha256sum -c
+          unzip -tq original.zip
+          python3 deployment/histoviva-stage5-exact.py prepare deployment/fixtures/histoviva-stage5-synthetic.zip
+          unzip -oq original.zip
+          test "$(stat -c %s evidence/histoviva-4k-draft.mp4)" = 4818237662
+          echo '99501f8e6ee0cd1c8b3cd93fa24e72cb4978e4a0bc0b85a5f162b21ea1578d25  evidence/histoviva-4k-draft.mp4' | sha256sum -c
+          echo 'c589aed01b801cd8b48819c4934b4104319e5edfcb44a928cce803b2eb48d9c0  evidence/hcqs-technical-qc.json' | sha256sum -c
+          mkdir acceptance
+          cp evidence/stage5-motion-independent.json acceptance/original-motion-verification.json
+          cp evidence/hcqs-technical-qc.json acceptance/
+          cp metrics/resources.json acceptance/original-render-resources.json
+          sha256sum original.zip evidence/histoviva-4k-draft.mp4 evidence/hcqs-technical-qc.json fixture/master.wav > acceptance/original-sha256.txt
+          unzip -Z1 original.zip > acceptance/original-zip-entries.txt
+      - name: Independently decode and verify downloaded original MP4 (no render)
+        run: |
+          set -euo pipefail
+          python3 deployment/histoviva-stage5-motion-verify.py
+          cp evidence/stage5-motion-independent.json acceptance/downloaded-motion-verification.json
+          ffprobe -v error -show_format -show_streams -of json evidence/histoviva-4k-draft.mp4 > acceptance/downloaded-ffprobe.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('acceptance')
+          a=json.loads((p/'original-motion-verification.json').read_text())
+          b=json.loads((p/'downloaded-motion-verification.json').read_text())
+          for k in ('passed','frames','cuts','manual_correction_frames','duration_seconds','master_sha256','mp4_sha256','output_bytes','technical_qc','measured_video_bitrate_bps','moving_frames_per_shot','frames_per_shot','cut_markers','nal_counts','production_ready'):
+              assert a[k]==b[k], k
+          assert b['passed'] and not b['production_ready']
+          print('ORIGINAL_ARCHIVE_SHA_CRC_AND_INDEPENDENT_PHYSICAL_PASS')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: histoviva-stage5-original-acceptance-receipts
+          path: acceptance/
+          retention-days: 7
+          if-no-files-found: error
