@@ -51,6 +51,8 @@ interface YouTubeSeoViewProps {
   loopSlots: TimelineSlot[];
   projectName: string;
   externalChaptersTxt?: string;
+  /** Native documentary draft: only metadata until the verified master timeline is available. */
+  metadataDraftOnly?: boolean;
   onClearExternalChapters?: () => void;
   seoState?: YoutubeSeoState;
   onSeoStateChange?: React.Dispatch<React.SetStateAction<YoutubeSeoState>>;
@@ -236,6 +238,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
   loopSlots,
   projectName,
   externalChaptersTxt,
+  metadataDraftOnly = false,
   onClearExternalChapters,
   seoState,
   onSeoStateChange,
@@ -256,12 +259,12 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
   );
   const [localExportChapters, setLocalExportChapters] = useState<boolean>(exportOutputChaptersEnabled);
   const [localExportReleaseMd, setLocalExportReleaseMd] = useState<boolean>(exportReleaseCardMdEnabled);
-  const isChaptersExportChecked = onExportOutputChaptersEnabledChange
+  const isChaptersExportChecked = !metadataDraftOnly && (onExportOutputChaptersEnabledChange
     ? exportOutputChaptersEnabled
-    : localExportChapters;
-  const isReleaseCardMdChecked = onExportReleaseCardMdEnabledChange
+    : localExportChapters);
+  const isReleaseCardMdChecked = !metadataDraftOnly && (onExportReleaseCardMdEnabledChange
     ? exportReleaseCardMdEnabled
-    : localExportReleaseMd;
+    : localExportReleaseMd);
 
   const activeSeoState = seoState ?? internalSeoState;
   const updateSeoState: React.Dispatch<React.SetStateAction<YoutubeSeoState>> =
@@ -319,6 +322,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
   // в) Кликабельные главы (Timestamps / Chapters) из сцен манифеста (00:00:00 - Intro...)
   const computedChaptersFromManifest = useMemo(() => {
+    if (metadataDraftOnly) return '';
     const defaultEnglishChapterTitles: Record<SeoToneStyle, string[]> = {
       'Dark Mystery': [
         'Intro: The 14-Second Master Reel Anomaly',
@@ -403,10 +407,10 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
     return presetNames
       .map((name, i) => `${formatSecToTimestamp(i * 180)} - ${name}`)
       .join('\n');
-  }, [tone, chapterSourceMode, narrativeScenes, loopSlots]);
+  }, [tone, chapterSourceMode, narrativeScenes, loopSlots, metadataDraftOnly]);
 
   const liveLoopTimestampsText = useMemo(() => {
-    if (loopSlots.length === 0) return '';
+    if (metadataDraftOnly || loopSlots.length === 0) return '';
     let cursorSec = 0;
     return loopSlots
       .map((slot, idx) => {
@@ -426,19 +430,20 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
         return `${ts} - ${englishLabel}`;
       })
       .join('\n');
-  }, [loopSlots]);
+  }, [loopSlots, metadataDraftOnly]);
 
   const [chaptersText, setChaptersText] = useState<string>(
-    externalChaptersTxt?.trim() || computedChaptersFromManifest
+    metadataDraftOnly ? '' : externalChaptersTxt?.trim() || computedChaptersFromManifest
   );
 
   useEffect(() => {
+    if (metadataDraftOnly) { setChaptersText(''); return; }
     if (externalChaptersTxt && externalChaptersTxt.trim()) {
       setChaptersText(externalChaptersTxt.trim());
     } else {
       setChaptersText(computedChaptersFromManifest);
     }
-  }, [computedChaptersFromManifest, externalChaptersTxt]);
+  }, [computedChaptersFromManifest, externalChaptersTxt, metadataDraftOnly]);
 
   const [variantSeeds, setVariantSeeds] = useState<{ A: number; B: number; C: number }>({
     A: 0,
@@ -446,11 +451,13 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
     C: 0
   });
   const [ruTitleTranslations, setRuTitleTranslations] = useState<{ A: string; B: string; C: string }>(() => {
+    if (metadataDraftOnly) return { A: '', B: '', C: '' };
     const initial = buildScriptDrivenBilingualTitles(scriptContext, projectName, tone, 0);
     return { A: initial.A.ru, B: initial.B.ru, C: initial.C.ru };
   });
 
   useEffect(() => {
+    if (metadataDraftOnly) return; // Never replace saved editorial titles on open.
     const cleanScript = (scriptContext || '').trim();
     if (!cleanScript || cleanScript.length < 25) return;
     const generated = buildScriptDrivenBilingualTitles(cleanScript, projectName, tone, 0);
@@ -482,7 +489,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
         }
       ]
     }));
-  }, [scriptContext, projectName, tone, updateSeoState]);
+  }, [scriptContext, projectName, tone, updateSeoState, metadataDraftOnly]);
 
   const handleRegenerateSingleVariant = (variantId: 'A' | 'B' | 'C') => {
     const nextSeed = variantSeeds[variantId] + 1;
@@ -570,6 +577,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
   // Генерация через Gemini API (с гарантированным мгновенным результатом)
   const handleGenerateWithGemini = async () => {
+    if (metadataDraftOnly) return; // Private draft: no remote request or fabricated chapter input.
     setIsGenerating(true);
     try {
       const chaptersList = computedChaptersFromManifest.split('\n').map(line => {
@@ -672,8 +680,8 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       `--- 2. SEO DESCRIPTION (${descriptionWordCount} WORDS) ---`,
       description.trim(),
       ``,
-      `--- 3. CLICKABLE YOUTUBE CHAPTERS (TIMESTAMPS) ---`,
-      chaptersText.trim(),
+      metadataDraftOnly ? `--- 3. YOUTUBE CHAPTERS (PENDING VERIFIED MASTER TIMELINE) ---` : `--- 3. CLICKABLE YOUTUBE CHAPTERS (TIMESTAMPS) ---`,
+      metadataDraftOnly ? '' : chaptersText.trim(),
       ``,
       `--- 4. YOUTUBE TAGS (${tagsListCount} TAGS • ${tagsCharCount}/500 CHARS) ---`,
       tagsString.trim(),
@@ -695,15 +703,16 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
   }, [titles, selectedTitleId]);
 
   const releaseCardTimestamps = useMemo(() => {
+    if (metadataDraftOnly) return '';
     if (chapterSourceMode === 'loop' && chaptersText.trim()) {
       return chaptersText.trim();
     }
     return liveLoopTimestampsText || chaptersText.trim();
-  }, [chapterSourceMode, chaptersText, liveLoopTimestampsText]);
+  }, [chapterSourceMode, chaptersText, liveLoopTimestampsText, metadataDraftOnly]);
 
   // 3. НАСТРОЙКИ АВТО-SHORTS (9:16 + Динамические субтитры)
   const [shortsEnabled, setShortsEnabled] = useState<boolean>(
-    shortsExportConfig?.enabled ?? true
+    metadataDraftOnly ? false : shortsExportConfig?.enabled ?? true
   );
   const [shortsSubtitleColor, setShortsSubtitleColor] = useState<string>(
     shortsExportConfig?.subtitle_style?.highlight_color ?? '#FBBF24'
@@ -714,6 +723,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
   // Автоматическое выделение 2–3 самых цепляющих абзацев из текста VerbaFlow (начиная с хука)
   const extractedShortsSegments = useMemo<ShortsExportSegment[]>(() => {
+    if (metadataDraftOnly) return [];
     const rawParagraphs = (scriptContext || '')
       .split(/\n{2,}|\r?\n/)
       .map(p => p.replace(/\[[^\]]*\]/g, '').trim())
@@ -754,11 +764,11 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       cursorSec += estDur;
       return seg;
     });
-  }, [scriptContext]);
+  }, [scriptContext, metadataDraftOnly]);
 
   const computedShortsManifestBlock = useMemo<ShortsExportManifestBlock>(
     () => ({
-      enabled: shortsEnabled,
+      enabled: !metadataDraftOnly && shortsEnabled,
       aspect_ratio: '9:16',
       resolution: '1080x1920',
       crop_mode: 'center',
@@ -776,17 +786,18 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       },
       segments: extractedShortsSegments
     }),
-    [shortsEnabled, shortsFontSize, shortsSubtitleColor, extractedShortsSegments]
+    [shortsEnabled, shortsFontSize, shortsSubtitleColor, extractedShortsSegments, metadataDraftOnly]
   );
 
   useEffect(() => {
     onShortsExportChange?.(computedShortsManifestBlock);
   }, [computedShortsManifestBlock, onShortsExportChange]);
 
-  const hasVerbaFlowChapters = Boolean(externalChaptersTxt && externalChaptersTxt.trim());
+  const hasVerbaFlowChapters = !metadataDraftOnly && Boolean(externalChaptersTxt && externalChaptersTxt.trim());
 
   // 4. Точный расчёт глав output_chapters.txt по непрерывной голосовой шкале (zero speech overlap)
   const exactRhythmMapChaptersTxt = useMemo(() => {
+    if (metadataDraftOnly) return '';
     if (externalChaptersTxt && externalChaptersTxt.trim()) {
       return externalChaptersTxt.trim();
     }
@@ -813,16 +824,17 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       .split('\n')
       .map(line => line.replace(/^00:/, '').replace(' - ', ' '))
       .join('\n');
-  }, [externalChaptersTxt, narrativeScenes, computedChaptersFromManifest]);
+  }, [externalChaptersTxt, narrativeScenes, computedChaptersFromManifest, metadataDraftOnly]);
 
   const totalRhythmMapDurationSec = useMemo(() => {
-    if (narrativeScenes.length === 0) return 0;
+    if (metadataDraftOnly || narrativeScenes.length === 0) return 0;
     const timings = computeContinuousSceneTimings(narrativeScenes);
     return timings.length > 0 ? timings[timings.length - 1].segEnd : 0;
-  }, [narrativeScenes]);
+  }, [narrativeScenes, metadataDraftOnly]);
 
   // 4. Генерация и скачивание RELEASE_CARD.md (Strictly English-only Release Package)
   const handleDownloadReleaseCardMd = () => {
+    if (metadataDraftOnly) return;
     const dominantCameraVectors = Array.from(
       new Set(narrativeScenes.map(s => s.camera_movement || 'zoom_in'))
     ).join(', ');
@@ -869,6 +881,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
   // Скачивание output_chapters.txt с точным суммированием реальных duration сцен или глав VerbaFlow
   const handleDownloadOutputChaptersTxt = () => {
+    if (metadataDraftOnly) return;
     const blob = new Blob([exactRhythmMapChaptersTxt + '\n'], {
       type: 'text/plain;charset=utf-8'
     });
@@ -894,13 +907,13 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       `DESCRIPTION:`,
       description.trim(),
       ``,
-      `TIMESTAMPS (CHAPTERS):`,
+      metadataDraftOnly ? `CHAPTERS: PENDING VERIFIED MASTER TIMELINE (DRAFT ONLY)` : `TIMESTAMPS (CHAPTERS):`,
       releaseCardTimestamps,
       ``,
       `TAGS:`,
       tagsString.trim()
     ].join('\n');
-  }, [activeReleaseTitle, description, releaseCardTimestamps, tagsString]);
+  }, [activeReleaseTitle, description, releaseCardTimestamps, tagsString, metadataDraftOnly]);
 
   const [growthTab,setGrowthTab]=useState("titles");
   const visible=(...ids:string[])=>growthTab==="all"||ids.includes(growthTab);
@@ -914,7 +927,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
             <span>📦 YouTube SEO &amp; Упаковка (SEO Hub • Strictly Natural US English)</span>
           </h2>
           <p className="text-xs text-slate-400">
-            Автоматическая генерация на базе Gemini: 3 A/B заголовка (до 60 симв.), продающее SEO-описание (150–200 слов), кликабельные главы по манифесту и 30 тегов (до 500 симв.)
+            {metadataDraftOnly ? 'Локальный черновик метаданных. Главы, Shorts и итоговый пакет ожидают проверенной мастер-озвучки и тайминга.' : 'Автоматическая генерация на базе Gemini: 3 A/B заголовка (до 60 симв.), продающее SEO-описание (150–200 слов), кликабельные главы по манифесту и 30 тегов (до 500 симв.)'}
           </p>
         </div>
 
@@ -922,7 +935,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
           <button
             type="button"
             onClick={handleGenerateWithGemini}
-            disabled={isGenerating}
+            disabled={isGenerating || metadataDraftOnly}
             className="min-h-[42px] bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 transition cursor-pointer shadow-lg shadow-emerald-500/20 disabled:opacity-60"
           >
             {isGenerating ? (
@@ -1239,7 +1252,9 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
             <textarea
               rows={9}
-              value={chaptersText}
+              value={metadataDraftOnly ? '' : chaptersText}
+              disabled={metadataDraftOnly}
+              placeholder={metadataDraftOnly ? 'Ожидает проверенного master-WAV и тайминга' : undefined}
               onChange={e => setChaptersText(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-400 rounded-xl p-3.5 text-xs font-mono text-indigo-200 leading-relaxed outline-none custom-scroll"
             />
@@ -1247,6 +1262,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
           <button
             type="button"
+            disabled={metadataDraftOnly}
             onClick={() =>
               copyWithToast(chaptersText, 'seo-chapters', 'Кликабельные главы (Timestamps)')
             }
@@ -1411,7 +1427,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
               <span>Предпросмотр точных глав (output_chapters.txt):</span>
               <div className="flex items-center gap-2">
-                {hasVerbaFlowChapters ? (
+                {metadataDraftOnly ? <span className="text-amber-300">Ожидает проверенного тайминга</span> : hasVerbaFlowChapters ? (
                   <>
                     <span className="text-cyan-300 bg-cyan-500/15 border border-cyan-400/35 px-2 py-0.5 rounded">
                       Из VerbaFlow (130 слов/мин)
@@ -1443,6 +1459,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
                 <input
                   type="checkbox"
                   checked={isChaptersExportChecked}
+                  disabled={metadataDraftOnly}
                   onChange={e => {
                     if (onExportOutputChaptersEnabledChange) {
                       onExportOutputChaptersEnabledChange(e.target.checked);
@@ -1461,6 +1478,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
                 <input
                   type="checkbox"
                   checked={isReleaseCardMdChecked}
+                  disabled={metadataDraftOnly}
                   onChange={e => {
                     if (onExportReleaseCardMdEnabledChange) {
                       onExportReleaseCardMdEnabledChange(e.target.checked);
@@ -1485,6 +1503,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <button
               type="button"
+              disabled={metadataDraftOnly}
               onClick={handleDownloadReleaseCardMd}
               className="min-h-[42px] bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg shadow-emerald-500/20"
             >
@@ -1494,6 +1513,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
             <button
               type="button"
+              disabled={metadataDraftOnly}
               onClick={handleDownloadOutputChaptersTxt}
               className="min-h-[42px] bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition"
             >
@@ -1518,6 +1538,7 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
 
             <button
               type="button"
+              disabled={metadataDraftOnly}
               onClick={() => {
                 const next = !shortsEnabled;
                 setShortsEnabled(next);
@@ -1529,12 +1550,12 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
                 );
               }}
               className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
-                shortsEnabled
+                !metadataDraftOnly && shortsEnabled
                   ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md shadow-amber-500/20'
                   : 'bg-slate-900 border-slate-700 text-slate-400'
               }`}
             >
-              <span>📱 Сформировать конфиг для Shorts (9:16): {shortsEnabled ? 'ON' : 'OFF'}</span>
+              <span>📱 Сформировать конфиг для Shorts (9:16): {!metadataDraftOnly && shortsEnabled ? 'ON' : 'OFF'}</span>
             </button>
           </div>
 
