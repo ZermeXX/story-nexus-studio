@@ -1,0 +1,115 @@
+name: VoxCPM2 historical narration
+on:
+  push:
+    branches: [experiment/voxcpm2-cpu]
+    paths: [.github/workflows/voxcpm2-history.yml]
+permissions:
+  contents: read
+jobs:
+  synthesis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Install audio validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffprobe -version
+          ffmpeg -version
+      - name: Download and verify pinned weights
+        run: |
+          set -euo pipefail
+          mkdir -p weights evidence
+          base=https://huggingface.co/ggml-org/VoxCPM2-GGUF/resolve/7ea3060b0878d56dc14325b24daadd18de7a943c
+          cd weights
+          for f in VoxCPM2-Q8_0.gguf mmproj-VoxCPM2-BF16.gguf; do
+            curl --proto '=https' --fail --location --retry 2 --max-time 480 "$base/$f" -o "$f"
+          done
+          printf '%s\n' 'b09cd3afab454f23922632fd474aa0d5d667e128e8bf36e81e77ec7e71fac64b  VoxCPM2-Q8_0.gguf' '2d0be367461d11e12a8544487491936a8f1d61d70d5313bb25dd50a4693be2ee  mmproj-VoxCPM2-BF16.gguf' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cp SHA256SUMS ../evidence/
+      - name: Build pinned CPU runtime
+        run: |
+          set -euo pipefail
+          git init runtime
+          git -C runtime remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C runtime fetch --depth=1 origin 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime checkout --detach FETCH_HEAD
+          test "$(git -C runtime rev-parse HEAD)" = 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime rev-parse HEAD > evidence/runtime-revision.txt
+          cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=ON
+          cmake --build runtime/build --target llama-tts -j 4
+          sha256sum runtime/build/bin/llama-tts > evidence/runtime-sha256.txt
+          runtime/build/bin/llama-tts --help > evidence/help.txt 2>&1
+      - name: Synthesize historical narration
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'In the summer of eighteen hundred and four, Meriwether Lewis and William Clark began a journey that would change the way Americans understood the western continent. Their expedition followed the Missouri River, moving slowly against the current, through landscapes that were already home to many Indigenous nations. The travelers carried scientific instruments, journals, and supplies, but their knowledge of the country was limited. At Fort Mandan, they met Sacagawea, a young Shoshone woman whose knowledge and presence would become important to the expedition. The following spring, the party continued west. Mountains rose beyond the plains, and the rivers became increasingly difficult to navigate. Crossing the Rocky Mountains demanded endurance, careful judgment, and help from local communities. By November of eighteen hundred and five, the expedition had reached the Pacific Ocean. Yet the journey was not simply a story of discovery. For the people who had lived in these regions for generations, the landscape was neither unknown nor empty. Their trade networks, languages, and traditions shaped the encounters recorded in the expedition journals. When Lewis and Clark returned to Saint Louis in September of eighteen hundred and six, they brought observations of plants, animals, geography, and human societies. Those records remain valuable historical sources, but they also reflect the assumptions and ambitions of their authors. Today, historians read them alongside Indigenous accounts, asking not only what the expedition learned, but whose knowledge made the journey possible. The answer reminds us that history is rarely the achievement of two individuals alone. It is a record of encounters, choices, and consequences that continue to shape our understanding of the past.' > evidence/reference.txt
+          /usr/bin/time -v -o evidence/resources.txt runtime/build/bin/llama-tts -m weights/VoxCPM2-Q8_0.gguf --mmproj weights/mmproj-VoxCPM2-BF16.gguf -ngl 0 -t 4 -n 4096 -p "In the summer of eighteen hundred and four, Meriwether Lewis and William Clark began a journey that would change the way Americans understood the western continent. Their expedition followed the Missouri River, moving slowly against the current, through landscapes that were already home to many Indigenous nations. The travelers carried scientific instruments, journals, and supplies, but their knowledge of the country was limited. At Fort Mandan, they met Sacagawea, a young Shoshone woman whose knowledge and presence would become important to the expedition. The following spring, the party continued west. Mountains rose beyond the plains, and the rivers became increasingly difficult to navigate. Crossing the Rocky Mountains demanded endurance, careful judgment, and help from local communities. By November of eighteen hundred and five, the expedition had reached the Pacific Ocean. Yet the journey was not simply a story of discovery. For the people who had lived in these regions for generations, the landscape was neither unknown nor empty. Their trade networks, languages, and traditions shaped the encounters recorded in the expedition journals. When Lewis and Clark returned to Saint Louis in September of eighteen hundred and six, they brought observations of plants, animals, geography, and human societies. Those records remain valuable historical sources, but they also reflect the assumptions and ambitions of their authors. Today, historians read them alongside Indigenous accounts, asking not only what the expedition learned, but whose knowledge made the journey possible. The answer reminds us that history is rarely the achievement of two individuals alone. It is a record of encounters, choices, and consequences that continue to shape our understanding of the past." -o evidence/sample.wav 2>&1 | tee evidence/synthesis.log
+          test -s evidence/sample.wav
+          ffprobe -v error -show_format -show_streams -of json evidence/sample.wav > evidence/ffprobe.json
+          ffmpeg -v error -i evidence/sample.wav -f null -
+          sha256sum evidence/sample.wav > evidence/wav-sha256.txt
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = json.loads(Path('evidence/ffprobe.json').read_text())
+          duration = float(p['format']['duration'])
+          assert duration > 0
+          assert any(s['codec_type']=='audio' for s in p['streams'])
+          t = Path('evidence/resources.txt').read_text()
+          elapsed = re.search(r'Elapsed \(wall clock\) time .*?: (\S+)', t).group(1)
+          seconds = 0
+          for part in elapsed.split(':'):
+              seconds = seconds * 60 + float(part)
+          ram = int(re.search(r'Maximum resident set size \(kbytes\): (\d+)', t).group(1))
+          result = dict(audio_seconds=duration, wall_seconds=seconds, peak_rss_kib=ram, real_time_factor=seconds/duration)
+          Path('evidence/metrics.json').write_text(json.dumps(result, indent=2))
+          print(result)
+          PY
+      - name: Build pinned independent Whisper
+        run: |
+          set -euo pipefail
+          git init whisper
+          git -C whisper remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C whisper fetch --depth=1 origin 96ec4d9823e9d0211944172da35f9f29134af990
+          git -C whisper checkout --detach FETCH_HEAD
+          test "$(git -C whisper rev-parse HEAD)" = 96ec4d9823e9d0211944172da35f9f29134af990
+          curl -fL --retry 2 https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny.bin -o ggml-tiny.bin
+          echo "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21  ggml-tiny.bin" | sha256sum -c -
+          cmake -S whisper -B whisper/build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_SERVER=OFF -DWHISPER_BUILD_TESTS=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_CURL=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+          cmake --build whisper/build --target whisper-cli -j2
+          sha256sum whisper/build/bin/whisper-cli > evidence/runtime-sha256.txt
+      - name: Independent recognition without prompt
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -i evidence/sample.wav -ar 16000 -ac 1 -c:a pcm_s16le speech.wav
+          whisper/build/bin/whisper-cli -m ggml-tiny.bin -f speech.wav -l en -ng -nfa -t 2 -ojf -of evidence/result
+      - name: Compare transcript
+        run: |
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          data=json.loads(Path('evidence/result.json').read_text())
+          hyp=' '.join(s['text'] for s in data['transcription'])
+          ref=Path('evidence/reference.txt').read_text().strip()
+          words=lambda s:re.findall(r"[a-z]+",s.lower())
+          a,b=words(ref),words(hyp)
+          d=list(range(len(b)+1))
+          for i,x in enumerate(a,1):
+              q=[i]
+              for j,y in enumerate(b,1):
+                  q.append(min(q[-1]+1,d[j]+1,d[j-1]+(x!=y)))
+              d=q
+          result=dict(reference=ref,transcript=hyp,reference_words=len(a),recognized_words=len(b),edit_distance=d[-1],wer=d[-1]/len(a))
+          print(json.dumps(result,indent=2))
+          Path('evidence/wer.json').write_text(json.dumps(result,indent=2))
+          assert d[-1]==0
+          PY
+      - name: Preserve test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: voxcpm2-history-evidence
+          path: evidence/
+          retention-days: 1
