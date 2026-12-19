@@ -1,0 +1,88 @@
+name: VoxCPM2 historical Whisper Small comparison
+on:
+  push:
+    branches: [experiment/voxcpm2-cpu]
+    paths: [.github/workflows/voxcpm2-small.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recognize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: '17309597428'
+          run-id: '50486703892'
+          github-token: ${{ github.token }}
+          path: input
+          merge-multiple: true
+      - name: Restore accepted Whisper
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          cd input
+          sed 's@  evidence/sample.wav$@  sample.wav@' wav-sha256.txt | sha256sum -c -
+          cd ..
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          git init whisper
+          git -C whisper remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C whisper fetch --depth=1 origin 96ec4d9823e9d0211944172da35f9f29134af990
+          git -C whisper checkout --detach FETCH_HEAD
+          test "$(git -C whisper rev-parse HEAD)" = 96ec4d9823e9d0211944172da35f9f29134af990
+          curl -fL --retry 2 https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin -o ggml-small.bin
+          echo "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  ggml-small.bin" | sha256sum -c -
+          cmake -S whisper -B whisper/build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_SERVER=OFF -DWHISPER_BUILD_TESTS=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_CURL=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+          cmake --build whisper/build --target whisper-cli -j2
+          sha256sum whisper/build/bin/whisper-cli > evidence/runtime-sha256.txt
+      - name: Independent recognition without prompt
+        run: |
+          set -euo pipefail
+          ffmpeg -v error -i input/sample.wav -ar 16000 -ac 1 -c:a pcm_s16le speech.wav
+          whisper/build/bin/whisper-cli -m ggml-small.bin -f speech.wav -l en -ng -nfa -t 2 -ojf -of evidence/result
+      - name: Compare transcript
+        run: |
+          python3 - <<'PY'
+          import json,re
+          from pathlib import Path
+          data=json.loads(Path('evidence/result.json').read_text())
+          hyp=' '.join(s['text'] for s in data['transcription'])
+          ref=Path('input/reference.txt').read_text().strip()
+          words=lambda s:re.findall(r"[a-z]+",s.lower())
+          a,b=words(ref),words(hyp)
+          d=list(range(len(b)+1))
+          for i,x in enumerate(a,1):
+              q=[i]
+              for j,y in enumerate(b,1):
+                  q.append(min(q[-1]+1,d[j]+1,d[j-1]+(x!=y)))
+              d=q
+          result=dict(reference=ref,transcript=hyp,reference_words=len(a),recognized_words=len(b),edit_distance=d[-1],wer=d[-1]/len(a))
+          print(json.dumps(result,indent=2))
+          Path('evidence/wer.json').write_text(json.dumps(result,indent=2))
+          def normalize(s):
+              s=s.lower()
+              for n,w in [('1804','four'),('1805','five'),('1806','six')]:
+                  s=re.sub(r'\b'+n+r'\b','eighteen hundred and '+w,s)
+              return re.sub(r'\bst\.?\s+louis\b','saint louis',s)
+          def score(h):
+              a,b=words(normalize(ref)),words(normalize(h))
+              d=list(range(len(b)+1))
+              for i,x in enumerate(a,1):
+                  q=[i]
+                  for j,y in enumerate(b,1):
+                      q.append(min(q[-1]+1,d[j]+1,d[j-1]+(x!=y)))
+                  d=q
+              return dict(words=len(a),edits=d[-1],wer=d[-1]/len(a))
+          tiny=json.loads(Path('input/wer.json').read_text())
+          comparison=dict(tiny_raw=tiny,small_raw=result,tiny_normalized=score(tiny['transcript']),small_normalized=score(hyp))
+          print(json.dumps(comparison,indent=2))
+          Path('evidence/comparison.json').write_text(json.dumps(comparison,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: voxcpm2-small-evidence
+          path: evidence/
+          retention-days: 1
