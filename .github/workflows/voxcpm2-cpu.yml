@@ -1,4 +1,4 @@
-name: VoxCPM2 CPU preflight
+name: VoxCPM2 CPU synthesis
 on:
   push:
     branches: [experiment/voxcpm2-cpu]
@@ -6,18 +6,64 @@ on:
 permissions:
   contents: read
 jobs:
-  preflight:
+  synthesis:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Inspect runner and upstream metadata
-        shell: bash
+      - name: Download and verify pinned weights
         run: |
           set -euo pipefail
-          free -h
-          lscpu
-          df -h
-          curl --fail --silent --show-error --location 'https://huggingface.co/api/models/ggml-org/VoxCPM2-GGUF?blobs=true' -o model.json
-          python3 -m json.tool model.json
-          curl --fail --silent --show-error --location https://api.github.com/repos/ggml-org/llama.cpp/releases/latest -o release.json
-          python3 -m json.tool release.json
+          mkdir -p weights evidence
+          base=https://huggingface.co/ggml-org/VoxCPM2-GGUF/resolve/7ea3060b0878d56dc14325b24daadd18de7a943c
+          cd weights
+          for f in VoxCPM2-Q8_0.gguf mmproj-VoxCPM2-BF16.gguf; do
+            curl --proto '=https' --fail --location --retry 2 --max-time 480 "$base/$f" -o "$f"
+          done
+          printf '%s\n' 'b09cd3afab454f23922632fd474aa0d5d667e128e8bf36e81e77ec7e71fac64b  VoxCPM2-Q8_0.gguf' '2d0be367461d11e12a8544487491936a8f1d61d70d5313bb25dd50a4693be2ee  mmproj-VoxCPM2-BF16.gguf' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cp SHA256SUMS ../evidence/
+      - name: Build pinned CPU runtime
+        run: |
+          set -euo pipefail
+          git init runtime
+          git -C runtime remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C runtime fetch --depth=1 origin 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime checkout --detach FETCH_HEAD
+          test "$(git -C runtime rev-parse HEAD)" = 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime rev-parse HEAD > evidence/runtime-revision.txt
+          cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=ON
+          cmake --build runtime/build --target llama-tts -j 4
+          sha256sum runtime/build/bin/llama-tts > evidence/runtime-sha256.txt
+          runtime/build/bin/llama-tts --help > evidence/help.txt 2>&1
+      - name: Synthesize neutral English sample
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v -o evidence/resources.txt runtime/build/bin/llama-tts -m weights/VoxCPM2-Q8_0.gguf --mmproj weights/mmproj-VoxCPM2-BF16.gguf -ngl 0 -t 4 -p "The morning light reaches the quiet garden. A gentle breeze moves through the trees." -o evidence/sample.wav 2>&1 | tee evidence/synthesis.log
+          test -s evidence/sample.wav
+          ffprobe -v error -show_format -show_streams -of json evidence/sample.wav > evidence/ffprobe.json
+          ffmpeg -v error -i evidence/sample.wav -f null -
+          sha256sum evidence/sample.wav > evidence/wav-sha256.txt
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = json.loads(Path('evidence/ffprobe.json').read_text())
+          duration = float(p['format']['duration'])
+          assert duration > 0
+          assert any(s['codec_type']=='audio' for s in p['streams'])
+          t = Path('evidence/resources.txt').read_text()
+          elapsed = re.search(r'Elapsed \(wall clock\) time .*?: (\S+)', t).group(1)
+          seconds = 0
+          for part in elapsed.split(':'):
+              seconds = seconds * 60 + float(part)
+          ram = int(re.search(r'Maximum resident set size \(kbytes\): (\d+)', t).group(1))
+          result = dict(audio_seconds=duration, wall_seconds=seconds, peak_rss_kib=ram, real_time_factor=seconds/duration)
+          Path('evidence/metrics.json').write_text(json.dumps(result, indent=2))
+          print(result)
+          PY
+      - name: Preserve test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: voxcpm2-cpu-evidence
+          path: evidence/
+          retention-days: 1
