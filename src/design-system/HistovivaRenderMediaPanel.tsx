@@ -56,7 +56,7 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
    <label>Источник и автор<input className={field} maxLength={2048} value={source} onChange={e=>setSource(e.target.value)}/></label>
    <label>Лицензия / разрешение коммерческого использования<textarea className={field} maxLength={2048} value={rights} onChange={e=>setRights(e.target.value)}/></label>
    <button type="button" disabled={!file||!source.trim()||!rights.trim()} onClick={()=>void save()}>Сохранить материал для 4K</button>
-   {media.music&&<div className="break-all">Музыка: {media.music.name} · {Math.round(media.music.meta.gain*100)}% <button type="button" onClick={()=>void save({motion:media.motion})}>Удалить музыку</button></div>}
+   {media.music&&<div className="break-all">Музыка: {media.music.name} · {Math.round(media.music.meta.gain*100)}% <button type="button" onClick={()=>void save({...media,music:undefined})}>Удалить музыку</button></div>}
    {media.motion.map(row=><div className="break-all" key={row.meta.shot_id}>{row.meta.shot_id}: {row.name} <button type="button" onClick={()=>void save({...media,motion:media.motion.filter(v=>v!==row)})}>Удалить план</button></div>)}
   </fieldset><small role="status">{busy?'Сохранение…':message}</small>
  </details>;

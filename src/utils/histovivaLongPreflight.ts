@@ -1,3 +1,7 @@
+import {AssetStore} from '../components/art/assetStore';
+import {ProjectStorage,openProjectDatabase} from './projectStorage';
+import {checkPreparedStillBindings} from './histovivaPreparedStills';
+import {mediaDigest} from './histovivaRenderMedia';
 import {inspectHeader} from '../components/art/assetHeader';
 import type {ProjectRecord} from '../design-system/projectRegistry';
 import {draftWords} from './histovivaAnchorDraft';
@@ -51,7 +55,12 @@ export async function preflightLongScenes(project:ProjectRecord,b:HistovivaMaste
  if(first.scenes.some(s=>!s.shots?.length))throw Error('В проекте есть сцена без кадров.');
  const shots=first.scenes.flatMap(s=>s.shots??[]);
  const frames=checkLongBoundaries(b,shots,request);
+ const storage=new ProjectStorage(await openProjectDatabase()),art=await AssetStore.open();
  const seen=new Set<string>();
+ try{
+ const selection=await storage.histovivaRenderMedia(project.projectId,project.revision);
+ const prepared=selection.media.stills??[];
+ checkPreparedStillBindings(prepared.map(r=>r.meta),await art.list(project),shots);
  for(const [i,shot] of shots.entries()){
   const file=first.files.get(shot.shot_id),status=first.checks[i]?.status;
   if(!file||status!=='matched'){
@@ -59,11 +68,15 @@ export async function preflightLongScenes(project:ProjectRecord,b:HistovivaMaste
    throw Error(shot.shot_id+': '+reason+' в Nexus Art.');
   }
   if(seen.has(shot.asset_id!))continue;
-  try{await checkUhdPng(file)}catch(e){throw Error(shot.shot_id+': проверьте PNG. '+String(e))}
+  try{const still=prepared.find(r=>r.meta.asset_id===shot.asset_id);
+   if(still){if(await mediaDigest(still.file)!==still.meta.sha256)throw Error('UHD SHA-256 mismatch');await checkUhdPng(new File([still.file],still.name,{type:'image/png'}))}
+   else await checkUhdPng(file)}catch(e){throw Error(shot.shot_id+': проверьте PNG. '+String(e))}
   seen.add(shot.asset_id!);
  }
  const after=await inspectHistovivaShotAssets(project);
  if(JSON.stringify(after.scenes)!==JSON.stringify(first.scenes)||after.checks.some(c=>c.status!=='matched'))
   throw Error('Данные Nexus Art изменились в процессе проверки.');
+ if((await storage.histovivaRenderMedia(project.projectId,project.revision)).token!==selection.token)throw Error('UHD материалы изменились.');
  return {frames,images:seen.size,production_ready:false};
+ }finally{art.close();storage.close()}
 }

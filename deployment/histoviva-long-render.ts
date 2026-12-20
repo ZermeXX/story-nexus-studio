@@ -1,3 +1,5 @@
+import {verifyPreparedStillFiles,verifyUhdPng} from './histoviva-long-stills';
+import {projectPreparedStills,noStillMotionOverlap} from '../src/utils/histovivaPreparedStills';
 import {verifyLongMusic,mixedMasterArgs} from './histoviva-long-music';
 import {masterClockArgs,checkMasterClock} from './histoviva-master-clock';
 import {createHash} from 'node:crypto';
@@ -22,6 +24,7 @@ async function verifyInputs(raw:any,master:string,request:any,art:any,requestPat
   const plan=await prepareLongMontagePlan(raw,master,request);
   const a=art?.content,project=raw.content.project;
   if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>30||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
+  const stills=projectPreparedStills(request.prepared_stills);noStillMotionOverlap(stills,plan.motion_sources??[]);
   const catalog=new Map<string,{meta:AssetMetadata;name:string}>();
   let total=0;
   for(const entry of a.assets){
@@ -32,12 +35,9 @@ async function verifyInputs(raw:any,master:string,request:any,art:any,requestPat
    const file=new File([new Uint8Array(data)],entry.name,{type:entry.mime});
    await verifyAssetIntegrity({id:entry.id,file,category:entry.category,metadata:entry.metadata});
    const name='art-'+catalog.size+(entry.mime==='image/png'?'.png':entry.mime==='image/jpeg'?'.jpg':'.webp');
-   if(plan.ranges.some(r=>r.asset_id===entry.id)){
-    if(entry.mime!=='image/png'||data.length<24||!data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||data.toString('ascii',12,16)!=='IHDR'||data.readUInt32BE(16)<3840||data.readUInt32BE(20)<2160||data.readUInt32BE(16)>8192||data.readUInt32BE(20)>8192||data.readUInt32BE(16)*data.readUInt32BE(20)>24000000)throw Error('UHD source dimensions required');
-    // Decode each referenced PNG once, before writing segments or starting the renderer.
-    const decoded=spawnSync('ffmpeg',['-v','error','-xerror','-err_detect','crccheck+explode','-f','image2pipe','-c:v','png','-i','pipe:0','-frames:v','1','-f','framemd5','pipe:1'],{input:data,timeout:30000,maxBuffer:65536});
-    if(decoded.status!==0||!/^0,\s/m.test(decoded.stdout.toString())||!data.subarray(-12).equals(Buffer.from('0000000049454e44ae426082','hex')))
-     throw Error('UHD PNG decode failed: '+entry.id);
+   if(plan.ranges.some(r=>r.asset_id===entry.id)&&!stills.some(m=>m.asset_id===entry.id)){
+    if(entry.mime!=='image/png')throw Error('UHD source dimensions required');
+    verifyUhdPng(data,entry.id);
     if(assets)writeFileSync(join(assets,name),data,{flag:'wx'});
    }
    catalog.set(entry.id,{meta:entry.metadata,name});
@@ -47,6 +47,8 @@ async function verifyInputs(raw:any,master:string,request:any,art:any,requestPat
    const e=catalog.get(r.asset_id);if(!e||e.meta.sha256!==r.image_sha256||(e.meta.provenanceRevision??0)!==r.provenance_revision)throw Error('Art binding missing or stale: '+r.shot_id);
    if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
   }
+  const prepared=verifyPreparedStillFiles(stills,[...catalog.entries()].map(([id,value])=>({id,metadata:value.meta})),plan.ranges,requestPath,assets);
+  for(const [id,name] of prepared)catalog.get(id)!.name=name;
   const motionFiles=await verifyLongMotion(plan.motion_sources,requestPath,art,assets);
   const music=await verifyLongMusic(plan.music_source,requestPath,assets);
   return {plan,catalog,motionFiles,music};
@@ -75,7 +77,7 @@ async function main(){
  const mediaBytes=(Array.isArray(request.motion_sources)?request.motion_sources.reduce((n:number,m:any)=>n+(Number(m?.bytes)||0),0):0)+(request.music_source?Number(request.music_source.bytes):0);
  if(compact){
   const frames=raw?.content?.payload?.histoviva_master?.master_audio?.sample_count/1600;
-  const budget=longDiskBudget(frames,masterSize,mediaBytes);
+  const budget=longDiskBudget(frames,masterSize,mediaBytes,projectPreparedStills(request.prepared_stills).reduce((n,m)=>n+m.bytes,0));
   assertLongDisk(parent,workRoot,budget.output,budget.work);
  }else{
   // Preserve the already accepted short synthetic CLI path.

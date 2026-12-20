@@ -1,3 +1,4 @@
+import {importPreparedStills} from '../utils/histovivaPreparedStillImport';
 import {extendNarration} from '../utils/histovivaAppendNarration';
 import {parseUhdRecipes,prepareUhdArt} from '../utils/histovivaUhdArt';
 import type {RenderReceipt} from '../utils/histovivaRenderMedia';
@@ -61,6 +62,7 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  const [source,setSource]=useState(''),[author,setAuthor]=useState(''),[license,setLicense]=useState(''),[review,setReview]=useState(false);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [recipes,setRecipes]=useState<File|null>(null),[prepared,setPrepared]=useState<Awaited<ReturnType<typeof prepareUhdArt>>[]>([]);
+ const [stillReceipt,setStillReceipt]=useState<File|null>(null),[stillFiles,setStillFiles]=useState<File[]>([]),[stillReviewed,setStillReviewed]=useState(false);
  const lock=useRef(false);
  async function run(fn:()=>Promise<void>){
   if(lock.current||disabled)return;lock.current=true;setBusy(true);setMessage('');
@@ -98,6 +100,13 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  function download(file:File){
   const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
+ async function attachPrepared(){
+  if(!stillReceipt||!stillFiles.length||!stillReviewed)throw Error('Выберите receipt и PNG и подтвердите проверку изображений и прав.');
+  const selection=await storage.histovivaRenderMedia(project.projectId,project.revision);
+  const stills=await importPreparedStills(project,scenes.flatMap(s=>s.shots??[]),stillReceipt,stillFiles);
+  await storage.histovivaRenderMedia(project.projectId,project.revision,{media:{...selection.media,stills},expected:selection.token});
+  setMessage('Подключено '+stills.length+' UHD PNG к Nexus Montage; исходные планы и ручные границы не изменены.');
+ }
  async function bind(){
   const db=await AssetStore.open();try{
    const a=(await db.list(project)).find(v=>v.id===asset),m=a?.metadata,p=m?.provenance;
@@ -116,6 +125,11 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  return <details className={box}><summary className="cursor-pointer font-semibold">Nexus Art · каталог и планы V2</summary>
  <fieldset disabled={disabled||busy} className="grid gap-2 mt-2 min-w-0">
   <button type="button" onClick={()=>void run(list)}>Открыть каталог проекта</button>
+  <label>Сведения подготовленных UHD<input aria-label="Сведения UHD" type="file" accept=".json" className={field} onChange={e=>{setStillReceipt(e.target.files?.[0]??null);setStillReviewed(false)}}/></label>
+  <label>Готовые UHD PNG<input aria-label="Готовые UHD PNG" type="file" multiple accept=".png" className={field} onChange={e=>{setStillFiles(Array.from(e.target.files??[]));setStillReviewed(false)}}/></label>
+  <label><input type="checkbox" checked={stillReviewed} onChange={e=>setStillReviewed(e.target.checked)}/> Проверены готовые UHD изображения и права на коммерческое использование</label>
+  <button type="button" disabled={!stillReceipt||!stillFiles.length||!stillReviewed} onClick={()=>void run(attachPrepared)}>Подключить готовые UHD к Nexus Montage</button>
+  <button type="button" onClick={()=>void run(async()=>{const v=await storage.histovivaRenderMedia(project.projectId,project.revision);setMessage('Подключено UHD PNG: '+(v.media.stills?.length??0))})}>Проверить подключённые UHD</button>
   <label>Рецепты UHD из архивных оригиналов<input aria-label="Рецепты UHD" type="file" accept=".json" className={field} onChange={e=>{setRecipes(e.target.files?.[0]??null);setPrepared([])}}/></label>
   <button type="button" disabled={!recipes} onClick={()=>void run(prepare)}>Подготовить UHD из оригиналов</button>
   {prepared.length>0&&<div className="grid gap-1">{prepared.map(a=><button key={a.file.name} type="button" onClick={()=>download(a.file)}>Скачать {a.file.name}</button>)}<button type="button" onClick={()=>download(new File([JSON.stringify({project_id:project.projectId,revision:project.revision,assets:prepared.map(a=>({...a.receipt,file:a.file.name}))},null,2)],'nexus-uhd-art-receipt.json',{type:'application/json'}))}>Скачать сведения UHD</button></div>}

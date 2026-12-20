@@ -1,3 +1,4 @@
+import {checkPreparedStillBindings} from './histovivaPreparedStills';
 import {mediaDigest,validateRenderMedia,validRenderReceipt} from './histovivaRenderMedia';
 import {AssetStore} from '../components/art/assetStore';
 import {ProjectStorage,openProjectDatabase} from './projectStorage';
@@ -25,9 +26,12 @@ export async function renderUhd(request:ReturnType<typeof sceneRequest>,wav:File
    if(!shot||shot.asset_id!==row.meta.asset_id||shot.sha256!==row.meta.image_sha256||await mediaDigest(row.file)!==row.meta.sha256)throw Error('Движущийся план устарел.');
   }
   if(media.music&&await mediaDigest(media.music.file)!==media.music.meta.sha256)throw Error('Музыкальный файл изменился.');
-  const complete={...request,...(media.motion.length?{motion_sources:media.motion.map(x=>x.meta)}:{}),...(media.music?{music_source:media.music.meta}:{})};
+  const stills=media.stills??[];
+  checkPreparedStillBindings(stills.map(r=>r.meta),art.content.assets,shots);
+  for(const row of stills)if(await mediaDigest(row.file)!==row.meta.sha256)throw Error('UHD PNG изменился.');
+  const complete={...request,...(stills.length?{prepared_stills:stills.map(r=>r.meta)}:{}),...(media.motion.length?{motion_sources:media.motion.map(x=>x.meta)}:{}),...(media.music?{music_source:media.music.meta}:{})};
   const parts=[project,complete,art].map(obj=>new Blob([JSON.stringify(obj)]));
-  parts.push(wav,...media.motion.map(x=>x.file),...(media.music?[media.music.file]:[]));
+  parts.push(wav,...media.motion.map(x=>x.file),...(media.music?[media.music.file]:[]),...stills.map(r=>r.file));
   await check();
   if((await db.histovivaRenderMedia(request.project_id,request.revision)).token!==selection.token)throw Error('Медиаданные изменились.');
   const r=await fetch('/local/histoviva/uhd',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
