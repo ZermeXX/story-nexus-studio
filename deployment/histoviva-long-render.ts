@@ -1,3 +1,4 @@
+import {verifyLongMusic,mixedMasterArgs} from './histoviva-long-music';
 import {masterClockArgs,checkMasterClock} from './histoviva-master-clock';
 import {createHash} from 'node:crypto';
 import {createReadStream,createWriteStream,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,statSync,statfsSync,renameSync,copyFileSync} from 'node:fs';
@@ -44,7 +45,8 @@ async function verifyInputs(raw:any,master:string,request:any,art:any,requestPat
    if(e.meta.kind==='derivative'){const original=catalog.get(e.meta.parentAssetId!);if(!original||original.meta.kind!=='original'||provenance(original.meta)!==provenance(e.meta))throw Error('Art lineage mismatch');}
   }
   const motionFiles=await verifyLongMotion(plan.motion_sources,requestPath,art,assets);
-  return {plan,catalog,motionFiles};
+  const music=await verifyLongMusic(plan.music_source,requestPath,assets);
+  return {plan,catalog,motionFiles,music};
 }
 async function main(){
  const args=process.argv.slice(2);
@@ -78,7 +80,7 @@ async function main(){
   const master=join(assets,'master.wav'),size=statSync(masterPath).size;
   if(size<44||size>180*1024*1024||!statSync(masterPath).isFile())throw Error('Master input limit');
   await pipeline(createReadStream(masterPath,{start:0,end:size-1,highWaterMark:1024*1024}),createWriteStream(master,{flags:'wx'}));
-  const {plan,catalog,motionFiles}=await verifyInputs(raw,master,request,art,requestPath,assets);
+  const {plan,catalog,motionFiles,music}=await verifyInputs(raw,master,request,art,requestPath,assets);
   // Private verified master copy, only bounded piece WAVs; exact PCM24 retained.
   const timeline=[];let previousPiece:typeof plan.batches[number]['pieces'][number]|undefined;const bits=plan.master_audio.bits_per_sample,align=bits/8;
   for(const b of plan.batches)for(const piece of b.pieces){
@@ -106,7 +108,7 @@ async function main(){
   // Same clock repair as accepted short export, no rescaling and no per-batch audio concat.
   // Target the middle of HCQS 35–45 Mbit/s with ABR and the existing VBV cap.
   // No minimum-rate stuffing: simple inputs may undershoot and remain HCQS-blocked.
-  run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,...masterClockArgs(master,plan.frames),'-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file]);
+  run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,...(plan.music_source&&music?mixedMasterArgs(master,plan.frames,plan.music_source,music):masterClockArgs(master,plan.frames)),'-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file]);
   checkMasterClock(file,plan.frames);
   const result=probe(file),v=result.streams.find((s:any)=>s.codec_type==='video'),audio=result.streams.find((s:any)=>s.codec_type==='audio');
   if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_read_frames)!==plan.frames||Number(v.start_time)!==0||Math.abs(Number(v.duration)-plan.frames/30)>1e-6||v.color_space!=='bt709'||v.color_primaries!=='bt709'||v.color_transfer!=='bt709'||audio?.codec_name!=='aac'||audio.sample_rate!=='48000'||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.frames/30)>1/30+1e-6)throw Error('Long physical output mismatch');

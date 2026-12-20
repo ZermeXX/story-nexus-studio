@@ -25,6 +25,7 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
  const words=useMemo(()=>draftWords(b.spoken_text),[b.spoken_text]);
  const session=useRef<Awaited<ReturnType<typeof openCuts>>|null>(null);
  const live=useRef(true),lock=useRef(false);
+ const [download,setDownload]=useState('');
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [choices,setChoices]=useState<SceneChoice[]>([]),[saved,setSaved]=useState<CutMap>({});
  const [applied,setApplied]=useState(false),[page,setPage]=useState(0);
@@ -72,7 +73,7 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
        await fresh();store.assertFresh();
        if(!live.current)throw Error('Панель закрыта.');
       });
-      if(live.current)setMessage(result);
+      if(live.current){setMessage(result.message);setDownload(result.download);}
       return;
      }
      summary='Проверка пройдена. Кадров монтажа: '+ids.length+', PNG: '+report.images+', видеокадров: '+report.frames+'. ';
@@ -137,9 +138,10 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
    {seconds>=960&&seconds<=1200&&<>
     <small>Для 4K проверяются текущий проект, WAV, метки и связанные PNG из Nexus Art. При изменении файлов повторите проверку.</small>
     <button className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" type="button" disabled={!applied} onClick={()=>void run('preflight')}>Проверить и скачать границы для 4K</button>
-    {location.origin==='http://127.0.0.1:3000'&&<button type="button" className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" disabled={!applied} onClick={()=>void run('render')}>Экспортировать черновой MP4 4K · PNG и голос</button>}
+    {location.origin==='http://127.0.0.1:3000'&&<button type="button" className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" disabled={!applied} onClick={()=>void run('render')}>Экспортировать черновой MP4 4K · голос, PNG и медиаматериалы</button>}
    </>}
   </>}
+  {download&&<a className="min-h-12 rounded border border-cyan-500/60 p-2" href={download} download>Скачать последний черновой MP4 4K</a>}
   <small className="break-words" role="status">{busy&&!message?'Проверка данных…':message}</small>
  </fieldset>;
 }

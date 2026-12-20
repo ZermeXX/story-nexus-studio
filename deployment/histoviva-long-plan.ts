@@ -6,6 +6,7 @@ import {draftWords} from '../src/utils/histovivaAnchorDraft';
 import {projectPayload} from '../src/utils/projectPayload';
 import {validateProject} from '../src/design-system/projectRegistry';
 import {sha256} from './histoviva-local-preview-core';
+import {projectMusic} from '../src/utils/histovivaRenderMedia';
 import {projectLongMotion} from './histoviva-long-motion';
 export const LONG_PCM_READ_BYTES=1024*1024;
 /** Read-only disk preflight. Same PCM header validation as Voice; fixed-size hash buffer.
@@ -74,5 +75,6 @@ export async function prepareLongMontagePlan(raw:any,masterPath:string,request:a
   }
  }
  const motion_sources=projectLongMotion(request.motion_sources,ranges);
- return {...(motion_sources?{motion_sources}:{}),mode:request.mode,project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,master_audio:master,frames:master.sample_count/1600,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
+ const music_source=projectMusic(request.music_source);
+ return {...(music_source?{music_source}:{}),...(motion_sources?{motion_sources}:{}),mode:request.mode,project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,master_audio:master,frames:master.sample_count/1600,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
 }

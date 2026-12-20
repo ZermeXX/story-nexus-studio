@@ -10,8 +10,8 @@ import {WAV_INSPECTION_LIMIT,validateHistovivaNarration,inspectHistovivaMasterWa
 type Status='current'|'stale'|'unavailable';
 export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapshot:ProjectSnapshot;storage:ProjectStorage;disabled:boolean;onBind:(spoken:string,map:unknown,wav:Blob,retain:boolean)=>Promise<void>}){
  const source=snapshot.payload?.script??'',binding=snapshot.payload?.histoviva_master;
- const [spoken,setSpoken]=useState(binding?.spoken_text??source);
- const [mapText,setMapText]=useState(()=>JSON.stringify(binding?.normalization_map??(source.length?[{source_start:0,source_end:source.length,spoken_start:0,spoken_end:source.length,kind:'copy'}]:[]),null,2));
+ const [spoken,setSpoken]=useState((binding?.source_text===source?binding.spoken_text:source));
+ const [mapText,setMapText]=useState(()=>JSON.stringify((binding?.source_text===source?binding.normalization_map:undefined)??(source.length?[{source_start:0,source_end:source.length,spoken_start:0,spoken_end:source.length,kind:'copy'}]:[]),null,2));
  const [retain,setRetain]=useState(false);
  const [wav,setWav]=useState<File|null>(()=>sessionVoice(storage,binding));
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');

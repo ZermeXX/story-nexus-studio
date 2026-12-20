@@ -1,27 +1,31 @@
 import type {Express} from 'express';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {mkdtemp,open,readFile,rm,stat,mkdir} from 'node:fs/promises';
+import {mkdtemp,open,readFile,rm,stat,mkdir,rename} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {join,isAbsolute} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 
+import {projectMusic,type MotionSource} from '../utils/histovivaRenderMedia';
+
 const limits=[16,2,80,180],names=['project.json','boundaries.json','art.json','master.wav'];
 export function inputSizes(header:string,length:number){
  const sizes=header.split(',').map(Number);
- if(sizes.length!==4||sizes.some((n,i)=>!Number.isSafeInteger(n)||n<=0||n>limits[i]*1048576)||
+ if(sizes.length<4||sizes.length>35||sizes.some((n,i)=>!Number.isSafeInteger(n)||n<=0||n>(limits[i]??64)*1048576)||
+    sizes.slice(4).reduce((a,b)=>a+b,0)>576*1048576||
     sizes.reduce((a,b)=>a+b,0)!==length)throw Error('Invalid sizes');
  return sizes;
 }
 // Keep the WAV binary. File names and paths never come from the browser.
 export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:number[]){
- const paths=names.map(n=>join(dir,n));
+ const declared=[...sizes];
+ const paths=sizes.map((_,i)=>join(dir,names[i]??'media-'+(i-4)+'.bin'));
  let i=0,file:Awaited<ReturnType<typeof open>>|undefined;
  try{
   for await(const chunk of body){
    let offset=0;
    while(offset<chunk.length){
-    if(i===4)throw Error('Trailing data');
+    if(i===paths.length)throw Error('Trailing data');
     file??=await open(paths[i],'wx',0o600);
     const n=Math.min(chunk.length-offset,sizes[i]);
     await file.writeFile(chunk.subarray(offset,offset+n));
@@ -29,18 +33,40 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
     if(!sizes[i]){await file.close();file=undefined;i++}
    }
   }
-  if(i!==4)throw Error('Incomplete upload');
+  if(i!==paths.length)throw Error('Incomplete upload');
  }finally{await file?.close()}
  const request=JSON.parse(await readFile(paths[1],'utf8'));
- if(request?.mode!=='manual-long-4k-draft'||request.motion_sources!==undefined||
-    request.production_ready!==false||request.audio_text_verified!==false||request.alignment_status!=='unresolved')
+ if(request?.mode!=='manual-long-4k-draft'||request.production_ready!==false||request.audio_text_verified!==false||request.alignment_status!=='unresolved')
   throw Error('Invalid mode');
- return {paths,request};
+ const motion:MotionSource[]=request.motion_sources??[];
+ const music=projectMusic(request.music_source);
+ if(!Array.isArray(motion)||motion.length>30||motion.reduce((n,m)=>n+Number(m?.bytes),0)>512*1048576||
+    paths.length!==4+motion.length+(music?1:0))throw Error('Media part count mismatch');
+ for(const [j,m] of motion.entries()){
+  if(!m||m.bytes!==declared[4+j])throw Error('Motion size mismatch');
+  await rename(paths[4+j],join(dir,'motion-'+j+'.mp4'));
+ }
+ if(music){
+  if(music.bytes!==declared[4+motion.length])throw Error('Music size mismatch');
+  await rename(paths[4+motion.length],join(dir,'music-source.bin'));
+ }
+ return {paths:paths.slice(0,4),request};
 }
 
 export function registerUhd(app:Express,root:string,privateDir:string){
  const checkout=process.env.NEXUS_UHD_RENDERER;
  if(!checkout||!isAbsolute(checkout))return;
+ // Stream a previously verified private output. No generic file paths or public routes.
+ app.get('/local/histoviva/uhd/:id',async(req,res)=>{
+  if(req.socket.remoteAddress!=='127.0.0.1'||req.get('host')!=='127.0.0.1:3000'||req.get('sec-fetch-site')!=='same-origin'||
+     !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(req.params.id)){res.sendStatus(403);return}
+  try{
+   const dir=join(privateDir,'exports',req.params.id),path=join(dir,'histoviva-4k-draft.mp4');
+   const report=JSON.parse(await readFile(join(dir,'report.json'),'utf8'));
+   if(report.physical_mp4_verified!==true||report.production_ready!==false||report.output_bytes!==(await stat(path)).size)throw Error('Missing output');
+   res.set('Cache-Control','no-store').download(path,'histoviva-4k-draft.mp4');
+  }catch{if(!res.headersSent)res.sendStatus(404)}
+ });
  let busy=false;
  app.post('/local/histoviva/uhd',async(req,res)=>{
   if(req.socket.remoteAddress!=='127.0.0.1'||req.get('host')!=='127.0.0.1:3000'||
@@ -49,14 +75,14 @@ export function registerUhd(app:Express,root:string,privateDir:string){
   if(busy){res.sendStatus(409);return}
   busy=true;
   let work:string|undefined,heartbeat:ReturnType<typeof setInterval>|undefined;
-  let status=422,result:{path:string;technical:boolean}|{error:string}={error:'render'};
+  let status=422,result:{path:string;technical:boolean;download:string;sha256:string;bytes:number;frames:number}|{error:string}={error:'render'};
   try{
    const sizes=inputSizes(req.get('x-nexus-sizes')??'',Number(req.get('content-length')));
    work=await mkdtemp(join(privateDir,'.uhd-input-'));
    const {paths:[project,cuts,art,wav],request}=await receiveInputs(req,work,sizes);
    const dir=join(privateDir,'exports');
    await mkdir(dir,{recursive:true,mode:0o700});
-   const target=join(dir,randomUUID());
+   const id=randomUUID(),target=join(dir,id);
    // A long render can outlive the browser's response-header timeout.
    // JSON allows leading whitespace. The final object alone carries the verdict.
    res.set('Cache-Control','no-store').type('application/json');
@@ -68,9 +94,10 @@ export function registerUhd(app:Express,root:string,privateDir:string){
    const hash=createHash('sha256');
    for await(const chunk of createReadStream(path))hash.update(chunk);
    if(report.project_id!==request.project_id||report.revision!==request.revision||report.wav_sha256!==request.wav_sha256||
+      report.input_binding?.boundary_request_sha256!==createHash('sha256').update(JSON.stringify(request)).digest('hex')||
       report.physical_mp4_verified!==true||report.production_ready!==false||report.output_bytes!==(await stat(path)).size||
       report.output_sha256!==hash.digest('hex'))throw Error('Invalid render result');
-   result={path,technical:report.technical_qc.technical_profile_pass===true};status=200;
+   result={path,technical:report.technical_qc.technical_profile_pass===true,download:'/local/histoviva/uhd/'+id,sha256:report.output_sha256,bytes:report.output_bytes,frames:report.frames};status=200;
   }catch(e){
    const disk=String(e).includes('Insufficient free disk');
    status=disk?507:422;
