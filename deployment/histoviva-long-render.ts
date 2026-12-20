@@ -12,7 +12,8 @@ import {longDiskBudget,assertLongDisk} from './histoviva-long-disk';
 import {streamLongRender} from './histoviva-long-stream';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
 import {verifyLongMotion} from './histoviva-long-motion';
-import {assertRendererBytes,RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
+import {RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
+import {loadPinnedRenderer} from './histoviva-pinned-renderer';
 import {verifyAssetIntegrity,type AssetMetadata} from '../src/components/art/assetMetadata';
 import {validateProject} from '../src/design-system/projectRegistry';
 const readJson=(p:string,max:number)=>{if(!statSync(p).isFile()||statSync(p).size>max)throw Error('Input limit');const b=readFileSync(p);if(b.length>max)throw Error('Input limit');return JSON.parse(b.toString('utf8'));};
@@ -107,7 +108,7 @@ async function main(){
    timeline.push({...(continuation?{allow_video_reuse:true}:{}),file_name:motion??catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',...(motion?{camera_policy:'native'}:{}),camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
    previousPiece=piece;
   }
-  const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});assertRendererBytes(source);
+  const source=loadPinnedRenderer(resolve(checkout));
   writeFileSync(join(work,'assemble_scenes.py'),source);
   const makeManifest=(pieces:unknown[],includeMaster=false)=>({project_name:'long_unverified_draft',timeline:pieces,...(includeMaster?{master_audio:{file_name:'master.wav'}}:{}),export_settings:{fps:30,resolution:'4k',preset:'veryfast',crf:20,bitrate_mbps:35,preview_duration_sec:3,brand_identity:{enabled:false},lower_third_config:{enabled:false}}});
   const env={PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,TMPDIR:work,NEXUS_LOCAL_ONLY:'1',PYTHONNOUSERSITE:'1',LANG:'C.UTF-8'};
