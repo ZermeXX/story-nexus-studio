@@ -1,3 +1,4 @@
+import {sessionVoice,voiceSections} from '../utils/voiceSession';
 import {HistovivaSceneHandoff} from './HistovivaSceneHandoff';
 import {checkedSceneDraft} from '../utils/histovivaSceneHandoff';
 import type {CutMap} from '../utils/histovivaSavedCuts';
@@ -43,11 +44,18 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{
   const n=await inspectHistovivaNarration(source,spoken,map);
   return 'histoviva:speech30:1:'+JSON.stringify([project.projectId,project.revision,n.script_sha256,n.spoken_sha256,m.sha256,l]);
  }
- async function restore(m:Master,l:'en'|'ru'){
+ async function restore(m:Master,l:'en'|'ru',file=wav){
   setDraft(null);setBoundaries('');setPage(0);
   try{
    const saved=localStorage.getItem(await saveKey(m,l));
-   if(!saved)return false;
+   if(!saved){
+    const lines=file&&voiceSections.get(file);
+    if(lines&&alive.current){
+     try{speechSections(lines,m.sample_count,words.length);setBoundaries(lines);setMessage('WAV проверен. Границы секций получены из Nexus Voice.')}
+     catch{setMessage('Проверьте разделение секций вручную.')}
+    }
+    return false;
+   }
    const r=JSON.parse(saved);
    if(typeof r.boundaries!=='string')throw Error('Неверный план.');
    const plan=await makePlan(m,r.boundaries,l);
@@ -81,8 +89,9 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{
    if(layout.sample_rate!==48000||layout.channels!==1||![16,24].includes(layout.bits_per_sample)||layout.sample_count%1600||layout.sample_count>86400000)throw Error('Нужен PCM16/24 48 кГц, моно, до 30 минут с целым числом кадров.');
    const m=await post('inspect',file,ac.signal) as Master;
    if(!/^[a-f0-9]{64}$/.test(m.sha256)||Object.entries(layout).some(([k,v])=>m[k as keyof Master]!==v))throw Error('Параметры WAV не совпадают.');
+   if(file===sessionVoice(storage,binding)&&m.sha256!==binding?.master_audio.sha256)throw Error('Мастер изменился.');
    await fresh();ac.signal.throwIfAborted();
-   if(alive.current){setMaster(m);setWav(file);setMessage('WAV проверен. Укажите границы секций.');if(await restore(m,language))setMessage('Черновик восстановлен.')}
+   if(alive.current){setMaster(m);setWav(file);setMessage('WAV проверен. Укажите границы секций.');if(await restore(m,language,file))setMessage('Черновик восстановлен.')}
   }catch(e){if(alive.current)setMessage(ac.signal.aborted?'Проверка отменена.':String(e))}
   finally{controller.current=null;if(alive.current)setBusy(false)}
  }
@@ -129,6 +138,7 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{
   if(!draft)return;const url=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=url;a.download='histoviva-long-speech-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
+ const voice=current?sessionVoice(storage,binding):null;
  if(!local)return <p>Длинный расчёт доступен в локальном режиме.</p>;
  return <details className="rounded border border-studio-border p-3 min-w-0" data-histoviva-long-speech>
   <summary>Озвучка до 30 минут</summary>
@@ -139,6 +149,7 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{
      const l=e.target.value==='ru'?'ru':'en';if(controller.current)return;setLanguage(l);setDraft(null);setMessage('');
      if(master){const ac=new AbortController();controller.current=ac;setRestoring(true);try{if(await restore(master,l))setMessage('Черновик восстановлен.')}finally{controller.current=null;if(alive.current)setRestoring(false)}}
     }}><option value="en">Английский</option><option value="ru">Русский</option></select></label>
+    {voice&&<button type="button" onClick={()=>void attach(voice)}>Использовать мастер Nexus Voice</button>}
     <label>Исходный WAV<input className={field} aria-label="Long speech WAV" type="file" accept=".wav" onChange={e=>void attach(e.target.files?.[0])}/></label>
     {master&&<>
      <p>{(master.sample_count/48000).toFixed(3)} с · {words.length} слов · SHA-256 {master.sha256.slice(0,12)}…</p>

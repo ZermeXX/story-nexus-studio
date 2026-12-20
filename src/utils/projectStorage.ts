@@ -1,3 +1,4 @@
+import {rememberVoice} from './voiceSession';
 import {buildHistovivaMasterBinding} from './histovivaMasterBinding';
 import {parseTracking,trackingKey,trackingValue,type TrackingRecord} from './narrativeCloudScope';
 import type {ProjectIdentity} from '../lib/connection-hub';
@@ -350,7 +351,9 @@ export class ProjectStorage {
   const snapshot=await this.getSnapshot('histoviva',projectId);
   if(!snapshot||snapshot.project.archived||snapshot.project.revision!==expectedRevision||snapshot.payload?.schemaVersion!==2)throw Error('Histoviva master scope conflict');
   const master=await buildHistovivaMasterBinding(projectId,expectedRevision+1,snapshot.payload.script,spoken,map,wav);
-  return this.#saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true);
+  const saved=await this.#saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true);
+  if(typeof File!=="undefined"&&wav instanceof File)rememberVoice(this,projectId,saved.revision,wav);
+  return saved;
  }
  async saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectRecord>{
   return this.#saveProjectInternal(input,expectedRevision,payload,media,false);

@@ -1,3 +1,4 @@
+import {suggestSceneWords} from '../utils/autoSceneWords';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {HistovivaMasterBinding} from '../utils/histovivaMasterBinding';
 import type {LongSpeechDraft} from '../utils/histovivaLongSpeechDraft';
@@ -86,6 +87,13 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
   <legend>Границы монтажа · {ids.length}</legend>
   {(seconds<960||seconds>1200)&&<small>Доступен только план границ. Длинный 4K-рендер рассчитан на 16–20 минут.</small>}
   {!choices.length?<button type="button" onClick={()=>void run('open')}>Открыть метки монтажа</button>:<>
+   <button type="button" disabled={!choices.some(r=>!r.word)} onClick={()=>{
+    try{
+     session.current?.assertFresh();
+     setChoices(suggestSceneWords(draft,ids,saved,choices));setApplied(false);
+     setMessage('Свободные границы распределены по времени и паузам. Проверьте и примените изменения.');
+    }catch(e){setMessage(String(e))}
+   }}>Заполнить пустые границы по паузам</button>
    <small>Выберите номер слова. Время в минутах и секундах, точность — один кадр при 30 кадрах/с. Ручное значение защищено от перерасчёта.</small>
    <div className="grid gap-3 min-w-0 md:grid-cols-2 xl:grid-cols-3">
    {ids.slice(page*12,page*12+12).map((id,j)=>{
