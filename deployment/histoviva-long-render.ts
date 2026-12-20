@@ -1,13 +1,15 @@
 import {verifyLongMusic,mixedMasterArgs} from './histoviva-long-music';
 import {masterClockArgs,checkMasterClock} from './histoviva-master-clock';
 import {createHash} from 'node:crypto';
-import {createReadStream,createWriteStream,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,statSync,statfsSync,renameSync,copyFileSync} from 'node:fs';
+import {createReadStream,createWriteStream,readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,statSync,renameSync} from 'node:fs';
 import {pipeline} from 'node:stream/promises';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {HCQS_VALIDATOR_SHA256,HCQS_RECEIPT_FILE} from './histoviva-hcqs-handoff';
 import {bindLongDraftInputs,buildLongDraftReport} from './histoviva-long-package';
-import {join,resolve,dirname} from 'node:path';
+import {join,resolve,dirname,isAbsolute} from 'node:path';
+import {longDiskBudget,assertLongDisk} from './histoviva-long-disk';
+import {streamLongRender} from './histoviva-long-stream';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
 import {verifyLongMotion} from './histoviva-long-motion';
 import {assertRendererBytes,RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
@@ -64,16 +66,26 @@ async function main(){
  const [projectPath,masterPath,requestPath,artPath,checkout,target,...extra]=args;
  if(!target||extra.length)throw Error('Usage: bun deployment/histoviva-long-render.ts project.json master.wav boundaries.json existing-art-catalog.json renderer-checkout new-output-dir');
  const raw=readJson(projectPath,16*1024*1024),request=readJson(requestPath,2*1024*1024),art=readJson(artPath,80*1024*1024);
- const targetPath=resolve(target),parent=dirname(targetPath),disk=statfsSync(parent);
- // Reserve for source, segments, cache, master, preview and clock repair at capped bitrate.
- const durationCap=request.mode==='synthetic-long-4k-pilot'?20:1200;
- const reserve=Math.ceil(durationCap*52e6/8*5+512*1024*1024);
- if(disk.bavail*disk.bsize<reserve)throw Error('Insufficient free disk for conservative UHD budget');
+ const targetPath=resolve(target),parent=dirname(targetPath);
+ const compact=request.mode==='manual-long-4k-draft';
+ const workRoot=process.env.NEXUS_UHD_WORK_DIR??parent;
+ if(!isAbsolute(workRoot))throw Error('UHD work directory must be absolute');
+ const masterSize=statSync(masterPath).size;
+ const mediaBytes=(Array.isArray(request.motion_sources)?request.motion_sources.reduce((n:number,m:any)=>n+(Number(m?.bytes)||0),0):0)+(request.music_source?Number(request.music_source.bytes):0);
+ if(compact){
+  const frames=raw?.content?.payload?.histoviva_master?.master_audio?.sample_count/1600;
+  const budget=longDiskBudget(frames,masterSize,mediaBytes);
+  assertLongDisk(parent,workRoot,budget.output,budget.work);
+ }else{
+  // Preserve the already accepted short synthetic CLI path.
+  if(request.mode!=='synthetic-long-4k-pilot')throw Error('Invalid long render mode');
+  assertLongDisk(parent,workRoot,0,Math.ceil(20*52e6/8*5+512*1024*1024));
+ }
  // Use exactly the accepted action-3 validator bytes from the local checkout.
  const qcSource=readFileSync(fileURLToPath(new URL('./histoviva-hcqs-media.py',import.meta.url)));
  if(sha256(qcSource)!==HCQS_VALIDATOR_SHA256)throw Error('HCQS validator integrity mismatch');
- const work=mkdtempSync(join(parent,'.nexus-long-'));
- let ownedOutput=false,success=false;
+ const work=mkdtempSync(join(workRoot,'.nexus-long-'));
+ let stage:string|undefined,ownedOutput=false,success=false;
  try{
   const assets=join(work,'assets');mkdirSync(assets);
   const qcScript=join(work,'hcqs-media.py');writeFileSync(qcScript,qcSource,{flag:'wx'});
@@ -97,18 +109,26 @@ async function main(){
   }
   const source=execFileSync('git',['-C',resolve(checkout),'show',RENDERER_COMMIT+':assemble_scenes.py'],{maxBuffer:1024*1024});assertRendererBytes(source);
   writeFileSync(join(work,'assemble_scenes.py'),source);
-  writeFileSync(join(work,'manifest.json'),JSON.stringify({project_name:'long_unverified_draft',timeline,master_audio:{file_name:'master.wav'},export_settings:{fps:30,resolution:'4k',preset:'veryfast',crf:20,bitrate_mbps:35,preview_duration_sec:3,brand_identity:{enabled:false},lower_third_config:{enabled:false}}}));
+  const makeManifest=(pieces:unknown[],includeMaster=false)=>({project_name:'long_unverified_draft',timeline:pieces,...(includeMaster?{master_audio:{file_name:'master.wav'}}:{}),export_settings:{fps:30,resolution:'4k',preset:'veryfast',crf:20,bitrate_mbps:35,preview_duration_sec:3,brand_identity:{enabled:false},lower_third_config:{enabled:false}}});
   const env={PATH:process.env.PATH??'/usr/bin:/bin',HOME:work,TMPDIR:work,NEXUS_LOCAL_ONLY:'1',PYTHONNOUSERSITE:'1',LANG:'C.UTF-8'};
   const run=(command:string,args:string[],capture=false)=>execFileSync(command,args,{cwd:work,env,timeout:3*60*60*1000,maxBuffer:8*1024*1024,stdio:capture?['ignore','pipe','inherit']:['ignore','inherit','inherit']});
-  run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets']);
-  const sourceVideo=join(work,'output','long_unverified_draft.mp4'),file=join(work,'draft.mp4');
-  const probe=(p:string)=>JSON.parse(run('ffprobe',['-v','error','-count_frames','-show_streams','-of','json',p],true).toString());
-  const before=probe(sourceVideo).streams.find((s:any)=>s.codec_type==='video');
-  if(before?.codec_name!=='h264'||before.width!==3840||before.height!==2160||Number(before.nb_read_frames)!==plan.frames)throw Error('Renderer output mismatch');
-  // Same clock repair as accepted short export, no rescaling and no per-batch audio concat.
-  // Target the middle of HCQS 35–45 Mbit/s with ABR and the existing VBV cap.
-  // No minimum-rate stuffing: simple inputs may undershoot and remain HCQS-blocked.
-  run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,...(plan.music_source&&music?mixedMasterArgs(master,plan.frames,plan.music_source,music):masterClockArgs(master,plan.frames)),'-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file]);
+  const probe=(p:string,count=true)=>JSON.parse(run('ffprobe',['-v','error',...(count?['-count_frames']:[]),'-show_streams','-of','json',p],true).toString());
+  // Stage on the final filesystem so verified output is renamed, never copied.
+  stage=mkdtempSync(join(parent,'.nexus-output-'));
+  const file=join(stage,'draft.mp4');
+  const audioArgs=plan.music_source&&music?mixedMasterArgs(master,plan.frames,plan.music_source,music):masterClockArgs(master,plan.frames);
+  const encoderArgs=[...audioArgs,'-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file];
+  if(compact){
+   // Same pinned renderer, one bounded batch at a time. The final encoder
+   // sees a continuous frame stream and the complete original audio clock.
+   await streamLongRender({work,assets,env,batches:plan.batches,timeline,frames:plan.frames,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
+  }else{
+   writeFileSync(join(work,'manifest.json'),JSON.stringify(makeManifest(timeline,true)));
+   run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets']);
+   const sourceVideo=join(work,'output','long_unverified_draft.mp4'),before=probe(sourceVideo).streams.find((s:any)=>s.codec_type==='video');
+   if(before?.codec_name!=='h264'||before.width!==3840||before.height!==2160||Number(before.nb_read_frames)!==plan.frames)throw Error('Renderer output mismatch');
+   run('ffmpeg',['-v','error','-xerror','-i',sourceVideo,...encoderArgs]);
+  }
   checkMasterClock(file,plan.frames);
   const result=probe(file),v=result.streams.find((s:any)=>s.codec_type==='video'),audio=result.streams.find((s:any)=>s.codec_type==='audio');
   if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_read_frames)!==plan.frames||Number(v.start_time)!==0||Math.abs(Number(v.duration)-plan.frames/30)>1e-6||v.color_space!=='bt709'||v.color_primaries!=='bt709'||v.color_transfer!=='bt709'||audio?.codec_name!=='aac'||audio.sample_rate!=='48000'||audio.channels!==2||!Number.isFinite(Number(audio.duration))||Math.abs(Number(audio.duration)-plan.frames/30)>1/30+1e-6)throw Error('Long physical output mismatch');
@@ -127,6 +147,6 @@ async function main(){
   writeFileSync(join(targetPath,'report.json'),JSON.stringify(report,null,2));writeFileSync(join(targetPath,'ffprobe.json'),ffprobeText);
   console.log('HCQS_DRAFT_QC',report.technical_qc.status);
   success=true;console.log('LONG_UHD_DRAFT_PHYSICAL_PASS');
- }finally{if(ownedOutput&&!success)rmSync(targetPath,{recursive:true,force:true});rmSync(work,{recursive:true,force:true});}
+ }finally{if(ownedOutput&&!success)rmSync(targetPath,{recursive:true,force:true});if(stage)rmSync(stage,{recursive:true,force:true});rmSync(work,{recursive:true,force:true});}
 }
 main().catch(e=>{console.error('Long draft failed:',e instanceof Error?e.message:String(e));process.exitCode=1;});

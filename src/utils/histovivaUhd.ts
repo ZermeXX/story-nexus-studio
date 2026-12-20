@@ -33,11 +33,15 @@ export async function renderUhd(request:ReturnType<typeof sceneRequest>,wav:File
   const r=await fetch('/local/histoviva/uhd',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
    headers:{'X-Nexus-Sizes':parts.map(p=>p.size).join(',')},body:new Blob(parts,{type:'application/octet-stream'})});
   if(r.status===409)throw Error('4K-экспорт уже выполняется.');
-  if(r.status===507)throw Error('Недостаточно места. Требуется около 40 ГБ.');
-  if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))
-   throw Error('Экспорт не подтверждён. Проверьте NEXUS_UHD_RENDERER, Bun, FFmpeg, каталог Art и свободное место.');
+  if((!r.ok&&r.status!==507)||!r.headers.get('content-type')?.includes('application/json'))
+   throw Error('Экспорт не подтверждён. Проверьте NEXUS_UHD_RENDERER, FFmpeg, каталог Art и свободное место.');
   const result=await r.json();
-  if(result.error==='disk')throw Error('Недостаточно места. Требуется около 40 ГБ.');
+  if(result.error==='disk'){
+   const gb=(n:number)=>(n/1e9).toFixed(2)+' ГБ';
+   const detail=Number.isSafeInteger(result.requiredBytes)&&Number.isSafeInteger(result.availableBytes)
+    ?' '+(result.scope==='work'?'Рабочий диск':'Диск экспорта')+': нужно '+gb(result.requiredBytes)+', доступно '+gb(result.availableBytes)+'.':'';
+   throw Error('Недостаточно свободного места для 4K.'+detail);
+  }
   if(typeof result.path!=='string'||typeof result.technical!=='boolean'||typeof result.download!=='string'||!/^\/local\/histoviva\/uhd\/[a-f0-9-]{36}$/.test(result.download))throw Error('Нет отчёта экспорта.');
   const receipt=validRenderReceipt({download:result.download,sha256:result.sha256,bytes:result.bytes,frames:result.frames,technical:result.technical,mediaToken:selection.token,wavSha:request.wav_sha256});
   try{await check();await db.histovivaExportReceipt(request.project_id,request.revision,receipt)}

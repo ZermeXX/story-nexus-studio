@@ -7,6 +7,7 @@ import {join,isAbsolute} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 
 import {projectMusic,type MotionSource} from '../utils/histovivaRenderMedia';
+import {assertLongDisk} from '../../deployment/histoviva-long-disk';
 
 const limits=[16,2,80,180],names=['project.json','boundaries.json','art.json','master.wav'];
 export function inputSizes(header:string,length:number){
@@ -56,12 +57,16 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
 export function registerUhd(app:Express,root:string,privateDir:string){
  const checkout=process.env.NEXUS_UHD_RENDERER;
  if(!checkout||!isAbsolute(checkout))return;
+ // Only the local operator can choose storage roots. The browser supplies no paths.
+ const exportRoot=process.env.NEXUS_UHD_OUTPUT_DIR??join(privateDir,'exports');
+ const workRoot=process.env.NEXUS_UHD_WORK_DIR??privateDir;
+ if(!isAbsolute(exportRoot)||!isAbsolute(workRoot))throw Error('UHD storage directories must be absolute');
  // Stream a previously verified private output. No generic file paths or public routes.
  app.get('/local/histoviva/uhd/:id',async(req,res)=>{
   if(req.socket.remoteAddress!=='127.0.0.1'||req.get('host')!=='127.0.0.1:3000'||req.get('sec-fetch-site')!=='same-origin'||
      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(req.params.id)){res.sendStatus(403);return}
   try{
-   const dir=join(privateDir,'exports',req.params.id),path=join(dir,'histoviva-4k-draft.mp4');
+   const dir=join(exportRoot,req.params.id),path=join(dir,'histoviva-4k-draft.mp4');
    const report=JSON.parse(await readFile(join(dir,'report.json'),'utf8'));
    if(report.physical_mp4_verified!==true||report.production_ready!==false||report.output_bytes!==(await stat(path)).size)throw Error('Missing output');
    res.set('Cache-Control','no-store').download(path,'histoviva-4k-draft.mp4');
@@ -75,20 +80,21 @@ export function registerUhd(app:Express,root:string,privateDir:string){
   if(busy){res.sendStatus(409);return}
   busy=true;
   let work:string|undefined,heartbeat:ReturnType<typeof setInterval>|undefined;
-  let status=422,result:{path:string;technical:boolean;download:string;sha256:string;bytes:number;frames:number}|{error:string}={error:'render'};
+  let status=422,result:{path:string;technical:boolean;download:string;sha256:string;bytes:number;frames:number}|{error:string;requiredBytes?:number;availableBytes?:number;scope?:string}={error:'render'};
   try{
    const sizes=inputSizes(req.get('x-nexus-sizes')??'',Number(req.get('content-length')));
-   work=await mkdtemp(join(privateDir,'.uhd-input-'));
+   await mkdir(exportRoot,{recursive:true,mode:0o700});
+   await mkdir(workRoot,{recursive:true,mode:0o700});
+   assertLongDisk(exportRoot,workRoot,0,sizes.reduce((a,b)=>a+b,0)+64*1048576);
+   work=await mkdtemp(join(workRoot,'.uhd-input-'));
    const {paths:[project,cuts,art,wav],request}=await receiveInputs(req,work,sizes);
-   const dir=join(privateDir,'exports');
-   await mkdir(dir,{recursive:true,mode:0o700});
-   const id=randomUUID(),target=join(dir,id);
+   const id=randomUUID(),target=join(exportRoot,id);
    // A long render can outlive the browser's response-header timeout.
    // JSON allows leading whitespace. The final object alone carries the verdict.
    res.set('Cache-Control','no-store').type('application/json');
    heartbeat=setInterval(()=>{if(!res.destroyed)res.write(' ')},20000);
-   await promisify(execFile)('bun',[join(root,'deployment/histoviva-long-render.ts'),project,wav,cuts,art,checkout,target],
-    {cwd:root,env:{PATH:process.env.PATH,HOME:work,TMPDIR:work,LANG:'C.UTF-8'},maxBuffer:16777216});
+   await promisify(execFile)(process.execPath,[...(process.versions.bun?[]:['--import','tsx']),join(root,'deployment/histoviva-long-render.ts'),project,wav,cuts,art,checkout,target],
+    {cwd:root,env:{PATH:process.env.PATH,HOME:work,TMPDIR:work,NEXUS_UHD_WORK_DIR:workRoot,LANG:'C.UTF-8'},maxBuffer:16777216});
    const report=JSON.parse(await readFile(join(target,'report.json'),'utf8'));
    const path=join(target,'histoviva-4k-draft.mp4');
    const hash=createHash('sha256');
@@ -99,9 +105,9 @@ export function registerUhd(app:Express,root:string,privateDir:string){
       report.output_sha256!==hash.digest('hex'))throw Error('Invalid render result');
    result={path,technical:report.technical_qc.technical_profile_pass===true,download:'/local/histoviva/uhd/'+id,sha256:report.output_sha256,bytes:report.output_bytes,frames:report.frames};status=200;
   }catch(e){
-   const disk=String(e).includes('Insufficient free disk');
+   const disk=String(e).match(/Insufficient free disk for UHD (output|work): required (\d+) bytes; available (\d+) bytes/);
    status=disk?507:422;
-   result={error:disk?'disk':'render'};
+   result=disk?{error:'disk',scope:disk[1],requiredBytes:Number(disk[2]),availableBytes:Number(disk[3])}:{error:'render'};
   }finally{
    clearInterval(heartbeat);
    try{if(work)await rm(work,{recursive:true,force:true})}

@@ -1,24 +1,11 @@
 name: Histoviva long UHD disk physical pilot
 on:
-  push:
-    branches: ['recovery/v11-integrity-ae47fd3']
-    paths:
-      - '.github/workflows/histoviva-long-uhd.yml'
-      - 'deployment/histoviva-long-render.ts'
-      - 'deployment/histoviva-long-package.ts'
-      - 'deployment/histoviva-long-reopen.ts'
-      - 'deployment/histoviva-long-reopen-verify.py'
-      - 'tests/histoviva-long-package.test.ts'
-      - 'deployment/histoviva-hcqs-handoff.ts'
-      - 'deployment/histoviva-hcqs-media.py'
-      - 'deployment/histoviva-long-plan.ts'
-      - 'deployment/histoviva-long-fixture.ts'
-      - 'src/utils/histovivaVoiceInput.ts'
-      - 'src/utils/histovivaMasterBinding.ts'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   physical-pilot:
+    if: github.ref == 'refs/heads/recovery/v11-integrity-ae47fd3'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

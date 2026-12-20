@@ -62,6 +62,12 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/story-nexus-studio/ >/dev/null && break; sleep 1; done
           node deployment/recovery-histoviva.mjs
+      - name: Install FFmpeg and FFprobe for media unit tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - name: Full offline unit regression
         if: success() || failure()
         run: |

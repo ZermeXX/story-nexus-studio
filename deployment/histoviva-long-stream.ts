@@ -1,0 +1,63 @@
+import {spawn,type ChildProcess} from 'node:child_process';
+import {mkdirSync,rmSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {UHD_FRAME_BYTES} from './histoviva-long-disk';
+type Env=NodeJS.ProcessEnv;
+export function checkedChild(child:ChildProcess,label:string){
+ let settled=false;
+ const done=new Promise<void>((resolve,reject)=>{
+  child.once('error',e=>{settled=true;reject(e)});
+  child.once('close',(code,signal)=>{settled=true;if(code===0&&!signal)resolve();else reject(Error(label+' exited: '+(signal??code)))});
+ });
+ // The encoder may fail while the next renderer batch is running.
+ void done.catch(()=>{});
+ return {done,stop(){if(!settled)child.kill('SIGKILL')}};
+}
+/** A byte-exact bounded relay, with backpressure. No raw frame files. */
+export async function relayFrames(source:AsyncIterable<Uint8Array>,frames:number,write:(b:Uint8Array)=>Promise<void>,frameBytes=UHD_FRAME_BYTES){
+ if(!Number.isSafeInteger(frames)||frames<=0||frames>300||!Number.isSafeInteger(frameBytes)||frameBytes<=0)throw Error('Invalid batch frame count');
+ const expected=frames*frameBytes;let received=0;
+ for await(const b of source){
+  received+=b.length;if(received>expected)throw Error('Renderer batch contains extra frames');
+  await write(b);
+ }
+ if(received!==expected)throw Error('Renderer batch is truncated');
+}
+export async function streamLongRender(opts:{work:string;assets:string;encoderArgs:string[];env:Env;batches:{start_frame:number;end_frame:number;pieces:unknown[]}[];timeline:unknown[];manifest:(timeline:unknown[])=>unknown;frames:number;probe:(path:string)=>any}){
+ const {work,assets,env,batches,timeline,manifest,frames,probe}=opts;
+ const encoder=spawn('ffmpeg',['-v','error','-xerror','-nostdin','-f','rawvideo','-pixel_format','yuv420p','-video_size','3840x2160','-framerate','30','-i','pipe:0',...opts.encoderArgs],{cwd:work,env,stdio:['pipe','ignore','inherit']});
+ const encoded=checkedChild(encoder,'Final encoder');
+ let inputError:Error|undefined;
+ encoder.stdin.on('error',e=>{inputError=e});
+ let offset=0,cursor=0;
+ const deadline=setTimeout(()=>encoded.stop(),3*60*60*1000);
+ try{
+  for(const [i,b] of batches.entries()){
+   const count=b.end_frame-b.start_frame;
+   if(b.start_frame!==cursor||count<=0||count>300||b.pieces.length<1||b.pieces.length>8)throw Error('Invalid render batch');
+   const dir=join(work,'batch-'+i);mkdirSync(dir);
+   try{
+    writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest(timeline.slice(offset,offset+b.pieces.length))),{flag:'wx'});
+    const rendered=checkedChild(spawn('python3',['-I',join(work,'assemble_scenes.py'),'manifest.json','--assets-dir',assets],{cwd:dir,env:{...env,HOME:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit']}),'Pinned renderer');
+    try{await Promise.race([rendered.done,encoded.done.then(()=>{throw Error('Final encoder exited before source completed')})])}
+    finally{rendered.stop();await rendered.done.catch(()=>{})}
+    const path=join(dir,'output','long_unverified_draft.mp4');
+    const v=probe(path).streams.find((s:any)=>s.codec_type==='video');
+    if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_frames)!==count)throw Error('Renderer batch profile mismatch');
+    const decoder=spawn('ffmpeg',['-v','error','-xerror','-nostdin','-threads','2','-i',path,'-map','0:v:0','-an','-sn','-dn','-fps_mode','passthrough','-pix_fmt','yuv420p','-f','rawvideo','pipe:1'],{cwd:dir,env,stdio:['ignore','pipe','inherit']});
+    const decoded=checkedChild(decoder,'Batch decoder');
+    try{
+     await relayFrames(decoder.stdout,count,b=>new Promise<void>((resolve,reject)=>{
+      if(inputError||encoder.stdin.destroyed){reject(inputError??Error('Final encoder input closed'));return}
+      encoder.stdin.write(b,e=>e?reject(e):resolve());
+     }));
+     await decoded.done;
+    }finally{decoded.stop();await decoded.done.catch(()=>{})}
+    offset+=b.pieces.length;cursor=b.end_frame;
+   }finally{rmSync(dir,{recursive:true,force:true})}
+  }
+  if(cursor!==frames||offset!==timeline.length)throw Error('Incomplete render batch coverage');
+  encoder.stdin.end();
+  await encoded.done;
+ }finally{clearTimeout(deadline);encoder.stdin.destroy();encoded.stop();await encoded.done.catch(()=>{})}
+}
