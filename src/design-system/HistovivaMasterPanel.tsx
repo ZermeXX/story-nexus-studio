@@ -8,10 +8,11 @@ import {checkHistovivaMasterBinding} from '../utils/histovivaMasterBinding';
 import {WAV_INSPECTION_LIMIT,validateHistovivaNarration,inspectHistovivaMasterWav,histovivaMasterWavLimit} from '../utils/histovivaVoiceInput';
 
 type Status='current'|'stale'|'unavailable';
-export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapshot:ProjectSnapshot;storage:ProjectStorage;disabled:boolean;onBind:(spoken:string,map:unknown,wav:Blob)=>Promise<void>}){
+export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapshot:ProjectSnapshot;storage:ProjectStorage;disabled:boolean;onBind:(spoken:string,map:unknown,wav:Blob,retain:boolean)=>Promise<void>}){
  const source=snapshot.payload?.script??'',binding=snapshot.payload?.histoviva_master;
  const [spoken,setSpoken]=useState(binding?.spoken_text??source);
  const [mapText,setMapText]=useState(()=>JSON.stringify(binding?.normalization_map??(source.length?[{source_start:0,source_end:source.length,spoken_start:0,spoken_end:source.length,kind:'copy'}]:[]),null,2));
+ const [retain,setRetain]=useState(false);
  const [wav,setWav]=useState<File|null>(()=>sessionVoice(storage,binding));
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const initial:Status=binding&&(binding.project_id!==snapshot.project.projectId||binding.revision!==snapshot.project.revision||binding.source_text!==source)?'stale':'unavailable';
@@ -52,7 +53,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    // Preserve explicit malformed-WAV diagnostics for the existing short-file workflow.
    // Large files with a binding are hashed once by the binding check.
    if(wav&&!save&&(!fresh.payload.histoviva_master||wav.size<=WAV_INSPECTION_LIMIT))await inspectHistovivaMasterWav(wav);
-   if(save){if(!wav)throw Error('WAV missing');try{await onBind(spoken,map,wav);}catch(e){const latest=await storage.getSnapshot('histoviva',snapshot.project.projectId);if(!latest||latest.project.revision!==snapshot.project.revision){failureStatus='stale';failureMessage='Конфликт ревизий. Повторно откройте проект.';}else failureMessage='Сохранение не выполнено: проверьте PCM WAV и хранилище.';throw e;}return;}
+   if(save){if(!wav)throw Error('WAV missing');try{await onBind(spoken,map,wav,retain);}catch(e){const latest=await storage.getSnapshot('histoviva',snapshot.project.projectId);if(!latest||latest.project.revision!==snapshot.project.revision){failureStatus='stale';failureMessage='Конфликт ревизий. Повторно откройте проект.';}else failureMessage='Сохранение не выполнено: проверьте PCM WAV и хранилище.';throw e;}return;}
    const actual=fresh.payload.histoviva_master;
    setStatus(actual?await checkHistovivaMasterBinding(actual,fresh.project.projectId,fresh.project.revision,source,spoken,map,wav??undefined):'unavailable');
    setMessage('Проверка выполнена для выбранной ревизии. Совпадение речи с текстом не подтверждено.');
@@ -89,7 +90,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    const lines=r.headers.get('X-Nexus-Sections');
    if(lines)voiceSections.set(file,lines.split(',').join('\n'));
    if(input.current)input.current.value='';
-   reset();setWav(file);setMessage('Прослушайте результат и сохраните привязку. Скачайте WAV для следующего запуска.');
+   reset();setWav(file);setMessage('Прослушайте результат и сохраните привязку. Для следующего запуска сохраните WAV в браузере или скачайте файл.');
   }catch(e){if(alive.current)setMessage(controller.signal.aborted?'Синтез отменён.':String(e))}
   finally{vox.current=null;lock.current=false;if(alive.current){setGenerating(false);setBusy(false)}}
  }
@@ -97,7 +98,8 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
  return <details data-histoviva-master-panel className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Voice — привязка мастер-аудио V2</summary>
   <div className="grid gap-3 min-w-0 mt-3">
-   <p>Сохраняются только текст и метаданные. WAV доступен в памяти текущего сеанса. Для больших WAV доступна локальная потоковая проверка PCM16/24, моно, 48 кГц, до 30 минут. После перезагрузки выберите его снова для проверки.</p>
+   <p>По умолчанию WAV доступен до закрытия сеанса. Для восстановления в этом браузере отметьте сохранение WAV перед привязкой. Новая привязка заменит прежний локальный WAV или удалит его при снятой отметке.</p>
+   <label><input type="checkbox" disabled={disabled||busy} checked={retain} onChange={e=>setRetain(e.target.checked)}/> Сохранить WAV и границы синтеза в этом браузере</label>
    <p>Ревизия: {snapshot.project.revision}. Статус последней проверки: <strong data-master-status aria-live="polite" className="inline-block rounded px-2 py-1 font-bold" style={{background:status==='current'?'#153e32':status==='stale'?'#553b18':'#303447',color:status==='current'?'#b5f5d5':status==='stale'?'#ffe1a0':'#e0e4f4'}}>{status}</strong>. Речь не проверена; выравнивание не выполнено.</p>
    {binding&&<p className="break-all">SHA-256 WAV: {binding.master_audio.sha256}<br/>PCM: {binding.master_audio.sample_rate} Гц, {binding.master_audio.sample_count} семплов на канал.</p>}
    <label className="grid gap-1 min-w-0">Исходный текст<textarea aria-label="Master source" className={field} rows={4} readOnly value={source}/></label>

@@ -1,4 +1,4 @@
-import {sessionVoice,voiceSections} from '../utils/voiceSession';
+import {rememberVoice,sessionVoice,voiceSections} from '../utils/voiceSession';
 import {HistovivaSceneHandoff} from './HistovivaSceneHandoff';
 import {checkedSceneDraft} from '../utils/histovivaSceneHandoff';
 import type {CutMap} from '../utils/histovivaSavedCuts';
@@ -149,6 +149,18 @@ export function HistovivaLongSpeechPanel({snapshot,storage,disabled,onApplied}:{
      const l=e.target.value==='ru'?'ru':'en';if(controller.current)return;setLanguage(l);setDraft(null);setMessage('');
      if(master){const ac=new AbortController();controller.current=ac;setRestoring(true);try{if(await restore(master,l))setMessage('Черновик восстановлен.')}finally{controller.current=null;if(alive.current)setRestoring(false)}}
     }}><option value="en">Английский</option><option value="ru">Русский</option></select></label>
+    {current&&!voice&&<button type="button" onClick={async()=>{
+     if(controller.current||restoring)return;
+     setRestoring(true);
+     try{
+      const f=await storage.restoreLocalMaster(project.projectId,project.revision);
+      await fresh();
+      if(!alive.current)return;
+      rememberVoice(storage,project.projectId,project.revision,f);
+      await attach(f);
+     }catch(e){if(alive.current)setMessage(String(e))}
+     finally{if(alive.current)setRestoring(false)}
+    }}>Восстановить WAV из браузера</button>}
     {voice&&<button type="button" onClick={()=>void attach(voice)}>Использовать мастер Nexus Voice</button>}
     <label>Исходный WAV<input className={field} aria-label="Long speech WAV" type="file" accept=".wav" onChange={e=>void attach(e.target.files?.[0])}/></label>
     {master&&<>

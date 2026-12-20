@@ -1,4 +1,4 @@
-import {rememberVoice} from './voiceSession';
+import {rememberVoice,voiceSections} from './voiceSession';
 import {buildHistovivaMasterBinding} from './histovivaMasterBinding';
 import {parseTracking,trackingKey,trackingValue,type TrackingRecord} from './narrativeCloudScope';
 import type {ProjectIdentity} from '../lib/connection-hub';
@@ -321,6 +321,7 @@ export class ProjectStorage {
       const store=tx.objectStore(name),cursor=store.index('projectId').openCursor(IDBKeyRange.only(projectId));
       cursor.onsuccess=()=>{const item=cursor.result;if(item){item.delete();item.continue();}};
      }
+     tx.objectStore('metadata').delete('histoviva-wav:'+projectId);
      tx.objectStore('metadata').put({key:'project-identity:'+projectId,deleted:true});
      projects.delete(projectId);done(undefined);
     }catch(e){fail(e);}};
@@ -347,18 +348,38 @@ export class ProjectStorage {
   });
  }
  /** Save metadata only, through the existing compare-and-swap revision transaction. */
- async bindHistovivaMaster(projectId:string,expectedRevision:number,spoken:string,map:unknown,wav:Blob):Promise<ProjectRecord>{
+ async restoreLocalMaster(projectId:string,revision:number){
+  const entry=await transaction<{wav:Blob;sections:string;sha:string}>(this.db,['projects','metadata'],'readonly',(tx,done,fail)=>{
+   const r=tx.objectStore('projects').get(projectId);
+   r.onsuccess=()=>{try{
+    const p=projectMetadata(r.result),b=r.result.payload?.histoviva_master;
+    if(p.workspaceId!=='histoviva'||p.archived||p.revision!==revision||b?.revision!==revision||b.project_id!==projectId)
+     throw Error('Привязка устарела.');
+    const v=tx.objectStore('metadata').get('histoviva-wav:'+projectId);
+    v.onsuccess=()=>{
+     if(v.result?.revision!==revision||!(v.result.wav instanceof Blob)||v.result.wav.size!==b.master_audio.file_bytes)
+      return fail(Error('В браузере нет WAV для этой версии. Выберите исходный файл.'));
+     done({wav:v.result.wav,sections:v.result.sections,sha:b.master_audio.sha256});
+    };
+   }catch(e){fail(e)}};
+  });
+  if(await assetDigest(entry.wav)!==entry.sha)throw Error('Сохранённый WAV повреждён.');
+  const wav=new File([entry.wav],'nexus-voice.wav',{type:'audio/wav'});
+  if(entry.sections)voiceSections.set(wav,entry.sections);
+  return wav;
+ }
+ async bindHistovivaMaster(projectId:string,expectedRevision:number,spoken:string,map:unknown,wav:Blob,retain=false):Promise<ProjectRecord>{
   const snapshot=await this.getSnapshot('histoviva',projectId);
   if(!snapshot||snapshot.project.archived||snapshot.project.revision!==expectedRevision||snapshot.payload?.schemaVersion!==2)throw Error('Histoviva master scope conflict');
   const master=await buildHistovivaMasterBinding(projectId,expectedRevision+1,snapshot.payload.script,spoken,map,wav);
-  const saved=await this.#saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true);
+  const saved=await this.#saveProjectInternal(snapshot.project,expectedRevision,{...snapshot.payload,histoviva_master:master},[],true,retain?wav:undefined);
   if(typeof File!=="undefined"&&wav instanceof File)rememberVoice(this,projectId,saved.revision,wav);
   return saved;
  }
  async saveProject(input:ProjectRecord,expectedRevision:number,payload?:ProjectPayload,media:readonly {name:string;blob:Blob}[]=[]):Promise<ProjectRecord>{
   return this.#saveProjectInternal(input,expectedRevision,payload,media,false);
  }
- async #saveProjectInternal(input:ProjectRecord,expectedRevision:number,payload:ProjectPayload|undefined,media:readonly {name:string;blob:Blob}[],verifiedLocalInput:boolean):Promise<ProjectRecord>{
+ async #saveProjectInternal(input:ProjectRecord,expectedRevision:number,payload:ProjectPayload|undefined,media:readonly {name:string;blob:Blob}[],verifiedLocalInput:boolean,localWav?:Blob):Promise<ProjectRecord>{
   const p=projectMetadata(input);
   const content=payload===undefined?undefined:projectPayload(payload,p.workspaceId);
   if(media.length>100||media.reduce((n,a)=>n+a.blob.size,0)>96*1024*1024)throw new Error('Production media limit exceeded');
@@ -369,7 +390,7 @@ export class ProjectStorage {
    names.add(a.name);
    additions.push({projectId:p.projectId,assetId:'production-file:'+(expectedRevision+1)+':'+crypto.randomUUID(),name:a.name,blob:a.blob,sha256:await assetDigest(a.blob)});
   }
-  return transaction(this.db,['projects','project_revisions',...(additions.length?['project_assets']:[])],'readwrite',(tx,done,fail)=>{
+  return transaction(this.db,['projects','project_revisions',...(verifiedLocalInput?['metadata']:[]),...(additions.length?['project_assets']:[])],'readwrite',(tx,done,fail)=>{
    const s=tx.objectStore('projects');const r=s.get(p.projectId);
    r.onsuccess=()=>{try{
     const old=projectMetadata(r.result);
@@ -380,6 +401,11 @@ export class ProjectStorage {
     if(content!==undefined&&!verifiedLocalInput&&JSON.stringify(content.histoviva_master)!==JSON.stringify(previous?.histoviva_master))throw Error('Use bindHistovivaMaster to change master metadata');
     if(verifiedLocalInput&&(!content?.histoviva_master||content.histoviva_master.project_id!==p.projectId||content.histoviva_master.revision!==next.revision||content.histoviva_master.source_text!==content.script))throw Error('Histoviva master scope conflict');
     tx.objectStore('project_revisions').add({...old,...(previous===undefined?{}:{payload:previous})});
+    if(verifiedLocalInput){
+     const cache=tx.objectStore('metadata'),key='histoviva-wav:'+p.projectId;
+     if(localWav)cache.put({key,revision:next.revision,wav:localWav,sections:voiceSections.get(localWav as File)??''});
+     else cache.delete(key);
+    }
     for(const asset of additions)tx.objectStore('project_assets').add(asset);
     const current=content??previous;s.put({...next,...(current===undefined?{}:{payload:current})});done(next);
    }catch(e){fail(e);}};
