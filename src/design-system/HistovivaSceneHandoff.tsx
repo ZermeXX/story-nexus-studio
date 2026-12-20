@@ -1,3 +1,4 @@
+import {renderUhd} from '../utils/histovivaUhd';
 import {suggestSceneWords} from '../utils/autoSceneWords';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {HistovivaMasterBinding} from '../utils/histovivaMasterBinding';
@@ -28,7 +29,7 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
  const [choices,setChoices]=useState<SceneChoice[]>([]),[saved,setSaved]=useState<CutMap>({});
  const [applied,setApplied]=useState(false),[page,setPage]=useState(0);
  useEffect(()=>{live.current=true;return()=>{live.current=false}},[]);
- async function run(action:'open'|'apply'|'words'|'export'|'preflight'){
+ async function run(action:'open'|'apply'|'words'|'export'|'preflight'|'render'){
   if(disabled||lock.current)return;
   lock.current=true;setBusy(true);setMessage('');
   try{
@@ -60,11 +61,20 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
     if(!applied||JSON.stringify(next)!==JSON.stringify(saved))throw Error('Сначала примените изменения.');
     const request=sceneRequest(b,ids,next);
     let summary='';
-    if(action==='preflight'){
+    if(action==='preflight'||action==='render'){
      const report=await preflightLongScenes(project,b,wav,request);
      await fresh();
      if(!live.current)return;
      store.assertFresh();
+     if(action==='render'){
+      setMessage('Идёт экспорт 4K. Оставьте студию открытой до получения отчёта.');
+      const result=await renderUhd(request,wav,async()=>{
+       await fresh();store.assertFresh();
+       if(!live.current)throw Error('Панель закрыта.');
+      });
+      if(live.current)setMessage(result);
+      return;
+     }
      summary='Проверка пройдена. Кадров монтажа: '+ids.length+', PNG: '+report.images+', видеокадров: '+report.frames+'. ';
     }else request.mode='scene-boundaries-only';
     const url=URL.createObjectURL(new Blob([JSON.stringify(action==='words'?{...request,mode:'scene-word-plan-v1',sample_rate:48000,fps:30,...montageWords(draft,ids,next)}:request,null,2)],{type:'application/json'}));
@@ -127,8 +137,9 @@ export function HistovivaSceneHandoff({project,binding:b,ids,wav,draft,disabled,
    {seconds>=960&&seconds<=1200&&<>
     <small>Для 4K проверяются текущий проект, WAV, метки и связанные PNG из Nexus Art. При изменении файлов повторите проверку.</small>
     <button className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" type="button" disabled={!applied} onClick={()=>void run('preflight')}>Проверить и скачать границы для 4K</button>
+    {location.origin==='http://127.0.0.1:3000'&&<button type="button" className="min-h-12 rounded border border-cyan-500/60 bg-cyan-950/40 p-2 font-semibold" disabled={!applied} onClick={()=>void run('render')}>Экспортировать черновой MP4 4K · PNG и голос</button>}
    </>}
   </>}
-  <small className="break-words" role="status">{busy?'Проверка данных…':message}</small>
+  <small className="break-words" role="status">{busy&&!message?'Проверка данных…':message}</small>
  </fieldset>;
 }

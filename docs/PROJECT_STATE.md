@@ -949,3 +949,12 @@ Native draft import, six pages of word choices, apply, browser exit, relaunch, W
 Started separate FFmpeg 1080p opening from saved boundaries, original archive images, English master and preview subtitles, added Russian captions and faded Cirrus excerpt by Scott Buckley (CC BY 4.0). 944 frames through the start of shot 3 exclusive. Full film remains a static work print. Next continue from frame 944. Preserve source attribution, replace proxies for final output, resolve 903.70 s runtime against 16–20 min before 4K. No approval flags changed. No full-cycle acceptance, 0/5, no publication or backup.
 
 Private rosetta-opening.mp4 SHA256 add8516c705e0805856fbe7f5d0d8adee733669d673bcf398059a0991b702b09, full decode passed.
+
+
+## 2026-12-20 — разработка штатного цикла V2
+
+Ручное производство фильма остановлено. Розеттский камень оставлен для заключительной приёмки. Указание продолжать с кадра 944 отменено. FREE ONLY, оба стандарта, HCQS-1.0, 13 правил, Legacy Gate, Premium Neon и V1.0 сохраняются. Без публикации и промежуточных копий.
+
+От c0be1997 в 8fcfc260 добавлены локальный VoxCPM2, передача WAV и секций в текущем сеансе и заполнение пустых границ монтажа по словам и паузам. В изолированных браузерных панелях проверены две короткие фразы EN/RU, сохранение привязки и передача секции. После перезапуска WAV требуется выбрать повторно. Полная озвучка и её языковая точность не принимались.
+
+Подключён штатный длинный 4K-рендерер к кнопке Montage для PNG и голоса. Настройка и пределы в docs/local-vox.md. Локально прошли TypeScript, 4 проверки Voice/меток, 2 проверки входного потока 4K и проверка отказа HTTP с очисткой временных данных. Новый ролик не создавался. Сквозной экспорт не принят. Остаются долговременное восстановление WAV и секций, передача музыки Ambient и видео, единая приёмка семи модулей и реального MP4. Счётчик 0/5.
