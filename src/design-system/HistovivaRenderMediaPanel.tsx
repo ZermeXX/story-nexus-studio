@@ -54,11 +54,15 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
    <label><input type="checkbox" disabled checked={false}/> Универсальное вступление — оригинал отсутствует</label>
    <label><input type="checkbox" disabled checked={false}/> Анимация подписки — оригинал отсутствует</label>
    <label><input type="checkbox" disabled checked={false}/> Фирменные плашки — оригиналы отсутствуют</label>
-   <details><summary>Общий профиль плашек (кандидат, не применяется без оригиналов)</summary>
+   <details className="min-w-0"><summary className="cursor-pointer">Общий профиль плашек (кандидат, не применяется без оригиналов)</summary>
    <p>Raleway Bold · единые настройки для всех типов плашек. Шрифт и исходные значения подлежат подтверждению.</p>
-   {(['text','fill','accent','background'] as const).map((k,i)=><label key={k}>{['Текст','Заливка','Акцент','Фон'][i]}<input aria-label={'Badge '+k} type="color" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:e.target.value}})}/></label>)}
-   {(['textOpacity','opacity','accentOpacity','backgroundOpacity'] as const).map((k,i)=><label key={k}>{['Непрозрачность текста','Непрозрачность заливки','Непрозрачность акцента','Непрозрачность фона'][i]} · {Math.round(brand.badgeStyle[k]*100)}%<input aria-label={'Badge '+k} type="range" min="0" max="1" step=".01" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:Number(e.target.value)}})}/></label>)}
-   <label>Длительность · {brand.badgeStyle.duration} с<input type="range" min="3" max="6" step=".1" value={brand.badgeStyle.duration} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,duration:Number(e.target.value)}})}/></label>
+   <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+   {(['text','fill','accent','background'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Текст','Заливка','Акцент','Фон'][i]}<input className="w-full h-9 cursor-pointer" aria-label={'Badge '+k} type="color" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:e.target.value}})}/></label>)}
+   </div>
+   <div className="mt-3 grid gap-3 sm:grid-cols-2">
+   {(['textOpacity','opacity','accentOpacity','backgroundOpacity'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Непрозрачность текста','Непрозрачность заливки','Непрозрачность акцента','Непрозрачность фона'][i]} · {Math.round(brand.badgeStyle[k]*100)}%<input className="w-full" aria-label={'Badge '+k} type="range" min="0" max="1" step=".01" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:Number(e.target.value)}})}/></label>)}
+   <label className="grid gap-1 min-w-0">Длительность · {brand.badgeStyle.duration} с<input className="w-full" type="range" min="3" max="6" step=".1" value={brand.badgeStyle.duration} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,duration:Number(e.target.value)}})}/></label>
+   </div>
    </details>
    {(!brandStatus.primary||!brandStatus.reserve||!brandStatus.outro)&&<small>Не все оригиналы найдены в локальном каталоге NEXUS_HISTOVIVA_BRAND_DIR.</small>}
    <button type="button" onClick={()=>void save({...media,brand})}>Сохранить оформление проекта</button>

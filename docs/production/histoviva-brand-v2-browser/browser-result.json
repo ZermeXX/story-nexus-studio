@@ -1,0 +1,51 @@
+{
+  "base_commit": "be6ce53571070263b38e0e29bb7cf8913ddc85a4",
+  "results": [
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "mobile_emulation": false,
+      "switches": true,
+      "profile_9_fields": true,
+      "reload_enabled_and_disabled": true,
+      "project_isolation": true,
+      "missing_originals_disabled": true,
+      "real_asset_endpoint": 5,
+      "external_requests": 0,
+      "page_errors": 0,
+      "panel_within_viewport": true
+    },
+    {
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile_emulation": true,
+      "switches": true,
+      "profile_9_fields": true,
+      "reload_enabled_and_disabled": true,
+      "project_isolation": true,
+      "missing_originals_disabled": true,
+      "real_asset_endpoint": 5,
+      "external_requests": 0,
+      "page_errors": 0,
+      "panel_within_viewport": true
+    }
+  ],
+  "scope": "Actual local Chromium, responsive mobile touch emulation (not physical phone); synthetic empty V2 projects, real local asset status, no render or publication.",
+  "ui_fix": "Responsive layout only: separate color control grid and opacity/duration rows.",
+  "screenshots": [
+    {
+      "file": "desktop-panel.png",
+      "sha256": "644e0dbce7d7eb997ec7cbcbb64f696854f0e9d6e69e832cfcbf810e342c2418"
+    },
+    {
+      "file": "mobile-panel.png",
+      "sha256": "d8ed72e147ceba9ea6cf4803ec34fc0d85d763ddf29c0dc74bed820d34f6d7e7"
+    }
+  ]
+}
