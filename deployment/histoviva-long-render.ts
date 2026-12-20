@@ -1,3 +1,5 @@
+import {appendOutroAudio,verifyBrand} from './histoviva-brand';
+import {brandFrames,projectBrand,BRAND_ASSETS} from '../src/utils/histovivaBrand';
 import {verifyPreparedStillFiles,verifyUhdPng} from './histoviva-long-stills';
 import {projectPreparedStills,noStillMotionOverlap} from '../src/utils/histovivaPreparedStills';
 import {verifyLongMusic,mixedMasterArgs} from './histoviva-long-music';
@@ -61,6 +63,7 @@ async function main(){
   const request=readJson(boundaries,2*1024*1024);
   if(request?.mode!=='manual-long-4k-draft')throw Error('Manual long 4K request required');
   const {plan}=await verifyInputs(readJson(project,16*1024*1024),master,request,readJson(art,80*1024*1024),boundaries);
+  await verifyBrand(plan.brand,process.env.NEXUS_HISTOVIVA_BRAND_DIR);
   console.log(JSON.stringify({inputs_checked:true,project_id:plan.project_id,revision:plan.revision,shots:plan.ranges.length,
    png_files:new Set(plan.ranges.map(r=>r.asset_id)).size,frames:plan.frames,batches:plan.batches.length,
    production_ready:false,physical_mp4_verified:false,alignment_status:'unresolved',audio_text_verified:false}));
@@ -76,9 +79,9 @@ async function main(){
  const masterSize=statSync(masterPath).size;
  const mediaBytes=(Array.isArray(request.motion_sources)?request.motion_sources.reduce((n:number,m:any)=>n+(Number(m?.bytes)||0),0):0)+(request.music_source?Number(request.music_source.bytes):0);
  if(compact){
-  const frames=raw?.content?.payload?.histoviva_master?.master_audio?.sample_count/1600;
+  const frames=brandFrames(raw?.content?.payload?.histoviva_master?.master_audio?.sample_count/1600,projectBrand(request.brand));
   const budget=longDiskBudget(frames,masterSize,mediaBytes,projectPreparedStills(request.prepared_stills).reduce((n,m)=>n+m.bytes,0));
-  assertLongDisk(parent,workRoot,budget.output,budget.work);
+  assertLongDisk(parent,workRoot,budget.output,budget.work+(request.brand?.outro?BRAND_ASSETS.outro.bytes:0)+(request.brand?.logo?2*1024*1024:0));
  }else{
   // Preserve the already accepted short synthetic CLI path.
   if(request.mode!=='synthetic-long-4k-pilot')throw Error('Invalid long render mode');
@@ -96,6 +99,8 @@ async function main(){
   if(size<44||size>180*1024*1024||!statSync(masterPath).isFile())throw Error('Master input limit');
   await pipeline(createReadStream(masterPath,{start:0,end:size-1,highWaterMark:1024*1024}),createWriteStream(master,{flags:'wx'}));
   const {plan,catalog,motionFiles,music}=await verifyInputs(raw,master,request,art,requestPath,assets);
+  const brand=await verifyBrand(plan.brand,process.env.NEXUS_HISTOVIVA_BRAND_DIR,assets);
+  const narrationFrames=plan.master_audio.sample_count/1600;
   // Private verified master copy, only bounded piece WAVs; exact PCM24 retained.
   const timeline=[];let previousPiece:typeof plan.batches[number]['pieces'][number]|undefined;const bits=plan.master_audio.bits_per_sample,align=bits/8;
   for(const b of plan.batches)for(const piece of b.pieces){
@@ -119,12 +124,12 @@ async function main(){
   // Stage on the final filesystem so verified output is renamed, never copied.
   stage=mkdtempSync(join(parent,'.nexus-output-'));
   const file=join(stage,'draft.mp4');
-  const audioArgs=plan.music_source&&music?mixedMasterArgs(master,plan.frames,plan.music_source,music):masterClockArgs(master,plan.frames);
-  const encoderArgs=[...audioArgs,'-vf','setpts=N/(30*TB)','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file];
+  const audioArgs=appendOutroAudio(plan.music_source&&music?mixedMasterArgs(master,narrationFrames,plan.music_source,music):masterClockArgs(master,narrationFrames),brand.outro,narrationFrames);
+  const encoderArgs=[...audioArgs,'-vf','setpts=N/(30*TB),setsar=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file];
   if(compact){
    // Same pinned renderer, one bounded batch at a time. The final encoder
    // sees a continuous frame stream and the complete original audio clock.
-   await streamLongRender({work,assets,env,batches:plan.batches,timeline,frames:plan.frames,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
+   await streamLongRender({work,assets,env,batches:plan.batches,timeline,frames:plan.frames,logo:brand.logo,outro:brand.outro,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
   }else{
    writeFileSync(join(work,'manifest.json'),JSON.stringify(makeManifest(timeline,true)));
    run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets']);

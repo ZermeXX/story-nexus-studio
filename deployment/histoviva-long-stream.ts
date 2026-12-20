@@ -1,3 +1,4 @@
+import {logoDecoderArgs} from './histoviva-brand';
 import {spawn,type ChildProcess} from 'node:child_process';
 import {mkdirSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -23,12 +24,23 @@ export async function relayFrames(source:AsyncIterable<Uint8Array>,frames:number
  }
  if(received!==expected)throw Error('Renderer batch is truncated');
 }
-export async function streamLongRender(opts:{work:string;assets:string;encoderArgs:string[];env:Env;batches:{start_frame:number;end_frame:number;pieces:unknown[]}[];timeline:unknown[];manifest:(timeline:unknown[])=>unknown;frames:number;probe:(path:string)=>any}){
+// One bounded decoder path for the original outro and branded narration.
+export async function relayBrandVideo(path:string,count:number,logo:string|undefined,start:number|undefined,env:Env,cwd:string,write:(b:Uint8Array)=>Promise<void>){
+ const decoder=spawn('ffmpeg',['-v','error','-xerror','-nostdin','-threads','2','-i',path,...logoDecoderArgs(logo),...(start===undefined?[]:['-vf','trim=start_frame='+start+':end_frame='+(start+count)]),'-an','-sn','-dn','-fps_mode','passthrough','-pix_fmt','yuv420p','-f','rawvideo','pipe:1'],{cwd,env,stdio:['ignore','pipe','inherit']});
+ const decoded=checkedChild(decoder,'Brand/batch decoder');
+ try{await relayFrames(decoder.stdout,count,write);await decoded.done;}
+ finally{decoded.stop();await decoded.done.catch(()=>{})}
+}
+export async function streamLongRender(opts:{work:string;assets:string;encoderArgs:string[];env:Env;batches:{start_frame:number;end_frame:number;pieces:unknown[]}[];timeline:unknown[];manifest:(timeline:unknown[])=>unknown;frames:number;logo?:string;outro?:string;probe:(path:string)=>any}){
  const {work,assets,env,batches,timeline,manifest,frames,probe}=opts;
  const encoder=spawn('ffmpeg',['-v','error','-xerror','-nostdin','-f','rawvideo','-pixel_format','yuv420p','-video_size','3840x2160','-framerate','30','-i','pipe:0',...opts.encoderArgs],{cwd:work,env,stdio:['pipe','ignore','inherit']});
  const encoded=checkedChild(encoder,'Final encoder');
  let inputError:Error|undefined;
  encoder.stdin.on('error',e=>{inputError=e});
+ const write=(b:Uint8Array)=>new Promise<void>((resolve,reject)=>{
+  if(inputError||encoder.stdin.destroyed){reject(inputError??Error('Final encoder input closed'));return}
+  encoder.stdin.write(b,e=>e?reject(e):resolve());
+ });
  let offset=0,cursor=0;
  const deadline=setTimeout(()=>encoded.stop(),3*60*60*1000);
  try{
@@ -44,17 +56,16 @@ export async function streamLongRender(opts:{work:string;assets:string;encoderAr
     const path=join(dir,'output','long_unverified_draft.mp4');
     const v=probe(path).streams.find((s:any)=>s.codec_type==='video');
     if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_frames)!==count)throw Error('Renderer batch profile mismatch');
-    const decoder=spawn('ffmpeg',['-v','error','-xerror','-nostdin','-threads','2','-i',path,'-map','0:v:0','-an','-sn','-dn','-fps_mode','passthrough','-pix_fmt','yuv420p','-f','rawvideo','pipe:1'],{cwd:dir,env,stdio:['ignore','pipe','inherit']});
-    const decoded=checkedChild(decoder,'Batch decoder');
-    try{
-     await relayFrames(decoder.stdout,count,b=>new Promise<void>((resolve,reject)=>{
-      if(inputError||encoder.stdin.destroyed){reject(inputError??Error('Final encoder input closed'));return}
-      encoder.stdin.write(b,e=>e?reject(e):resolve());
-     }));
-     await decoded.done;
-    }finally{decoded.stop();await decoded.done.catch(()=>{})}
+    await relayBrandVideo(path,count,opts.logo,undefined,env,dir,write);
     offset+=b.pieces.length;cursor=b.end_frame;
    }finally{rmSync(dir,{recursive:true,force:true})}
+  }
+  if(opts.outro){
+   const v=probe(opts.outro).streams.find((s:any)=>s.codec_type==='video');
+   if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_frames)!==600)throw Error('Brand outro profile mismatch');
+   for(let i=0;i<2;i++){
+    await relayBrandVideo(opts.outro,300,undefined,i*300,env,work,write);cursor+=300;
+   }
   }
   if(cursor!==frames||offset!==timeline.length)throw Error('Incomplete render batch coverage');
   encoder.stdin.end();

@@ -29,7 +29,7 @@ export async function renderUhd(request:ReturnType<typeof sceneRequest>,wav:File
   const stills=media.stills??[];
   checkPreparedStillBindings(stills.map(r=>r.meta),art.content.assets,shots);
   for(const row of stills)if(await mediaDigest(row.file)!==row.meta.sha256)throw Error('UHD PNG изменился.');
-  const complete={...request,...(stills.length?{prepared_stills:stills.map(r=>r.meta)}:{}),...(media.motion.length?{motion_sources:media.motion.map(x=>x.meta)}:{}),...(media.music?{music_source:media.music.meta}:{})};
+  const complete={...request,...(media.brand?{brand:media.brand}:{}),...(stills.length?{prepared_stills:stills.map(r=>r.meta)}:{}),...(media.motion.length?{motion_sources:media.motion.map(x=>x.meta)}:{}),...(media.music?{music_source:media.music.meta}:{})};
   const parts=[project,complete,art].map(obj=>new Blob([JSON.stringify(obj)]));
   parts.push(wav,...media.motion.map(x=>x.file),...(media.music?[media.music.file]:[]),...stills.map(r=>r.file));
   await check();

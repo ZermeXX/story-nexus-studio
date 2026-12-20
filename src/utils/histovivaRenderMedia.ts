@@ -1,10 +1,11 @@
+import {projectBrand,type BrandSettings} from './histovivaBrand';
 import {projectPreparedStills,noStillMotionOverlap,type StillAttachment} from './histovivaPreparedStills';
 // Local V2 attachments are scoped to a saved project revision and never travel through cloud APIs.
 export const MiB=1048576;
 export type SourceEvidence={source:string;rights_evidence:string};
 export type MusicSource=SourceEvidence&{sha256:string;bytes:number;format:'wav'|'mp3';gain:number;repeat:boolean};
 export type MotionSource=SourceEvidence&{shot_id:string;asset_id:string;image_sha256:string;sha256:string;bytes:number;mode:'repeat-per-piece'};
-export type RenderMedia={stills?:StillAttachment[];music?:{meta:MusicSource;file:Blob;name:string};motion:{meta:MotionSource;file:Blob;name:string}[]};
+export type RenderMedia={brand?:BrandSettings;stills?:StillAttachment[];music?:{meta:MusicSource;file:Blob;name:string};motion:{meta:MotionSource;file:Blob;name:string}[]};
 export const emptyRenderMedia=():RenderMedia=>({motion:[]});
 const hash=(x:unknown)=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const evidence=(x:unknown)=>typeof x==='string'&&!!x.trim()&&x.length<=2048;
@@ -19,6 +20,7 @@ export function projectMusic(raw:unknown):MusicSource|undefined{
  return {source:a.source,rights_evidence:a.rights_evidence,sha256:a.sha256,bytes:a.bytes,format:a.format,gain:a.gain,repeat:a.repeat};
 }
 export function validateRenderMedia(media:RenderMedia){
+ projectBrand(media?.brand);
  const rows=media?.motion;
  if(!Array.isArray(rows)||rows.length>30)throw Error('Invalid motion list');
  if(media.music&&(!projectMusic(media.music.meta)||!(media.music.file instanceof Blob)||media.music.file.size!==media.music.meta.bytes))throw Error('Invalid music attachment');

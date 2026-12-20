@@ -1,0 +1,51 @@
+{
+  "schema": "histoviva-hcqs-technical-media-v1",
+  "status": "technical_profile_pass",
+  "technical_profile_pass": true,
+  "production_ready": false,
+  "blocked_checks": [],
+  "checks": {
+    "mp4_container": true,
+    "uhd_dimensions_sar": true,
+    "h264": true,
+    "rec709_tags": true,
+    "declared_30fps": true,
+    "aac_48k_stereo": true,
+    "timeline_duration": true,
+    "video_pts_cfr": true,
+    "audio_pts_contiguous": true,
+    "bitrate_in_range": true,
+    "full_decode": true
+  },
+  "expected_frames": 660,
+  "decoded_frames": 660,
+  "duration_seconds": 22.0,
+  "file_bytes": 109668690,
+  "sha256": "b4062ca71bdc5d41efe5022343739778de92a6ed28c43a1ecbe2c2b7fc7a68eb",
+  "video_dimensions": [
+    3840,
+    2160
+  ],
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "video_bitrate_target_bps": [
+    35000000,
+    45000000
+  ],
+  "packet_measurements": {
+    "video_packets": 660,
+    "audio_packets": 1033,
+    "video_payload_bytes": 108931776,
+    "measured_video_bitrate_bps": 39611554.90909091,
+    "video_pts_cfr": true,
+    "audio_pts_contiguous": true,
+    "bitrate_in_range": true
+  },
+  "not_verified": [
+    "source native detail or provenance",
+    "calibrated color fidelity",
+    "human narration and semantic anchors",
+    "historical accuracy, rights, waveform continuity and manual QC",
+    "full HCQS-1.0 release readiness"
+  ]
+}

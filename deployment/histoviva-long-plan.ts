@@ -1,3 +1,4 @@
+import {brandFrames,projectBrand} from '../src/utils/histovivaBrand';
 import {open} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {inspectHistovivaWavLayout,inspectHistovivaNarration} from '../src/utils/histovivaVoiceInput';
@@ -74,7 +75,10 @@ export async function prepareLongMontagePlan(raw:any,masterPath:string,request:a
    batch.pieces.push({shot_id:r.shot_id,asset_id:r.asset_id,start_frame:pos,end_frame:end,start_sample:pos*1600,end_sample:end*1600});batch.end_frame=end;pos=end;
   }
  }
+ const brand=projectBrand(request.brand),narration_frames=master.sample_count/1600;
+ if(brand&&(brand.logo||brand.outro)&&request.mode!=='manual-long-4k-draft')throw Error('Brand assets require manual long 4K draft');
+ const frames=brandFrames(narration_frames,brand);
  const motion_sources=projectLongMotion(request.motion_sources,ranges);
  const music_source=projectMusic(request.music_source);
- return {...(music_source?{music_source}:{}),...(motion_sources?{motion_sources}:{}),mode:request.mode,project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,master_audio:master,frames:master.sample_count/1600,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
+ return {...(brand?{brand,narration_frames}:{}),...(music_source?{music_source}:{}),...(motion_sources?{motion_sources}:{}),mode:request.mode,project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,master_audio:master,frames,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
 }

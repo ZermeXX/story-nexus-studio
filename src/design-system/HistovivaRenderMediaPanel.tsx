@@ -1,3 +1,4 @@
+import {defaultBrand,type BrandSettings} from '../utils/histovivaBrand';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -9,11 +10,13 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
  const [media,setMedia]=useState(emptyRenderMedia),[token,setToken]=useState<string|null>(null);
  const [file,setFile]=useState<File|null>(null),[id,setId]=useState(''),[source,setSource]=useState(''),[rights,setRights]=useState('');
  const [gain,setGain]=useState(0.08),[repeat,setRepeat]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [brand,setBrand]=useState(defaultBrand),[brandStatus,setBrandStatus]=useState<Record<string,boolean>>({});
  const [kind,setKind]=useState<'music'|'motion'>('music');
  const lock=useRef(false);
  useEffect(()=>{
   let active=true;
-  storage.histovivaRenderMedia(project.projectId,project.revision).then(v=>{if(active){setMedia(v.media);setToken(v.token)}}).catch(e=>{if(active)setMessage(String(e))});
+  if(location.origin==='http://127.0.0.1:3000')fetch('/local/histoviva/brand-status',{mode:'same-origin',credentials:'omit',redirect:'error'}).then(r=>r.ok?r.json():{}).then(v=>{if(active)setBrandStatus(v)}).catch(()=>{});
+  storage.histovivaRenderMedia(project.projectId,project.revision).then(v=>{if(active){setMedia(v.media);setToken(v.token);setBrand(v.media.brand??defaultBrand())}}).catch(e=>{if(active)setMessage(String(e))});
   return()=>{active=false};
  },[project.projectId,project.revision,storage]);
  async function save(next?:RenderMedia){
@@ -41,8 +44,25 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
  }
  const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
  return <details data-histoviva-media className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
-  <summary className="cursor-pointer font-semibold">Nexus Ambient · музыка и движущиеся планы</summary>
+  <summary className="cursor-pointer font-semibold">Nexus Montage · фирменное оформление и локальные медиаматериалы</summary>
   <fieldset disabled={disabled||busy||token===null} className="grid gap-2 mt-2 min-w-0">
+   <fieldset className="grid gap-2 rounded border border-studio-border p-2 min-w-0"><legend>Histoviva · фирменное оформление</legend>
+   <label><input type="checkbox" checked={brand.logo} disabled={!brandStatus[brand.logoVariant]&&!brand.logo} onChange={e=>setBrand({...brand,logo:e.target.checked})}/> Золотой логотип</label>
+   <label>Вариант<select className={field} value={brand.logoVariant} onChange={e=>{const logoVariant=e.target.value as BrandSettings['logoVariant'];setBrand({...brand,logoVariant,logo:brand.logo&&!!brandStatus[logoVariant]})}}><option value="primary">Основной · чёрно-золотой</option><option value="reserve">Резервный · сине-золотой</option></select></label>
+   <label><input type="checkbox" checked={brand.outro} disabled={!brandStatus.outro&&!brand.outro} onChange={e=>setBrand({...brand,outro:e.target.checked})}/> Конечная заставка · 20 с (со своим звуком)</label>
+   <small>Заставка добавляется после диктора; общий хронометраж не более 20 мин. Файлы проверяются локально по SHA-256.</small>
+   <label><input type="checkbox" disabled checked={false}/> Универсальное вступление — оригинал отсутствует</label>
+   <label><input type="checkbox" disabled checked={false}/> Анимация подписки — оригинал отсутствует</label>
+   <label><input type="checkbox" disabled checked={false}/> Фирменные плашки — оригиналы отсутствуют</label>
+   <details><summary>Общий профиль плашек (кандидат, не применяется без оригиналов)</summary>
+   <p>Raleway Bold · единые настройки для всех типов плашек. Шрифт и исходные значения подлежат подтверждению.</p>
+   {(['text','fill','accent','background'] as const).map((k,i)=><label key={k}>{['Текст','Заливка','Акцент','Фон'][i]}<input aria-label={'Badge '+k} type="color" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:e.target.value}})}/></label>)}
+   {(['textOpacity','opacity','accentOpacity','backgroundOpacity'] as const).map((k,i)=><label key={k}>{['Непрозрачность текста','Непрозрачность заливки','Непрозрачность акцента','Непрозрачность фона'][i]} · {Math.round(brand.badgeStyle[k]*100)}%<input aria-label={'Badge '+k} type="range" min="0" max="1" step=".01" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:Number(e.target.value)}})}/></label>)}
+   <label>Длительность · {brand.badgeStyle.duration} с<input type="range" min="3" max="6" step=".1" value={brand.badgeStyle.duration} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,duration:Number(e.target.value)}})}/></label>
+   </details>
+   {(!brandStatus.primary||!brandStatus.reserve||!brandStatus.outro)&&<small>Не все оригиналы найдены в локальном каталоге NEXUS_HISTOVIVA_BRAND_DIR.</small>}
+   <button type="button" onClick={()=>void save({...media,brand})}>Сохранить оформление проекта</button>
+   </fieldset>
    <small>Файлы остаются в этом браузере для текущей версии проекта. Озвучка и ручные границы не изменяются.</small>
    <label>Материал<select aria-label="Материал" className={field} value={kind} onChange={e=>{setKind(e.target.value as typeof kind);setFile(null)}}><option value="music">Музыкальная подложка</option><option value="motion">Движущийся план</option></select></label>
    {kind==='music'?<>

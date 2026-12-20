@@ -1,3 +1,5 @@
+import {BRAND_ASSETS,projectBrand} from '../utils/histovivaBrand';
+import {verifyBrandFile} from '../../deployment/histoviva-brand';
 import {projectPreparedStills,noStillMotionOverlap,STILL_LIMIT} from '../utils/histovivaPreparedStills';
 import type {Express} from 'express';
 import {execFile} from 'node:child_process';
@@ -40,6 +42,7 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
  const request=JSON.parse(await readFile(paths[1],'utf8'));
  if(request?.mode!=='manual-long-4k-draft'||request.production_ready!==false||request.audio_text_verified!==false||request.alignment_status!=='unresolved')
   throw Error('Invalid mode');
+ projectBrand(request.brand);
  const motion:MotionSource[]=request.motion_sources??[];
  const music=projectMusic(request.music_source);
  const stills=projectPreparedStills(request.prepared_stills);
@@ -64,6 +67,12 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
 }
 
 export function registerUhd(app:Express,root:string,privateDir:string){
+ const brandRoot=process.env.NEXUS_HISTOVIVA_BRAND_DIR;
+ app.get('/local/histoviva/brand-status',async(req,res)=>{
+  if(req.socket.remoteAddress!=='127.0.0.1'||req.get('host')!=='127.0.0.1:3000'||req.get('sec-fetch-site')!=='same-origin'){res.sendStatus(403);return}
+  const entries=await Promise.all((Object.keys(BRAND_ASSETS) as (keyof typeof BRAND_ASSETS)[]).map(async k=>{try{await verifyBrandFile(brandRoot,k);return [k,true]}catch{return [k,false]}}));
+  res.set('Cache-Control','no-store').json(Object.fromEntries(entries));
+ });
  const checkout=process.env.NEXUS_UHD_RENDERER;
  if(!checkout||!isAbsolute(checkout))return;
  // Only the local operator can choose storage roots. The browser supplies no paths.
@@ -103,7 +112,7 @@ export function registerUhd(app:Express,root:string,privateDir:string){
    res.set('Cache-Control','no-store').type('application/json');
    heartbeat=setInterval(()=>{if(!res.destroyed)res.write(' ')},20000);
    await promisify(execFile)(process.execPath,[...(process.versions.bun?[]:['--import','tsx']),join(root,'deployment/histoviva-long-render.ts'),project,wav,cuts,art,checkout,target],
-    {cwd:root,env:{PATH:process.env.PATH,HOME:work,TMPDIR:work,NEXUS_UHD_WORK_DIR:workRoot,LANG:'C.UTF-8'},maxBuffer:16777216});
+    {cwd:root,env:{PATH:process.env.PATH,HOME:work,TMPDIR:work,NEXUS_UHD_WORK_DIR:workRoot,NEXUS_HISTOVIVA_BRAND_DIR:brandRoot,LANG:'C.UTF-8'},maxBuffer:16777216});
    const report=JSON.parse(await readFile(join(target,'report.json'),'utf8'));
    const path=join(target,'histoviva-4k-draft.mp4');
    const hash=createHash('sha256');

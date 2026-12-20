@@ -1,3 +1,4 @@
+import {verifyBrand} from './histoviva-brand';
 import {verifyLongMusic} from './histoviva-long-music';
 /** Local, read-only re-verification of one existing draft against supplied snapshots.
  * No release, render, migration, persistence or external request. */
@@ -40,6 +41,7 @@ async function main(){
  ensure(master.p,master.s);
  await verifyLongMotion(plan.motion_sources,requestPath,art);
  await verifyLongMusic(plan.music_source,requestPath);
+ await verifyBrand(plan.brand,process.env.NEXUS_HISTOVIVA_BRAND_DIR);
  const inputs=bindLongDraftInputs(plan,raw,request,art);
  const reportBytes=read(join(root,'report.json'),8*MiB),stored=JSON.parse(text(reportBytes));
  if(!isDeepStrictEqual(stored?.input_binding,inputs)||stored.production_ready!==false)throw Error('Stored draft inputs are stale, unbound or invalid');

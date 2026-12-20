@@ -1,3 +1,4 @@
+import {brandFrames} from './histovivaBrand';
 import {AssetStore} from '../components/art/assetStore';
 import {ProjectStorage,openProjectDatabase} from './projectStorage';
 import {checkPreparedStillBindings} from './histovivaPreparedStills';
@@ -77,6 +78,6 @@ export async function preflightLongScenes(project:ProjectRecord,b:HistovivaMaste
  if(JSON.stringify(after.scenes)!==JSON.stringify(first.scenes)||after.checks.some(c=>c.status!=='matched'))
   throw Error('Данные Nexus Art изменились в процессе проверки.');
  if((await storage.histovivaRenderMedia(project.projectId,project.revision)).token!==selection.token)throw Error('UHD материалы изменились.');
- return {frames,images:seen.size,production_ready:false};
+ return {frames:brandFrames(frames,selection.media.brand),images:seen.size,production_ready:false};
  }finally{art.close();storage.close()}
 }
