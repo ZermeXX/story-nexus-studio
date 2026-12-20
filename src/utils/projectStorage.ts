@@ -1,7 +1,7 @@
 import {inspectHeader} from '../components/art/assetHeader';
 import {validateRenderMedia,emptyRenderMedia,validRenderReceipt,type RenderReceipt,type RenderMedia} from './histovivaRenderMedia';
 import {rememberVoice,voiceSections,sessionVoice} from './voiceSession';
-import {buildHistovivaMasterBinding} from './histovivaMasterBinding';
+import {buildHistovivaMasterBinding,checkHistovivaMasterBinding} from './histovivaMasterBinding';
 import {parseTracking,trackingKey,trackingValue,type TrackingRecord} from './narrativeCloudScope';
 import type {ProjectIdentity} from '../lib/connection-hub';
 import { projectPayload, type ProjectPayload } from './projectPayload';
@@ -450,6 +450,17 @@ export class ProjectStorage {
   const wav=new File([entry.wav],'nexus-voice.wav',{type:'audio/wav'});
   if(entry.sections)voiceSections.set(wav,entry.sections);
   return wav;
+ }
+ async appendHistovivaMaster(projectId:string,revision:number,source:string,spoken:string,map:unknown,oldWav:Blob,wav:File){
+  const s=await this.getSnapshot('histoviva',projectId),b=s?.payload?.histoviva_master;
+  if(!s||s.project.archived||s.project.revision!==revision||s.payload?.schemaVersion!==2||!b||b.source_text!==s.payload.script||
+   !source.startsWith(b.source_text+'\n\n')||!spoken.startsWith(b.spoken_text+'\n\n')||
+   await checkHistovivaMasterBinding(b,projectId,revision,b.source_text,b.spoken_text,b.normalization_map,oldWav)!=='current')throw Error('Append master scope conflict');
+  const next=await buildHistovivaMasterBinding(projectId,revision+1,source,spoken,map,wav),a=b.master_audio,v=next.master_audio;
+  if(a.format!==v.format||a.bits_per_sample!==v.bits_per_sample||a.sample_rate!==v.sample_rate||a.channels!==v.channels||v.sample_count<=a.sample_count||
+   await assetDigest(oldWav.slice(a.data_offset,a.data_offset+a.data_bytes))!==await assetDigest(wav.slice(v.data_offset,v.data_offset+a.data_bytes)))throw Error('Original PCM must be identical');
+  const saved=await this.#saveProjectInternal(s.project,revision,{...s.payload,script:source,histoviva_master:next},[],true,wav);
+  rememberVoice(this,projectId,saved.revision,wav);return saved;
  }
  async bindHistovivaMaster(projectId:string,expectedRevision:number,spoken:string,map:unknown,wav:Blob,retain=false):Promise<ProjectRecord>{
   const snapshot=await this.getSnapshot('histoviva',projectId);

@@ -1,3 +1,5 @@
+import {extendNarration} from '../utils/histovivaAppendNarration';
+import {parseUhdRecipes,prepareUhdArt} from '../utils/histovivaUhdArt';
 import type {RenderReceipt} from '../utils/histovivaRenderMedia';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
@@ -14,6 +16,21 @@ const box='rounded border border-studio-border bg-studio-bg p-3 min-w-0';
 const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
 export function HistovivaScriptPanel({snapshot,storage,disabled,onChanged}:Props){
  const [text,setText]=useState(snapshot.payload?.script??''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [addition,setAddition]=useState(''),[oldWav,setOldWav]=useState<File|null>(null),[tail,setTail]=useState<File|null>(null),[tailUrl,setTailUrl]=useState('');
+ const [retryWav,setRetryWav]=useState<File|null>(null),[retrySections,setRetrySections]=useState(''),[retryDraft,setRetryDraft]=useState<File|null>(null);
+ const abort=useRef<AbortController|null>(null);
+ useEffect(()=>()=>abort.current?.abort(),[]);
+ useEffect(()=>{if(!tail){setTailUrl('');return}const url=URL.createObjectURL(tail);setTailUrl(url);return()=>URL.revokeObjectURL(url)},[tail]);
+ const binding=snapshot.payload?.histoviva_master;
+ async function append(retry=false){
+  if(!binding||!oldWav||busy||abort.current||text!==snapshot.payload?.script)return;
+  const ac=new AbortController();abort.current=ac;setBusy(true);setTail(null);
+  try{
+   const ids=snapshot.payload?.production?.narrative_scenes?.flatMap(s=>s.shots?.map(x=>x.shot_id)??[])??[];
+   const result=await extendNarration(storage,binding,oldWav,ids,addition,ac.signal,setMessage,setTail,retry&&retryWav?{wav:retryWav,boundaries:retrySections,draft:retryDraft?JSON.parse(await retryDraft.text()):undefined}:undefined);
+   setMessage('Дополнение сохранено: '+result.duration.toFixed(2)+' с, '+result.words+' слов, защищено '+result.locked+' меток.');await onChanged();
+  }catch(e){setMessage(String(e))}finally{abort.current=null;setBusy(false)}
+ }
  return <details className={box}><summary className="cursor-pointer font-semibold">Nexus Script · сценарий V2</summary>
  <fieldset disabled={disabled||busy} className="grid gap-2 mt-2">
   <textarea aria-label="Сценарий V2" rows={10} className={field} value={text} onChange={e=>setText(e.target.value)}/>
@@ -23,7 +40,19 @@ export function HistovivaScriptPanel({snapshot,storage,disabled,onChanged}:Props
    try{await storage.saveProject(snapshot.project,snapshot.project.revision,{...snapshot.payload,script:text});await onChanged()}
    catch(e){setMessage(String(e))}finally{setBusy(false)}
   }}>Сохранить сценарий V2</button>
- </fieldset><small role="status">{message}</small></details>
+ {binding?.revision===snapshot.project.revision&&binding.source_text===snapshot.payload?.script&&location.origin==='http://127.0.0.1:3000'&&<>
+  <label>Дополнение сценария (EN)<textarea aria-label="Дополнение сценария" rows={6} className={field} value={addition} onChange={e=>setAddition(e.target.value)}/></label>
+  <label>Принятый мастер WAV<input aria-label="Принятый мастер WAV" type="file" accept=".wav" onChange={e=>setOldWav(e.target.files?.[0]??null)}/></label>
+  <button type="button" disabled={!addition.trim()||!oldWav||text!==snapshot.payload?.script} onClick={()=>void append()}>Озвучить дополнение через Nexus Voice</button>
+  <label>Повторная разметка сохранённого дополнения WAV<input aria-label="WAV дополнения" type="file" accept=".wav" onChange={e=>setRetryWav(e.target.files?.[0]??null)}/></label>
+  <textarea aria-label="Границы секций дополнения" className={field} value={retrySections} onChange={e=>setRetrySections(e.target.value)} placeholder="Секунды и номер последнего слова, по строкам"/>
+  <label>Проверенный локальный черновик меток (необязательно)<input aria-label="Черновик дополнения JSON" type="file" accept=".json" onChange={e=>setRetryDraft(e.target.files?.[0]??null)}/></label>
+  <button type="button" disabled={!retryWav||!oldWav||!addition.trim()} onClick={()=>void append(true)}>Разметить сохранённое дополнение без синтеза</button>
+  <small>Только добавление в конец. Прежние семплы, метки и ручная защита не пересчитываются. При ошибке исходный проект сохраняется.</small>
+ </>}
+ </fieldset>{busy&&abort.current&&<button type="button" onClick={()=>abort.current?.abort()}>Отменить дополнение</button>}
+ {tailUrl&&<a href={tailUrl} download="nexus-voice-addition.wav">Скачать дополнение WAV</a>}
+ <small role="status">{message}</small></details>
 }
 export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  const {project,payload}=snapshot,scenes=payload?.production?.narrative_scenes??[];
@@ -31,6 +60,7 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  const [scene,setScene]=useState(scenes[0]?.scene_id??''),[shot,setShot]=useState(''),[title,setTitle]=useState('');
  const [source,setSource]=useState(''),[author,setAuthor]=useState(''),[license,setLicense]=useState(''),[review,setReview]=useState(false);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ const [recipes,setRecipes]=useState<File|null>(null),[prepared,setPrepared]=useState<Awaited<ReturnType<typeof prepareUhdArt>>[]>([]);
  const lock=useRef(false);
  async function run(fn:()=>Promise<void>){
   if(lock.current||disabled)return;lock.current=true;setBusy(true);setMessage('');
@@ -46,6 +76,27 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
   const provenance={sourceType:'reference' as const,sourceUrl:source.trim(),author:author.trim(),license:license.trim(),comment:'Imported for V2',reconstruction:false};
   const a:VisualAsset={id:crypto.randomUUID(),file,category:'image',...await inspectVisualAsset(file),metadata:{...await createAssetMetadata(file),provenance,provenanceRevision:1}};
   const db=await AssetStore.open();try{await db.add(project,a);setItems(await db.list(project));setAsset(a.id);setMessage('PNG сохранён в каталоге Nexus Art. Теперь привяжите кадр.')}finally{db.close()}
+ }
+ async function prepare(){
+  if(!recipes||recipes.size>128*1024)throw Error('Выберите JSON-рецепты UHD (до 128 КиБ).');
+  const rows=parseUhdRecipes(JSON.parse(await recipes.text())),db=await AssetStore.open();
+  try{
+   const catalog=await db.list(project),out:Awaited<ReturnType<typeof prepareUhdArt>>[]=[];
+   const live=new Set(scenes.flatMap(s=>s.shots??[]).map(s=>s.asset_id));
+   for(const row of rows){
+    const current=catalog.find(a=>a.file.name===row.proxy&&a.metadata?.sha256===row.proxy_sha256);
+    if(!current||!live.has(current.id))throw Error('План не связан с проектом: '+row.proxy);
+    const result=await prepareUhdArt(catalog,row);
+    out.push(result);
+    if(out.reduce((n,a)=>n+a.file.size,0)>96*1024*1024)throw Error('Объём подготовленных PNG превышает 96 МиБ.');
+   }
+   const next=await storage.getSnapshot('histoviva',project.projectId),after=await db.list(project);
+   if(!next||next.project.revision!==project.revision||JSON.stringify(after.map(a=>[a.id,a.metadata]))!==JSON.stringify(catalog.map(a=>[a.id,a.metadata])))throw Error('Проект или каталог изменился.');
+   setPrepared(out);setMessage('Подготовлено '+out.length+' UHD PNG. Прежние привязки и оригиналы не изменены.');
+  }finally{db.close()}
+ }
+ function download(file:File){
+  const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }
  async function bind(){
   const db=await AssetStore.open();try{
@@ -65,6 +116,9 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  return <details className={box}><summary className="cursor-pointer font-semibold">Nexus Art · каталог и планы V2</summary>
  <fieldset disabled={disabled||busy} className="grid gap-2 mt-2 min-w-0">
   <button type="button" onClick={()=>void run(list)}>Открыть каталог проекта</button>
+  <label>Рецепты UHD из архивных оригиналов<input aria-label="Рецепты UHD" type="file" accept=".json" className={field} onChange={e=>{setRecipes(e.target.files?.[0]??null);setPrepared([])}}/></label>
+  <button type="button" disabled={!recipes} onClick={()=>void run(prepare)}>Подготовить UHD из оригиналов</button>
+  {prepared.length>0&&<div className="grid gap-1">{prepared.map(a=><button key={a.file.name} type="button" onClick={()=>download(a.file)}>Скачать {a.file.name}</button>)}<button type="button" onClick={()=>download(new File([JSON.stringify({project_id:project.projectId,revision:project.revision,assets:prepared.map(a=>({...a.receipt,file:a.file.name}))},null,2)],'nexus-uhd-art-receipt.json',{type:'application/json'}))}>Скачать сведения UHD</button></div>}
   <label>UHD PNG<input type="file" accept=".png" className={field} onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
   <input className={field} aria-label="URL источника PNG" placeholder="URL источника" value={source} onChange={e=>setSource(e.target.value)} maxLength={2048}/>
   <input className={field} aria-label="Автор PNG" placeholder="Автор" value={author} onChange={e=>setAuthor(e.target.value)} maxLength={2048}/>

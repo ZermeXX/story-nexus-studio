@@ -1,0 +1,146 @@
+[
+  {
+    "proxy": "S.jpg",
+    "parent": "rosetta-stone-1922-original.jpg",
+    "proxy_sha256": "15705d704f86a3a3762909800dfd888ed92f837253a0afd9e313e4b1b2b09fff",
+    "parent_sha256": "4a4ab9947a4e82e25144ca50b63df2d19bd11ee01521e7b41ea8f0a65aa076da",
+    "title": "The Rosetta Stone",
+    "caption": "Book illustration  /  1922",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "R.jpg",
+    "parent": "rosetta-royal-cartouche-2017-3840.jpg",
+    "proxy_sha256": "85b8e949ee5e729bd74e498837e63293dba44532d42842e2a11fec7f1385380b",
+    "parent_sha256": "35352133cf148c9ec76ceb7aaa07576060de2fb5b87cc4ce9df2d586eb715ccb",
+    "title": "A royal cartouche",
+    "caption": "Rosetta Stone  /  detail, 2017",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "P.jpg",
+    "parent": "ptolemy-v-berlin-coin.jpg",
+    "proxy_sha256": "66f9a5e53bf9dfd5f4b84d3272bd80c4e045f147e0361ba1146105c5f1fd6c8a",
+    "parent_sha256": "c664105a1bc6f826d50f5d40b9055224cac03a4a1b644283d466c72fb9148864",
+    "title": "Ptolemy V",
+    "caption": "Coin  /  Berlin, M\u00fcnzkabinett",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "U.jpg",
+    "parent": "rosetta-stone-1922-original.jpg",
+    "proxy_sha256": "e15edd6d8725c1c05e6c706874d44d08f975d19481fa90a5b23cc157308d85ca",
+    "parent_sha256": "4a4ab9947a4e82e25144ca50b63df2d19bd11ee01521e7b41ea8f0a65aa076da",
+    "title": "Hieroglyphs",
+    "caption": "Rosetta Stone  /  detail, 1922 plate",
+    "credit": "ROSETTA",
+    "crop": [
+      0.2663230240549828,
+      0.2236842105263158,
+      0.5154639175257731,
+      0.10263157894736842
+    ]
+  },
+  {
+    "proxy": "D.jpg",
+    "parent": "rosetta-stone-1922-original.jpg",
+    "proxy_sha256": "b7cfd7a796097c3375fa5dc3991b12a19a7b60a79fee2db2181adea759a05ad5",
+    "parent_sha256": "4a4ab9947a4e82e25144ca50b63df2d19bd11ee01521e7b41ea8f0a65aa076da",
+    "title": "Demotic",
+    "caption": "Rosetta Stone  /  detail, 1922 plate",
+    "credit": "ROSETTA",
+    "crop": [
+      0.2663230240549828,
+      0.3447368421052632,
+      0.5154639175257731,
+      0.19736842105263158
+    ]
+  },
+  {
+    "proxy": "G.jpg",
+    "parent": "rosetta-stone-1922-original.jpg",
+    "proxy_sha256": "ac0ceccb6bfff2afe170ea5e66fe488b1fac78d8fb6ba3e790095156a4f968b1",
+    "parent_sha256": "4a4ab9947a4e82e25144ca50b63df2d19bd11ee01521e7b41ea8f0a65aa076da",
+    "title": "Ancient Greek",
+    "caption": "Rosetta Stone  /  detail, 1922 plate",
+    "credit": "ROSETTA",
+    "crop": [
+      0.2663230240549828,
+      0.6,
+      0.5154639175257731,
+      0.19736842105263158
+    ]
+  },
+  {
+    "proxy": "C.jpg",
+    "parent": "coptic-letter-victor-abraham-met.jpg",
+    "proxy_sha256": "362a657cc1ba7afb74ab4ea56c5c6aed2ec5d2b7a7d9f6215e2b981522af4927",
+    "parent_sha256": "0f1b518e283c410dfaac363ea8dad712848dc1d784cdbb13b9f7a687d4dc16c4",
+    "title": "A letter in Coptic",
+    "caption": "Victor to Abraham  /  The Met",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "T.jpg",
+    "parent": "champollion-1822-phonetic-table.jpg",
+    "proxy_sha256": "f06d9afbf5b30744ba9a8d933ebde41a51423e4530ded98f016dcb00fae9aacd",
+    "parent_sha256": "dd1e6885821ff4fa048dd344a90c31a9c4c025edddd3b912b57cd22fc0703500",
+    "title": "A table of phonetic signs",
+    "caption": "J.-F. Champollion  /  1822",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "H.jpg",
+    "parent": "salt-1825-plate-i-cartouches.jpg",
+    "proxy_sha256": "35fbf17cbd20cedbb67c454b6134b470b8e2218af5cd52a3513c111f2f88c160",
+    "parent_sha256": "d0c1a58178a12516047062299c0fda1c6f0ec34562aae8bf2d2d3a3b8009ca03",
+    "title": "Comparing cartouches",
+    "caption": "Henry Salt  /  Plate I, 1825",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "E.jpg",
+    "parent": "rosetta-town-1803-engraving.jpg",
+    "proxy_sha256": "3a1a7ae583219f338dc2c3e3d28c5730acee5eb35ada95ff9653328d4c69e336",
+    "parent_sha256": "28fd80546560bdf7f52b2156aaa12a9fc1dbb176e78fa1bc5d446c3a4c15c7be",
+    "title": "Rosetta (Rashid)",
+    "caption": "Engraving  /  published in 1803",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "M.jpg",
+    "parent": "rosetta-museum-1985.jpg",
+    "proxy_sha256": "cd9bb1dc1f5a9f60b22b8a2a3db1a4a3ee56d7bb3981a0282876eb4f1b4bec35",
+    "parent_sha256": "0d054d7e322af829ee4024e9dc1428d6e94bae889f781b0f3221e4f775cd8804",
+    "title": "The British Museum",
+    "caption": "London  /  display in 1985",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "Y.jpg",
+    "parent": "thomas-young-1855-wellcome.jpg",
+    "proxy_sha256": "5e7c46ba100f64697d6aca1e7e79ebf2198659bdf861125e077e810e4c64bc69",
+    "parent_sha256": "99717338bcb62fbbae31874cfc5994850b7cd3a09d8b1d51dd9c99c7190b0ec0",
+    "title": "Thomas Young",
+    "caption": "Posthumous portrait  /  1855",
+    "credit": "Wellcome Library, London  /  CC BY 4.0  /  scaled"
+  },
+  {
+    "proxy": "J.jpg",
+    "parent": "champollion-1824-lithograph.jpg",
+    "proxy_sha256": "1b8f7523aa68ad8ac7d4156d39592261d3ce1aebaa96961e20cd2b2791a37555",
+    "parent_sha256": "eaa8b8de8c5c15b3b9cc9554fe73cf9a6d80e5cbd8c909865dcb438aa65c7ca6",
+    "title": "Jean-Fran\u00e7ois Champollion",
+    "caption": "Lithograph  /  1824",
+    "credit": "ROSETTA"
+  },
+  {
+    "proxy": "N.jpg",
+    "parent": "nany-funerary-papyrus-met.jpg",
+    "proxy_sha256": "734855999df95ad852f8a0f3ba8b481bec196c2994d6c5a576f6e772f267112c",
+    "parent_sha256": "8370dc36e5c27b3faefe62df1ed6730a2e8367bb250273b135a3088587cef213",
+    "title": "The papyrus of Nauny",
+    "caption": "Book of the Dead  /  The Met",
+    "credit": "ROSETTA"
+  }
+]
