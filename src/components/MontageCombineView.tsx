@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { GoogleDriveDirectUploader } from './GoogleDriveDirectUploader';
-import { BlompDirectUploader } from './BlompDirectUploader';
+import { MontageSourceUpload } from './BlompDirectUploader';
 import RenderQCDashboard from './RenderQCDashboard';
 import { AnimatedNumber, AnimatedDurationText } from './MotionMetrics';
 import {
@@ -4376,7 +4376,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       )}
 
       {/* 1. ПРЯМАЯ ЗАГРУЗКА ИСХОДНИКОВ В ТЕКУЩУЮ ПАПКУ GOOGLE DRIVE (DRAG-AND-DROP) */}
-      <div data-v10-panel="media" style={{display:montageToolVisible('media')?undefined:'none'}}><GoogleDriveDirectUploader
+      <div data-v10-panel="media" style={{display:montageToolVisible('media')?undefined:'none'}}><MontageSourceUpload key={projectScope?.projectId??'draft'} projectName={projectName} onLocalFiles={handleFilesSelectedFromUploader} drive={<GoogleDriveDirectUploader
         requireExplicitFolder={requireExplicitDriveFolder}
         targetFolderId={gdriveFolderId}
         onTargetFolderIdChange={onGdriveFolderIdChange}
@@ -4388,8 +4388,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         accentColor="indigo"
         title="1. Прямая загрузка исходных видеоклипов в текущую папку Google Drive"
         subtitle="Перетащите любое количество исходных видеоклипов (80, 120, 200+ файлов) — они выгружаются напрямую в target_folder_id (Resumable Upload), а их точные имена автоматически заполняют сцены таймлайна"
-      />
-        <BlompDirectUploader projectName={projectName}/>
+      />}/>
 
       </div>
       {/* 2. ДВУХСЛОЙНЫЙ АУДИО-МИКШЕР И СЕЛЕКТОР ВИДЕОКОДЕКА (H.264 vs H.265) */}
