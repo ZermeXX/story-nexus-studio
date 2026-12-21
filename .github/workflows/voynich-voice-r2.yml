@@ -1,10 +1,11 @@
-name: Histoviva Voynich R2 confidential CPU production
+name: Histoviva Voynich R2 confidential Voice B CPU production
 on:
   push:
     branches: [experiment/voynich-voice-r2]
     paths: [.github/workflows/voynich-voice-r2.yml]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: histoviva-voynich-r2-production
   cancel-in-progress: false
@@ -31,6 +32,22 @@ jobs:
           mkdir private
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -a -A -pass env:JOB_KEY -in production/voynich-r2/narration.enc -out private/narration.txt
           echo 'd3e7dbd6c37f05bf5fa6f04b40a984c655e9fa062ec0da5cb7e62cbcee070cae  private/narration.txt' | sha256sum -c -
+      - name: Restore exact encrypted owner-approved reference B
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: histoviva-male-voice-sample-b-encrypted
+          run-id: 50745543040
+          github-token: ${{ github.token }}
+          path: private/voice-b-artifact
+      - name: Verify exact reference B before model execution
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir private/voice-b
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:JOB_KEY -in private/voice-b-artifact/Histoviva_Male_Voice_Sample_B.tar.enc | tar -xf - -C private/voice-b Histoviva_Male_Voice_Sample_B_EN.wav
+          echo 'a1f9ec43fbb234904ed66a76fb2b6810813e774647fe9e0ac43213b7d430a516  private/voice-b/Histoviva_Male_Voice_Sample_B_EN.wav' | sha256sum -c -
       - name: Install audio validation tools
         run: |
           sudo apt-get update
@@ -92,11 +109,14 @@ jobs:
           umask 077
           tag=$(printf 'chunk-%02d' "$CHUNK")
           test -d "private/$tag" || exit 0
+          # Keep the evidence bounded; do not upload raw native/ASR intermediates.
+          rm -f "private/$tag/native.wav" "private/$tag/asr.wav"
+          test "$(du -sb "private/$tag" | cut -f1)" -le 12000000
           tar -C private -cf - "$tag" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:JOB_KEY -out "$tag.tar.enc"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: voynich-r2-part-${{ matrix.index }}
+          name: voynich-r2-voice-b-part-${{ matrix.index }}
           path: chunk-*.tar.enc
           if-no-files-found: ignore
           retention-days: 1
@@ -110,7 +130,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          pattern: voynich-r2-part-*
+          pattern: voynich-r2-voice-b-part-*
           path: encrypted
           merge-multiple: true
       - name: Assemble and independently decode master
@@ -128,10 +148,14 @@ jobs:
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:JOB_KEY -in "encrypted/chunk-$i.tar.enc" | tar -xf - -C private
           done
           python3 production/voynich-r2/produce.py assemble
+          test "$(du -sb private/master | cut -f1)" -le 115000000
           tar -C private -cf - master | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:JOB_KEY -out Voynich_R2_Master.tar.enc
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: voynich-r2-master-encrypted
+          name: voynich-r2-voice-b-master-encrypted
           path: Voynich_R2_Master.tar.enc
           if-no-files-found: error
           retention-days: 1
+      - name: Check master candidate gates
+        run: |
+          python3 -c 'import json; m=json.load(open("private/master/verification.json")); assert m["qc_candidate"], "QC candidate gate failed; confidential candidate retained for diagnosis"'
