@@ -1,3 +1,6 @@
+## 2026-12-21 — Voice B pace pilot
+- Experimental script 2502ef8dd901a04d5a4f48920e88da8951d831c1; workflow trigger 3208555bf31f562d6f626cc67b37938889692a83. Only segment index 1 (239 words), exact approved reference, original seed and pinned CPU models; experimental style prompt plus speaker reference, no time stretching. Gate 130–140 WPM, WER <=2%, zero clipping. Encrypted candidate only; no original overwritten. Run not yet visible at first query; no PASS inferred. Plaintext master and report export still pending. Do not propagate until verified.
+
 # Voynich R2 Voice B — diagnostic 2026-12-21
 
 Run 50822220750 PASS (diagnostic only); production 50801733514 QC FAIL. Artifact 17441868359 encrypted archive retained. Master SHA256 9080955a9c3c498a58bf88cff1298fe3a45db5f3eecaf7c6656e9ed702ec2ac0; 46229760 samples, 963.12 s, 154.186394 WPM, raw WER 0.0084711577, 21 edits, zero clipping. Reference B SHA256 verified. All 11 segments outside 130–140 WPM; segment 2 has 11 edits. No resynthesis or tempo manipulation performed; plaintext WAV/report not yet exported. Candidate not accepted. Preserve original segments and investigate natural pacing before correction.
