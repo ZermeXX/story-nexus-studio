@@ -129,10 +129,19 @@ async function main(){
   const file=join(stage,'draft.mp4');
   const audioArgs=applyBrandAudio(plan.music_source&&music?mixedMasterArgs(master,narrationFrames,plan.music_source,music):masterClockArgs(master,narrationFrames),brand,plan.brand,narrationFrames);
   const encoderArgs=[...audioArgs,'-vf','setpts=N/(30*TB),setsar=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file];
-  if(compact){
+  // Validated sequential sources are decoded directly and cut on the PCM frame clock.
+  // Do not re-mux a temporary AAC segment: its encoder delay can shorten the clip.
+  const sequencePaths=new Map<number,string>();
+  for(const [i,b] of plan.batches.entries()){
+   if(!b.pieces.some(p=>p.motion_key))continue;
+   const name=b.pieces.length===1&&motionFiles.get(b.pieces[0].motion_key!);
+   if(!name)throw Error('Invalid verified sequence batch');
+   sequencePaths.set(i,join(assets,name));
+  }
+  if(compact||sequencePaths.size){
    // Same pinned renderer, one bounded batch at a time. The final encoder
    // sees a continuous frame stream and the complete original audio clock.
-   await streamLongRender({work,assets,env,batches:plan.batches,timeline,frames:plan.frames,...brand,brand:plan.brand,badgeEvents:plan.badgeEvents,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
+   await streamLongRender({work,assets,env,batches:plan.batches,timeline,sequencePaths,frames:plan.frames,...brand,brand:plan.brand,badgeEvents:plan.badgeEvents,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
   }else{
    writeFileSync(join(work,'manifest.json'),JSON.stringify(makeManifest(timeline,true)));
    run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets']);

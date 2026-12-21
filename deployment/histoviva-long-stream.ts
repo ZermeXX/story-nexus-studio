@@ -47,7 +47,7 @@ export async function relayDecorated(path:string,count:number,offset:number,cloc
  const child=checkedChild(decoder,'Decorated narration decoder');
  try{await relayFrames(decoder.stdout,count,write);await child.done}finally{child.stop();await child.done.catch(()=>{})}
 }
-export async function streamLongRender(opts:{work:string;assets:string;encoderArgs:string[];env:Env;batches:{start_frame:number;end_frame:number;pieces:unknown[]}[];timeline:unknown[];manifest:(timeline:unknown[])=>unknown;frames:number;logo?:string;outro?:string;intro?:string;subscribe?:string;badgeFont?:string;badgeLogo?:string;brand?:BrandSettings;badgeEvents?:BadgeEvent[];probe:(path:string)=>any}){
+export async function streamLongRender(opts:{work:string;assets:string;encoderArgs:string[];env:Env;batches:{start_frame:number;end_frame:number;pieces:unknown[]}[];timeline:unknown[];sequencePaths?:ReadonlyMap<number,string>;manifest:(timeline:unknown[])=>unknown;frames:number;logo?:string;outro?:string;intro?:string;subscribe?:string;badgeFont?:string;badgeLogo?:string;brand?:BrandSettings;badgeEvents?:BadgeEvent[];probe:(path:string)=>any}){
  const {work,assets,env,batches,timeline,manifest,frames,probe}=opts;
  const encoder=spawn('ffmpeg',['-v','error','-xerror','-nostdin','-f','rawvideo','-pixel_format','yuv420p','-video_size','3840x2160','-framerate','30','-i','pipe:0',...opts.encoderArgs],{cwd:work,env,stdio:['pipe','ignore','inherit']});
  const encoded=checkedChild(encoder,'Final encoder');
@@ -65,14 +65,21 @@ export async function streamLongRender(opts:{work:string;assets:string;encoderAr
    if(b.start_frame!==cursor||count<=0||count>300||b.pieces.length<1||b.pieces.length>8)throw Error('Invalid render batch');
    const dir=join(work,'batch-'+i);mkdirSync(dir);
    try{
+    const direct=opts.sequencePaths?.get(i);
+    const path=direct??join(dir,'output','long_unverified_draft.mp4');
+    if(direct){if(b.pieces.length!==1)throw Error('Invalid sequence batch');}
+    else{
     writeFileSync(join(dir,'manifest.json'),JSON.stringify(manifest(timeline.slice(offset,offset+b.pieces.length))),{flag:'wx'});
     const rendered=checkedChild(spawn('python3',['-I',join(work,'assemble_scenes.py'),'manifest.json','--assets-dir',assets],{cwd:dir,env:{...env,HOME:dir,TMPDIR:dir},stdio:['ignore','ignore','inherit']}),'Pinned renderer');
     try{await Promise.race([rendered.done,encoded.done.then(()=>{throw Error('Final encoder exited before source completed')})])}
     finally{rendered.stop();await rendered.done.catch(()=>{})}
-    const path=join(dir,'output','long_unverified_draft.mp4');
     const v=probe(path).streams.find((s:any)=>s.codec_type==='video');
     if(v?.codec_name!=='h264'||v.width!==3840||v.height!==2160||v.avg_frame_rate!=='30/1'||Number(v.nb_frames)!==count)throw Error('Renderer batch profile mismatch');
-    if(!opts.intro&&!opts.subscribe&&!opts.badgeEvents?.length)await relayBrandVideo(path,count,opts.logo,undefined,env,dir,write);
+    }
+    if(!opts.intro&&!opts.subscribe&&!opts.badgeEvents?.length){
+     if(direct)await relayDecorated(path,count,0,b.start_frame,{logo:opts.logo},env,dir,write);
+     else await relayBrandVideo(path,count,opts.logo,undefined,env,dir,write);
+    }
     else{
      const introAt=opts.brand?.introAfterFrame,subAt=opts.brand?.subscribeAtFrame;
      const edges=[b.start_frame,b.end_frame,...(opts.intro?[introAt!]:[]),...(opts.subscribe?[subAt!,subAt!+150]:[]),...(opts.badgeEvents??[]).flatMap(e=>[e.start,e.end])].filter(p=>p>=b.start_frame&&p<=b.end_frame);

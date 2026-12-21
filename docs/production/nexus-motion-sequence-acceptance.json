@@ -1,0 +1,486 @@
+{
+  "date": "2026-12-21",
+  "base": "bba37092ac3dfc99c4b69e9cca5be79aa9766fca",
+  "scope": "targeted sequence acceptance only; synthetic color sources, no film or synthesis",
+  "browser": {
+    "fixture": "reviewed Art reference metadata seeded in disposable native project, actual UI add/save/reload/delete/re-add",
+    "results": [
+      {
+        "device": "desktop",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "add_order_reload_delete_readd": "PASS",
+        "page_errors": 0,
+        "external_requests": 0
+      },
+      {
+        "device": "mobile",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "add_order_reload_delete_readd": "PASS",
+        "page_errors": 0,
+        "external_requests": 0
+      }
+    ],
+    "device_scope": "desktop Chromium + mobile viewport/touch emulation, not a physical smartphone"
+  },
+  "initial_failure": {
+    "guard": "P0-GUARD",
+    "expected": 4,
+    "video_duration": 3.966667,
+    "audio_duration": 3.946,
+    "video_avg_frame_rate": "3600/119",
+    "cause": "temporary pinned segment encode/mux with frame and duration limits shortened packet clocks in local FFmpeg"
+  },
+  "fix": "reuse bounded decorated decoder directly for verified sequence batches; exact frame trim, final original PCM clock; pinned renderer remains unchanged for stills/legacy, guards retained",
+  "physical": {
+    "motion_sources": [
+      {
+        "shot_id": "scene1",
+        "asset_id": "assetscene1",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "sha256": "0cabd25907800e7c98bbf0b8e6adb6a5dff4347aef35ac3ee033e1755ef2208d",
+        "bytes": 64350,
+        "mode": "sequence",
+        "fragment_index": 0,
+        "duration_seconds": 4,
+        "source": "Original test fixture",
+        "rights_evidence": "Original test fixture only"
+      },
+      {
+        "shot_id": "scene1",
+        "asset_id": "assetscene1",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "sha256": "e887e4d8a836af9f7edd7e1015dc44a4c69174a3bae6ac16923c0b253b5367e3",
+        "bytes": 65310,
+        "mode": "sequence",
+        "fragment_index": 1,
+        "duration_seconds": 6,
+        "source": "Original test fixture",
+        "rights_evidence": "Original test fixture only"
+      },
+      {
+        "shot_id": "scene1",
+        "asset_id": "assetscene1",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "sha256": "48109e97efaac89a635ceb595e88b850add64ad910b3de0b8788660c0899a5b7",
+        "bytes": 66204,
+        "mode": "sequence",
+        "fragment_index": 2,
+        "duration_seconds": 8,
+        "source": "Original test fixture",
+        "rights_evidence": "Original test fixture only"
+      },
+      {
+        "shot_id": "scene2",
+        "asset_id": "assetscene2",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "sha256": "0cabd25907800e7c98bbf0b8e6adb6a5dff4347aef35ac3ee033e1755ef2208d",
+        "bytes": 64350,
+        "mode": "sequence",
+        "fragment_index": 0,
+        "duration_seconds": 4,
+        "source": "Original test fixture",
+        "rights_evidence": "Original test fixture only"
+      },
+      {
+        "shot_id": "scene3",
+        "asset_id": "assetscene3",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "sha256": "0cabd25907800e7c98bbf0b8e6adb6a5dff4347aef35ac3ee033e1755ef2208d",
+        "bytes": 64350,
+        "mode": "sequence",
+        "fragment_index": 0,
+        "duration_seconds": 4,
+        "source": "Original test fixture",
+        "rights_evidence": "Original test fixture only"
+      }
+    ],
+    "mode": "synthetic-long-4k-pilot",
+    "project_id": "c7fa9e39-8984-4d61-afd8-07eae640c414",
+    "revision": 2,
+    "wav_sha256": "41fe61ba2e5ec8722e6e79b49fecd4c933d781b32f4e406a3996a50cc1c16419",
+    "spoken_sha256": "4c9414d1a31b35d621aa6478ef687bee5374ffab26eac028f35b8a39d61b698f",
+    "master_audio": {
+      "sha256": "41fe61ba2e5ec8722e6e79b49fecd4c933d781b32f4e406a3996a50cc1c16419",
+      "format": "pcm-integer",
+      "sample_rate": 48000,
+      "sample_count": 864000,
+      "channels": 1,
+      "bits_per_sample": 24,
+      "file_bytes": 2592044,
+      "data_bytes": 2592000,
+      "data_offset": 44
+    },
+    "frames": 540,
+    "fps": 30,
+    "resolution": "4k",
+    "ranges": [
+      {
+        "shot_id": "scene1",
+        "asset_id": "assetscene1",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "provenance_revision": 0,
+        "word_id": "word:0:7",
+        "start_frame": 0,
+        "end_frame": 500
+      },
+      {
+        "shot_id": "scene2",
+        "asset_id": "assetscene2",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "provenance_revision": 0,
+        "word_id": "word:3330:3337",
+        "start_frame": 500,
+        "end_frame": 520
+      },
+      {
+        "shot_id": "scene3",
+        "asset_id": "assetscene3",
+        "image_sha256": "ba75823cb7c0f413377c533e71aea3a2f8b744a2c5b4e69481116efe588b996a",
+        "provenance_revision": 0,
+        "word_id": "word:6660:6667",
+        "start_frame": 520,
+        "end_frame": 540
+      }
+    ],
+    "batches": [
+      {
+        "start_frame": 0,
+        "end_frame": 120,
+        "pieces": [
+          {
+            "shot_id": "scene1",
+            "asset_id": "assetscene1",
+            "start_frame": 0,
+            "end_frame": 120,
+            "start_sample": 0,
+            "end_sample": 192000,
+            "motion_key": "[\"scene1\",0]"
+          }
+        ]
+      },
+      {
+        "start_frame": 120,
+        "end_frame": 300,
+        "pieces": [
+          {
+            "shot_id": "scene1",
+            "asset_id": "assetscene1",
+            "start_frame": 120,
+            "end_frame": 300,
+            "start_sample": 192000,
+            "end_sample": 480000,
+            "motion_key": "[\"scene1\",1]"
+          }
+        ]
+      },
+      {
+        "start_frame": 300,
+        "end_frame": 500,
+        "pieces": [
+          {
+            "shot_id": "scene1",
+            "asset_id": "assetscene1",
+            "start_frame": 300,
+            "end_frame": 500,
+            "start_sample": 480000,
+            "end_sample": 800000,
+            "motion_key": "[\"scene1\",2]"
+          }
+        ]
+      },
+      {
+        "start_frame": 500,
+        "end_frame": 520,
+        "pieces": [
+          {
+            "shot_id": "scene2",
+            "asset_id": "assetscene2",
+            "start_frame": 500,
+            "end_frame": 520,
+            "start_sample": 800000,
+            "end_sample": 832000,
+            "motion_key": "[\"scene2\",0]"
+          }
+        ]
+      },
+      {
+        "start_frame": 520,
+        "end_frame": 540,
+        "pieces": [
+          {
+            "shot_id": "scene3",
+            "asset_id": "assetscene3",
+            "start_frame": 520,
+            "end_frame": 540,
+            "start_sample": 832000,
+            "end_sample": 864000,
+            "motion_key": "[\"scene3\",0]"
+          }
+        ]
+      }
+    ],
+    "pcm_read_buffer_bytes": 1048576,
+    "anchor_status": "manual-unverified",
+    "audio_text_verified": false,
+    "alignment_status": "unresolved",
+    "production_ready": false,
+    "physical_mp4_verified": true,
+    "renderer_commit": "cdde33c74eb58f8ed78b43005bca23a2036c6724",
+    "output_sha256": "70c88f7e59850e23450acd29cffe2f111caa7dc9fb52a687d10073dd41c1b12b",
+    "output_bytes": 633390,
+    "technical_qc": {
+      "status": "technical_profile_blocked",
+      "technical_profile_pass": false,
+      "blocked_checks": [
+        "bitrate_in_range"
+      ],
+      "production_ready": false,
+      "media_sha256": "70c88f7e59850e23450acd29cffe2f111caa7dc9fb52a687d10073dd41c1b12b",
+      "validator_sha256": "3b0ab679595fae0b08d34dbc44fa107525e5300c3b3050c24a0fcf9fba40da0d",
+      "report_file": "hcqs-technical-qc.json",
+      "report_sha256": "1c6daea87c615ef62c77bb2543c99d1cb27580a1bf11727a03b504697919245d"
+    },
+    "art_catalog_sha256": "8f3f7df6894a5b251b461d463eeb2153b600814586ac8d73181e1038f87ecdb0",
+    "input_binding": {
+      "schema": "histoviva-long-input-binding-v1",
+      "project_sha256": "79d299463aa944e48163a6766836978931b0189094f129b66a979934bf9e452e",
+      "boundary_request_sha256": "baa287d696d17735a7c523180b19d5bf52dcdbefedbc71da16a3a2a7a427078a",
+      "art_catalog_sha256": "8f3f7df6894a5b251b461d463eeb2153b600814586ac8d73181e1038f87ecdb0",
+      "master_sha256": "41fe61ba2e5ec8722e6e79b49fecd4c933d781b32f4e406a3996a50cc1c16419"
+    },
+    "ffprobe_sha256": "f5201ae395596220b32f2ace11c87e98249767e19545778b044ea7cf3d99ee65",
+    "network_policy": "pinned renderer local-only; no independent capture"
+  },
+  "markers": [
+    {
+      "frame": 0,
+      "rgb": [
+        0,
+        16,
+        254
+      ],
+      "color": "blue",
+      "expected": "blue"
+    },
+    {
+      "frame": 1,
+      "rgb": [
+        255,
+        25,
+        0
+      ],
+      "color": "red",
+      "expected": "red"
+    },
+    {
+      "frame": 119,
+      "rgb": [
+        255,
+        25,
+        0
+      ],
+      "color": "red",
+      "expected": "red"
+    },
+    {
+      "frame": 120,
+      "rgb": [
+        0,
+        16,
+        254
+      ],
+      "color": "blue",
+      "expected": "blue"
+    },
+    {
+      "frame": 121,
+      "rgb": [
+        0,
+        109,
+        0
+      ],
+      "color": "green",
+      "expected": "green"
+    },
+    {
+      "frame": 299,
+      "rgb": [
+        0,
+        109,
+        0
+      ],
+      "color": "green",
+      "expected": "green"
+    },
+    {
+      "frame": 300,
+      "rgb": [
+        0,
+        16,
+        254
+      ],
+      "color": "blue",
+      "expected": "blue"
+    },
+    {
+      "frame": 301,
+      "rgb": [
+        255,
+        239,
+        0
+      ],
+      "color": "yellow",
+      "expected": "yellow"
+    },
+    {
+      "frame": 499,
+      "rgb": [
+        255,
+        239,
+        0
+      ],
+      "color": "yellow",
+      "expected": "yellow"
+    },
+    {
+      "frame": 500,
+      "rgb": [
+        0,
+        16,
+        254
+      ],
+      "color": "blue",
+      "expected": "blue"
+    },
+    {
+      "frame": 501,
+      "rgb": [
+        255,
+        25,
+        0
+      ],
+      "color": "red",
+      "expected": "red"
+    },
+    {
+      "frame": 519,
+      "rgb": [
+        255,
+        25,
+        0
+      ],
+      "color": "red",
+      "expected": "red"
+    },
+    {
+      "frame": 520,
+      "rgb": [
+        0,
+        16,
+        254
+      ],
+      "color": "blue",
+      "expected": "blue"
+    },
+    {
+      "frame": 521,
+      "rgb": [
+        255,
+        25,
+        0
+      ],
+      "color": "red",
+      "expected": "red"
+    },
+    {
+      "frame": 539,
+      "rgb": [
+        255,
+        25,
+        0
+      ],
+      "color": "red",
+      "expected": "red"
+    }
+  ],
+  "qc": {
+    "schema": "histoviva-hcqs-technical-media-v1",
+    "status": "technical_profile_blocked",
+    "technical_profile_pass": false,
+    "production_ready": false,
+    "blocked_checks": [
+      "bitrate_in_range"
+    ],
+    "checks": {
+      "mp4_container": true,
+      "uhd_dimensions_sar": true,
+      "h264": true,
+      "rec709_tags": true,
+      "declared_30fps": true,
+      "aac_48k_stereo": true,
+      "timeline_duration": true,
+      "video_pts_cfr": true,
+      "audio_pts_contiguous": true,
+      "bitrate_in_range": false,
+      "full_decode": true
+    },
+    "expected_frames": 540,
+    "decoded_frames": 540,
+    "duration_seconds": 18,
+    "file_bytes": 633390,
+    "sha256": "70c88f7e59850e23450acd29cffe2f111caa7dc9fb52a687d10073dd41c1b12b",
+    "video_dimensions": [
+      3840,
+      2160
+    ],
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "video_bitrate_target_bps": [
+      35000000,
+      45000000
+    ],
+    "packet_measurements": {
+      "video_packets": 540,
+      "audio_packets": 845,
+      "video_payload_bytes": 140891,
+      "measured_video_bitrate_bps": 62618.22222222222,
+      "video_pts_cfr": true,
+      "audio_pts_contiguous": true,
+      "bitrate_in_range": false
+    },
+    "not_verified": [
+      "source native detail or provenance",
+      "calibrated color fidelity",
+      "human narration and semantic anchors",
+      "historical accuracy, rights, waveform continuity and manual QC",
+      "full HCQS-1.0 release readiness"
+    ]
+  },
+  "quota": {
+    "accepted_metadata_rows": 30,
+    "rejected_rows": 31,
+    "unique_voynich_shots": 124,
+    "at_least_if_all_motion": 124,
+    "default_6_seconds_max_source_seconds": 180,
+    "max_8_seconds_source_seconds": 240,
+    "motion_total_MiB": 512,
+    "per_file_MiB": 64,
+    "transport_parts": 65,
+    "art_catalog_assets": 30,
+    "art_catalog_MiB": 32,
+    "decision": "retain safety guards; capacity blocker for all-motion Voynich, not proof of impossibility of still+motion approach; exact count requires accepted WAV and source assignment"
+  },
+  "typecheck": "PASS",
+  "limitations": [
+    "Not full HCQS: flat synthetic bitrate below range; no artificial padding",
+    "No physical smartphone, no production-length test, no brand-overlay combinations tested for new path",
+    "Real narration and semantic alignment not accepted; no Voynich or Rosetta changes"
+  ],
+  "policy": "FREE ONLY, no CI run, no publication, no full film, no full synthesis"
+}
