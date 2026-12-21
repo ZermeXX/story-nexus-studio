@@ -1,3 +1,6 @@
+## 2026-12-21 — Voice B pacing pilot result
+Run 50823802006 retry job 156881437416 completed FAIL at quality gate. Synthesis and independent Whisper PASS execution. Segment 02: 239 words, 95.04 s, 150.883838 WPM, raw WER 0.0375, 9 edits, zero clipping, SHA256 5ced9d61e1ea97d155ef9cdf6f3e826c40d412d144112bb859bac6c128057e50. Encrypted artifact 17452675739, 9239478 bytes. Style instruction improved pace but failed both gates. No propagation, no original overwritten, no time stretch. Original master encrypted archive retained; plaintext export pending. No verified correction yet; investigate supported native pacing before further synthesis. FREE ONLY, HCQS-1.0, no publication.
+
 ## 2026-12-21 — Voice B pilot retry
 Run 50823802006 job 156852944910 CANCELLED during weights download after first 1493 MiB file reached 100%; logs show operation canceled, no underlying cause established. Exact reference and narration gates passed; no synthesis or QC, no artifact. Targeted rerun API returned success. No code changes, no other segments started. Original encrypted master preserved; plaintext WAV/report export pending. FREE ONLY, no time stretching, no publication.
 
