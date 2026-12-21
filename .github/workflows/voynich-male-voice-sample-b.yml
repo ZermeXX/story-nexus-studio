@@ -1,0 +1,112 @@
+name: Histoviva alternative bass narrator sample
+on:
+  push:
+    branches: [experiment/voynich-voice-r2]
+    paths: [.github/workflows/voynich-male-voice-sample-b.yml]
+permissions:
+  contents: read
+concurrency:
+  group: histoviva-male-voice-sample-b
+  cancel-in-progress: false
+jobs:
+  sample:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Require private artifact key
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+        run: test -n "$JOB_KEY"
+      - name: Install audio validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffprobe -version
+          ffmpeg -version
+      - name: Download and verify pinned weights
+        run: |
+          set -euo pipefail
+          mkdir -p weights evidence
+          base=https://huggingface.co/ggml-org/VoxCPM2-GGUF/resolve/7ea3060b0878d56dc14325b24daadd18de7a943c
+          cd weights
+          for f in VoxCPM2-Q8_0.gguf mmproj-VoxCPM2-BF16.gguf; do
+            curl --proto '=https' --fail --location --retry 2 --max-time 480 "$base/$f" -o "$f"
+          done
+          printf '%s\n' 'b09cd3afab454f23922632fd474aa0d5d667e128e8bf36e81e77ec7e71fac64b  VoxCPM2-Q8_0.gguf' '2d0be367461d11e12a8544487491936a8f1d61d70d5313bb25dd50a4693be2ee  mmproj-VoxCPM2-BF16.gguf' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cp SHA256SUMS ../evidence/
+      - name: Build pinned CPU runtime
+        run: |
+          set -euo pipefail
+          git init runtime
+          git -C runtime remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C runtime fetch --depth=1 origin 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime checkout --detach FETCH_HEAD
+          test "$(git -C runtime rev-parse HEAD)" = 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime rev-parse HEAD > evidence/runtime-revision.txt
+          cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=ON
+          cmake --build runtime/build --target llama-tts -j 4
+          sha256sum runtime/build/bin/llama-tts > evidence/runtime-sha256.txt
+          runtime/build/bin/llama-tts --help > evidence/help.txt 2>&1
+      - name: Build pinned independent Whisper
+        run: |
+          set -euo pipefail
+          git init whisper
+          git -C whisper remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C whisper fetch --depth=1 origin 96ec4d9823e9d0211944172da35f9f29134af990
+          git -C whisper checkout --detach FETCH_HEAD
+          test "$(git -C whisper rev-parse HEAD)" = 96ec4d9823e9d0211944172da35f9f29134af990
+          curl -fL --retry 2 https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin -o ggml-small.bin
+          echo "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  ggml-small.bin" | sha256sum -c -
+          cmake -S whisper -B whisper/build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_SERVER=OFF -DWHISPER_BUILD_TESTS=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_CURL=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+          cmake --build whisper/build --target whisper-cli -j2
+          sha256sum whisper/build/bin/whisper-cli > evidence/runtime-sha256.txt
+      - name: Generate exactly one male voice design candidate
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir private
+          printf '%s' 'Every age leaves behind traces of its deepest questions. Some are carved into stone, while others survive on fragile pages, hidden for centuries in quiet libraries. The work of a historian begins with those traces, not with certainty. A single detail can change our understanding of the past. Yet the most remarkable discoveries often reveal how much remains unknown. Tonight, we explore that delicate boundary between evidence and imagination, and listen for the echoes of people whose stories have almost disappeared.' > private/reference.txt
+          description='A mature male bass-baritone with a very low chest-resonant speaking register, rich dark warm timbre, slightly textured but never raspy, dignified and quietly authoritative historical documentary narrator. Clear neutral English, relaxed breath and precise consonants. Unhurried deliberate speech, observably slower than everyday conversation, with a full natural pause after every sentence, measured around 135 words per minute. Restrained emotion, no announcer projection, no theatrical growl or whisper'
+          runtime/build/bin/llama-tts -m weights/VoxCPM2-Q8_0.gguf --mmproj weights/mmproj-VoxCPM2-BF16.gguf -ngl 0 -t 4 -n 4096 --seed 20261222 -p "($description)$(cat private/reference.txt)" -o private/native.wav > private/synthesis.log 2>&1
+          ffmpeg -nostdin -v error -i private/native.wav -ac 1 -ar 48000 -c:a pcm_s16le private/Histoviva_Male_Voice_Sample_B_EN.wav
+          ffmpeg -nostdin -v error -i private/Histoviva_Male_Voice_Sample_B_EN.wav -f null -
+          ffprobe -v error -show_format -show_streams -of json private/Histoviva_Male_Voice_Sample_B_EN.wav > private/ffprobe.json
+          ffmpeg -nostdin -v error -i private/Histoviva_Male_Voice_Sample_B_EN.wav -ar 16000 -ac 1 -c:a pcm_s16le private/asr.wav
+          whisper/build/bin/whisper-cli -m ggml-small.bin -f private/asr.wav -l en -ng -nfa -t 2 -ojf -of private/asr > private/asr.log 2>&1
+          python3 - <<'PY'
+          import json, hashlib, wave, re, array
+          from pathlib import Path
+          p=Path('private')
+          f=p/'Histoviva_Male_Voice_Sample_B_EN.wav'
+          ref=(p/'reference.txt').read_text()
+          hyp=' '.join(x['text'] for x in json.loads((p/'asr.json').read_text())['transcription'])
+          (p/'transcript.txt').write_text(hyp)
+          tokenize=lambda t:re.findall(r"[a-z0-9]+(?:'[a-z]+)?",t.lower())
+          a,b=tokenize(ref),tokenize(hyp)
+          d=list(range(len(b)+1))
+          for i,x in enumerate(a,1):
+              q=[i]
+              for j,y in enumerate(b,1):q.append(min(q[-1]+1,d[j]+1,d[j-1]+(x!=y)))
+              d=q
+          with wave.open(str(f),'rb') as w:
+              assert (w.getframerate(),w.getnchannels(),w.getsampwidth(),w.getcomptype())==(48000,1,2,'NONE')
+              n=w.getnframes(); x=array.array('h',w.readframes(n))
+          duration=n/48000
+          result=dict(status='CANDIDATE_OWNER_LISTENING_REQUIRED',voice_requested='mature low chest-resonant male bass-baritone', previous_candidate='REJECTED_BY_OWNER', seed=20261222,voice_verified=False,reference_words=len(ref.split()),recognized_tokens=len(b),raw_wer=d[-1]/len(a),seconds=duration,target_wpm=135,actual_wpm=len(ref.split())*60/duration,duration_in_range=30<=duration<=45,pcm='s16le 48000 Hz mono',samples=n,peak=max(map(abs,x)),clipped=sum(abs(v)>=32767 for v in x),sha256=hashlib.sha256(f.read_bytes()).hexdigest(),full_decode='PASS',time_stretch=False,full_synthesis=False)
+          (p/'Voice_Sample_B_Verification.json').write_text(json.dumps(result,indent=2))
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Encrypt sample and technical report
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tar -C private -cf - Histoviva_Male_Voice_Sample_B_EN.wav Voice_Sample_B_Verification.json reference.txt transcript.txt ffprobe.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:JOB_KEY -out Histoviva_Male_Voice_Sample_B.tar.enc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: histoviva-male-voice-sample-b-encrypted
+          path: Histoviva_Male_Voice_Sample_B.tar.enc
+          retention-days: 1
+          if-no-files-found: error
