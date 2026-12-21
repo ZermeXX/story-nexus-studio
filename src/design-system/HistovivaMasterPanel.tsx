@@ -1,3 +1,4 @@
+import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
 import {sessionVoice,voiceSections} from '../utils/voiceSession';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {checkDraftFreshness} from '../utils/histovivaDraftFreshness';
@@ -98,6 +99,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
  return <details data-histoviva-master-panel className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Voice — привязка мастер-аудио V2</summary>
   <div className="grid gap-3 min-w-0 mt-3">
+   <small>HCQS-1.0 · EN: {HISTOVIVA_PRODUCTION_PROFILE.voice.name} (мужской), цель {HISTOVIVA_PRODUCTION_PROFILE.voice.targetWpm} слов/мин, допуск {HISTOVIVA_PRODUCTION_PROFILE.voice.minWpm}–{HISTOVIVA_PRODUCTION_PROFILE.voice.maxWpm}. Сохранить стабильный тембр; A1 — диктор, A2 — музыка под речь, A3 — атмосфера. Принят только образец; полный синтез не разрешён.</small>
    <p>По умолчанию WAV доступен до закрытия сеанса. Для восстановления в этом браузере отметьте сохранение WAV перед привязкой. Новая привязка заменит прежний локальный WAV или удалит его при снятой отметке.</p>
    <label><input type="checkbox" disabled={disabled||busy} checked={retain} onChange={e=>setRetain(e.target.checked)}/> Сохранить WAV и границы синтеза в этом браузере</label>
    <p>Ревизия: {snapshot.project.revision}. Статус последней проверки: <strong data-master-status aria-live="polite" className="inline-block rounded px-2 py-1 font-bold" style={{background:status==='current'?'#153e32':status==='stale'?'#553b18':'#303447',color:status==='current'?'#b5f5d5':status==='stale'?'#ffe1a0':'#e0e4f4'}}>{status}</strong>. Речь не проверена; выравнивание не выполнено.</p>

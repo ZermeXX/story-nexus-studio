@@ -1,3 +1,4 @@
+import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
 import {importPreparedStills} from '../utils/histovivaPreparedStillImport';
 import {extendNarration} from '../utils/histovivaAppendNarration';
 import {parseUhdRecipes,prepareUhdArt} from '../utils/histovivaUhdArt';
@@ -34,6 +35,9 @@ export function HistovivaScriptPanel({snapshot,storage,disabled,onChanged}:Props
  }
  return <details className={box}><summary className="cursor-pointer font-semibold">Nexus Script · сценарий V2</summary>
  <fieldset disabled={disabled||busy} className="grid gap-2 mt-2">
+  <details><summary className="cursor-pointer">HCQS-1.0 · обязательный Cinematic Hook</summary>
+   <ul className="list-disc pl-5 text-sm space-y-1">{HISTOVIVA_PRODUCTION_PROFILE.hook.rules.map(rule=><li key={rule.id}><strong>{rule.id}</strong> {rule.requirement}</li>)}</ul>
+  </details>
   <textarea aria-label="Сценарий V2" rows={10} className={field} value={text} onChange={e=>setText(e.target.value)}/>
   <small>Изменение сценария требует повторной привязки озвучки. Старый мастер не считается текущим.</small>
   <button type="button" disabled={!text.trim()||text===snapshot.payload?.script} onClick={async()=>{
