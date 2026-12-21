@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+const fs=require('node:fs'),path=require('node:path');
+const args=process.argv.slice(2),i=args.findIndex(x=>['cat','size','copyto'].includes(x)),op=args[i],at=x=>path.join(process.env.BLOMP_TEST_REMOTE,x.replace(/^blomp:/,''));
+if(op==='cat'){const p=at(args[i+1]);if(!fs.existsSync(p))process.exit(1);process.stdout.write(fs.readFileSync(p));}
+else if(op==='size'){const walk=p=>fs.existsSync(p)?fs.readdirSync(p,{withFileTypes:true}).reduce((n,x)=>n+(x.isDirectory()?walk(path.join(p,x.name)):fs.statSync(path.join(p,x.name)).size),0):0;process.stdout.write(JSON.stringify({bytes:walk(at(args[i+1]))}));}
+else if(op==='copyto'){const src=args[i+1],dst=at(args[i+2]);if(dst.endsWith('b.mp4')&&!fs.existsSync(process.env.BLOMP_TEST_REMOTE+'/failed-once')){fs.writeFileSync(process.env.BLOMP_TEST_REMOTE+'/failed-once','1');process.exit(1);}if(fs.existsSync(dst))process.exit(1);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.copyFileSync(src,dst,fs.constants.COPYFILE_EXCL);}else process.exit(2);

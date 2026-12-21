@@ -57,7 +57,7 @@ export function registerBlompUploads(app:Express,privateDir:string){
   let work:string|undefined,transport:BlompTransport|undefined;
   try{
    const folder=blompFolder(decodeURIComponent(req.get('x-nexus-folder')??'')),path=blompPath(decodeURIComponent(req.get('x-nexus-path')??'')),bytes=Number(req.get('content-length'));
-   if(!Number.isSafeInteger(bytes)||bytes<=0||bytes>BLOMP_UPLOAD_LIMIT)throw Error('BLOMP_SIZE_LIMIT');
+   if(!Number.isSafeInteger(bytes)||bytes<0||bytes>BLOMP_UPLOAD_LIMIT)throw Error('BLOMP_SIZE_LIMIT');
    transport=await openBlomp(privateDir);assertLongDisk(privateDir,privateDir,0,bytes+64*MiB);
    work=await mkdtemp(join(privateDir,'.blomp-upload-'));const file=join(work,'input.bin');const stream=await open(file,'wx',0o600);let count=0;const h=createHash('sha256');
    try{for await(const chunk of req){const b=Buffer.from(chunk);count+=b.length;if(count>bytes)throw Error('BLOMP_SIZE_MISMATCH');h.update(b);await stream.writeFile(b);}}finally{await stream.close();}

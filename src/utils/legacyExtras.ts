@@ -49,6 +49,15 @@ function thumbnailSlots(v:unknown):NonNullable<LegacyExtras['thumbnails']>{
     extraIds.push(id);return {id,label,position:choice(x.position,['left','right']),enabled:x.enabled};
    });
   }
+  if(s.badgeStyle!==undefined){
+   const style:Obj=pick(s.badgeStyle,['fill','text','border','iconColor','font','gradientEnd','iconSide'],['opacity','borderWidth','iconScalePct','fontScale','radius'],['gradient']);
+   for(const c of ['fill','text','border','gradientEnd'])if(style[c]!==undefined)style[c]=color(style[c]);
+   if(style.iconColor!==undefined&&style.iconColor!=='inherit')style.iconColor=color(style.iconColor);
+   if(style.font!==undefined)choice(style.font,['montserrat','serif','mono','sans']);
+   if(style.iconSide!==undefined)choice(style.iconSide,['left','right']);
+   for(const [n,min,max] of [['opacity',0,100],['borderWidth',0,6],['iconScalePct',50,150],['fontScale',70,150],['radius',0,21]] as const)if(style[n]!==undefined)style[n]=range(style[n],min,max);
+   q.badgeStyle=style;
+  }
   if(s.badgeAppearances!==undefined){
    const raw=obj(s.badgeAppearances),styles:Obj={};
    const icons=["none","4k_ultra_hd","documentary","true_story","real_events","based_on_facts","history","archive","full_story","3_hours","rain_sounds","thunderstorm","fireplace","ocean_waves","forest_night","deep_sleep","study_and_focus","relax","no_ads","dark_screen","asmr","custom","hourglass","scroll","compass","castle","crown","globe","map","shovel","fingerprint","scan_eye","search","lock","key","skull","eye","crosshair","gem","clapperboard","camera","award","sparkles","trophy","atom","cpu","brain","telescope","microscope","orbit","rocket","radar","satellite","mountain","snowflake","sun","leaf","infinity","play","heart","volume"];
@@ -62,7 +71,7 @@ function thumbnailSlots(v:unknown):NonNullable<LegacyExtras['thumbnails']>{
     if(style.iconSide!==undefined)choice(style.iconSide,['left','right']);
     if(typeof style.label==='string'&&style.label.length>80)throw new Error('Invalid badge label');
     for(const [n,min,max] of [['opacity',0,100],['borderWidth',0,6],['iconScalePct',50,150],['fontScale',70,150],['radius',0,21]] as const)if(style[n]!==undefined)style[n]=range(style[n],min,max);
-    styles[k]=style;
+    styles[k]=s.badgeStyle===undefined?style:pick(style,['label','iconId'],[],[]);
    }
    q.badgeAppearances=styles;
   }

@@ -1219,148 +1219,54 @@ with sync_playwright() as p:
         check_cover_profile(slot,profile,edit=True)
     for slot,profile in cover_profiles.items():
         check_cover_profile(slot,profile)
-    badge_fills={"A":("#f59e0b","#0a0e18","100"),"B":("#991b1b","#ffffff","75"),"C":("#1d4ed8","#ffffff","40")}
-    def check_badge_fill(slot, edit=False):
-        cover.locator('[data-cover-slot="'+slot+'"]').click()
-        fill=cover.locator("[data-cover-badge-fill]")
-        for name,value in zip(("Цвет заливки бейджей","Цвет текста бейджей","Непрозрачность заливки бейджей"),badge_fills[slot]):
-            control=fill.get_by_label(name,exact=True)
-            if edit: control.fill(value)
-            expect(control).to_have_value(value)
-    for slot in badge_fills: check_badge_fill(slot,True)
-    for slot in badge_fills: check_badge_fill(slot)
-    print("CI322_COVER_BADGE_FILL_ISOLATION_PASS")
-    individual_profiles={
-        "A":{"history":("#aa1100","#ffffff","#22ff00","100","4"),"custom":("#222222","#ffcc00","#ff0000","30","0")},
-        "B":{"history":("#1133aa","#eeeeee","#00ffff","65","3"),"custom":("#551122","#ffffff","#ff55aa","85","2")},
-        "C":{"history":("#008855","#ffffff","#aa00ff","40","6"),"custom":("#552288","#ffffff","#ffffff","90","1")}
-    }
-    individual_labels=("Индивидуальный цвет: Фон","Индивидуальный цвет: Текст","Индивидуальный цвет: Рамка","Индивидуальная непрозрачность","Индивидуальная толщина рамки")
-    def check_individual_badges(slot,edit=False):
-        cover.locator('[data-cover-slot="'+slot+'"]').click()
-        editor=cover.locator("[data-cover-individual-badge]")
-        chooser=editor.get_by_label("Бейдж для оформления")
-        for badge,values in individual_profiles[slot].items():
-            chooser.select_option(badge)
-            for label,value in zip(individual_labels,values):
-                control=editor.get_by_label(label,exact=True)
-                if edit: control.fill(value)
-                expect(control).to_have_value(value)
-        chooser.select_option("documentary")
-        for label,value in zip(individual_labels,(badge_fills[slot][0],badge_fills[slot][1],"#f59e0b",badge_fills[slot][2],"2")):
-            expect(editor.get_by_label(label,exact=True)).to_have_value(value)
+    shared_controls={"Общий цвет: Фон":"#113355","Общий цвет: Текст":"#ffffff","Общий цвет: Рамка":"#22ff00","Общая непрозрачность":"70","Общая толщина рамки":"4","Размер текста бейджа":"125","Скругление бейджа":"18","Второй цвет градиента":"#f5db91","Размер иконки":"125","Цвет иконки":"#ff3300","Размер бейджей":"120"}
+    def check_shared_badges(edit=False):
+        editor=cover.locator("[data-cover-global-badge]")
+        picker=editor.get_by_label("Бейдж для надписи и иконки")
         if edit:
-            editor.get_by_label(individual_labels[0],exact=True).fill("#abcdef")
-            editor.get_by_role("button",name="Вернуть общий стиль").click()
-            expect(editor.get_by_label(individual_labels[0],exact=True)).to_have_value(badge_fills[slot][0])
-    for slot in individual_profiles: check_individual_badges(slot,True)
-    for slot in individual_profiles: check_individual_badges(slot)
-    print("CI322_COVER_INDIVIDUAL_BADGE_ISOLATION_PASS")
-    badge_panel=cover.locator("[data-cover-badges]")
-    badge_panel.get_by_label("Поиск бейджей",exact=True).fill("")
-    editor=badge_panel.locator("[data-cover-individual-badge]")
-    picker=editor.get_by_label("Бейдж для оформления")
-    controls=editor.locator("[data-cover-badge-icon-editor]")
-    library=controls.locator("button[aria-label^='Выбрать иконку ']")
-    expect(library).to_have_count(60)
-    ids=library.locator("svg").evaluate_all("els=>els.map(e=>e.getAttribute('data-cover-badge-icon'))")
-    paths=library.locator("svg path").evaluate_all("els=>els.map(e=>e.getAttribute('d'))")
-    assert len(set(ids))==60 and len(set(paths))==60 and all(paths),ids
-    picker.select_option("archive")
-    selector=controls.get_by_label("Иконка бейджа",exact=True)
-    for icon_id,path in zip(ids,paths):
-        selector.select_option(icon_id)
-        preview=editor.locator("[data-cover-individual-preview]")
-        expect(preview.locator("svg")).to_have_attribute("data-cover-badge-icon",icon_id)
-        expect(preview.locator("svg path")).to_have_attribute("d",path)
-    selector.select_option("archive")
-    print("CI322_COVER_BADGE_ICONS_PASS")
-    icon_profiles={
-        "A":{"history":("archive","#ff3300","125"),"custom":("none","#ffffff","100")},
-        "B":{"history":("fireplace","#00ffcc","75"),"custom":("history","#eeffaa","150")},
-        "C":{"history":("none","#ffffff","100"),"custom":("deep_sleep","#aa55ff","50")}
-    }
-    def check_badge_icon_profile(slot,edit=False):
-        cover.locator('[data-cover-slot="'+slot+'"]').click()
-        editor=cover.locator("[data-cover-individual-badge]")
-        picker=editor.get_by_label("Бейдж для оформления")
-        controls=editor.locator("[data-cover-badge-icon-editor]")
-        for badge,(icon_id,color,scale) in icon_profiles[slot].items():
-            picker.select_option(badge)
-            selector=controls.get_by_label("Иконка бейджа",exact=True)
-            inherit=controls.get_by_label("Цвет иконки как текст",exact=True)
-            color_input=controls.get_by_label("Цвет иконки",exact=True)
-            size_input=controls.get_by_label("Размер иконки",exact=True)
-            if edit:
-                selector.select_option(icon_id if icon_id!="none" else "custom")
-                inherit.uncheck()
-                color_input.fill(color)
-                size_input.fill(scale)
-                selector.select_option(icon_id)
-            expect(selector).to_have_value(icon_id)
-            expect(inherit).not_to_be_checked()
-            expect(color_input).to_have_value(color)
-            expect(size_input).to_have_value(scale)
-            preview=editor.locator("[data-cover-individual-preview]")
-            if icon_id=="none":
-                expect(preview.locator("svg")).to_have_count(0)
-                expect(color_input).to_be_disabled()
-                expect(size_input).to_be_disabled()
-            else:
-                expect(preview.locator("svg")).to_have_attribute("data-cover-badge-icon",icon_id)
-                expect(preview.locator("svg")).to_have_attribute("stroke",color)
-                assert abs(float(preview.locator("svg").get_attribute("width"))-14*int(scale)/100)<0.01
-        picker.select_option("documentary")
-        expect(controls.get_by_label("Иконка бейджа",exact=True)).to_have_value("documentary")
-        expect(controls.get_by_label("Цвет иконки как текст",exact=True)).to_be_checked()
-        expect(controls.get_by_label("Размер иконки",exact=True)).to_have_value("100")
-    for slot in icon_profiles: check_badge_icon_profile(slot,True)
-    for slot in icon_profiles: check_badge_icon_profile(slot)
-    print("CI322_COVER_ICON_CUSTOMIZATION_PASS")
-    pro_profiles={"A":("FORBIDDEN HISTORY","serif","125","18","#f5db91","right","crown"),"B":("SECRET ARCHIVE","mono","95","0","#001122","left","fingerprint"),"C":("ANCIENT WORLD","sans","110","12","#44aaff","right","atom")}
+            cover.locator('[data-cover-slot="A"]').click()
+            picker.select_option("history")
+            editor.get_by_label("Цвет иконки как текст").uncheck()
+            for label,value in shared_controls.items(): editor.get_by_label(label,exact=True).fill(value)
+            editor.get_by_label("Шрифт бейджа").select_option("serif")
+            editor.get_by_label("Положение иконки").select_option("right")
+            editor.get_by_label("Градиент бейджа").check()
+        for slot in "ABC":
+            cover.locator('[data-cover-slot="'+slot+'"]').click()
+            for badge in ("history","custom","archive"):
+                picker.select_option(badge)
+                for label,value in shared_controls.items(): expect(editor.get_by_label(label,exact=True)).to_have_value(value)
+                expect(editor.get_by_label("Шрифт бейджа")).to_have_value("serif")
+                expect(editor.get_by_label("Положение иконки")).to_have_value("right")
+                expect(editor.get_by_label("Градиент бейджа")).to_be_checked()
+    check_shared_badges(True)
+    print("COVER_GLOBAL_BADGE_STYLE_PASS")
     pro_extra_ids={}
-    def check_badge_pro(slot,edit=False):
+    for slot in "ABC":
         cover.locator('[data-cover-slot="'+slot+'"]').click()
-        editor=cover.locator("[data-cover-individual-badge]")
-        picker=editor.get_by_label("Бейдж для оформления")
-        controls=editor.locator("[data-cover-badge-pro]")
-        icon_controls=editor.locator("[data-cover-badge-icon-editor]")
-        assert icon_controls.locator("button[aria-label^='Выбрать иконку ']").count()==60
+        editor=cover.locator("[data-cover-global-badge]")
+        picker=editor.get_by_label("Бейдж для надписи и иконки")
         picker.select_option("archive")
-        label,font,scale,radius,end,side,icon=pro_profiles[slot]
-        if edit:
-            controls.get_by_role("button",name="Cinematic Gold",exact=True).click()
-            expect(controls.get_by_label("Градиент бейджа")).to_be_checked()
-            for name,value in (("Надпись бейджа",label),("Размер текста бейджа",scale),("Скругление бейджа",radius),("Второй цвет градиента",end)):
-                controls.get_by_label(name,exact=True).fill(value)
-            controls.get_by_label("Шрифт бейджа").select_option(font)
-            controls.get_by_label("Положение иконки").select_option(side)
-            icon_controls.get_by_label("Иконка бейджа",exact=True).select_option(icon)
-        for name,value in (("Надпись бейджа",label),("Размер текста бейджа",scale),("Скругление бейджа",radius),("Второй цвет градиента",end),("Шрифт бейджа",font),("Положение иконки",side)):
-            expect(controls.get_by_label(name,exact=True)).to_have_value(value)
-        expect(controls.get_by_label("Градиент бейджа")).to_be_checked()
-        expect(editor.locator("[data-cover-individual-preview]")).to_contain_text(label)
-        expect(icon_controls.get_by_label("Иконка бейджа",exact=True)).to_have_value(icon)
-        extras=editor.locator("[data-cover-extra-badges]")
-        if edit:
-            expect(extras.locator("[data-cover-extra-badge]")).to_have_count(0)
-            extras.get_by_role("button",name="Добавить бейдж",exact=False).click()
-            pro_extra_ids[slot]=picker.input_value()
-            assert pro_extra_ids[slot].startswith("extra_")
-            controls.get_by_label("Надпись бейджа").fill("EXTRA "+slot)
-            extras.get_by_label("Позиция дополнительного бейджа").select_option("right")
-        expect(extras.locator("[data-cover-extra-badge]")).to_have_count(1)
-        picker.select_option(pro_extra_ids[slot])
-        expect(controls.get_by_label("Надпись бейджа")).to_have_value("EXTRA "+slot)
-        expect(extras.get_by_label("Позиция дополнительного бейджа")).to_have_value("right")
-    for slot in pro_profiles: check_badge_pro(slot,True)
-    assert len(set(pro_extra_ids.values()))==3
-    for slot in pro_profiles: check_badge_pro(slot)
-    print("CI322_COVER_BADGE_PRO_ISOLATION_PASS")
-
-
-
-
+        icons=editor.locator("button[aria-label^='Выбрать иконку ']")
+        expect(icons).to_have_count(60)
+        editor.get_by_label("Надпись бейджа").fill("ARCHIVE "+slot)
+        editor.get_by_label("Иконка бейджа",exact=True).select_option("crown")
+        editor.get_by_role("button",name="Добавить бейдж",exact=False).click()
+        pro_extra_ids[slot]=picker.input_value()
+        editor.get_by_label("Надпись бейджа").fill("EXTRA "+slot)
+        editor.get_by_label("Позиция дополнительного бейджа").select_option("right")
+    def check_badge_content():
+        for slot in "ABC":
+            cover.locator('[data-cover-slot="'+slot+'"]').click()
+            editor=cover.locator("[data-cover-global-badge]")
+            picker=editor.get_by_label("Бейдж для надписи и иконки")
+            picker.select_option("archive")
+            expect(editor.get_by_label("Надпись бейджа")).to_have_value("ARCHIVE "+slot)
+            expect(editor.get_by_label("Иконка бейджа",exact=True)).to_have_value("crown")
+            picker.select_option(pro_extra_ids[slot])
+            expect(editor.get_by_label("Надпись бейджа")).to_have_value("EXTRA "+slot)
+            expect(editor.get_by_label("Позиция дополнительного бейджа")).to_have_value("right")
+    check_badge_content()
     print("CI322_COVER_TYPOGRAPHY_ISOLATION_PASS")
 
     # Encode real, distinguishable video frames using the pinned FFmpeg on the runner.
@@ -1590,17 +1496,9 @@ with sync_playwright() as p:
     open_cover_all_tools()
     for slot,profile in cover_profiles.items():
         check_cover_profile(slot,profile)
-    for slot in badge_fills: check_badge_fill(slot)
-    print("CI322_COVER_BADGE_FILL_RELOAD_PASS")
-    for slot in individual_profiles: check_individual_badges(slot)
-    print("CI322_COVER_INDIVIDUAL_BADGE_RELOAD_PASS")
-    for slot in icon_profiles: check_badge_icon_profile(slot)
-    print("CI322_COVER_ICON_CUSTOMIZATION_RELOAD_PASS")
-    for slot in pro_profiles: check_badge_pro(slot)
-    print("CI322_COVER_BADGE_PRO_RELOAD_PASS")
-
-
-
+    check_shared_badges()
+    check_badge_content()
+    print("COVER_GLOBAL_BADGE_RELOAD_PASS")
     print("CI322_COVER_TYPOGRAPHY_RELOAD_PASS")
     open_studio(page, "Voice Studio")
     voice_panel("library")

@@ -1,0 +1,30 @@
+[
+  {
+    "viewport": [
+      1440,
+      1000
+    ],
+    "global_style": "PASS",
+    "restore": "PASS",
+    "folder": "PASS",
+    "sha256": "PASS",
+    "retry": "PASS",
+    "external_blocked": [],
+    "page_errors": [],
+    "transport": "offline rclone fixture"
+  },
+  {
+    "viewport": [
+      390,
+      844
+    ],
+    "global_style": "PASS",
+    "restore": "PASS",
+    "folder": "PASS",
+    "sha256": "PASS",
+    "retry": "PASS",
+    "external_blocked": [],
+    "page_errors": [],
+    "transport": "offline rclone fixture"
+  }
+]
