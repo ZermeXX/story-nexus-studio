@@ -1,12 +1,12 @@
 import {openBlomp,acquireBlomp,type BlompTransport} from './histoviva-blomp.server';
 import {validateBlompManifest,BLOMP_MANIFEST_LIMIT,type BlompManifest} from '../utils/histovivaBlomp';
-import {BRAND_ASSETS,projectBrand} from '../utils/histovivaBrand';
+import {BRAND_ASSETS,projectBrand,type BrandSettings} from '../utils/histovivaBrand';
 import {verifyBrandFile} from '../../deployment/histoviva-brand';
 import {projectPreparedStills,noStillMotionOverlap,STILL_LIMIT} from '../utils/histovivaPreparedStills';
 import type {Express} from 'express';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {mkdtemp,open,readFile,rm,stat,mkdir,rename} from 'node:fs/promises';
+import {mkdtemp,open,readFile,rm,stat,mkdir,rename,writeFile} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {join,isAbsolute} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
@@ -73,6 +73,12 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
  return {paths:paths.slice(0,4),request};
 }
 
+// Cloud sources are verified byte-for-byte first. The saved global project profile
+// affects only the private renderer input, never the original cloud object.
+export function applySavedBrand<T extends Record<string,unknown>>(request:T,brand:BrandSettings|undefined):T{
+ if(brand===undefined)return request;
+ return {...request,brand:projectBrand(brand)};
+}
 export function registerUhd(app:Express,root:string,privateDir:string){
  const brandRoot=process.env.NEXUS_HISTOVIVA_BRAND_DIR;
  app.get('/local/histoviva/brand-status',async(req,res)=>{
@@ -107,12 +113,12 @@ export function registerUhd(app:Express,root:string,privateDir:string){
   let work:string|undefined,heartbeat:ReturnType<typeof setInterval>|undefined,blomp:BlompTransport|undefined,releaseBlomp:(()=>void)|undefined,manifest:BlompManifest|undefined;
   let status=422,result:{path:string;technical:boolean;download:string;sha256:string;bytes:number;frames:number;blompPath?:string;blompStatus?:string}|{error:string;requiredBytes?:number;availableBytes?:number;scope?:string}={error:'render'};
   try{
-   let source:AsyncIterable<Buffer>=req,sizes:number[],payloadSha:string|undefined;
+   let source:AsyncIterable<Buffer>=req,sizes:number[],payloadSha:string|undefined,brandOverride:BrandSettings|undefined;
    if(req.get('x-nexus-blomp')==='1'){
     const length=Number(req.get('content-length'));if(!Number.isSafeInteger(length)||length<=0||length>BLOMP_MANIFEST_LIMIT)throw Error('BLOMP_MANIFEST_LIMIT');
     const chunks:Buffer[]=[];let size=0;for await(const raw of req){const chunk=Buffer.from(raw);size+=chunk.length;if(size>length)throw Error('BLOMP_MANIFEST_LIMIT');chunks.push(chunk);}
     if(size!==length)throw Error('BLOMP_MANIFEST_LIMIT');
-    const envelope=JSON.parse(Buffer.concat(chunks).toString('utf8'));manifest=validateBlompManifest(envelope.manifest);payloadSha=envelope.payload_sha256;
+    const envelope=JSON.parse(Buffer.concat(chunks).toString('utf8'));manifest=validateBlompManifest(envelope.manifest);payloadSha=envelope.payload_sha256;brandOverride=projectBrand(envelope.brand_override);
     if(typeof payloadSha!=='string'||!/^[a-f0-9]{64}$/.test(payloadSha))throw Error('BLOMP_SCOPE');
     sizes=inputSizes(manifest.parts.map(p=>p.bytes).join(','),manifest.parts.reduce((n,p)=>n+p.bytes,0));
     releaseBlomp=acquireBlomp();blomp=await openBlomp(privateDir);
@@ -125,11 +131,13 @@ export function registerUhd(app:Express,root:string,privateDir:string){
    await mkdir(workRoot,{recursive:true,mode:0o700});
    assertLongDisk(exportRoot,workRoot,0,sizes.reduce((a,b)=>a+b,0)+64*1048576);
    work=await mkdtemp(join(workRoot,'.uhd-input-'));
-   const {paths:[project,cuts,art,wav],request}=await receiveInputs(source,work,sizes);
+   const received=await receiveInputs(source,work,sizes);
+   const [project,cuts,art,wav]=received.paths;let request=received.request;
    if(manifest){
     const snapshot=JSON.parse(await readFile(project,'utf8'));
     if(request.project_id!==manifest.project_id||request.revision!==manifest.revision||snapshot.content?.project?.projectId!==manifest.project_id||snapshot.content?.project?.revision!==manifest.revision||
       createHash('sha256').update(JSON.stringify(snapshot.content?.payload??null)).digest('hex')!==payloadSha)throw Error('BLOMP_SCOPE');
+    if(brandOverride){request=applySavedBrand(request,brandOverride);await writeFile(cuts,JSON.stringify(request),{mode:0o600});}
    }
    const id=randomUUID(),target=join(exportRoot,id);
    // A long render can outlive the browser's response-header timeout.

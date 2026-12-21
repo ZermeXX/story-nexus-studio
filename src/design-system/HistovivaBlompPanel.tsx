@@ -1,5 +1,6 @@
 import {useRef,useState} from 'react';
 import {BLOMP_DEFAULT_FOLDER,BLOMP_MANIFEST_LIMIT,BLOMP_UPLOAD_LIMIT,blompFolder,blompPath,manifestFromFiles,validateBlompManifest,type BlompManifest,type BlompPart} from '../utils/histovivaBlomp';
+import type {BrandSettings} from '../utils/histovivaBrand';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 type Item={path:string;file:File;progress:number;status:'pending'|'sending'|'done'|'failed';part?:BlompPart};
 const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
@@ -13,7 +14,7 @@ function upload(folder:string,item:Item,progress:(n:number)=>void):Promise<Blomp
   xhr.send(item.file);
  });
 }
-export function HistovivaBlompPanel({snapshot,disabled}:{snapshot:ProjectSnapshot;disabled:boolean}){
+export function HistovivaBlompPanel({snapshot,disabled,savedBrand}:{snapshot:ProjectSnapshot;disabled:boolean;savedBrand?:BrandSettings}){
  const [mode,setMode]=useState<'blomp'|'local'>('blomp'),[folder,setFolder]=useState(()=>/voynich|войнич/i.test(snapshot.project.name)?BLOMP_DEFAULT_FOLDER:(snapshot.project.name.replace(/[^a-zA-Z0-9_ -]/g,'_').trim().slice(0,150)||snapshot.project.projectId)),[rows,setRows]=useState<Item[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[manifest,setManifest]=useState<BlompManifest|null>(null),[download,setDownload]=useState('');
  const lock=useRef(false);
  const choose=(files:FileList|null,directory:boolean)=>{
@@ -51,7 +52,7 @@ export function HistovivaBlompPanel({snapshot,disabled}:{snapshot:ProjectSnapsho
   try{
    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(snapshot.payload)));
    const payload_sha256=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
-   const r=await fetch('/local/histoviva/uhd',{method:'POST',mode:'same-origin',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/octet-stream','X-Nexus-Blomp':'1'},body:new Blob([JSON.stringify({manifest,payload_sha256})],{type:'application/octet-stream'})});
+   const r=await fetch('/local/histoviva/uhd',{method:'POST',mode:'same-origin',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/octet-stream','X-Nexus-Blomp':'1'},body:new Blob([JSON.stringify({manifest,payload_sha256,...(savedBrand?{brand_override:savedBrand}:{})})],{type:'application/octet-stream'})});
    const result=await r.json();if(result.error||!r.ok||!/^\/local\/histoviva\/uhd\/[a-f0-9-]{36}$/.test(result.download??''))throw Error(result.error??'Рендер не подтверждён');
    setDownload(result.download);setMessage(result.blompStatus==='VERIFIED'?'MP4 и SHA-256 проверены в Blomp: '+result.blompPath:result.blompStatus==='HCQS_BLOCKED'?'HCQS не пройден. MP4 только в локальном черновике.':'MP4 локально, загрузка результата в Blomp не подтверждена.');
   }catch(e){setMessage(String(e));}finally{lock.current=false;setBusy(false);}
@@ -72,7 +73,7 @@ export function HistovivaBlompPanel({snapshot,disabled}:{snapshot:ProjectSnapsho
     <label>Импорт манифеста рендера<input aria-label="Манифест Blomp" className={field} type="file" accept=".json" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>BLOMP_MANIFEST_LIMIT)throw Error('Манифест слишком большой');setCheckedManifest(JSON.parse(await f.text()));}catch(e){setManifest(null);setMessage(String(e));}}}/></label>
     {manifest&&<button type="button" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(manifest,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='blomp-render-manifest.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Сохранить манифест</button>}
     <button type="button" disabled={!manifest} onClick={()=>void render()}>Рендер из Blomp → Blomp</button>
-    <small>Только готовый нативный пакет project.json, boundaries.json, art.json, master.wav и исходники. Конфигурация rclone и бесплатный лимит задаются на сервере. Не меняет сценарий или ручные границы.</small>
+    <small>Только готовый нативный пакет project.json, boundaries.json, art.json, master.wav и исходники. Сохранённый общий фирменный профиль проекта применяется к локальной копии пакета при рендере. Конфигурация rclone и бесплатный лимит задаются на сервере. Не меняет оригиналы, сценарий или ручные границы.</small>
    </>}
    {download&&<a href={download} download>Скачать локальный проверенный черновик</a>}
   </fieldset><p role="status">{busy?'Выполняется. ':''}{message}</p>

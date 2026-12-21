@@ -26,8 +26,16 @@ d.rectangle((390,222,418,384),fill=color('accent',style['accentOpacity']))
 d.rectangle((3422,222,3465,384),fill=color('accent',style['accentOpacity']))
 txt=cfg['text'].upper().split('\n',1)
 if len(txt)==1:txt=txt[0].split(' • ',1)
-d.text((455,108),txt[0],font=fitted(d,txt[0],155,2975),fill=color('text',style['textOpacity']),anchor='lm')
-if len(txt)>1:d.text((455,303),txt[1],font=fitted(d,txt[1],96,2975),fill=color('text',style['textOpacity']),anchor='lm')
+scale=style.get('fontScale',1)
+if not isinstance(scale,(int,float)) or not 0.7<=scale<=1.1:raise ValueError('Invalid V8 font scale')
+# Text opacity is a layer, not a hole punched into the panel background.
+text_layer=Image.new('RGBA',panel.size);td=ImageDraw.Draw(text_layer)
+td.text((455,108),txt[0],font=fitted(td,txt[0],int(155*scale+0.5),2975),fill=color('text',style['textOpacity']),anchor='lm')
+if len(txt)>1:td.text((455,303),txt[1],font=fitted(td,txt[1],int(96*scale+0.5),2975),fill=color('text',style['textOpacity']),anchor='lm')
+if style['textOpacity']==1:
+ d.text((455,108),txt[0],font=fitted(d,txt[0],int(155*scale+0.5),2975),fill=color('text'),anchor='lm')
+ if len(txt)>1:d.text((455,303),txt[1],font=fitted(d,txt[1],int(96*scale+0.5),2975),fill=color('text'),anchor='lm')
+else:panel.alpha_composite(text_layer)
 proc=subprocess.Popen(['ffmpeg','-v','error','-n','-f','rawvideo','-pix_fmt','rgba','-s','3470x420','-r','30','-i','pipe:0','-c:v','qtrle','-pix_fmt','argb','-threads','1',out],stdin=subprocess.PIPE)
 def ease(t):return 1-(1-max(0,min(1,t)))**3
 try:

@@ -1,7 +1,7 @@
 import {HistovivaBlompPanel} from './HistovivaBlompPanel';
 import {MOTION_COUNT,MOTION_BYTES} from '../utils/histovivaMediaBudget';
 import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
-import {defaultBrand,v8Style,type BrandSettings} from '../utils/histovivaBrand';
+import {editorBrand,v8Style,badgeFontPixels,type BrandSettings,BadgeStyle} from '../utils/histovivaBrand';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -13,14 +13,14 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
  const [media,setMedia]=useState(emptyRenderMedia),[token,setToken]=useState<string|null>(null);
  const [file,setFile]=useState<File|null>(null),[id,setId]=useState(''),[source,setSource]=useState(''),[rights,setRights]=useState('');
  const [gain,setGain]=useState(0.08),[repeat,setRepeat]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const [brand,setBrand]=useState(defaultBrand),[brandStatus,setBrandStatus]=useState<Record<string,boolean>>({});
+ const [brand,setBrand]=useState(()=>editorBrand()),[brandStatus,setBrandStatus]=useState<Record<string,boolean>>({});
  const [kind,setKind]=useState<'music'|'motion'>('music');
  const [motionSeconds,setMotionSeconds]=useState<4|6|8>(HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds);
  const lock=useRef(false);
  useEffect(()=>{
   let active=true;
   if(location.origin==='http://127.0.0.1:3000')fetch('/local/histoviva/brand-status',{mode:'same-origin',credentials:'omit',redirect:'error'}).then(r=>r.ok?r.json():{}).then(v=>{if(active)setBrandStatus(v)}).catch(()=>{});
-  storage.histovivaRenderMedia(project.projectId,project.revision).then(v=>{if(active){setMedia(v.media);setToken(v.token);setBrand(v.media.brand??defaultBrand())}}).catch(e=>{if(active)setMessage(String(e))});
+  storage.histovivaRenderMedia(project.projectId,project.revision).then(v=>{if(active){setMedia(v.media);setToken(v.token);setBrand(editorBrand(v.media.brand))}}).catch(e=>{if(active)setMessage(String(e))});
   return()=>{active=false};
  },[project.projectId,project.revision,storage]);
  async function save(next?:RenderMedia){
@@ -48,8 +48,11 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
   }catch(e){setMessage(String(e))}
   finally{lock.current=false;setBusy(false)}
  }
+ const setStyle=(patch:Partial<BadgeStyle>)=>setBrand(prev=>({...prev,badgeVersion:8,badgeStyle:{...prev.badgeStyle,...patch}}));
+ const rgba=(hex:string,a:number)=>'rgba('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(',')+','+a+')';
+ const style=brand.badgeStyle,pixels=badgeFontPixels(style);
  const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
- return <><HistovivaBlompPanel snapshot={snapshot} disabled={disabled}/><details data-histoviva-media className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
+ return <><HistovivaBlompPanel snapshot={snapshot} savedBrand={media.brand} disabled={disabled||busy||token===null}/><details data-histoviva-media className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Montage · фирменное оформление и локальные медиаматериалы</summary>
   <fieldset disabled={disabled||busy||token===null} className="grid gap-2 mt-2 min-w-0">
   <small>HCQS-1.0 · исходники {HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.join(' / ')} с; основной {HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds} с. {HISTOVIVA_PRODUCTION_PROFILE.video.rules.filter(rule=>(["VID-03","VID-04","VID-05"] as readonly string[]).includes(rule.id)).map(rule=>rule.requirement).join(' ')}</small>
@@ -63,16 +66,27 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
    {brand.intro&&<label>Кадр после крючка (существующая граница плана, 30 FPS)<input className={field} type="number" min="1" step="1" value={brand.introAfterFrame??0} onChange={e=>setBrand({...brand,introAfterFrame:Number(e.target.value)})}/></label>}
    <label><input type="checkbox" checked={brand.subscribe} disabled={!brandStatus.subscribe&&!brand.subscribe} onChange={e=>setBrand({...brand,subscribe:e.target.checked,subscribeAtFrame:brand.subscribeAtFrame??0})}/> Golden Subscribe · 5 с</label>
    {brand.subscribe&&<label>Кадр начала подписки (30 FPS, по дикторской шкале)<input className={field} type="number" min="0" step="1" value={brand.subscribeAtFrame??0} onChange={e=>setBrand({...brand,subscribeAtFrame:Number(e.target.value)})}/></label>}
-   <label><input type="checkbox" checked={brand.badges} disabled={(!brandStatus.badgeFont||!brandStatus.primary)&&!brand.badges} onChange={e=>setBrand({...brand,badges:e.target.checked,badgeVersion:8,badgeStyle:brand.badgeVersion===8||JSON.stringify(brand.badgeStyle)!==JSON.stringify(defaultBrand().badgeStyle)?brand.badgeStyle:v8Style()})}/> Фирменные плашки V8</label>
-   <details className="min-w-0"><summary className="cursor-pointer">Общий профиль плашек V8</summary>
-   <p>Raleway Bold · существующие подписи сцен, единый профиль.</p>
+   <label><input type="checkbox" checked={brand.badges} disabled={(!brandStatus.badgeFont||!brandStatus.primary)&&!brand.badges} onChange={e=>setBrand(prev=>({...prev,badges:e.target.checked,badgeVersion:8}))}/> Фирменные плашки V8</label>
+   <details open className="min-w-0"><summary className="cursor-pointer">Общий профиль плашек V8</summary>
+   <p>Один профиль для всех подписей сцен. Шрифт Raleway Bold (утверждённый оригинал).</p>
+   <div data-v8-style-preview className="grid gap-2 rounded border border-studio-border bg-studio-bg p-2" aria-label="Схематичный предпросмотр общего профиля">
+    {['HISTOVIVA · DATE','HISTOVIVA · LOCATION'].map(label=><div key={label} className="flex min-w-0 items-stretch rounded overflow-hidden" style={{border:'1px solid '+rgba(style.accent,style.accentOpacity)}}>
+      <span aria-hidden className="w-[12%] shrink-0" style={{background:rgba(style.fill,style.opacity)}}/>
+      <span className="flex-1 min-w-0 truncate px-2 py-2 font-bold" style={{backgroundColor:rgba(style.background,style.backgroundOpacity),color:rgba(style.text,style.textOpacity),fontSize:(14*(style.fontScale??1))+'px'}}>{label}</span>
+    </div>)}
+    <small>Схема цветов и прозрачности; в физическом рендере применяется оригинальный Raleway Bold.</small>
+   </div>
+   <label className="grid gap-1 min-w-0">Размер текста · {Math.round((style.fontScale??1)*100)}% ({pixels.title}/{pixels.subtitle} px в 4K)
+    <input aria-label="Badge font scale" className="w-full" type="range" min=".7" max="1.1" step=".05" value={style.fontScale??1} onChange={e=>setStyle({fontScale:Number(e.target.value)})}/>
+   </label>
    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-   {(['text','fill','accent','background'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Текст','Заливка','Акцент','Фон'][i]}<input className="w-full h-9 cursor-pointer" aria-label={'Badge '+k} type="color" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:e.target.value}})}/></label>)}
+   {(['text','fill','accent','background'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Текст','Заливка','Акцент','Фон'][i]}<input className="w-full h-9 cursor-pointer" aria-label={'Badge '+k} type="color" value={brand.badgeStyle[k]} onChange={e=>setStyle({[k]:e.target.value})}/></label>)}
    </div>
    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-   {(['textOpacity','opacity','accentOpacity','backgroundOpacity'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Непрозрачность текста','Непрозрачность заливки','Непрозрачность акцента','Непрозрачность фона'][i]} · {Math.round(brand.badgeStyle[k]*100)}%<input className="w-full" aria-label={'Badge '+k} type="range" min="0" max="1" step=".01" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:Number(e.target.value)}})}/></label>)}
-   <label className="grid gap-1 min-w-0">Длительность · {brand.badgeStyle.duration} с<input className="w-full" type="range" min="3" max="6" step=".1" value={brand.badgeStyle.duration} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,duration:Number(e.target.value)}})}/></label>
+   {(['textOpacity','opacity','accentOpacity','backgroundOpacity'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Непрозрачность текста','Непрозрачность заливки','Непрозрачность акцента','Непрозрачность фона'][i]} · {Math.round(brand.badgeStyle[k]*100)}%<input className="w-full" aria-label={'Badge '+k} type="range" min="0" max="1" step=".01" value={brand.badgeStyle[k]} onChange={e=>setStyle({[k]:Number(e.target.value)})}/></label>)}
+   <label className="grid gap-1 min-w-0">Длительность · {brand.badgeStyle.duration} с<input className="w-full" type="range" min="3" max="6" step=".1" value={brand.badgeStyle.duration} onChange={e=>setStyle({duration:Number(e.target.value)})}/></label>
    </div>
+   <button type="button" onClick={()=>setBrand(prev=>({...prev,badgeVersion:8,badgeStyle:v8Style()}))}>Восстановить утверждённый профиль V8</button>
    </details>
    {(!brandStatus.primary||!brandStatus.reserve||!brandStatus.outro)&&<small>Не все оригиналы найдены в локальном каталоге NEXUS_HISTOVIVA_BRAND_DIR.</small>}
    <button type="button" onClick={()=>void save({...media,brand})}>Сохранить оформление проекта</button>

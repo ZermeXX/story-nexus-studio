@@ -1,0 +1,131 @@
+{
+  "base": "8bb9bcce0640408c7c6f2c9f7e9fa591219b56df",
+  "scope": "native Histoviva V2 global V8 profile only",
+  "unit": {
+    "passed": 3,
+    "failed": 0
+  },
+  "typecheck": "PASS",
+  "build": "PASS (existing chunk-size warning)",
+  "browser": [
+    {
+      "viewport": [
+        1440,
+        1000
+      ],
+      "profile_before_toggle": "PASS",
+      "shared_preview": "PASS",
+      "saved_restored": "PASS",
+      "reset": "PASS",
+      "external": [],
+      "errors": []
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "profile_before_toggle": "PASS",
+      "shared_preview": "PASS",
+      "saved_restored": "PASS",
+      "reset": "PASS",
+      "external": [],
+      "errors": []
+    }
+  ],
+  "browser_screenshot_sha256": {
+    "desktop.png": "107672432146e597009146f5e8b93249a74387523cdfcb51f4d28fae003de01d",
+    "mobile.png": "92c85615ecf839eed41c8e8b35b2b8bcc0517ae4e48b16c6af2d6a6bcff5b05e"
+  },
+  "physical_alpha_panels": [
+    {
+      "name": "font100",
+      "scale": 1,
+      "text_opacity": 1,
+      "text_pixels": 59047,
+      "background_rgba": [
+        51,
+        68,
+        85,
+        51
+      ],
+      "fill_rgba": [
+        17,
+        33,
+        51,
+        153
+      ],
+      "sha256": "27c3bc996b5e8ea37d7d4f39d6406cf0c53a7bd79c0b6945ad60ed008857bd21",
+      "probe": {
+        "codec_name": "qtrle",
+        "width": 3470,
+        "height": 420,
+        "pix_fmt": "argb",
+        "r_frame_rate": "30/1",
+        "nb_frames": "34"
+      }
+    },
+    {
+      "name": "font80",
+      "scale": 0.8,
+      "text_opacity": 1,
+      "text_pixels": 37496,
+      "background_rgba": [
+        51,
+        68,
+        85,
+        51
+      ],
+      "fill_rgba": [
+        17,
+        33,
+        51,
+        153
+      ],
+      "sha256": "7a3a0bf41f5b2a7a2e57a2c5cd7ed86cae6e3fce8171839e72ee61cd465862e5",
+      "probe": {
+        "codec_name": "qtrle",
+        "width": 3470,
+        "height": 420,
+        "pix_fmt": "argb",
+        "r_frame_rate": "30/1",
+        "nb_frames": "34"
+      }
+    },
+    {
+      "name": "text_zero",
+      "scale": 0.8,
+      "text_opacity": 0,
+      "text_pixels": 0,
+      "background_rgba": [
+        51,
+        68,
+        85,
+        51
+      ],
+      "fill_rgba": [
+        17,
+        33,
+        51,
+        153
+      ],
+      "sha256": "0bf0d9265b950387222d8cd3b9c6bf2d75849283d0bedd6a5757730a76d43dd7",
+      "probe": {
+        "codec_name": "qtrle",
+        "width": 3470,
+        "height": 420,
+        "pix_fmt": "argb",
+        "r_frame_rate": "30/1",
+        "nb_frames": "34"
+      }
+    }
+  ],
+  "cloud_render_profile_binding": "targeted unit PASS; physical cloud render pending",
+  "limitations": [
+    "Original Raleway Bold font family fixed; shared size selectable 70-110%.",
+    "Schematic UI preview uses no substituted production font or logo.",
+    "Mobile viewport emulation, not physical device.",
+    "Legacy broadcast exporter unchanged.",
+    "No full render or real Blomp transfer."
+  ]
+}
