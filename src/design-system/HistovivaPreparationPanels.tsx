@@ -38,6 +38,7 @@ export function HistovivaScriptPanel({snapshot,storage,disabled,onChanged}:Props
   <details><summary className="cursor-pointer">HCQS-1.0 · обязательный Cinematic Hook</summary>
    <ul className="list-disc pl-5 text-sm space-y-1">{HISTOVIVA_PRODUCTION_PROFILE.hook.rules.map(rule=><li key={rule.id}><strong>{rule.id}</strong> {rule.requirement}</li>)}</ul>
   </details>
+  <small>HCQS-1.0 · исходники {HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.join(' / ')} с; основной {HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds} с. {HISTOVIVA_PRODUCTION_PROFILE.video.rules.filter(rule=>(["VID-01","VID-03"] as readonly string[]).includes(rule.id)).map(rule=>rule.requirement).join(' ')}</small>
   <textarea aria-label="Сценарий V2" rows={10} className={field} value={text} onChange={e=>setText(e.target.value)}/>
   <small>Изменение сценария требует повторной привязки озвучки. Старый мастер не считается текущим.</small>
   <button type="button" disabled={!text.trim()||text===snapshot.payload?.script} onClick={async()=>{
@@ -128,6 +129,7 @@ export function HistovivaArtPanel({snapshot,storage,disabled,onChanged}:Props){
  }
  return <details className={box}><summary className="cursor-pointer font-semibold">Nexus Art · каталог и планы V2</summary>
  <fieldset disabled={disabled||busy} className="grid gap-2 mt-2 min-w-0">
+  <small>HCQS-1.0 · исходники {HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.join(' / ')} с; основной {HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds} с. {HISTOVIVA_PRODUCTION_PROFILE.video.rules.filter(rule=>(["VID-02"] as readonly string[]).includes(rule.id)).map(rule=>rule.requirement).join(' ')}</small>
   <button type="button" onClick={()=>void run(list)}>Открыть каталог проекта</button>
   <label>Сведения подготовленных UHD<input aria-label="Сведения UHD" type="file" accept=".json" className={field} onChange={e=>{setStillReceipt(e.target.files?.[0]??null);setStillReviewed(false)}}/></label>
   <label>Готовые UHD PNG<input aria-label="Готовые UHD PNG" type="file" multiple accept=".png" className={field} onChange={e=>{setStillFiles(Array.from(e.target.files??[]));setStillReviewed(false)}}/></label>

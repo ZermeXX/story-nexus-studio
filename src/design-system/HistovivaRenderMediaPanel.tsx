@@ -1,3 +1,4 @@
+import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
 import {defaultBrand,v8Style,type BrandSettings} from '../utils/histovivaBrand';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
@@ -46,6 +47,8 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
  return <details data-histoviva-media className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Montage · фирменное оформление и локальные медиаматериалы</summary>
   <fieldset disabled={disabled||busy||token===null} className="grid gap-2 mt-2 min-w-0">
+  <small>HCQS-1.0 · исходники {HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.join(' / ')} с; основной {HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds} с. {HISTOVIVA_PRODUCTION_PROFILE.video.rules.filter(rule=>(["VID-03","VID-04","VID-05"] as readonly string[]).includes(rule.id)).map(rule=>rule.requirement).join(' ')}</small>
+  <small>Текущая привязка поддерживает один MP4 на исходный shot_id; независимые фрагменты требуют отдельной реализации/проверки. Не считать их автоматически смонтированными.</small>
    <fieldset className="grid gap-2 rounded border border-studio-border p-2 min-w-0"><legend>Histoviva · фирменное оформление</legend>
    <label><input type="checkbox" checked={brand.logo} disabled={!brandStatus[brand.logoVariant]&&!brand.logo} onChange={e=>setBrand({...brand,logo:e.target.checked})}/> Золотой логотип</label>
    <label>Вариант<select className={field} value={brand.logoVariant} onChange={e=>{const logoVariant=e.target.value as BrandSettings['logoVariant'];setBrand({...brand,logoVariant,logo:brand.logo&&!!brandStatus[logoVariant]})}}><option value="primary">Основной · чёрно-золотой</option><option value="reserve">Резервный · сине-золотой</option></select></label>
