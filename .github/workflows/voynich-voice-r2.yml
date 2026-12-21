@@ -159,3 +159,4 @@ jobs:
       - name: Check master candidate gates
         run: |
           python3 -c 'import json; m=json.load(open("private/master/verification.json")); assert m["qc_candidate"], "QC candidate gate failed; confidential candidate retained for diagnosis"'
+# Owner approved full Voice B production; FREE ONLY quota confirmed 2026-12-21.
