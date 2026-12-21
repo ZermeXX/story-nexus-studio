@@ -1,0 +1,124 @@
+name: Voynich R2 Voice B sentence block pilot
+on:
+  push:
+    branches: [experiment/voynich-voice-r2]
+    paths: [.github/workflows/voynich-voice-b-block-pilot.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: histoviva-voynich-r2-production
+  cancel-in-progress: false
+jobs:
+  synthesis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      max-parallel: 3
+      matrix:
+        index: [1]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Open encrypted approved narration
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$JOB_KEY"
+          mkdir private
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -a -A -pass env:JOB_KEY -in production/voynich-r2/narration.enc -out private/narration.txt
+          echo 'd3e7dbd6c37f05bf5fa6f04b40a984c655e9fa062ec0da5cb7e62cbcee070cae  private/narration.txt' | sha256sum -c -
+      - name: Restore exact encrypted owner-approved reference B
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: histoviva-male-voice-sample-b-encrypted
+          run-id: 50745543040
+          github-token: ${{ github.token }}
+          path: private/voice-b-artifact
+      - name: Verify exact reference B before model execution
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir private/voice-b
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:JOB_KEY -in private/voice-b-artifact/Histoviva_Male_Voice_Sample_B.tar.enc | tar -xf - -C private/voice-b Histoviva_Male_Voice_Sample_B_EN.wav
+          echo 'a1f9ec43fbb234904ed66a76fb2b6810813e774647fe9e0ac43213b7d430a516  private/voice-b/Histoviva_Male_Voice_Sample_B_EN.wav' | sha256sum -c -
+      - name: Install audio validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffprobe -version
+          ffmpeg -version
+      - name: Download and verify pinned weights
+        run: |
+          set -euo pipefail
+          mkdir -p weights evidence
+          base=https://huggingface.co/ggml-org/VoxCPM2-GGUF/resolve/7ea3060b0878d56dc14325b24daadd18de7a943c
+          cd weights
+          for f in VoxCPM2-Q8_0.gguf mmproj-VoxCPM2-BF16.gguf; do
+            curl --proto '=https' --fail --location --retry 2 --max-time 480 "$base/$f" -o "$f"
+          done
+          printf '%s\n' 'b09cd3afab454f23922632fd474aa0d5d667e128e8bf36e81e77ec7e71fac64b  VoxCPM2-Q8_0.gguf' '2d0be367461d11e12a8544487491936a8f1d61d70d5313bb25dd50a4693be2ee  mmproj-VoxCPM2-BF16.gguf' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cp SHA256SUMS ../evidence/
+      - name: Build pinned CPU runtime
+        run: |
+          set -euo pipefail
+          git init runtime
+          git -C runtime remote add origin https://github.com/ggml-org/llama.cpp.git
+          git -C runtime fetch --depth=1 origin 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime checkout --detach FETCH_HEAD
+          test "$(git -C runtime rev-parse HEAD)" = 7b923e60af99239b876f33c192b736623ab573cf
+          git -C runtime rev-parse HEAD > evidence/runtime-revision.txt
+          cmake -S runtime -B runtime/build -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=ON
+          cmake --build runtime/build --target llama-tts -j 4
+          sha256sum runtime/build/bin/llama-tts > evidence/runtime-sha256.txt
+          runtime/build/bin/llama-tts --help > evidence/help.txt 2>&1
+      - name: Build pinned independent Whisper
+        run: |
+          set -euo pipefail
+          git init whisper
+          git -C whisper remote add origin https://github.com/ggml-org/whisper.cpp.git
+          git -C whisper fetch --depth=1 origin 96ec4d9823e9d0211944172da35f9f29134af990
+          git -C whisper checkout --detach FETCH_HEAD
+          test "$(git -C whisper rev-parse HEAD)" = 96ec4d9823e9d0211944172da35f9f29134af990
+          curl -fL --retry 2 https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.bin -o ggml-small.bin
+          echo "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b  ggml-small.bin" | sha256sum -c -
+          cmake -S whisper -B whisper/build -DCMAKE_BUILD_TYPE=Release -DWHISPER_BUILD_SERVER=OFF -DWHISPER_BUILD_TESTS=OFF -DBUILD_SHARED_LIBS=OFF -DWHISPER_CURL=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF
+          cmake --build whisper/build --target whisper-cli -j2
+          sha256sum whisper/build/bin/whisper-cli > evidence/runtime-sha256.txt
+      - name: Create production PCM and independent recognition (private logs)
+        env:
+          CHUNK: ${{ matrix.index }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 production/voynich-r2/block_pilot.py
+      - name: Encrypt private segment evidence
+        if: always()
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+          CHUNK: ${{ matrix.index }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tag=$(printf 'chunk-%02d' "$CHUNK")
+          test -d "private/$tag" || exit 0
+          # Keep the evidence bounded; do not upload raw native/ASR intermediates.
+          rm -f "private/$tag/native.wav" "private/$tag/asr.wav"
+          test "$(du -sb "private/$tag" | cut -f1)" -le 14000000
+          tar -C private -cf - "$tag" | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:JOB_KEY -out "$tag.tar.enc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: voynich-r2-voice-b-block-pilot-${{ matrix.index }}
+          path: chunk-*.tar.enc
+          if-no-files-found: ignore
+          retention-days: 1
+      - name: Enforce pilot quality gate
+        run: python3 -c 'import json; assert json.load(open("private/chunk-01/report.json"))["qc_candidate"]'
