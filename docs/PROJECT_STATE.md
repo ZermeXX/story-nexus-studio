@@ -1,3 +1,6 @@
+## 2026-12-21 — Voice B pilot retry
+Run 50823802006 job 156852944910 CANCELLED during weights download after first 1493 MiB file reached 100%; logs show operation canceled, no underlying cause established. Exact reference and narration gates passed; no synthesis or QC, no artifact. Targeted rerun API returned success. No code changes, no other segments started. Original encrypted master preserved; plaintext WAV/report export pending. FREE ONLY, no time stretching, no publication.
+
 ## 2026-12-21 — Voice B pace pilot
 - Experimental script 2502ef8dd901a04d5a4f48920e88da8951d831c1; workflow trigger 3208555bf31f562d6f626cc67b37938889692a83. Only segment index 1 (239 words), exact approved reference, original seed and pinned CPU models; experimental style prompt plus speaker reference, no time stretching. Gate 130–140 WPM, WER <=2%, zero clipping. Encrypted candidate only; no original overwritten. Run not yet visible at first query; no PASS inferred. Plaintext master and report export still pending. Do not propagate until verified.
 
