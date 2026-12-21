@@ -1,0 +1,43 @@
+name: Voynich R2 existing master diagnostic
+on:
+  push:
+    branches: [experiment/voynich-voice-r2]
+    paths: [.github/workflows/voynich-voice-r2-diagnose.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: voynich-r2-voice-b-master-encrypted
+          run-id: 50801733514
+          github-token: ${{ github.token }}
+          path: encrypted
+      - name: Verify existing master and report numeric QC only
+        env:
+          JOB_KEY: ${{ secrets.HISTOVIVA_VOYNICH_R2_JOB_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir private
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:JOB_KEY -in encrypted/Voynich_R2_Master.tar.enc | tar -xf - -C private
+          python3 - <<'PY'
+          import json, hashlib, pathlib, wave
+          p=pathlib.Path('private/master')
+          m=json.loads((p/'verification.json').read_text())
+          w=next(p.glob('*.wav'))
+          assert hashlib.sha256(w.read_bytes()).hexdigest()==m['sha256']
+          with wave.open(str(w)) as f:
+              assert f.getnframes()==m['samples']
+          keys=['sha256','samples','seconds','actual_wpm','raw_wer','raw_word_errors','clipped','pace_pass','qc_candidate','voice_reference_sha256']
+          print(json.dumps({k:m.get(k) for k in keys}))
+          for s in m['segments']:
+              keys=['index','reference_words','seconds','raw_wer','edit_distance','clipped','sha256']
+              d={k:s.get(k) for k in keys}
+              d['wpm']=s['reference_words']*60/s['seconds']
+              print(json.dumps(d))
+          PY
