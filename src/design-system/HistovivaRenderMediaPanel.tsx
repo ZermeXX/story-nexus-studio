@@ -13,6 +13,7 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
  const [gain,setGain]=useState(0.08),[repeat,setRepeat]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [brand,setBrand]=useState(defaultBrand),[brandStatus,setBrandStatus]=useState<Record<string,boolean>>({});
  const [kind,setKind]=useState<'music'|'motion'>('music');
+ const [motionSeconds,setMotionSeconds]=useState<4|6|8>(HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds);
  const lock=useRef(false);
  useEffect(()=>{
   let active=true;
@@ -34,7 +35,9 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
     }else{
      const shot=shots.find(s=>s.shot_id===id);
      if(!shot?.asset_id||!shot.sha256||shot.rights_status!=='cleared'||shot.review_status!=='reviewed'||!file.name.toLowerCase().endsWith('.mp4'))throw Error('Требуется проверенный кадр Nexus Art и MP4.');
-     next={...media,motion:[...media.motion.filter(x=>x.meta.shot_id!==id),{meta:{...shared,shot_id:id,asset_id:shot.asset_id,image_sha256:shot.sha256,mode:'repeat-per-piece'},file,name:file.name}]};
+     const existing=media.motion.filter(x=>x.meta.shot_id===id);
+     if(existing.some(x=>x.meta.mode!=='sequence'))throw Error('Сначала удалите прежнюю 10-секундную привязку для этого плана.');
+     next={...media,motion:[...media.motion,{meta:{...shared,shot_id:id,asset_id:shot.asset_id,image_sha256:shot.sha256,mode:'sequence',fragment_index:existing.length,duration_seconds:motionSeconds},file,name:file.name}]};
     }
    }
    const saved=await storage.histovivaRenderMedia(project.projectId,project.revision,{media:validateRenderMedia(next),expected:token});
@@ -48,7 +51,7 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
   <summary className="cursor-pointer font-semibold">Nexus Montage · фирменное оформление и локальные медиаматериалы</summary>
   <fieldset disabled={disabled||busy||token===null} className="grid gap-2 mt-2 min-w-0">
   <small>HCQS-1.0 · исходники {HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.join(' / ')} с; основной {HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds} с. {HISTOVIVA_PRODUCTION_PROFILE.video.rules.filter(rule=>(["VID-03","VID-04","VID-05"] as readonly string[]).includes(rule.id)).map(rule=>rule.requirement).join(' ')}</small>
-  <small>Текущая привязка поддерживает один MP4 на исходный shot_id; независимые фрагменты требуют отдельной реализации/проверки. Не считать их автоматически смонтированными.</small>
+  <small>Добавляйте клипы в порядке монтажа. Финальный фрагмент подрезается на границе исходного плана; недостаток или лишние фрагменты блокируют экспорт. Прежние 10-секундные привязки сохранены.</small>
    <fieldset className="grid gap-2 rounded border border-studio-border p-2 min-w-0"><legend>Histoviva · фирменное оформление</legend>
    <label><input type="checkbox" checked={brand.logo} disabled={!brandStatus[brand.logoVariant]&&!brand.logo} onChange={e=>setBrand({...brand,logo:e.target.checked})}/> Золотой логотип</label>
    <label>Вариант<select className={field} value={brand.logoVariant} onChange={e=>{const logoVariant=e.target.value as BrandSettings['logoVariant'];setBrand({...brand,logoVariant,logo:brand.logo&&!!brandStatus[logoVariant]})}}><option value="primary">Основной · чёрно-золотой</option><option value="reserve">Резервный · сине-золотой</option></select></label>
@@ -79,14 +82,15 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
     <label><input type="checkbox" checked={repeat} onChange={e=>setRepeat(e.target.checked)}/> Повторять музыку до конца фильма</label>
    </>:<>
     <label>Кадр<select aria-label="Кадр" className={field} value={id} onChange={e=>setId(e.target.value)}><option value="">Выберите кадр</option>{shots.filter(s=>s.asset_id&&s.sha256&&s.rights_status==='cleared'&&s.review_status==='reviewed').map(s=><option key={s.shot_id} value={s.shot_id}>{s.shot_id}</option>)}</select></label>
-    <small>MP4 без звука, 10 с, 3840×2160, 30 fps, H.264 Rec.709. Первый кадр должен совпадать с привязанным PNG. Существующий рендерер повторяет клип по частям плана.</small>
+    <label>Длительность исходника<select className={field} value={motionSeconds} onChange={e=>setMotionSeconds(Number(e.target.value) as 4|6|8)}>{HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.map(v=><option key={v} value={v}>{v} с</option>)}</select></label>
+    <small>MP4 без звука, 3840×2160, 30 FPS, H.264 Rec.709. Каждый первый кадр должен совпадать с привязанным PNG. Последовательность без повторения; подрезка последнего фрагмента.</small>
    </>}
    <input aria-label="Локальный медиаматериал" key={kind+':'+token} type="file" accept={kind==='music'?'.wav,.mp3':'.mp4'} className={field} onChange={e=>setFile(e.target.files?.[0]??null)}/>
    <label>Источник и автор<input className={field} maxLength={2048} value={source} onChange={e=>setSource(e.target.value)}/></label>
    <label>Лицензия / разрешение коммерческого использования<textarea className={field} maxLength={2048} value={rights} onChange={e=>setRights(e.target.value)}/></label>
    <button type="button" disabled={!file||!source.trim()||!rights.trim()} onClick={()=>void save()}>Сохранить материал для 4K</button>
    {media.music&&<div className="break-all">Музыка: {media.music.name} · {Math.round(media.music.meta.gain*100)}% <button type="button" onClick={()=>void save({...media,music:undefined})}>Удалить музыку</button></div>}
-   {media.motion.map(row=><div className="break-all" key={row.meta.shot_id}>{row.meta.shot_id}: {row.name} <button type="button" onClick={()=>void save({...media,motion:media.motion.filter(v=>v!==row)})}>Удалить план</button></div>)}
+   {media.motion.map(row=><div className="break-all" key={row.meta.shot_id+':'+(row.meta.mode==='sequence'?row.meta.fragment_index:'legacy')}>{row.meta.shot_id}: {row.name} {row.meta.mode==='sequence'?' · фрагмент '+(row.meta.fragment_index+1)+' · '+row.meta.duration_seconds+' с':' · прежний режим'} <button type="button" disabled={media.motion.filter(v=>v.meta.shot_id===row.meta.shot_id).at(-1)!==row} onClick={()=>void save({...media,motion:media.motion.filter(v=>v!==row)})}>Удалить последний фрагмент</button></div>)}
   </fieldset><small role="status">{busy?'Сохранение…':message}</small>
  </details>;
 }

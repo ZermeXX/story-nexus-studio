@@ -16,6 +16,7 @@ import {longDiskBudget,assertLongDisk} from './histoviva-long-disk';
 import {streamLongRender} from './histoviva-long-stream';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
 import {verifyLongMotion} from './histoviva-long-motion';
+import {motionSourceKey} from '../src/utils/histovivaRenderMedia';
 import {RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
 import {loadPinnedRenderer} from './histoviva-pinned-renderer';
 import {verifyAssetIntegrity,type AssetMetadata} from '../src/components/art/assetMetadata';
@@ -110,8 +111,10 @@ async function main(){
    await pipeline(createReadStream(master,{start:plan.master_audio.data_offset+piece.start_sample*align,end:plan.master_audio.data_offset+piece.end_sample*align-1,highWaterMark:1024*1024}),createWriteStream(dest,{flags:'a'}));
    if(bytes%2)writeFileSync(dest,Buffer.alloc(1),{flag:'a'});
    if(statSync(dest).size!==44+bytes+(bytes%2))throw Error('PCM piece size mismatch');
-   const continuation=previousPiece!==undefined&&previousPiece.shot_id===piece.shot_id&&previousPiece.asset_id===piece.asset_id&&previousPiece.end_frame===piece.start_frame&&previousPiece.end_sample===piece.start_sample;
-   const motion=motionFiles.get(piece.shot_id);
+   const continuation=previousPiece!==undefined&&previousPiece.shot_id===piece.shot_id&&previousPiece.asset_id===piece.asset_id&&previousPiece.end_frame===piece.start_frame&&previousPiece.end_sample===piece.start_sample&&!piece.motion_key&&!previousPiece.motion_key;
+   const legacy=plan.motion_sources?.find(m=>m.shot_id===piece.shot_id&&m.mode==='repeat-per-piece');
+   const motion=piece.motion_key?motionFiles.get(piece.motion_key):legacy?motionFiles.get(motionSourceKey(legacy)):undefined;
+   if(piece.motion_key&&!motion)throw Error('Missing verified motion fragment');
    timeline.push({...(continuation?{allow_video_reuse:true}:{}),file_name:motion??catalog.get(piece.asset_id)!.name,ambient_audio:{file_name:segment,volume:1},duration_sec:(piece.end_frame-piece.start_frame)/30,video_duration_mode:'freeze',...(motion?{camera_policy:'native'}:{}),camera_movement:'static',source_audio_enabled:false,adaptive_audio:false,audio_ducking:false,transition:'cut',brand_identity_visible:false});
    previousPiece=piece;
   }

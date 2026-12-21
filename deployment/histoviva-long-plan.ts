@@ -7,7 +7,7 @@ import {draftWords} from '../src/utils/histovivaAnchorDraft';
 import {projectPayload} from '../src/utils/projectPayload';
 import {validateProject} from '../src/design-system/projectRegistry';
 import {sha256} from './histoviva-local-preview-core';
-import {projectMusic} from '../src/utils/histovivaRenderMedia';
+import {projectMusic,motionSourceKey,type MotionSource} from '../src/utils/histovivaRenderMedia';
 import {projectLongMotion} from './histoviva-long-motion';
 export const LONG_PCM_READ_BYTES=1024*1024;
 /** Read-only disk preflight. Same PCM header validation as Voice; fixed-size hash buffer.
@@ -32,6 +32,37 @@ export async function inspectLongMasterFile(path:string){
  }finally{await f.close();}
 }
 type Boundary={shotId:string;wordId:string;edge:'start';sample:number};
+type MotionRange={shot_id:string;asset_id:string;start_frame:number;end_frame:number};
+type MotionPiece=MotionRange&{start_sample:number;end_sample:number;motion_key?:string};
+type MotionBatch={start_frame:number;end_frame:number;pieces:MotionPiece[]};
+/** Each sequence clip starts a new bounded batch; no source restart or artificial gap.
+ * Only the last clip may be shortened. Parent anchors and the PCM clock stay intact. */
+export function buildMotionBatches(ranges:readonly MotionRange[],sources:readonly MotionSource[]=[]):MotionBatch[]{
+ const batches:MotionBatch[]=[];
+ let separate=false;
+ const piece=(r:MotionRange,pos:number,end:number,key?:string):MotionPiece=>({shot_id:r.shot_id,asset_id:r.asset_id,start_frame:pos,end_frame:end,start_sample:pos*1600,end_sample:end*1600,...(key?{motion_key:key}:{})});
+ for(const r of ranges){
+  const entries=sources.filter(m=>m.shot_id===r.shot_id);
+  if(entries[0]?.mode==='sequence'){
+   let pos=r.start_frame;
+   for(const m of entries){
+    if(m.mode!=='sequence'||pos>=r.end_frame)throw Error('Unneeded or mixed motion sequence fragment: '+r.shot_id);
+    const end=Math.min(r.end_frame,pos+m.duration_seconds*30);
+    batches.push({start_frame:pos,end_frame:end,pieces:[piece(r,pos,end,motionSourceKey(m))]});pos=end;
+   }
+   if(pos!==r.end_frame)throw Error('Motion sequence does not cover shot: '+r.shot_id);
+   separate=true;
+  }else{
+   for(let pos=r.start_frame;pos<r.end_frame;){
+    let batch=batches[batches.length-1];
+    if(separate||!batch||batch.pieces.length>=8||pos-batch.start_frame>=300){batch={start_frame:pos,end_frame:pos,pieces:[]};batches.push(batch);separate=false;}
+    const end=Math.min(r.end_frame,batch.start_frame+300);
+    batch.pieces.push(piece(r,pos,end));batch.end_frame=end;pos=end;
+   }
+  }
+ }
+ return batches;
+}
 /** Transient plan only. All timing remains unverified, canonical payload is unchanged.
  * Each render batch has <=8 shots and <=10 seconds of source PCM; split a long shot
  * without inventing word anchors. Frame/sample coverage is exact and contiguous. */
@@ -66,21 +97,13 @@ export async function prepareLongMontagePlan(raw:any,masterPath:string,request:a
   return {shot_id:s.shot_id,asset_id:s.asset_id,image_sha256:s.sha256,provenance_revision:s.provenance_revision,word_id:b.wordId,start_frame:b.sample/1600,end_frame:0};
  });
  for(let i=0;i<ranges.length;i++)ranges[i].end_frame=ranges[i+1]?.start_frame??master.sample_count/1600;
- const batches:{start_frame:number;end_frame:number;pieces:{shot_id:string;asset_id:string;start_frame:number;end_frame:number;start_sample:number;end_sample:number}[]}[]=[];
- for(const r of ranges){
-  for(let pos=r.start_frame;pos<r.end_frame;){
-   let batch=batches[batches.length-1];
-   if(!batch||batch.pieces.length>=8||pos-batch.start_frame>=300){batch={start_frame:pos,end_frame:pos,pieces:[]};batches.push(batch);}
-   const end=Math.min(r.end_frame,batch.start_frame+300);
-   batch.pieces.push({shot_id:r.shot_id,asset_id:r.asset_id,start_frame:pos,end_frame:end,start_sample:pos*1600,end_sample:end*1600});batch.end_frame=end;pos=end;
-  }
- }
+ const motion_sources=projectLongMotion(request.motion_sources,ranges);
+ const batches=buildMotionBatches(ranges,motion_sources);
  const brand=projectBrand(request.brand),narration_frames=master.sample_count/1600;
  if(brand&&(brand.logo||brand.outro||brand.intro||brand.subscribe||brand.badges)&&request.mode!=='manual-long-4k-draft')throw Error('Brand assets require manual long 4K draft');
  const frames=brandFrames(narration_frames,brand);
  if(brand?.intro&&!ranges.some(r=>r.start_frame===brand.introAfterFrame))throw Error("Intro must use an existing shot boundary");
  const badgeEvents=brandBadgeEvents(brand,payload.production?.narrative_scenes??[],ranges);
- const motion_sources=projectLongMotion(request.motion_sources,ranges);
  const music_source=projectMusic(request.music_source);
  return {...(brand?{brand,narration_frames,badgeEvents}:{}),...(music_source?{music_source}:{}),...(motion_sources?{motion_sources}:{}),mode:request.mode,project_id:project.projectId,revision:project.revision,wav_sha256:master.sha256,spoken_sha256:binding.spoken_sha256,master_audio:master,frames,fps:30,resolution:'4k',ranges,batches,pcm_read_buffer_bytes:LONG_PCM_READ_BYTES,anchor_status:'manual-unverified',audio_text_verified:false,alignment_status:'unresolved',production_ready:false,physical_mp4_verified:false};
 }
