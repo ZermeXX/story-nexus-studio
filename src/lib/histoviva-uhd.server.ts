@@ -1,3 +1,5 @@
+import {openBlomp,acquireBlomp,type BlompTransport} from './histoviva-blomp.server';
+import {validateBlompManifest,BLOMP_MANIFEST_LIMIT,type BlompManifest} from '../utils/histovivaBlomp';
 import {BRAND_ASSETS,projectBrand} from '../utils/histovivaBrand';
 import {verifyBrandFile} from '../../deployment/histoviva-brand';
 import {projectPreparedStills,noStillMotionOverlap,STILL_LIMIT} from '../utils/histovivaPreparedStills';
@@ -102,20 +104,38 @@ export function registerUhd(app:Express,root:string,privateDir:string){
     !req.is('application/octet-stream')||req.get('content-encoding')){res.sendStatus(403);return}
   if(busy){res.sendStatus(409);return}
   busy=true;
-  let work:string|undefined,heartbeat:ReturnType<typeof setInterval>|undefined;
-  let status=422,result:{path:string;technical:boolean;download:string;sha256:string;bytes:number;frames:number}|{error:string;requiredBytes?:number;availableBytes?:number;scope?:string}={error:'render'};
+  let work:string|undefined,heartbeat:ReturnType<typeof setInterval>|undefined,blomp:BlompTransport|undefined,releaseBlomp:(()=>void)|undefined,manifest:BlompManifest|undefined;
+  let status=422,result:{path:string;technical:boolean;download:string;sha256:string;bytes:number;frames:number;blompPath?:string;blompStatus?:string}|{error:string;requiredBytes?:number;availableBytes?:number;scope?:string}={error:'render'};
   try{
-   const sizes=inputSizes(req.get('x-nexus-sizes')??'',Number(req.get('content-length')));
+   let source:AsyncIterable<Buffer>=req,sizes:number[],payloadSha:string|undefined;
+   if(req.get('x-nexus-blomp')==='1'){
+    const length=Number(req.get('content-length'));if(!Number.isSafeInteger(length)||length<=0||length>BLOMP_MANIFEST_LIMIT)throw Error('BLOMP_MANIFEST_LIMIT');
+    const chunks:Buffer[]=[];let size=0;for await(const raw of req){const chunk=Buffer.from(raw);size+=chunk.length;if(size>length)throw Error('BLOMP_MANIFEST_LIMIT');chunks.push(chunk);}
+    if(size!==length)throw Error('BLOMP_MANIFEST_LIMIT');
+    const envelope=JSON.parse(Buffer.concat(chunks).toString('utf8'));manifest=validateBlompManifest(envelope.manifest);payloadSha=envelope.payload_sha256;
+    if(typeof payloadSha!=='string'||!/^[a-f0-9]{64}$/.test(payloadSha))throw Error('BLOMP_SCOPE');
+    sizes=inputSizes(manifest.parts.map(p=>p.bytes).join(','),manifest.parts.reduce((n,p)=>n+p.bytes,0));
+    releaseBlomp=acquireBlomp();blomp=await openBlomp(privateDir);
+    res.set('Cache-Control','no-store').type('application/json');heartbeat=setInterval(()=>{if(!res.destroyed)res.write(' ')},20000);
+    // No whole-project browser copy. The normal receiver consumes verified cloud bytes.
+    const scope=manifest,adapter=blomp;
+    source=(async function*(){for(const part of scope.parts)yield* adapter.read(scope.folder+'/'+part.path,part);})();
+   }else sizes=inputSizes(req.get('x-nexus-sizes')??'',Number(req.get('content-length')));
    await mkdir(exportRoot,{recursive:true,mode:0o700});
    await mkdir(workRoot,{recursive:true,mode:0o700});
    assertLongDisk(exportRoot,workRoot,0,sizes.reduce((a,b)=>a+b,0)+64*1048576);
    work=await mkdtemp(join(workRoot,'.uhd-input-'));
-   const {paths:[project,cuts,art,wav],request}=await receiveInputs(req,work,sizes);
+   const {paths:[project,cuts,art,wav],request}=await receiveInputs(source,work,sizes);
+   if(manifest){
+    const snapshot=JSON.parse(await readFile(project,'utf8'));
+    if(request.project_id!==manifest.project_id||request.revision!==manifest.revision||snapshot.content?.project?.projectId!==manifest.project_id||snapshot.content?.project?.revision!==manifest.revision||
+      createHash('sha256').update(JSON.stringify(snapshot.content?.payload??null)).digest('hex')!==payloadSha)throw Error('BLOMP_SCOPE');
+   }
    const id=randomUUID(),target=join(exportRoot,id);
    // A long render can outlive the browser's response-header timeout.
    // JSON allows leading whitespace. The final object alone carries the verdict.
    res.set('Cache-Control','no-store').type('application/json');
-   heartbeat=setInterval(()=>{if(!res.destroyed)res.write(' ')},20000);
+   heartbeat??=setInterval(()=>{if(!res.destroyed)res.write(' ')},20000);
    await promisify(execFile)(process.execPath,[...(process.versions.bun?[]:['--import','tsx']),join(root,'deployment/histoviva-long-render.ts'),project,wav,cuts,art,checkout,target],
     {cwd:root,env:{PATH:process.env.PATH,HOME:work,TMPDIR:work,NEXUS_UHD_WORK_DIR:workRoot,NEXUS_HISTOVIVA_BRAND_DIR:brandRoot,LANG:'C.UTF-8'},maxBuffer:16777216});
    const report=JSON.parse(await readFile(join(target,'report.json'),'utf8'));
@@ -127,14 +147,24 @@ export function registerUhd(app:Express,root:string,privateDir:string){
       report.physical_mp4_verified!==true||report.production_ready!==false||report.output_bytes!==(await stat(path)).size||
       report.output_sha256!==hash.digest('hex'))throw Error('Invalid render result');
    result={path,technical:report.technical_qc.technical_profile_pass===true,download:'/local/histoviva/uhd/'+id,sha256:report.output_sha256,bytes:report.output_bytes,frames:report.frames};status=200;
+   if(blomp&&manifest){
+    // Only a technically accepted render is eligible for private cloud output.
+    if(!result.technical)result.blompStatus='HCQS_BLOCKED';
+    else{
+     const pathRemote=manifest.folder+'/10_Production/Exports/'+id+'/histoviva-4k-draft.mp4';
+     try{await blomp.put(pathRemote,path,{path:pathRemote,bytes:report.output_bytes,sha256:report.output_sha256});result.blompPath=pathRemote;result.blompStatus='VERIFIED';}
+     catch{result.blompStatus='UPLOAD_FAILED';}
+    }
+   }
   }catch(e){
    const disk=String(e).match(/Insufficient free disk for UHD (output|work): required (\d+) bytes; available (\d+) bytes/);
    status=disk?507:422;
-   result=disk?{error:'disk',scope:disk[1],requiredBytes:Number(disk[2]),availableBytes:Number(disk[3])}:{error:'render'};
+   result=disk?{error:'disk',scope:disk[1],requiredBytes:Number(disk[2]),availableBytes:Number(disk[3])}:{error:e instanceof Error&&/^BLOMP_[A-Z_]+$/.test(e.message)?e.message:'render'};
   }finally{
    clearInterval(heartbeat);
    try{if(work)await rm(work,{recursive:true,force:true})}
    catch{result={error:'cleanup'};status=500}
+   await blomp?.close().catch(()=>{});releaseBlomp?.();
    busy=false;
   }
   if(!res.destroyed){

@@ -1,3 +1,4 @@
+import {registerBlompUploads} from './src/lib/histoviva-blomp.server';
 import {registerUhd} from './src/lib/histoviva-uhd.server';
 /**
  * @license
@@ -35,6 +36,7 @@ async function startServer() {
   if(process.env.NEXUS_LOCAL_DIAGNOSTIC_RENDERER)registerHistovivaLocalDiagnostic(app,__dirname,process.env.NEXUS_LOCAL_DIAGNOSTIC_RENDERER);
   registerSpeechPilot(app);
   registerUhd(app,__dirname,privateDir);
+  registerBlompUploads(app,privateDir);
   app.use(express.json({ limit: '15mb' }));
   registerV11ConnectionApi(app,quota);
 

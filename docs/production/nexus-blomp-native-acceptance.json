@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-21",
+  "base": "3dfd533fe6d04f6710b645cce75b380cceb8e508",
+  "scope": "native Histoviva V2 local server only",
+  "status": "IMPLEMENTED_TARGETED_TESTS_PASS_REAL_BLOMP_PENDING",
+  "unit": {
+    "pass": 2,
+    "fail": 0,
+    "transport": "local fake rclone executable; not S3"
+  },
+  "typecheck": "PASS",
+  "build": "PASS (existing chunk-size warning)",
+  "browser": {
+    "engine": "Chromium",
+    "results": [
+      {
+        "viewport": [
+          1440,
+          1000
+        ],
+        "calls": [
+          "03_Nexus_Art/fixture.png",
+          "01_Nexus_Script/fixture.txt",
+          "01_Nexus_Script/fixture.txt"
+        ],
+        "external": [],
+        "errors": [],
+        "default": "blomp",
+        "retry": "PASS",
+        "local": "PASS",
+        "transport": "mock"
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "calls": [
+          "03_Nexus_Art/fixture.png",
+          "01_Nexus_Script/fixture.txt",
+          "01_Nexus_Script/fixture.txt"
+        ],
+        "external": [],
+        "errors": [],
+        "default": "blomp",
+        "retry": "PASS",
+        "local": "PASS",
+        "transport": "mock"
+      }
+    ],
+    "screenshots_sha256": {
+      "desktop.png": "5e9ff2b653dddeeef042046bf997fbfb007031f4a5a78ffd488fcac899745207",
+      "mobile.png": "507c1aa841680cdcabd99176041f60c7c85aa969d01393f1b64f3c22220674b8"
+    }
+  },
+  "real": {
+    "blomp_config_present_in_execution_environment": false,
+    "actual_cloud_upload": false,
+    "actual_cloud_download": false,
+    "actual_cloud_to_cloud_render": false,
+    "ci_launched": false,
+    "paid_services_launched": false
+  },
+  "limitations": [
+    "Existing [blomp] S3 INI must be passed to local server via BLOMP_RCLONE_CONFIG; GitHub secret is not automatically injected into local runtime.",
+    "NEXUS_BLOMP_ROOT and NEXUS_BLOMP_FREE_LIMIT_BYTES must be set to a previously provisioned root and verified free capacity; root usage check is not account-wide billing protection.",
+    "Native render manifest is not arbitrary production instructions; requires current project payload, PCM master, boundaries, Art and required media.",
+    "Retries whole failed files within current UI session; no cross-session resume; immutable copy and readback are not transactional across independent clients.",
+    "Maximum 1200 selected files, 256 MiB each for upload; native render retains existing separate media/disk limits.",
+    "Legacy cloud dispatch remains blocked; native scope alone may use Blomp. Google Drive and local path unchanged."
+  ]
+}

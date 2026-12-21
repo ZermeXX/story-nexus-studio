@@ -1,3 +1,4 @@
+import {HistovivaBlompPanel} from './HistovivaBlompPanel';
 import {MOTION_COUNT,MOTION_BYTES} from '../utils/histovivaMediaBudget';
 import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
 import {defaultBrand,v8Style,type BrandSettings} from '../utils/histovivaBrand';
@@ -48,7 +49,7 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
   finally{lock.current=false;setBusy(false)}
  }
  const field='w-full min-w-0 rounded border border-studio-border bg-studio-bg p-2';
- return <details data-histoviva-media className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
+ return <><HistovivaBlompPanel snapshot={snapshot} disabled={disabled}/><details data-histoviva-media className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Montage · фирменное оформление и локальные медиаматериалы</summary>
   <fieldset disabled={disabled||busy||token===null} className="grid gap-2 mt-2 min-w-0">
   <small>HCQS-1.0 · исходники {HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds.join(' / ')} с; основной {HISTOVIVA_PRODUCTION_PROFILE.video.defaultGenerationSeconds} с. {HISTOVIVA_PRODUCTION_PROFILE.video.rules.filter(rule=>(["VID-03","VID-04","VID-05"] as readonly string[]).includes(rule.id)).map(rule=>rule.requirement).join(' ')}</small>
@@ -94,5 +95,5 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
    <small>Клипы: {media.motion.length}/{MOTION_COUNT} · {(media.motion.reduce((n,r)=>n+r.meta.bytes,0)/MiB).toFixed(1)} / {MOTION_BYTES/MiB} МиБ. Доступность места проверяется при экспорте.</small>
    {media.motion.map(row=><div className="break-all" key={row.meta.shot_id+':'+(row.meta.mode==='sequence'?row.meta.fragment_index:'legacy')}>{row.meta.shot_id}: {row.name} {row.meta.mode==='sequence'?' · фрагмент '+(row.meta.fragment_index+1)+' · '+row.meta.duration_seconds+' с':' · прежний режим'} <button type="button" disabled={media.motion.filter(v=>v.meta.shot_id===row.meta.shot_id).at(-1)!==row} onClick={()=>void save({...media,motion:media.motion.filter(v=>v!==row)})}>Удалить последний фрагмент</button></div>)}
   </fieldset><small role="status">{busy?'Сохранение…':message}</small>
- </details>;
+ </details></>;
 }
