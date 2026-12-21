@@ -1,10 +1,11 @@
 import {ART_OPFS_ENABLED,ArtOpfsBytes,prepareArtMirror,validateMirror,type ArtOpfsMirror} from './artOpfsBytes';
 import {openProjectDatabase,ProjectStorage} from '../../utils/projectStorage';
-import {createArtBackup,readArtBackup,type ArtBackup} from './artBackup';
+import {createArtBackup,describeRenderArt,readArtBackup,type ArtBackup} from './artBackup';
 import {readArtBinaryPilot} from './artBinaryPilot';
 import {inspectVisualAsset} from './visualAssets';
 import {verifyAssetIntegrity,validateProvenance,type Provenance} from './assetMetadata';
 import {validateProject,type ProjectRecord} from '../../design-system/projectRegistry';
+import {ART_BYTES,ART_COUNT} from '../../utils/histovivaMediaBudget';
 import {addVisualAsset,type VisualAsset} from './visualAssets';
 export function assetScope(project:ProjectRecord){if(!validateProject(project)||project.archived)throw new Error('Invalid project');return JSON.stringify([project.workspaceId,project.projectId]);}
 type MirroredAsset=VisualAsset&{opfsMirror?:ArtOpfsMirror};
@@ -53,16 +54,28 @@ export class AssetStore {
   };
   await scan(dir,'',0);return extra;
  }
- private async change(project:ProjectRecord,update:(items:VisualAsset[])=>VisualAsset[],authorized:()=>boolean=()=>true,restore=false,extraIds:readonly string[]=[]):Promise<void>{const key=assetScope(project);const extra=ART_OPFS_ENABLED?await this.unreservedMirrorBytes():0;return new Promise((resolve,reject)=>{const tx=this.db.transaction(['catalogs','usedIds'],'readwrite'),s=tx.objectStore('catalogs'),ids=tx.objectStore('usedIds'),r=s.get(key),history=ids.get(key);let error:unknown; history.onsuccess=()=>{try{if(!authorized())throw new Error('Authorization expired');const previous:VisualAsset[]=r.result??[];const next=update(previous);const used=new Set<string>(history.result??[]);for(const a of previous)used.add(a.id);const active=new Set(previous.map(a=>a.id));for(const a of next){if(!restore&&!active.has(a.id)&&used.has(a.id))throw new Error('Asset ID already used');used.add(a.id);}for(const id of extraIds)used.add(id);if(extraIds.length&&used.size>100000)throw new Error('Invalid ID history');ids.put([...used],key);const all=s.openCursor();let total=next.reduce((n,a)=>n+chargedBytes(a),0);all.onsuccess=()=>{try{const c=all.result;if(c){if(c.key!==key)total+=(c.value as VisualAsset[]).reduce((n,a)=>n+chargedBytes(a),0);c.continue();}else{if(total+extra>128*1024*1024)throw new Error('global quota');if(!authorized())throw new Error('Authorization expired');const write=s.put(next,key);write.onsuccess=()=>{if(!authorized()){error=new Error('Authorization expired');tx.abort();}};}}catch(e){error=e;tx.abort();}};}catch(e){error=e;tx.abort();}};tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error??tx.error??new Error('Art transaction aborted'));});}
+ // Only native documentary V2 scopes receive the larger local catalog budget.
+ private async productionScopes():Promise<Set<string>>{
+  const storage=new ProjectStorage(await openProjectDatabase());
+  try{
+   const scopes=new Set<string>();
+   for(const p of await storage.listProjects('histoviva')){
+    const snap=await storage.getSnapshot(p.workspaceId,p.projectId);
+    if(snap?.payload?.schemaVersion===2)scopes.add(assetScope({...p,archived:false}));
+   }
+   return scopes;
+  }finally{storage.close();}
+ }
+ private async change(project:ProjectRecord,update:(items:VisualAsset[],production:boolean)=>VisualAsset[],authorized:()=>boolean=()=>true,restore=false,extraIds:readonly string[]=[]):Promise<void>{const key=assetScope(project);const extra=ART_OPFS_ENABLED?await this.unreservedMirrorBytes():0;const expanded=await this.productionScopes(),production=expanded.has(key);return new Promise((resolve,reject)=>{const tx=this.db.transaction(['catalogs','usedIds'],'readwrite'),s=tx.objectStore('catalogs'),ids=tx.objectStore('usedIds'),r=s.get(key),history=ids.get(key);let error:unknown; history.onsuccess=()=>{try{if(!authorized())throw new Error('Authorization expired');const previous:VisualAsset[]=r.result??[];const next=update(previous,production);if(production&&(next.length>ART_COUNT||next.reduce((n,a)=>n+a.file.size,0)>ART_BYTES))throw Error('asset-limit-or-type');const used=new Set<string>(history.result??[]);for(const a of previous)used.add(a.id);const active=new Set(previous.map(a=>a.id));for(const a of next){if(!restore&&!active.has(a.id)&&used.has(a.id))throw new Error('Asset ID already used');used.add(a.id);}for(const id of extraIds)used.add(id);if(extraIds.length&&used.size>100000)throw new Error('Invalid ID history');ids.put([...used],key);const all=s.openCursor();let total=next.reduce((n,a)=>n+chargedBytes(a),0),other=0;all.onsuccess=()=>{try{const c=all.result;if(c){if(c.key!==key){const bytes=(c.value as VisualAsset[]).reduce((n,a)=>n+chargedBytes(a),0);if(expanded.has(String(c.key))===production)total+=bytes;else other+=bytes;}c.continue();}else{if(total+extra>(production?2*ART_BYTES:128*1024*1024)||other>(production?128*1024*1024:2*ART_BYTES))throw new Error('global quota');if(!authorized())throw new Error('Authorization expired');const write=s.put(next,key);write.onsuccess=()=>{if(!authorized()){error=new Error('Authorization expired');tx.abort();}};}}catch(e){error=e;tx.abort();}};}catch(e){error=e;tx.abort();}};tx.oncomplete=()=>resolve();tx.onabort=()=>reject(error??tx.error??new Error('Art transaction aborted'));});}
  private exclusive<T>(work:()=>Promise<T>):Promise<T>{if(!navigator.locks)return Promise.reject(new Error('Asset write lock unavailable'));return navigator.locks.request('nexus-art-catalog-write',work);}
- private async checkedChange(project:ProjectRecord,update:(items:VisualAsset[])=>VisualAsset[]){
+ private async checkedChange(project:ProjectRecord,update:(items:VisualAsset[],production:boolean)=>VisualAsset[]){
   return this.exclusive(async()=>{
   const storage=new ProjectStorage(await openProjectDatabase());
   try{
-   const current=await storage.getProject(project.workspaceId,project.projectId);
+   const snapshot=await storage.getSnapshot(project.workspaceId,project.projectId),current=snapshot?.project;
    if(!current||current.archived||current.revision!==project.revision)throw new Error('Project revision conflict');
    const previous=await this.list(project);
-   const next=update(previous);
+   const next=update(previous,snapshot?.payload?.schemaVersion===2&&project.workspaceId==='histoviva');
    // Clean mirror before dropping its only authoritative journal. Retain originals
    // until the catalog transaction commits; compensation must not resurrect locators.
    if(ART_OPFS_ENABLED)for(const a of previous as MirroredAsset[])if(a.opfsMirror&&!next.some(n=>n.id===a.id))await this.rollbackMirrorLocked(project,a);
@@ -204,7 +217,9 @@ export class AssetStore {
    }finally{storage.close();}
   });
  }
- async exportBackup(project:ProjectRecord):Promise<ArtBackup>{
+ async exportBackup(project:ProjectRecord):Promise<ArtBackup>{return this.exportCatalog(project,false) as Promise<ArtBackup>;}
+ async exportRenderCatalog(project:ProjectRecord){return this.exportCatalog(project,true) as Promise<{catalog:Awaited<ReturnType<typeof describeRenderArt>>;files:File[]}>;}
+ private async exportCatalog(project:ProjectRecord,render:boolean){
   if(!validateProject(project))throw new Error('Invalid project');
   return this.exclusive(async()=>{
    const storage=new ProjectStorage(await openProjectDatabase());
@@ -216,7 +231,8 @@ export class AssetStore {
      const tx=this.db.transaction(['catalogs','usedIds'],'readonly'),a=tx.objectStore('catalogs').get(key),h=tx.objectStore('usedIds').get(key);
      tx.oncomplete=()=>resolve({items:a.result??[],usedIds:h.result??[]});tx.onabort=()=>reject(tx.error);
     });
-    const result=await createArtBackup(project,snapshot.items,snapshot.usedIds);
+    if(render&&(await storage.getSnapshot(project.workspaceId,project.projectId))?.payload?.schemaVersion!==2)throw Error('Invalid render scope');
+    const result=render?{catalog:await describeRenderArt(project,snapshot.items,snapshot.usedIds),files:snapshot.items.map(a=>a.file)}:await createArtBackup(project,snapshot.items,snapshot.usedIds);
     await check();return result;
    }finally{storage.close();}
   });
@@ -328,7 +344,7 @@ export class AssetStore {
    }finally{storage.close();}
   });
  }
- async add(project:ProjectRecord,asset:VisualAsset){if(asset.metadata?.kind==='derivative')throw new Error('Use derivative save');await verifyAssetIntegrity(asset);return this.checkedChange(project,items=>addVisualAsset(items,asset));}
+ async add(project:ProjectRecord,asset:VisualAsset){if(asset.metadata?.kind==='derivative')throw new Error('Use derivative save');await verifyAssetIntegrity(asset);return this.checkedChange(project,(items,production)=>addVisualAsset(items,asset,production));}
  async addDerivative(project:ProjectRecord,asset:VisualAsset,authorized:()=>boolean){
   if(asset.metadata?.kind!=='derivative')throw new Error('Derivative required');
   await verifyAssetIntegrity(asset);
@@ -343,7 +359,7 @@ export class AssetStore {
    await verifyAssetIntegrity(parent);
    const latest=await storage.getProject(project.workspaceId,project.projectId);
    if(!latest||latest.archived||latest.revision!==project.revision)throw new Error('Project revision conflict');
-   await this.change(project,items=>{const live=items.find(a=>a.id===parent.id);if(!live||live.metadata?.sha256!==parent.metadata?.sha256)throw new Error('Original changed');return addVisualAsset(items,{...asset,...inspected,metadata:{...asset.metadata!,provenance:live.metadata?.provenance?{...live.metadata.provenance}:undefined}});},authorized);
+   await this.change(project,(items,production)=>{const live=items.find(a=>a.id===parent.id);if(!live||live.metadata?.sha256!==parent.metadata?.sha256)throw new Error('Original changed');return addVisualAsset(items,{...asset,...inspected,metadata:{...asset.metadata!,provenance:live.metadata?.provenance?{...live.metadata.provenance}:undefined}},production);},authorized);
    try{
     const confirmed=await storage.getProject(project.workspaceId,project.projectId);
     if(!confirmed||confirmed.archived||confirmed.revision!==project.revision||!authorized())throw new Error('Project revision conflict after write');

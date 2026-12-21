@@ -15,7 +15,8 @@ import {join,resolve,dirname,isAbsolute} from 'node:path';
 import {longDiskBudget,assertLongDisk} from './histoviva-long-disk';
 import {streamLongRender} from './histoviva-long-stream';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
-import {verifyLongMotion} from './histoviva-long-motion';
+import {ART_COUNT,ART_BYTES} from '../src/utils/histovivaMediaBudget';
+import {readArtSource,verifyLongMotion} from './histoviva-long-motion';
 import {motionSourceKey} from '../src/utils/histovivaRenderMedia';
 import {RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
 import {loadPinnedRenderer} from './histoviva-pinned-renderer';
@@ -26,15 +27,14 @@ const hashFile=async(p:string)=>{const h=createHash('sha256');for await(const b 
 async function verifyInputs(raw:any,master:string,request:any,art:any,requestPath:string,assets?:string){
   const plan=await prepareLongMontagePlan(raw,master,request);
   const a=art?.content,project=raw.content.project;
-  if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>30||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
+  if(art?.format!=='nexus-art-catalog'||![1,2].includes(art.version)||!a||art.sha256!==sha256(JSON.stringify(a))||!validateProject(a.project)||a.project.workspaceId!==project.workspaceId||a.project.projectId!==project.projectId||a.project.revision!==project.revision||a.project.archived||!Array.isArray(a.assets)||a.assets.length>(art.version===2?ART_COUNT:30)||!Array.isArray(a.usedIds)||a.usedIds.length>100000||new Set(a.usedIds).size!==a.usedIds.length)throw Error('Art catalog scope or checksum mismatch');
   const stills=projectPreparedStills(request.prepared_stills);noStillMotionOverlap(stills,plan.motion_sources??[]);
   const catalog=new Map<string,{meta:AssetMetadata;name:string}>();
   let total=0;
-  for(const entry of a.assets){
-   if(!entry||typeof entry.id!=='string'||!entry.id||entry.id.length>256||catalog.has(entry.id)||!a.usedIds.includes(entry.id)||!Number.isSafeInteger(entry.size)||entry.size<=0||entry.size>32*1024*1024||typeof entry.base64!=='string'||entry.base64.length!==Math.ceil(entry.size/3)*4||typeof entry.name!=='string'||!['image/png','image/jpeg','image/webp'].includes(entry.mime)||!entry.metadata)throw Error('Invalid Art entry');
-   total+=entry.size;if(total>32*1024*1024)throw Error('Art quota');
-   const data=Buffer.from(entry.base64,'base64');
-   if(data.length!==entry.size||data.toString('base64')!==entry.base64||sha256(data)!==entry.sha256)throw Error('Art bytes mismatch');
+  for(const [index,entry] of a.assets.entries()){
+   if(!entry||typeof entry.id!=='string'||!entry.id||entry.id.length>256||catalog.has(entry.id)||!a.usedIds.includes(entry.id)||!Number.isSafeInteger(entry.size)||entry.size<=0||entry.size>32*1024*1024||typeof entry.name!=='string'||!['image/png','image/jpeg','image/webp'].includes(entry.mime)||!entry.metadata)throw Error('Invalid Art entry');
+   total+=entry.size;if(total>(art.version===2?ART_BYTES:32*1024*1024))throw Error('Art quota');
+   const data=readArtSource(art,entry,index,requestPath);
    const file=new File([new Uint8Array(data)],entry.name,{type:entry.mime});
    await verifyAssetIntegrity({id:entry.id,file,category:entry.category,metadata:entry.metadata});
    const name='art-'+catalog.size+(entry.mime==='image/png'?'.png':entry.mime==='image/jpeg'?'.jpg':'.webp');
@@ -81,7 +81,7 @@ async function main(){
  const mediaBytes=(Array.isArray(request.motion_sources)?request.motion_sources.reduce((n:number,m:any)=>n+(Number(m?.bytes)||0),0):0)+(request.music_source?Number(request.music_source.bytes):0);
  if(compact){
   const frames=brandFrames(raw?.content?.payload?.histoviva_master?.master_audio?.sample_count/1600,projectBrand(request.brand));
-  const budget=longDiskBudget(frames,masterSize,mediaBytes,projectPreparedStills(request.prepared_stills).reduce((n,m)=>n+m.bytes,0));
+  const budget=longDiskBudget(frames,masterSize,mediaBytes,projectPreparedStills(request.prepared_stills).reduce((n,m)=>n+m.bytes,0),art.version===2?art.content.assets.reduce((n:number,a:any)=>n+a.size,0):32*1024*1024);
   assertLongDisk(parent,workRoot,budget.output,budget.work+(request.brand?brandKeys(projectBrand(request.brand)!).reduce((n,k)=>n+BRAND_ASSETS[k].bytes,0):0)+(request.brand?.badges?64*1024*1024:0));
  }else{
   // Preserve the already accepted short synthetic CLI path.

@@ -2,6 +2,7 @@ import {assetDigest,verifyAssetIntegrity,type AssetMetadata} from './assetMetada
 import {ASSET_LIMIT,ASSET_TYPES,inspectVisualAsset,type VisualAsset} from './visualAssets';
 import {validateProject,type ProjectRecord} from '../../design-system/projectRegistry';
 
+import {ART_COUNT,ART_BYTES} from '../../utils/histovivaMediaBudget';
 type Entry={id:string;name:string;mime:string;lastModified:number;size:number;sha256:string;base64:string;category:VisualAsset['category'];metadata?:AssetMetadata};
 type Content={project:ProjectRecord;usedIds:string[];assets:Entry[]};
 export type ArtBackupDescriptor=Omit<Entry,'base64'>;
@@ -13,8 +14,8 @@ const checksum=(v:unknown)=>assetDigest(new Blob([JSON.stringify(v)]));
 function checkHistory(ids:unknown,assets:readonly {id:string}[]):asserts ids is string[]{
  if(!Array.isArray(ids)||ids.length>100000||!ids.every(validId)||new Set(ids).size!==ids.length||assets.some(a=>!a||!ids.includes(a.id)))throw new Error('Invalid ID history');
 }
-function checkCatalog(items:readonly VisualAsset[]){
- if(items.length>30||items.reduce((n,a)=>n+a.file.size,0)>ASSET_LIMIT)throw new Error('Backup quota');
+function checkCatalog(items:readonly VisualAsset[],production=false){
+ if(items.length>(production?ART_COUNT:30)||items.reduce((n,a)=>n+a.file.size,0)>(production?ART_BYTES:ASSET_LIMIT))throw new Error('Backup quota');
  const ids=new Set<string>();
  for(const a of items){
   if(!validId(a.id)||ids.has(a.id)||!categories.includes(a.category)||!ASSET_TYPES.some(t=>t===a.file.type)||!a.file.size)throw new Error('Invalid backup asset');
@@ -28,9 +29,9 @@ function cleanMetadata(m:AssetMetadata|undefined):AssetMetadata|undefined{
  const p=m.provenance;
  return {schemaVersion:m.schemaVersion,kind:m.kind,parentAssetId:m.parentAssetId,sha256:m.sha256,mimeType:m.mimeType,byteSize:m.byteSize,createdAt:m.createdAt,revision:m.revision,sourceType:m.sourceType,licenseStatus:m.licenseStatus,...(m.provenanceRevision===undefined?{}:{provenanceRevision:m.provenanceRevision}),...(p?{provenance:{sourceType:p.sourceType,sourceUrl:p.sourceUrl,author:p.author,license:p.license,comment:p.comment,reconstruction:p.reconstruction}}:{})};
 }
-async function describeCatalog<T extends ArtBackupDescriptor>(project:ProjectRecord,items:readonly VisualAsset[],usedIds:string[],describe:(a:VisualAsset)=>Promise<T>){
+async function describeCatalog<T extends ArtBackupDescriptor>(project:ProjectRecord,items:readonly VisualAsset[],usedIds:string[],describe:(a:VisualAsset)=>Promise<T>,production=false){
  if(!validateProject(project))throw new Error('Invalid project');
- checkCatalog(items);checkHistory(usedIds,items);
+ checkCatalog(items,production);checkHistory(usedIds,items);
  const assets:T[]=[];
  for(const a of items){
   await verifyAssetIntegrity(a);await inspectVisualAsset(a.file);
@@ -41,6 +42,11 @@ async function describeCatalog<T extends ArtBackupDescriptor>(project:ProjectRec
 }
 async function describeAsset(a:VisualAsset):Promise<ArtBackupDescriptor>{return {id:a.id,name:a.file.name,mime:a.file.type,lastModified:a.file.lastModified,size:a.file.size,sha256:await assetDigest(a.file),category:a.category,metadata:cleanMetadata(a.metadata)};}
 export async function describeArtBackup(project:ProjectRecord,items:readonly VisualAsset[],usedIds:string[]):Promise<ArtBackupManifest>{return describeCatalog(project,items,usedIds,describeAsset);}
+export async function describeRenderArt(project:ProjectRecord,items:readonly VisualAsset[],usedIds:string[]){
+ if(project.workspaceId!=='histoviva')throw Error('Invalid render scope');
+ const content=await describeCatalog(project,items,usedIds,describeAsset,true);
+ return {format:'nexus-art-catalog',version:2,content,sha256:await checksum(content)};
+}
 export async function createArtBackup(project:ProjectRecord,items:readonly VisualAsset[],usedIds:string[]):Promise<ArtBackup>{
  const content=await describeCatalog(project,items,usedIds,async a=>{const d=await describeAsset(a);const {category,metadata,...prefix}=d;return {...prefix,base64:encode(new Uint8Array(await a.file.arrayBuffer())),category,metadata};});
  return {format:'nexus-art-catalog',version:1,content,sha256:await checksum(content)};

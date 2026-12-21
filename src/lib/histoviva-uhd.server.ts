@@ -10,13 +10,14 @@ import {join,isAbsolute} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 
 import {projectMusic,type MotionSource} from '../utils/histovivaRenderMedia';
+import {MAX_INPUT_PARTS,MOTION_COUNT,MOTION_BYTES,MEDIA_FILE_BYTES,ART_COUNT,ART_BYTES,ART_FILE_BYTES} from '../utils/histovivaMediaBudget';
 import {assertLongDisk} from '../../deployment/histoviva-long-disk';
 
 const limits=[16,2,80,180],names=['project.json','boundaries.json','art.json','master.wav'];
 export function inputSizes(header:string,length:number){
  const sizes=header.split(',').map(Number);
- if(sizes.length<4||sizes.length>65||sizes.some((n,i)=>!Number.isSafeInteger(n)||n<=0||n>(limits[i]??64)*1048576)||
-    sizes.slice(4).reduce((a,b)=>a+b,0)>576*1048576+STILL_LIMIT||
+ if(sizes.length<4||sizes.length>MAX_INPUT_PARTS||sizes.some((n,i)=>!Number.isSafeInteger(n)||n<=0||n>(limits[i]??64)*1048576)||
+    sizes.slice(4).reduce((a,b)=>a+b,0)>MOTION_BYTES+MEDIA_FILE_BYTES+STILL_LIMIT+ART_BYTES||
     sizes.reduce((a,b)=>a+b,0)!==length)throw Error('Invalid sizes');
  return sizes;
 }
@@ -44,12 +45,15 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
   throw Error('Invalid mode');
  projectBrand(request.brand);
  const motion:MotionSource[]=request.motion_sources??[];
+ if(!Array.isArray(motion)||motion.length>MOTION_COUNT||motion.some(m=>!Number.isSafeInteger(m?.bytes)||m.bytes<=0||m.bytes>MEDIA_FILE_BYTES)||motion.reduce((n,m)=>n+m.bytes,0)>MOTION_BYTES)throw Error('Media part count mismatch');
  const music=projectMusic(request.music_source);
  const stills=projectPreparedStills(request.prepared_stills);
- if(!Array.isArray(motion)||motion.length>30||motion.reduce((n,m)=>n+Number(m?.bytes),0)>512*1048576||
-    paths.length!==4+motion.length+(music?1:0)+stills.length)throw Error('Media part count mismatch');
+ const art=JSON.parse(await readFile(paths[2],'utf8'));
+ const refs=art?.version===2?art.content?.assets:[];
+ if(!Array.isArray(refs)||refs.length>ART_COUNT||refs.some(a=>!Number.isSafeInteger(a?.size)||a.size<=0||a.size>ART_FILE_BYTES)||refs.reduce((n,a)=>n+a.size,0)>ART_BYTES||
+    paths.length!==4+motion.length+(music?1:0)+stills.length+refs.length)throw Error('Media part count mismatch');
  noStillMotionOverlap(stills,motion);
- if(declared.slice(4,4+motion.length+(music?1:0)).reduce((n,v)=>n+v,0)>576*1048576)throw Error('Media quota');
+ if(declared.slice(4,4+motion.length+(music?1:0)).reduce((n,v)=>n+v,0)>MOTION_BYTES+MEDIA_FILE_BYTES)throw Error('Media quota');
  for(const [j,m] of motion.entries()){
   if(!m||m.bytes!==declared[4+j])throw Error('Motion size mismatch');
   await rename(paths[4+j],join(dir,'motion-'+j+'.mp4'));
@@ -63,6 +67,7 @@ export async function receiveInputs(body:AsyncIterable<Buffer>,dir:string,sizes:
   if(m.bytes!==declared[i])throw Error('UHD still size mismatch');
   await rename(paths[i],join(dir,'prepared-'+j+'.png'));
  }
+ for(const [j,a] of refs.entries()){const i=4+motion.length+(music?1:0)+stills.length+j;if(a.size!==declared[i])throw Error('Art part size mismatch');await rename(paths[i],join(dir,'art-source-'+j+'.bin'));}
  return {paths:paths.slice(0,4),request};
 }
 

@@ -2,7 +2,8 @@ import {HISTOVIVA_PRODUCTION_PROFILE} from './histovivaProductionProfile';
 import {projectBrand,type BrandSettings} from './histovivaBrand';
 import {projectPreparedStills,noStillMotionOverlap,type StillAttachment} from './histovivaPreparedStills';
 // Local V2 attachments are scoped to a saved project revision and never travel through cloud APIs.
-export const MiB=1048576;
+import {MiB,MOTION_COUNT,MOTION_BYTES,MEDIA_FILE_BYTES} from './histovivaMediaBudget';
+export {MiB};
 export type SourceEvidence={source:string;rights_evidence:string};
 export type MusicSource=SourceEvidence&{sha256:string;bytes:number;format:'wav'|'mp3';gain:number;repeat:boolean};
 export type MotionSource=SourceEvidence&{shot_id:string;asset_id:string;image_sha256:string;sha256:string;bytes:number}&({mode:'repeat-per-piece'}|{mode:'sequence';fragment_index:number;duration_seconds:typeof HISTOVIVA_PRODUCTION_PROFILE.video.allowedGenerationSeconds[number]});
@@ -12,7 +13,7 @@ export const emptyRenderMedia=():RenderMedia=>({motion:[]});
 const hash=(x:unknown)=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const evidence=(x:unknown)=>typeof x==='string'&&!!x.trim()&&x.length<=2048;
 export function validSource(x:SourceEvidence&{sha256:string;bytes:number}){
- return !!x&&hash(x.sha256)&&Number.isSafeInteger(x.bytes)&&x.bytes>0&&x.bytes<=64*MiB&&evidence(x.source)&&evidence(x.rights_evidence);
+ return !!x&&hash(x.sha256)&&Number.isSafeInteger(x.bytes)&&x.bytes>0&&x.bytes<=MEDIA_FILE_BYTES&&evidence(x.source)&&evidence(x.rights_evidence);
 }
 export function projectMusic(raw:unknown):MusicSource|undefined{
  if(raw===undefined)return;
@@ -22,7 +23,7 @@ export function projectMusic(raw:unknown):MusicSource|undefined{
  return {source:a.source,rights_evidence:a.rights_evidence,sha256:a.sha256,bytes:a.bytes,format:a.format,gain:a.gain,repeat:a.repeat};
 }
 export function validateMotionSources(rows:unknown):MotionSource[]{
- if(!Array.isArray(rows)||rows.length>30)throw Error('Invalid motion list');
+ if(!Array.isArray(rows)||rows.length>MOTION_COUNT)throw Error('Invalid motion list');
  const seen=new Map<string,{mode:MotionSource['mode'];count:number}>();let total=0;
  const base=['shot_id','asset_id','image_sha256','sha256','bytes','mode','source','rights_evidence'];
  for(const m of rows){
@@ -36,13 +37,13 @@ export function validateMotionSources(rows:unknown):MotionSource[]{
   seen.set(m.shot_id,{mode:m.mode,count:(prev?.count??0)+1});
   total+=m.bytes;
  }
- if(total>512*MiB)throw Error('Motion quota');
+ if(total>MOTION_BYTES)throw Error('Motion quota');
  return rows as MotionSource[];
 }
 export function validateRenderMedia(media:RenderMedia){
  projectBrand(media?.brand);
  const rows=media?.motion;
- if(!Array.isArray(rows)||rows.length>30)throw Error('Invalid motion list');
+ if(!Array.isArray(rows)||rows.length>MOTION_COUNT)throw Error('Invalid motion list');
  if(media.music&&(!projectMusic(media.music.meta)||!(media.music.file instanceof Blob)||media.music.file.size!==media.music.meta.bytes))throw Error('Invalid music attachment');
  validateMotionSources(rows.map(r=>r?.meta));
  for(const row of rows)if(!(row.file instanceof Blob)||row.file.size!==row.meta.bytes)throw Error('Invalid motion attachment');

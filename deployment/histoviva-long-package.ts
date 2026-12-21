@@ -12,7 +12,7 @@ export function bindLongDraftInputs(plan:Plan,project:any,request:any,art:any){
  const p=project?.content?.project,a=art?.content?.project;
  if(project?.format!=='story-nexus-project'||project.version!==1||!p||project.sha256!==digest(JSON.stringify(project.content))||p.workspaceId!=='histoviva'||p.archived||p.projectId!==plan.project_id||p.revision!==plan.revision)throw Error('Project snapshot mismatch');
  if(!request||request.project_id!==plan.project_id||request.revision!==plan.revision||request.wav_sha256!==plan.wav_sha256)throw Error('Boundary snapshot mismatch');
- if(art?.format!=='nexus-art-catalog'||art.version!==1||!a||art.sha256!==digest(JSON.stringify(art.content))||a.workspaceId!==p.workspaceId||a.projectId!==p.projectId||a.revision!==p.revision||a.archived)throw Error('Art snapshot mismatch');
+ if(art?.format!=='nexus-art-catalog'||![1,2].includes(art.version)||!a||art.sha256!==digest(JSON.stringify(art.content))||a.workspaceId!==p.workspaceId||a.projectId!==p.projectId||a.revision!==p.revision||a.archived)throw Error('Art snapshot mismatch');
  return {schema:'histoviva-long-input-binding-v1',project_sha256:project.sha256 as string,boundary_request_sha256:digest(JSON.stringify(request)),art_catalog_sha256:art.sha256 as string,master_sha256:plan.wav_sha256};
 }
 

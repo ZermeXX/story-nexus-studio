@@ -5,11 +5,12 @@ import {verifyLongMusic} from './histoviva-long-music';
 import {createHash} from 'node:crypto';
 import {createReadStream,lstatSync,readFileSync,type Stats} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {join,resolve} from 'node:path';
+import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {prepareLongMontagePlan} from './histoviva-long-plan';
-import {verifyLongMotion} from './histoviva-long-motion';
+import {ART_COUNT,ART_BYTES,ART_FILE_BYTES} from '../src/utils/histovivaMediaBudget';
+import {readArtSource,verifyLongMotion} from './histoviva-long-motion';
 import {RENDERER_COMMIT,sha256} from './histoviva-local-preview-core';
 import {HCQS_RECEIPT_FILE,HCQS_VALIDATOR_SHA256} from './histoviva-hcqs-handoff';
 import {bindLongDraftInputs,buildLongDraftReport,assertLongDraftReport} from './histoviva-long-package';
@@ -39,6 +40,16 @@ async function main(){
  const master=capture(masterPath,180*MiB);
  const plan=await prepareLongMontagePlan(raw,master.p,request);
  ensure(master.p,master.s);
+ if(art.version===2){
+  const entries=art.content?.assets;
+  if(!Array.isArray(entries)||entries.length>ART_COUNT)throw Error('Art catalog quota');
+  let bytes=0;
+  for(const [i,a] of entries.entries()){
+   if(!Number.isSafeInteger(a?.size)||a.size<=0||a.size>ART_FILE_BYTES||(bytes+=a.size)>ART_BYTES)throw Error('Art catalog quota');
+   const {p,s}=capture(join(dirname(resolve(requestPath)),'art-source-'+i+'.bin'),ART_FILE_BYTES);
+   readArtSource(art,a,i,requestPath);ensure(p,s);
+  }
+ }
  await verifyLongMotion(plan.motion_sources,requestPath,art);
  await verifyLongMusic(plan.music_source,requestPath);
  await verifyBrand(plan.brand,process.env.NEXUS_HISTOVIVA_BRAND_DIR);

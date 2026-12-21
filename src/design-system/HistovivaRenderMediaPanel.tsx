@@ -1,3 +1,4 @@
+import {MOTION_COUNT,MOTION_BYTES} from '../utils/histovivaMediaBudget';
 import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
 import {defaultBrand,v8Style,type BrandSettings} from '../utils/histovivaBrand';
 import {useEffect,useRef,useState} from 'react';
@@ -90,6 +91,7 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
    <label>Лицензия / разрешение коммерческого использования<textarea className={field} maxLength={2048} value={rights} onChange={e=>setRights(e.target.value)}/></label>
    <button type="button" disabled={!file||!source.trim()||!rights.trim()} onClick={()=>void save()}>Сохранить материал для 4K</button>
    {media.music&&<div className="break-all">Музыка: {media.music.name} · {Math.round(media.music.meta.gain*100)}% <button type="button" onClick={()=>void save({...media,music:undefined})}>Удалить музыку</button></div>}
+   <small>Клипы: {media.motion.length}/{MOTION_COUNT} · {(media.motion.reduce((n,r)=>n+r.meta.bytes,0)/MiB).toFixed(1)} / {MOTION_BYTES/MiB} МиБ. Доступность места проверяется при экспорте.</small>
    {media.motion.map(row=><div className="break-all" key={row.meta.shot_id+':'+(row.meta.mode==='sequence'?row.meta.fragment_index:'legacy')}>{row.meta.shot_id}: {row.name} {row.meta.mode==='sequence'?' · фрагмент '+(row.meta.fragment_index+1)+' · '+row.meta.duration_seconds+' с':' · прежний режим'} <button type="button" disabled={media.motion.filter(v=>v.meta.shot_id===row.meta.shot_id).at(-1)!==row} onClick={()=>void save({...media,motion:media.motion.filter(v=>v!==row)})}>Удалить последний фрагмент</button></div>)}
   </fieldset><small role="status">{busy?'Сохранение…':message}</small>
  </details>;

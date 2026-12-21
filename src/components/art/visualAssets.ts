@@ -1,10 +1,11 @@
 import {type AssetMetadata,validateAssetLineage} from './assetMetadata';
 import {inspectHeader} from './assetHeader';
+import {ART_COUNT,ART_BYTES} from '../../utils/histovivaMediaBudget';
 export const ASSET_LIMIT=32*1024*1024;
 export const ASSET_TYPES=['image/png','image/jpeg','image/webp'] as const;
 export type VisualAsset={id:string;file:File;metadata?:AssetMetadata;width?:number;height?:number;thumbnail?:string;category:'image'|'background'|'overlay'|'texture'|'reference'};
-export function addVisualAsset(items:readonly VisualAsset[],asset:VisualAsset):VisualAsset[]{
- if(!ASSET_TYPES.some(t=>t===asset.file.type)||asset.file.size===0||items.length>=30||items.reduce((n,a)=>n+a.file.size,0)+asset.file.size>ASSET_LIMIT)throw new Error('asset-limit-or-type');
+export function addVisualAsset(items:readonly VisualAsset[],asset:VisualAsset,production=false):VisualAsset[]{
+ if(!ASSET_TYPES.some(t=>t===asset.file.type)||asset.file.size===0||items.length>=(production?ART_COUNT:30)||items.reduce((n,a)=>n+a.file.size,0)+asset.file.size>(production?ART_BYTES:ASSET_LIMIT)||asset.file.size>ASSET_LIMIT)throw new Error('asset-limit-or-type');
  validateAssetLineage(items,asset);
  return [...items,asset];
 }

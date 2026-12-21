@@ -17,7 +17,7 @@ export async function renderUhd(request:ReturnType<typeof sceneRequest>,wav:File
   const sha256=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
   const project={format:'story-nexus-project',version:1,content,sha256};
   store=await AssetStore.open();
-  const art=await store.exportBackup(s.project);
+  const {catalog:art,files:artFiles}=await store.exportRenderCatalog(s.project);
   const selection=await db.histovivaRenderMedia(request.project_id,request.revision);
   const media=validateRenderMedia(selection.media);
   const shots=s.payload.production?.narrative_scenes?.flatMap(x=>x.shots??[])??[];
@@ -31,7 +31,7 @@ export async function renderUhd(request:ReturnType<typeof sceneRequest>,wav:File
   for(const row of stills)if(await mediaDigest(row.file)!==row.meta.sha256)throw Error('UHD PNG изменился.');
   const complete={...request,...(media.brand?{brand:media.brand}:{}),...(stills.length?{prepared_stills:stills.map(r=>r.meta)}:{}),...(media.motion.length?{motion_sources:media.motion.map(x=>x.meta)}:{}),...(media.music?{music_source:media.music.meta}:{})};
   const parts=[project,complete,art].map(obj=>new Blob([JSON.stringify(obj)]));
-  parts.push(wav,...media.motion.map(x=>x.file),...(media.music?[media.music.file]:[]),...stills.map(r=>r.file));
+  parts.push(wav,...media.motion.map(x=>x.file),...(media.music?[media.music.file]:[]),...stills.map(r=>r.file),...artFiles);
   await check();
   if((await db.histovivaRenderMedia(request.project_id,request.revision)).token!==selection.token)throw Error('Медиаданные изменились.');
   const r=await fetch('/local/histoviva/uhd',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',
