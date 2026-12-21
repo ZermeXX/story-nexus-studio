@@ -83,15 +83,19 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    };
    await current();
    const r=await fetch('/local/histoviva/vox',{method:'POST',mode:'same-origin',redirect:'error',credentials:'omit',signal:controller.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:spoken});
+   if(r.status===412)throw Error('Нужен точный утверждённый WAV голоса B (NEXUS_VOX_SPEAKER). Подмена тембра запрещена.');
    if(r.status===409)throw Error('Локальный синтез занят.');
    if(r.status===400)throw Error('Разделите текст на части до 720 символов на предложение и до 120 секций.');
    if(!r.ok||!r.headers.get('content-type')?.startsWith('audio/wav'))throw Error('Синтез недоступен. Проверьте установку VoxCPM2 на локальном сервере.');
+   if(r.headers.get('X-Nexus-Voice-Reference-SHA256')!==HISTOVIVA_PRODUCTION_PROFILE.voice.referenceSha256)throw Error('Сервер не подтвердил утверждённый референс B. Результат не принят.');
    const file=new File([await r.blob()],'nexus-voice.wav',{type:'audio/wav'});
    await inspectHistovivaMasterWav(file);await current();
    const lines=r.headers.get('X-Nexus-Sections');
    if(lines)voiceSections.set(file,lines.split(',').join('\n'));
    if(input.current)input.current.value='';
-   reset();setWav(file);setMessage('Прослушайте результат и сохраните привязку. Для следующего запуска сохраните WAV в браузере или скачайте файл.');
+   const actualWpm=Number(r.headers.get('X-Nexus-Voice-WPM'));
+   const paceOK=Number.isFinite(actualWpm)&&actualWpm>=130&&actualWpm<=140;
+   reset();setWav(file);setMessage('Voice B · '+(Number.isFinite(actualWpm)?actualWpm.toFixed(1):'—')+' слов/мин. '+(paceOK?'Темп в допуске. ':'Темп вне допуска — кандидат, не принимайте без исправления. ')+'Прослушайте результат и проверьте речь. Для следующего запуска сохраните WAV в браузере или скачайте файл.');
   }catch(e){if(alive.current)setMessage(controller.signal.aborted?'Синтез отменён.':String(e))}
   finally{vox.current=null;lock.current=false;if(alive.current){setGenerating(false);setBusy(false)}}
  }
@@ -99,7 +103,6 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
  return <details data-histoviva-master-panel className="rounded border border-studio-border bg-studio-bg p-3 min-w-0">
   <summary className="cursor-pointer font-semibold">Nexus Voice — привязка мастер-аудио V2</summary>
   <div className="grid gap-3 min-w-0 mt-3">
-   <small>HCQS-1.0 · EN: {HISTOVIVA_PRODUCTION_PROFILE.voice.name} (мужской), цель {HISTOVIVA_PRODUCTION_PROFILE.voice.targetWpm} слов/мин, допуск {HISTOVIVA_PRODUCTION_PROFILE.voice.minWpm}–{HISTOVIVA_PRODUCTION_PROFILE.voice.maxWpm}. Сохранить стабильный тембр; A1 — диктор, A2 — музыка под речь, A3 — атмосфера. Принят только образец; полный синтез не разрешён.</small>
    <p>По умолчанию WAV доступен до закрытия сеанса. Для восстановления в этом браузере отметьте сохранение WAV перед привязкой. Новая привязка заменит прежний локальный WAV или удалит его при снятой отметке.</p>
    <label><input type="checkbox" disabled={disabled||busy} checked={retain} onChange={e=>setRetain(e.target.checked)}/> Сохранить WAV и границы синтеза в этом браузере</label>
    <p>Ревизия: {snapshot.project.revision}. Статус последней проверки: <strong data-master-status aria-live="polite" className="inline-block rounded px-2 py-1 font-bold" style={{background:status==='current'?'#153e32':status==='stale'?'#553b18':'#303447',color:status==='current'?'#b5f5d5':status==='stale'?'#ffe1a0':'#e0e4f4'}}>{status}</strong>. Речь не проверена; выравнивание не выполнено.</p>
@@ -108,7 +111,7 @@ export function HistovivaMasterPanel({snapshot,storage,disabled,onBind}:{snapsho
    <label className="grid gap-1 min-w-0">Дикторский текст<textarea aria-label="Master spoken" className={field} rows={4} maxLength={262144} disabled={disabled||busy} value={spoken} onChange={e=>{setSpoken(e.target.value);setWav(null);if(input.current)input.current.value="";reset()}}/></label>
    <label className="grid gap-1 min-w-0">Карта нормализации (JSON, UTF-16)<small>Укажите точные диапазоны исходного и дикторского текста. Для замен необходима причина. Соответствия не создаются автоматически.</small><textarea aria-label="Master map" className={field} rows={6} maxLength={8*1024*1024} disabled={disabled||busy} value={mapText} onChange={e=>{setMapText(e.target.value);reset()}}/></label>
    <label className="grid gap-1 min-w-0">Локальный PCM WAV<input ref={input} aria-label="Master WAV" className={field} type="file" accept=".wav,audio/wav,audio/x-wav" disabled={disabled||busy} onChange={e=>{const f=e.target.files?.[0];reset();if(f&&f.size>histovivaMasterWavLimit()){e.target.value='';setWav(null);setMessage('Файл превышает предел проверки WAV.');}else setWav(f??null)}}/></label>
-   {location.origin==='http://127.0.0.1:3000'&&(generating?<button type="button" onClick={()=>vox.current?.abort()}>Отменить синтез</button>:<button type="button" className={field} disabled={disabled||busy||!spoken.trim()} onClick={()=>void synthesize()}>Озвучить локально · VoxCPM2</button>)}
+   {location.origin==='http://127.0.0.1:3000'&&(generating?<button type="button" onClick={()=>vox.current?.abort()}>Отменить синтез</button>:<button type="button" className={field} disabled={disabled||busy||!spoken.trim()} onClick={()=>void synthesize()}>Озвучить локально · VoxCPM2 / Voice B</button>)}
    {wav&&url&&<><audio className="w-full" controls src={url}/><a href={url} download="nexus-voice.wav">Скачать WAV</a></>}
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2"><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy||!wav} onClick={()=>void act(true)}>Сохранить привязку</button><button className="min-h-12 w-full px-3 py-2" type="button" disabled={disabled||busy} onClick={()=>void act(false)}>Проверить привязку</button></div>
    {status==='current'&&wav&&binding&&binding.project_id===snapshot.project.projectId&&binding.revision===snapshot.project.revision&&binding.source_text===source&&binding.spoken_text===spoken&&wav.size<=WAV_INSPECTION_LIMIT&&<HistovivaPcmPreview key={binding.master_audio.sha256+":"+binding.revision} file={wav} sha={binding.master_audio.sha256} draftText={spoken} draftDisabled={disabled||busy} draftGuard={guardDraft}/>}

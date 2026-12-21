@@ -1,16 +1,23 @@
 import {draftWords} from '../utils/histovivaAnchorDraft';
 import express,{type Express} from 'express';
 import {createReadStream} from 'node:fs';
-import {mkdtemp,readFile,rm,stat} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,rm,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {join,isAbsolute} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
+import {HISTOVIVA_PRODUCTION_PROFILE} from '../utils/histovivaProductionProfile';
 import {inspectHistovivaWav} from '../utils/histovivaVoiceInput';
 
 const run=promisify(execFile);
 const model='VoxCPM2-Q8_0.gguf',projector='mmproj-VoxCPM2-BF16.gguf';
+export async function readApprovedVoiceB(path:string|undefined){
+ if(!path||!isAbsolute(path)||(await stat(path)).size!==3517518)throw Error('VOICE_B_REFERENCE_REQUIRED');
+ const data=await readFile(path);
+ if(data.length!==3517518||createHash('sha256').update(data).digest('hex')!==HISTOVIVA_PRODUCTION_PROFILE.voice.referenceSha256)throw Error('VOICE_B_REFERENCE_REQUIRED');
+ return data;
+}
 export function voiceParts(text:string){
  if(!text.trim()||text.length>40000||text.includes('\0'))throw Error('Invalid narration');
  const parts:string[]=[];
@@ -37,6 +44,10 @@ export function registerVox(app:Express){
   if(busy){res.sendStatus(409);return}
   let parts:string[];
   try{parts=voiceParts(req.body)}catch{res.sendStatus(400);return}
+  // Never fall back to the model's unconditioned default voice.
+  let approved:Buffer;
+  try{approved=await readApprovedVoiceB(process.env.NEXUS_VOX_SPEAKER)}catch{res.status(412).json({error:'VOICE_B_REFERENCE_REQUIRED'});return}
+  if(busy){res.sendStatus(409);return}
   busy=true;
   const ac=new AbortController();
   res.once('close',()=>ac.abort());
@@ -52,11 +63,11 @@ export function registerVox(app:Express){
    const chunks:Buffer[]=[];
    let bytes=0,words=0;
    const boundaries:string[]=[];
-   const speaker=process.env.NEXUS_VOX_SPEAKER;
-   if(speaker&&!isAbsolute(speaker))throw Error('Invalid speaker path');
+   const speaker=join(work,HISTOVIVA_PRODUCTION_PROFILE.voice.referenceWav);
+   await writeFile(speaker,approved,{mode:0o600,flag:'wx'});
    for(const [i,text] of parts.entries()){
     const out=join(work,i+'.wav');
-    await run(cli,['-m',join(dir,model),'--mmproj',join(dir,projector),'-ngl','0','-t','6','--seed','42',...(speaker?['--tts-speaker-file',speaker]:[]),'-p',text,'-o',out],opts);
+    await run(cli,['-m',join(dir,model),'--mmproj',join(dir,projector),'-ngl','0','-t','6','--seed','20261222','--tts-speaker-file',speaker,'-p',text,'-o',out],opts);
     if((await stat(out)).size>16000000)throw Error('Take too large');
     const raw=await readFile(out);
     const a=await inspectHistovivaWav(new Blob([Uint8Array.from(raw)]));
@@ -74,6 +85,9 @@ export function registerVox(app:Express){
    header.writeUInt32LE(16,16);header.writeUInt16LE(1,20);header.writeUInt16LE(1,22);
    header.writeUInt32LE(48000,24);header.writeUInt32LE(96000,28);header.writeUInt16LE(2,32);header.writeUInt16LE(16,34);
    header.write('data',36);header.writeUInt32LE(bytes,40);
+   const wpm=req.body.trim().split(/\s+/u).length*60/(bytes/96000);
+   res.set('X-Nexus-Voice-Reference-SHA256',HISTOVIVA_PRODUCTION_PROFILE.voice.referenceSha256);
+   res.set('X-Nexus-Voice-WPM',wpm.toFixed(4));
    res.set('X-Nexus-Sections',boundaries.join(','));
    res.set('Cache-Control','no-store').type('audio/wav').send(Buffer.concat([header,...chunks]));
   }catch{if(!res.destroyed&&!res.headersSent)res.sendStatus(422)}
