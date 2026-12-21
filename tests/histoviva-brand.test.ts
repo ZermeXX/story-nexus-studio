@@ -70,7 +70,7 @@ test('existing local server exposes only verified asset availability to same-ori
   await handler({socket:{remoteAddress:remote},get:(k:string)=>k==='host'?host:site},res);
   return {status,data};
  }
- assert.deepEqual(await invoke('127.0.0.1:3000','same-origin','127.0.0.1'),{status:200,data:{primary:true,reserve:true,outro:true}});
+ assert.deepEqual(await invoke('127.0.0.1:3000','same-origin','127.0.0.1'),{status:200,data:{primary:true,reserve:true,outro:true,intro:true,subscribe:true,badgeFont:true}});
  assert.equal((await invoke('127.0.0.1:3000','cross-site','127.0.0.1')).status,403);
  assert.equal((await invoke('127.0.0.1:3000','same-origin','192.0.2.1')).status,403);
 });

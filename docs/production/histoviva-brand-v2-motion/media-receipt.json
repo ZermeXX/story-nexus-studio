@@ -1,0 +1,64 @@
+{
+  "base_commit": "ddb473dfdf62cf75aa627fa9963ff85a4ea5ed59",
+  "component_media": {
+    "intro": {
+      "path": "assets/intro/Histoviva_Echoes_of_Time_4K.mp4",
+      "sha256": "fdafec63b1b1c6ffe2b01cc85627d3a18dad3bf9299b640eb31998b9ad6c40eb",
+      "bytes": 7847353,
+      "frames": 180,
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "duration_s": 6.0,
+      "codec": "h264",
+      "pixel_format": "yuv420p",
+      "audio": "aac",
+      "audio_samples": 288000,
+      "audio_rate": 48000,
+      "audio_channels": 2,
+      "video_bitrate": 10207817,
+      "decode_exit_code": 0,
+      "source_audio_peak_dbfs": -11.715247263862222
+    },
+    "subscribe": {
+      "path": "assets/subscribe/Histoviva_Golden_Subscribe_4K.mov",
+      "sha256": "fa8b49d5394f04ce03bb9536b53c706bc294cc14b78b9439ab011eb8d65029e8",
+      "bytes": 14867881,
+      "frames": 150,
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "duration_s": 5.0,
+      "codec": "qtrle",
+      "pixel_format": "argb",
+      "audio": "pcm_s16le",
+      "audio_samples": 240000,
+      "audio_rate": 48000,
+      "audio_channels": 2,
+      "video_bitrate": 22247793,
+      "decode_exit_code": 0,
+      "alpha_samples": [
+        {
+          "sec": 0.0,
+          "min": 0,
+          "max": 0,
+          "transparent_fraction": 1.0
+        },
+        {
+          "sec": 2.8,
+          "min": 0,
+          "max": 255,
+          "transparent_fraction": 0.9534432870370371
+        },
+        {
+          "sec": 4.966667,
+          "min": 0,
+          "max": 2,
+          "transparent_fraction": 0.9534432870370371
+        }
+      ],
+      "source_audio_peak_dbfs": -16.939151564182268
+    }
+  },
+  "production_ready": false
+}

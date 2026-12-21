@@ -30,8 +30,8 @@ def run(p,device,viewport,mobile):
   logo=outer.get_by_role('checkbox',name='Золотой логотип')
   end=outer.get_by_role('checkbox',name='Конечная заставка',exact=False)
   expect(logo).to_be_enabled(timeout=15000);expect(end).to_be_enabled()
-  for name in ('Универсальное вступление','Анимация подписки','Фирменные плашки'):
-   cb=outer.get_by_role('checkbox',name=name,exact=False);expect(cb).to_be_disabled();expect(cb).not_to_be_checked()
+  for name in ('Echoes of Time','Golden Subscribe','Фирменные плашки V8'):
+   cb=outer.get_by_role('checkbox',name=name,exact=False);expect(cb).to_be_enabled();expect(cb).not_to_be_checked()
   profile=outer.locator('details').filter(has_text='Общий профиль плашек').first
   if not profile.evaluate('x=>x.open'): profile.locator('summary').click()
   return outer,logo,end
@@ -76,10 +76,10 @@ def run(p,device,viewport,mobile):
  outer.get_by_role('combobox',name='Вариант',exact=True).select_option('primary');logo.uncheck();end.uncheck();save(outer)
  page.reload(wait_until='domcontentloaded');choose_project(name);outer,logo,end=panel()
  expect(logo).not_to_be_checked();expect(end).not_to_be_checked();expect(outer.get_by_role('combobox',name='Вариант',exact=True)).to_have_value('primary');check_values(outer,colors,ranges,'4.7')
- assert statuses and all(s==200 and data=={'primary':True,'reserve':True,'outro':True} for s,data in statuses),statuses
+ assert statuses and all(s==200 and data=={'primary':True,'reserve':True,'outro':True,'intro':True,'subscribe':True,'badgeFont':True} for s,data in statuses),statuses
  assert not errors,errors
  assert not blocked,blocked
- result={'device':device,'viewport':viewport,'mobile_emulation':mobile,'switches':True,'profile_9_fields':True,'reload_enabled_and_disabled':True,'project_isolation':True,'missing_originals_disabled':True,'real_asset_endpoint':len(statuses),'external_requests':len(blocked),'page_errors':len(errors),'panel_within_viewport':True}
+ result={'device':device,'viewport':viewport,'mobile_emulation':mobile,'switches':True,'profile_9_fields':True,'reload_enabled_and_disabled':True,'project_isolation':True,'new_components_default_off':True,'real_asset_endpoint':len(statuses),'external_requests':len(blocked),'page_errors':len(errors),'panel_within_viewport':True}
  results.append(result);print(json.dumps(result),flush=True)
  context.close();b.close()
 with sync_playwright() as p:

@@ -1,5 +1,5 @@
-import {appendOutroAudio,verifyBrand} from './histoviva-brand';
-import {brandFrames,projectBrand,BRAND_ASSETS} from '../src/utils/histovivaBrand';
+import {applyBrandAudio,verifyBrand} from './histoviva-brand';
+import {brandFrames,projectBrand,brandKeys,BRAND_ASSETS} from '../src/utils/histovivaBrand';
 import {verifyPreparedStillFiles,verifyUhdPng} from './histoviva-long-stills';
 import {projectPreparedStills,noStillMotionOverlap} from '../src/utils/histovivaPreparedStills';
 import {verifyLongMusic,mixedMasterArgs} from './histoviva-long-music';
@@ -81,7 +81,7 @@ async function main(){
  if(compact){
   const frames=brandFrames(raw?.content?.payload?.histoviva_master?.master_audio?.sample_count/1600,projectBrand(request.brand));
   const budget=longDiskBudget(frames,masterSize,mediaBytes,projectPreparedStills(request.prepared_stills).reduce((n,m)=>n+m.bytes,0));
-  assertLongDisk(parent,workRoot,budget.output,budget.work+(request.brand?.outro?BRAND_ASSETS.outro.bytes:0)+(request.brand?.logo?2*1024*1024:0));
+  assertLongDisk(parent,workRoot,budget.output,budget.work+(request.brand?brandKeys(projectBrand(request.brand)!).reduce((n,k)=>n+BRAND_ASSETS[k].bytes,0):0)+(request.brand?.badges?64*1024*1024:0));
  }else{
   // Preserve the already accepted short synthetic CLI path.
   if(request.mode!=='synthetic-long-4k-pilot')throw Error('Invalid long render mode');
@@ -124,12 +124,12 @@ async function main(){
   // Stage on the final filesystem so verified output is renamed, never copied.
   stage=mkdtempSync(join(parent,'.nexus-output-'));
   const file=join(stage,'draft.mp4');
-  const audioArgs=appendOutroAudio(plan.music_source&&music?mixedMasterArgs(master,narrationFrames,plan.music_source,music):masterClockArgs(master,narrationFrames),brand.outro,narrationFrames);
+  const audioArgs=applyBrandAudio(plan.music_source&&music?mixedMasterArgs(master,narrationFrames,plan.music_source,music):masterClockArgs(master,narrationFrames),brand,plan.brand,narrationFrames);
   const encoderArgs=[...audioArgs,'-vf','setpts=N/(30*TB),setsar=1,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709','-r','30','-fps_mode','cfr','-c:v','libx264','-preset','veryfast','-b:v','40M','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-maxrate','45M','-bufsize','90M','-movflags','+faststart',file];
   if(compact){
    // Same pinned renderer, one bounded batch at a time. The final encoder
    // sees a continuous frame stream and the complete original audio clock.
-   await streamLongRender({work,assets,env,batches:plan.batches,timeline,frames:plan.frames,logo:brand.logo,outro:brand.outro,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
+   await streamLongRender({work,assets,env,batches:plan.batches,timeline,frames:plan.frames,...brand,brand:plan.brand,badgeEvents:plan.badgeEvents,manifest:pieces=>makeManifest(pieces),probe:p=>probe(p,false),encoderArgs:['-filter_threads','1','-filter_complex_threads','1',...encoderArgs.slice(0,-1),'-threads','2',file]});
   }else{
    writeFileSync(join(work,'manifest.json'),JSON.stringify(makeManifest(timeline,true)));
    run('python3',['-I','assemble_scenes.py','manifest.json','--assets-dir','assets']);

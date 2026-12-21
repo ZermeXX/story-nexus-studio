@@ -1,4 +1,4 @@
-import {defaultBrand,type BrandSettings} from '../utils/histovivaBrand';
+import {defaultBrand,v8Style,type BrandSettings} from '../utils/histovivaBrand';
 import {useEffect,useRef,useState} from 'react';
 import type {ProjectSnapshot} from '../utils/workspaceProjectContext';
 import type {ProjectStorage} from '../utils/projectStorage';
@@ -51,11 +51,13 @@ export function HistovivaRenderMediaPanel({snapshot,storage,disabled}:{snapshot:
    <label>Вариант<select className={field} value={brand.logoVariant} onChange={e=>{const logoVariant=e.target.value as BrandSettings['logoVariant'];setBrand({...brand,logoVariant,logo:brand.logo&&!!brandStatus[logoVariant]})}}><option value="primary">Основной · чёрно-золотой</option><option value="reserve">Резервный · сине-золотой</option></select></label>
    <label><input type="checkbox" checked={brand.outro} disabled={!brandStatus.outro&&!brand.outro} onChange={e=>setBrand({...brand,outro:e.target.checked})}/> Конечная заставка · 20 с (со своим звуком)</label>
    <small>Заставка добавляется после диктора; общий хронометраж не более 20 мин. Файлы проверяются локально по SHA-256.</small>
-   <label><input type="checkbox" disabled checked={false}/> Универсальное вступление — оригинал отсутствует</label>
-   <label><input type="checkbox" disabled checked={false}/> Анимация подписки — оригинал отсутствует</label>
-   <label><input type="checkbox" disabled checked={false}/> Фирменные плашки — оригиналы отсутствуют</label>
-   <details className="min-w-0"><summary className="cursor-pointer">Общий профиль плашек (кандидат, не применяется без оригиналов)</summary>
-   <p>Raleway Bold · единые настройки для всех типов плашек. Шрифт и исходные значения подлежат подтверждению.</p>
+   <label><input type="checkbox" checked={brand.intro} disabled={!brandStatus.intro&&!brand.intro} onChange={e=>setBrand({...brand,intro:e.target.checked,introAfterFrame:brand.introAfterFrame??0})}/> Echoes of Time · 6 с</label>
+   {brand.intro&&<label>Кадр после крючка (существующая граница плана, 30 FPS)<input className={field} type="number" min="1" step="1" value={brand.introAfterFrame??0} onChange={e=>setBrand({...brand,introAfterFrame:Number(e.target.value)})}/></label>}
+   <label><input type="checkbox" checked={brand.subscribe} disabled={!brandStatus.subscribe&&!brand.subscribe} onChange={e=>setBrand({...brand,subscribe:e.target.checked,subscribeAtFrame:brand.subscribeAtFrame??0})}/> Golden Subscribe · 5 с</label>
+   {brand.subscribe&&<label>Кадр начала подписки (30 FPS, по дикторской шкале)<input className={field} type="number" min="0" step="1" value={brand.subscribeAtFrame??0} onChange={e=>setBrand({...brand,subscribeAtFrame:Number(e.target.value)})}/></label>}
+   <label><input type="checkbox" checked={brand.badges} disabled={(!brandStatus.badgeFont||!brandStatus.primary)&&!brand.badges} onChange={e=>setBrand({...brand,badges:e.target.checked,badgeVersion:8,badgeStyle:brand.badgeVersion===8||JSON.stringify(brand.badgeStyle)!==JSON.stringify(defaultBrand().badgeStyle)?brand.badgeStyle:v8Style()})}/> Фирменные плашки V8</label>
+   <details className="min-w-0"><summary className="cursor-pointer">Общий профиль плашек V8</summary>
+   <p>Raleway Bold · существующие подписи сцен, единый профиль.</p>
    <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
    {(['text','fill','accent','background'] as const).map((k,i)=><label key={k} className="grid gap-1 min-w-0">{['Текст','Заливка','Акцент','Фон'][i]}<input className="w-full h-9 cursor-pointer" aria-label={'Badge '+k} type="color" value={brand.badgeStyle[k]} onChange={e=>setBrand({...brand,badgeStyle:{...brand.badgeStyle,[k]:e.target.value}})}/></label>)}
    </div>

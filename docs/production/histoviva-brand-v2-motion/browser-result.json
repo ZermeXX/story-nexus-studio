@@ -1,0 +1,33 @@
+{
+  "base_commit": "ddb473dfdf62cf75aa627fa9963ff85a4ea5ed59",
+  "results": [
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "mobile_emulation": false,
+      "new_switches": true,
+      "placement_persisted": true,
+      "v8_global_style_persisted": true,
+      "real_asset_endpoint": 3,
+      "external_requests": 0,
+      "page_errors": 0
+    },
+    {
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile_emulation": true,
+      "new_switches": true,
+      "placement_persisted": true,
+      "v8_global_style_persisted": true,
+      "real_asset_endpoint": 3,
+      "external_requests": 0,
+      "page_errors": 0
+    }
+  ]
+}

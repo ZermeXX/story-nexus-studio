@@ -1,4 +1,4 @@
-import {brandFrames} from './histovivaBrand';
+import {brandFrames,brandBadgeEvents} from './histovivaBrand';
 import {AssetStore} from '../components/art/assetStore';
 import {ProjectStorage,openProjectDatabase} from './projectStorage';
 import {checkPreparedStillBindings} from './histovivaPreparedStills';
@@ -78,6 +78,10 @@ export async function preflightLongScenes(project:ProjectRecord,b:HistovivaMaste
  if(JSON.stringify(after.scenes)!==JSON.stringify(first.scenes)||after.checks.some(c=>c.status!=='matched'))
   throw Error('Данные Nexus Art изменились в процессе проверки.');
  if((await storage.histovivaRenderMedia(project.projectId,project.revision)).token!==selection.token)throw Error('UHD материалы изменились.');
- return {frames:brandFrames(frames,selection.media.brand),images:seen.size,production_ready:false};
+ const brand=selection.media.brand;
+ const ranges=request.boundaries.map((b,i)=>({shot_id:b.shotId,start_frame:b.sample/1600,end_frame:request.boundaries[i+1]?.sample/1600||frames}));
+ if(brand?.intro&&!ranges.some(r=>r.start_frame===brand.introAfterFrame))throw Error('Вступление должно стоять на существующей границе плана.');
+ brandBadgeEvents(brand,first.scenes,ranges);
+ return {frames:brandFrames(frames,brand),images:seen.size,production_ready:false};
  }finally{art.close();storage.close()}
 }
