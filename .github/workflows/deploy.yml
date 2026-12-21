@@ -44,8 +44,10 @@ jobs:
       - name: Build Project
         run: bun run build
 
-      - name: Full unit regression
-        run: bun test
+      # Physical FFmpeg/Brand Kit tests require the private production workstation.
+      # Do not download proprietary project files into the public Pages pipeline.
+      - name: Static app unit regression (physical media acceptance remains separate)
+        run: bun test --test-name-pattern '^(?!.*(music decoder and mix use exact master clock|physical native 4/6/8-second input checks|physical new files, exact mixed audio clock|new binary Art path physically verifies one 4K source)).*$'
       - name: Install browser
         run: pip install playwright==1.56.0 && python -m playwright install --with-deps chromium
       - name: Verify production startup
@@ -69,6 +71,17 @@ jobs:
               assert not errors,errors
               browser.close()
           PY
+      - name: Verify updated Cover and Montage source window
+        run: |
+          mkdir -p /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/{Art,Video/nested}
+          printf 'fixture image' > /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/Art/a.png
+          printf 'fixture media' > /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/Video/nested/b.mp4
+          touch /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/Video/empty.txt
+          bunx vite preview --host 127.0.0.1 --port 4175 --strictPort > /tmp/target-ui.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4175/story-nexus-studio/ >/dev/null && break; sleep 1; done
+          NEXUS_UI_URL=http://127.0.0.1:4175/story-nexus-studio/ NEXUS_UI_EVIDENCE=screenshots/target-ui NEXUS_UI_FOLDER=/tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript python tests/browser-montage-source-window.py
       - name: Install browser for Premium Neon
         run: |
           npm install --prefix /tmp/neon-playwright --no-save --package-lock=false playwright@1.56.1
@@ -142,6 +155,13 @@ jobs:
           /tmp/neon-playwright/node_modules/.bin/playwright install --with-deps chromium
           sed 's#http://127.0.0.1:4173/story-nexus-studio/#https://zermexx.github.io/story-nexus-studio/#g' deployment/capture-neon.mjs > deployment/capture-public.mjs
           node deployment/capture-public.mjs
+      - name: Verify updated interface on live Pages
+        run: |
+          mkdir -p /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/{Art,Video/nested}
+          printf 'fixture image' > /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/Art/a.png
+          printf 'fixture media' > /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/Video/nested/b.mp4
+          touch /tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript/Video/empty.txt
+          NEXUS_UI_URL=https://zermexx.github.io/story-nexus-studio/ NEXUS_UI_EVIDENCE=screenshots/target-ui NEXUS_UI_FOLDER=/tmp/nexus-ui-fixture/Histoviva_The_Voynich_Manuscript python tests/browser-montage-source-window.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

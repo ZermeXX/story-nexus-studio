@@ -7,7 +7,7 @@ base=os.environ['NEXUS_UI_URL']; folder=Path(os.environ['NEXUS_UI_FOLDER'])
 results=[]
 with sync_playwright() as p:
  for name,w,h in [('desktop',1440,1000),('mobile',390,844)]:
-  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN','/usr/bin/chromium'),args=['--no-sandbox','--no-zygote','--disable-gpu','--disable-dev-shm-usage','--single-process'])
+  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN'),args=['--no-sandbox','--no-zygote','--disable-gpu','--disable-dev-shm-usage','--single-process'])
   c=b.new_context(viewport={'width':w,'height':h},is_mobile=name=='mobile',has_touch=name=='mobile')
   page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(base,wait_until='domcontentloaded')
