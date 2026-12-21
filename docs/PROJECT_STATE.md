@@ -1,3 +1,7 @@
+# Voynich R2 Voice B — diagnostic 2026-12-21
+
+Run 50822220750 PASS (diagnostic only); production 50801733514 QC FAIL. Artifact 17441868359 encrypted archive retained. Master SHA256 9080955a9c3c498a58bf88cff1298fe3a45db5f3eecaf7c6656e9ed702ec2ac0; 46229760 samples, 963.12 s, 154.186394 WPM, raw WER 0.0084711577, 21 edits, zero clipping. Reference B SHA256 verified. All 11 segments outside 130–140 WPM; segment 2 has 11 edits. No resynthesis or tempo manipulation performed; plaintext WAV/report not yet exported. Candidate not accepted. Preserve original segments and investigate natural pacing before correction.
+
 # Состояние проекта — Nexus Montage: нативный Blomp S3
 
 ## 2026-12-21 — Voynich R2 / запуск Voice B
