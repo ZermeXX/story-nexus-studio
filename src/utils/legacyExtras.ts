@@ -1,9 +1,11 @@
+import {validateReferenceReport,type ReferenceReport} from './referenceAnalysis';
 // Explicit allowlists for legacy scalar settings and module snapshots.
 type Scalar=string|number|boolean;
 type Obj=Record<string,unknown>;
 export interface LegacyExtras {
  project?:Record<string,Scalar>;
  render?:Record<string,Scalar|string[]|number[]|Record<string,Scalar|number[]>>;
+ reference?:ReferenceReport;
  seo?:{tone:string;selectedTitleId:string;titles:Record<string,string>[];description:string;tagsString:string};
  voice?:Record<string,Scalar|string[]>;
  thumbnails?:Partial<Record<'A'|'B'|'C',Obj>>;
@@ -107,6 +109,7 @@ function combineSettings(v:unknown):Obj{
 
 export function legacyExtras(v:unknown):LegacyExtras{
  const a=obj(v),out:LegacyExtras={};
+ if(a.reference!==undefined)out.reference=validateReferenceReport(a.reference);
  if(a.combine!==undefined)out.combine=combineSettings(a.combine);
  if(a.thumbnails!==undefined)out.thumbnails=thumbnailSlots(a.thumbnails);
  if(a.branding!==undefined)out.branding=branding(a.branding);

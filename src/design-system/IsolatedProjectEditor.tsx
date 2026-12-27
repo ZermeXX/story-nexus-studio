@@ -23,6 +23,7 @@ import {MontageCombineView} from '../components/MontageCombineView';
 import {hydrateCombine,captureCombine} from '../utils/nativeCombineBinding';
 import {loadActiveRenderJob,type AetherCombineDraftSlice} from '../utils/aetherPersistence';
 import {VerbaFlowTextWorkbench} from '../components/VerbaFlowTextWorkbench';
+import type {ReferenceReport} from '../utils/referenceAnalysis';
 import {YouTubeSeoView} from '../components/YouTubeSeoView';
 import {createDefaultYoutubeSeoState,type YoutubeSeoState} from '../utils/englishExport';
 import type {NarrativeSceneItem} from '../components/MontageCombineView';
@@ -321,6 +322,12 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
    setProduction(JSON.stringify(next.production,null,2));setScript(fullScript);setSeo(fullScript);setDirty(true);setNotice('Сцены перенесены в текущий черновик проекта.','success');
   }catch{setNotice('Перенос сцен отклонён: формат данных не поддерживается. Черновик сохранён.','error');}
  }
+ function updateNativeReference(report:ReferenceReport|undefined){
+  try{
+   const projected=applyModulePatch(currentDraft(),{module:'reference',reference:report});
+   setExtras(JSON.stringify(projected.legacyExtras,null,2));setDirty(true);
+  }catch{setNotice('Изменения Reference отклонены. Черновик сохранён.','error');}
+ }
  function updateNativeSeo(action:SetStateAction<YoutubeSeoState>){
   try{
    const draft=currentDraft();
@@ -432,7 +439,7 @@ export function IsolatedProjectEditor({ProductionWorkbench}:{ProductionWorkbench
  <VerbaFlowTextWorkbench sourceText={script} onSourceTextChange={v=>{setScript(v);setDirty(true);}} projectName={active?.project.name} narrativeScenes={nativeDraft.production?.narrative_scenes??[]} onSendToVoiceStudio={v=>{setScript(v);setDirty(true);setNativeTab("voice");}} onSendScenesToTimeline={(scenes,v)=>{transferScenes(scenes,v);setNativeTab("combine");}} onSendToYoutubeSeo={(v,scenes)=>{if(scenes.length)transferScenes(scenes,v);else{setSeo(v);setDirty(true);}setNativeTab('seo');}} onSendChaptersToYoutubeSeo={v=>{setChapters(v);setDirty(true);}} onNotify={setNotice}/>
  </fieldset>}
  {nativeDraft&&nativeTab==='seo'&&<fieldset disabled={busy} key={active?.project.projectId+':seo'} aria-label="Native YouTube SEO">
- <YouTubeSeoView projectName={active?.project.name??''} scriptContext={seo||script} narrativeScenes={nativeDraft.production?.narrative_scenes??[]} loopSlots={nativeDraft.production?.timeline_slots??[]} externalChaptersTxt={chapters} onClearExternalChapters={()=>{setChapters('');setDirty(true);}} seoState={(nativeDraft.legacyExtras?.seo as YoutubeSeoState|undefined)??createDefaultYoutubeSeoState(workspace==='histoviva'?'Historical Doc':'Cozy Ambient')} onSeoStateChange={updateNativeSeo} onApplyTitleToThumbnail={v=>{setTitle(v);setDirty(true);}} onNotify={setNotice}/>
+ <YouTubeSeoView projectName={active?.project.name??''} scriptContext={seo||script} narrativeScenes={nativeDraft.production?.narrative_scenes??[]} loopSlots={nativeDraft.production?.timeline_slots??[]} externalChaptersTxt={chapters} onClearExternalChapters={()=>{setChapters('');setDirty(true);}} seoState={(nativeDraft.legacyExtras?.seo as YoutubeSeoState|undefined)??createDefaultYoutubeSeoState(workspace==='histoviva'?'Historical Doc':'Cozy Ambient')} onSeoStateChange={updateNativeSeo} referenceReport={nativeDraft.legacyExtras?.reference} onReferenceChange={updateNativeReference} onApplyTitleToThumbnail={v=>{setTitle(v);setDirty(true);}} onNotify={setNotice}/>
  </fieldset>}
  {nativeDraft&&nativeTab==='combine'&&<fieldset disabled={busy} key={active?.project.projectId+':combine'} aria-label="Native Montage Combine">
  <MontageCombineView isolatedEditing projectScope={{workspaceId:active!.project.workspaceId,projectId:active!.project.projectId}} projectRevision={String(active!.project.revision)} projectStorage={storage.current??undefined} ghToken="" ghRepo="" ghBranch="" gdriveFolderId="" onGdriveFolderIdChange={()=>{}} driveUser={null} driveToken={null} onDriveAuthChange={()=>{}} initialCombineDraft={hydrateCombine(nativeDraft)} onCombineDraftChange={onCombineChange} transferredScript="" onClearTransferredScript={()=>{}} onOpenConfigModal={()=>setNotice('Для облачного рендера откройте производственный черновик.','warning')} onStartRenderStatus={()=>{}} onCancelRenderRun={()=>{}} onNotify={setNotice} encodeManifestBase64={()=>''} terminalStatus="idle" terminalSeconds={0} terminalLogs={[]} onClearTerminalLogs={()=>{}}/>

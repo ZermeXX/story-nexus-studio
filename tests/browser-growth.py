@@ -1,5 +1,6 @@
 """Independent real-browser Growth acceptance. Synthetic projects only."""
 from pathlib import Path
+import json
 from playwright.sync_api import sync_playwright, expect
 from premium_neon_browser import open_library, open_studio
 
@@ -23,7 +24,7 @@ with sync_playwright() as p:
         open_studio(page,"YouTube SEO")
         view=page.get_by_role("group",name="Native YouTube SEO")
         nav=view.get_by_role("navigation",name="Nexus Growth tools")
-        for label,panel in (("Заголовки A/B/C","titles"),("Описание","description"),("Главы","chapters"),("Теги","tags"),("Карточка релиза","release"),("Экспорт","export"),("Shorts","shorts")):
+        for label,panel in (("Заголовки A/B/C","titles"),("Описание","description"),("Главы","chapters"),("Теги","tags"),("Карточка релиза","release"),("Экспорт","export"),("Shorts","shorts"),("Reference","reference")):
             tab=nav.get_by_role("button",name=label,exact=True)
             tab.click()
             expect(tab).to_have_attribute("aria-pressed","true")
@@ -39,6 +40,14 @@ with sync_playwright() as p:
         data=Path(download.value.path()).read_text(encoding="utf-8")
         assert title in data and excluded not in data
         assert "SEO DESCRIPTION" in data and "YOUTUBE CHAPTERS" in data and "YOUTUBE TAGS" in data
+    def reference(view):
+        view.get_by_role("navigation",name="Nexus Growth tools").get_by_role("button",name="Reference",exact=True).click()
+        return view.get_by_role("region",name="Nexus Reference")
+    def export_reference(panel):
+        with page.expect_download() as download:
+            panel.get_by_role("button",name="Скачать JSON").click()
+        assert download.value.suggested_filename=="reference-report.json"
+        return json.loads(Path(download.value.path()).read_text())
     def save():
         page.get_by_role("button",name="Сохранить проект",exact=True).click()
         expect(page.locator(".nexus-header-status")).to_have_attribute("data-state","saved")
@@ -50,12 +59,31 @@ with sync_playwright() as p:
     title.fill(title_a)
     expect(title).to_have_value(title_a)
     export(view,title_a,title_b)
+    panel=reference(view)
+    panel.get_by_label("Ссылка YouTube").fill("https://youtu.be/abcdefghijk?si=fixture")
+    panel.get_by_role("button",name="Анализ ссылки").click()
+    expect(panel.get_by_label("Reference report")).to_contain_text("недоступны")
+    panel.get_by_label("Импорт разрешённой расшифровки",exact=False).set_input_files({"name":"reference.srt","mimeType":"application/x-subrip","buffer":b"1\n00:00:00,000 --> 00:00:10,000\nWhy now? Fixture only.\n"})
+    expect(panel.get_by_label("Reference report")).to_contain_text("Слов: 4")
+    report_a=export_reference(panel)
+    assert report_a["source"]["videoId"]=="abcdefghijk" and report_a["transcript"]["wordsPerMinute"]==24
+    assert "Fixture only" not in json.dumps(report_a)
+    with page.expect_download() as download:
+        panel.get_by_role("button",name="Скачать Markdown").click()
+    assert download.value.suggested_filename=="reference-report.md"
+    assert "HCQS-1.0" in Path(download.value.path()).read_text()
     save()
     create("the_whisker_trio","Growth fixture B")
     view,title=growth()
     expect(title).not_to_have_value(title_a)
     title.fill(title_b)
     export(view,title_b,title_a)
+    panel=reference(view)
+    expect(panel.get_by_label("Reference report")).to_have_count(0)
+    panel.get_by_label("Импорт разрешённой расшифровки",exact=False).set_input_files({"name":"reference.txt","mimeType":"text/plain","buffer":b"Other project text."})
+    expect(panel.get_by_label("Reference report")).to_contain_text("Слов: 3")
+    report_b=export_reference(panel)
+    assert report_b["source"] is None and report_b["transcript"]["wordsPerMinute"] is None
     save()
     page.reload()
     for channel,name,value,other in (("histoviva","Growth fixture A",title_a,title_b),("the_whisker_trio","Growth fixture B",title_b,title_a)):
@@ -69,6 +97,9 @@ with sync_playwright() as p:
         view,title=growth()
         expect(title).to_have_value(value)
         export(view,value,other)
+        panel=reference(view)
+        assert export_reference(panel)==(report_a if channel=="histoviva" else report_b)
+    print("NEXUS_REFERENCE_EXPORT_RELOAD_ISOLATION_PASS")
     print("NEXUS_GROWTH_METADATA_EXPORT_RELOAD_ISOLATION_PASS")
     context.close()
     browser.close()

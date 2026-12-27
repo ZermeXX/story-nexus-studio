@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {NexusReferencePanel} from './NexusReferencePanel';
+import type {ReferenceReport} from '../utils/referenceAnalysis';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Package,
@@ -52,6 +54,8 @@ interface YouTubeSeoViewProps {
   projectName: string;
   externalChaptersTxt?: string;
   onClearExternalChapters?: () => void;
+  referenceReport?: ReferenceReport;
+  onReferenceChange?: (report:ReferenceReport|undefined)=>void;
   seoState?: YoutubeSeoState;
   onSeoStateChange?: React.Dispatch<React.SetStateAction<YoutubeSeoState>>;
   shortsExportConfig?: ShortsExportManifestBlock;
@@ -237,6 +241,8 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
   projectName,
   externalChaptersTxt,
   onClearExternalChapters,
+  referenceReport,
+  onReferenceChange,
   seoState,
   onSeoStateChange,
   shortsExportConfig,
@@ -1001,8 +1007,9 @@ export const YouTubeSeoView: React.FC<YouTubeSeoViewProps> = ({
       </div>
 
       <nav aria-label="Nexus Growth tools" className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2 rounded-xl border border-emerald-400/25 bg-[#0b0f17] p-2">
-        {[["titles","Заголовки A/B/C"],["description","Описание"],["chapters","Главы"],["tags","Теги"],["release","Карточка релиза"],["export","Экспорт"],["shorts","Shorts"],["all","Все инструменты"]].map(([id,label])=><button type="button" key={id} aria-pressed={growthTab===id} onClick={()=>setGrowthTab(id)} className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold ${growthTab===id?"border-emerald-400 bg-emerald-950/70 text-emerald-100":"border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400"}`}>{label}</button>)}
+        {[["titles","Заголовки A/B/C"],["description","Описание"],["chapters","Главы"],["tags","Теги"],["release","Карточка релиза"],["export","Экспорт"],["shorts","Shorts"],...(onReferenceChange?[["reference","Reference"]]:[]),["all","Все инструменты"]].map(([id,label])=><button type="button" key={id} aria-pressed={growthTab===id} onClick={()=>setGrowthTab(id)} className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold ${growthTab===id?"border-emerald-400 bg-emerald-950/70 text-emerald-100":"border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400"}`}>{label}</button>)}
       </nav>
+      {onReferenceChange&&<div data-growth-panel="reference" style={{display:visible("reference")?undefined:"none"}}><NexusReferencePanel report={referenceReport} onChange={onReferenceChange}/></div>}
       {/* а) ОСНОВНОЙ ЗАГОЛОВОК ВИДЕО (video_title ИЗ МАНИФЕСТА) + A/B ВАРИАНТЫ */}
       <div data-growth-panel="titles" style={{display:visible("titles")?undefined:"none"}} className="bg-[#0b0f17] border border-amber-500/30 rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">

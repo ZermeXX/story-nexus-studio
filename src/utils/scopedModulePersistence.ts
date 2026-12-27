@@ -4,6 +4,7 @@ import type {LegacyExtras} from './legacyExtras';
 type Production=NonNullable<ProjectPayload['production']>;
 export type ModulePatch=
  |{module:'verbaflow';script:string;chapters:string}
+ |{module:'reference';reference:LegacyExtras['reference']}
  |{module:'seo';seoScript:string;seo?:LegacyExtras['seo']}
  |{module:'thumb';thumbnailTitle:string;thumbnailBadge:string;thumbnails?:LegacyExtras['thumbnails']}
  |{module:'voice';voice:NonNullable<LegacyExtras['voice']>}
@@ -16,6 +17,7 @@ export function applyModulePatch(input:ProjectPayload,patch:ModulePatch):Project
  const p=projectPayload(input),extra={...p.legacyExtras},prod={...(p.production??defaults())};
  switch(patch.module){
  case 'verbaflow':return projectPayload({...p,script:patch.script,chapters:patch.chapters});
+ case 'reference':{if(patch.reference===undefined)delete extra.reference;else extra.reference=patch.reference;return projectPayload({...p,legacyExtras:extra});}
  case 'seo':return projectPayload({...p,seoScript:patch.seoScript,legacyExtras:{...extra,...(patch.seo===undefined?{}:{seo:patch.seo})}});
  case 'thumb':return projectPayload({...p,thumbnailTitle:patch.thumbnailTitle,thumbnailBadge:patch.thumbnailBadge,legacyExtras:{...extra,...(patch.thumbnails===undefined?{}:{thumbnails:patch.thumbnails})}});
  case 'voice':return projectPayload({...p,legacyExtras:{...extra,voice:patch.voice}});
