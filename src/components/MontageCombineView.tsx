@@ -56,6 +56,8 @@ import {
 } from '../utils/manifestV21';
 import type {ProjectStorage} from '../utils/projectStorage';
 import { NarrativeCloudPanel } from './NarrativeCloudPanel';
+import { HyperFramesPanel } from './HyperFramesPanel';
+import { readHyperFrames, validateHyperFrames, type HyperFramesRecipe } from '../utils/hyperframesRecipe';
 import { serializeCompactDispatchJson } from '../utils/manifestDispatch';
 import { actualVisualName, validateScenarioInput, narrativeAssetIssues, redactManifestCredentials, validateManifestSubtitles, createRenderRequest } from '../utils/narrativeRenderIntegrity';
 import type { AetherCombineDraftSlice } from '../utils/aetherPersistence';
@@ -137,6 +139,7 @@ export interface ShortsExportManifestBlock {
 }
 
 export interface NarrativeSceneItem {
+  hyperframes?: HyperFramesRecipe;
   scene_index: number;
   scene_id: string;
   title?: string;
@@ -233,6 +236,7 @@ export interface NarrativeSceneItem {
 }
 
 export interface ExportedNarrativeSceneItem {
+  hyperframes?: HyperFramesRecipe;
   scene_index: number;
   scene_id: string;
   title?: string;
@@ -494,6 +498,7 @@ export function validateManifestV8(input: unknown): ManifestIssue[] {
     if (!id || ids.has(id)) add('error',label+'пустой или повторяющийся scene_id.');
     ids.add(id);
     const d = sc.duration_sec ?? sc.duration;
+    if (sc.hyperframes !== undefined) { try { validateHyperFrames(sc.hyperframes, actualVisualName(sc), d, obj(m.export_settings).fps); } catch (error) { add('error', label + (error instanceof Error ? error.message : 'HyperFrames invalid')); } }
     if (!valid(d,0.001)) add('error',label+'некорректная длительность.'); else total += d;
     if (![sc.file_name,sc.video_file,a.video_file,a.image_reference].some(v=>typeof v==='string'&&v.trim())) add('error',label+'нет визуального файла.');
     if (![sc.voiceover_file,sc.audio_file,a.voiceover_file].some(v=>typeof v==='string'&&v.trim())) add('warning',label+'нет файла диктора.');
@@ -2170,6 +2175,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
           return {
             scene_index: idx + 1,
             scene_id: sceneIdNorm,
+            ...(sc.hyperframes === undefined ? {} : {hyperframes:readHyperFrames(sc.hyperframes)}),
             ...(rawSceneTitle ? { title: rawSceneTitle } : {}),
             file_name: rawFileName,
             video_file: rawFileName,
@@ -3131,6 +3137,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     return {
       scene_index: idx + 1,
       scene_id: sceneIdStr,
+      ...(sc.hyperframes === undefined ? {} : {hyperframes:sc.hyperframes}),
       title: toEnglishSceneTitle(sc, idx),
       file_name: resolvedVideoFile,
       video_file: resolvedVideoFile,
@@ -3371,6 +3378,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     const merged = imported?.baseline ? mergeManifestRoundTrip(imported.original, imported.baseline, generated) : generated;
     const clean = redactManifestCredentials(merged) as NarrativeMontageManifest;
     validateManifestSubtitles(clean);
+    for (const scene of clean.timeline) if (scene.hyperframes !== undefined) { const raw=scene as unknown as Record<string,unknown>; validateHyperFrames(scene.hyperframes, actualVisualName(raw), raw.duration_sec??raw.duration, clean.export_settings.fps); }
     return clean;
   };
 
@@ -3547,6 +3555,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       return {
         order: idx + 1,
         scene_id: sc.scene_id,
+        ...(sc.hyperframes === undefined ? {} : {hyperframes:sc.hyperframes}),
         chapter: sc.title,
         duration_sec: sc.duration,
         camera_movement: sc.camera_movement,
@@ -5760,8 +5769,10 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         </div>
       </div>
 
+      <HyperFramesPanel scenes={narrativeScenes} fps={exportSettings.fps} onSave={(index,hyperframes)=>updateScene(index,{hyperframes})}/>
       {isolatedEditing && projectScope && projectRevision && projectStorage && <NarrativeCloudPanel storage={projectStorage} key={projectScope.workspaceId+':'+projectScope.projectId+':'+projectRevision} scope={{...projectScope,revision:projectRevision}} prepare={folder=>{
         const manifest=prepareValidatedManifestForOutput();
+        if(manifest.timeline.some(scene=>scene.hyperframes!==undefined))throw new Error('HyperFrames requires main renderer; export manifest for manual runner.');
         const scoped={...manifest,gdrive_folder_id:folder};
         if(narrativeAssetIssues(scoped).length||validateManifestV8(scoped).some(x=>x.severity==='error'))throw new Error('Manifest invalid');
         const serialized=serializeCompactDispatchJson(scoped);
