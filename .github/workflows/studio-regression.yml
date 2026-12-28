@@ -66,12 +66,15 @@ jobs:
           audit_status=0
           hub_status=0
           growth_status=0
+          prompts_status=0
           python tests/browser-ui-isolation.py | tee /tmp/ci321-ui.log || ui_status=$?
           python tests/ci321-audit.py /tmp/ci321-unit.log /tmp/ci321-storage.log /tmp/ci321-ui.log /tmp/ci323-narrative.log || audit_status=$?
           python tests/browser-connection-hub.py || hub_status=$?
           python tests/browser-growth.py || growth_status=$?
+          python tests/browser-prompts.py || prompts_status=$?
+          printf 'Nexus Prompts browser exit code: %s\n' "$prompts_status"
           printf 'Browser suite exit codes: UI=%s audit=%s hub=%s growth=%s\n' "$ui_status" "$audit_status" "$hub_status" "$growth_status"
-          test "$ui_status" -eq 0 && test "$audit_status" -eq 0 && test "$hub_status" -eq 0 && test "$growth_status" -eq 0
+          test "$ui_status" -eq 0 && test "$audit_status" -eq 0 && test "$hub_status" -eq 0 && test "$growth_status" -eq 0 && test "$prompts_status" -eq 0
       - name: Synthetic loop renderer integration
         run: |
           set -euo pipefail

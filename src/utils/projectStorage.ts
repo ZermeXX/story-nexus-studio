@@ -1,3 +1,4 @@
+import {PROMPT_KEY,initialPrompts,promptLibraryRecord,changePrompts,type PromptLibrary,type PromptMutation} from './promptLibrary';
 import {parseTracking,trackingKey,trackingValue,type TrackingRecord} from './narrativeCloudScope';
 import type {ProjectIdentity} from '../lib/connection-hub';
 import { projectPayload, type ProjectPayload } from './projectPayload';
@@ -79,6 +80,22 @@ async function assetDigest(blob:Blob):Promise<string>{
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
 }
 export class ProjectStorage {
+ /** Global text-only library, independent of workspace/project revisions. */
+ promptLibrary(expectedRevision?:number,mutation?:PromptMutation):Promise<PromptLibrary & {added:number;skipped:number}>{
+  return transaction(this.db,['metadata'],'readwrite',(tx,done,fail)=>{
+   const store=tx.objectStore('metadata'),r=store.get(PROMPT_KEY);
+   r.onsuccess=()=>{try{
+    const empty=r.result===undefined;
+    const current=empty?{revision:1,entries:initialPrompts()}:promptLibraryRecord(r.result);
+    if(mutation&&expectedRevision!==current.revision)throw Error('Библиотека изменена в другой вкладке. Обновите список и повторите действие.');
+    const result=mutation?changePrompts(current.entries,mutation):{entries:current.entries,added:0,skipped:0};
+    const next={revision:current.revision+(mutation?1:0),...result};
+    if(empty||mutation)store.put({key:PROMPT_KEY,revision:next.revision,entries:next.entries});
+    done(next);
+   }catch(e){fail(e);}};
+  });
+ }
+
  /** Tracking records live only in project-owned IndexedDB metadata. No credentials. */
  narrativeTracking(scope:ProjectIdentity,action:'read'|'write'|'clear',record?:TrackingRecord,authorized:()=>boolean=()=>true):Promise<TrackingRecord|null>{
   return transaction(this.db,['projects','metadata'],action==='read'?'readonly':'readwrite',(tx,done,fail)=>{

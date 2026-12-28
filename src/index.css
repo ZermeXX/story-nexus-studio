@@ -626,3 +626,10 @@ dialog.nexus-config-dialog::backdrop {
 .nexus-config-dialog-content {min-width:0; overflow-wrap:anywhere;}
 .nexus-config-dialog-content input:not([type=checkbox]) {min-height:44px;max-width:100%;}
 .nexus-config-dialog-content button {white-space:normal;overflow-wrap:anywhere;}
+
+/* Nexus Prompts — local utility tab, using the established touch and focus tokens. */
+.nexus-prompts :is(button,input,select,summary){min-height:var(--studio-touch-height);max-width:100%; }
+.nexus-prompts :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--studio-focus-ring);outline-offset:2px;}
+.nexus-prompts :is(pre,h3,p){overflow-wrap:anywhere;}
+.neon-dashboard-nav button[title="Nexus Prompts"] .neon-symbol{width:56px;height:56px;}
+@media(max-width:800px){.neon-dashboard-nav button[title="Nexus Prompts"] .neon-symbol{width:36px;height:36px;}}
