@@ -17,6 +17,13 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
  const pending=useRef(false),mounted=useRef(false);
  const textId=useId();
  const titleRef=useRef<HTMLDivElement>(null);
+ const initialDraft=useRef<PromptDraft|null>(null),editorTrigger=useRef<HTMLElement|null>(null);
+ const dirty=!!draft&&JSON.stringify(draft)!==JSON.stringify(initialDraft.current);
+ useEffect(()=>{
+  if(!dirty)return;
+  const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+  window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);
+ },[dirty]);
  function failure(e:unknown){setError(e instanceof Error?e.message:'Операция не выполнена.');}
  async function load(){
   if(pending.current)return;pending.current=true;setBusy(true);setError('');
@@ -33,10 +40,17 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
   catch(e){if(mounted.current)failure(e);return false;}
   finally{pending.current=false;if(mounted.current)setBusy(false);}
  }
- function edit(entry?:PromptEntry){
+ function edit(trigger:HTMLElement,entry?:PromptEntry){
+  editorTrigger.current=trigger;
   setEditingId(entry?.id);
-  setDraft(entry?{title:entry.title,text:entry.text,category:entry.category,source:entry.source,license:entry.license,status:entry.status,favorite:entry.favorite}:blankPrompt());
+  const next=entry?{title:entry.title,text:entry.text,category:entry.category,source:entry.source,license:entry.license,status:entry.status,favorite:entry.favorite}:blankPrompt();
+  initialDraft.current=next;setDraft(next);
   setError('');setMessage('');requestAnimationFrame(()=>titleRef.current?.querySelector('input')?.focus());
+ }
+ function closeEditor(){
+  setDraft(null);initialDraft.current=null;
+  const trigger=editorTrigger.current;editorTrigger.current=null;
+  requestAnimationFrame(()=>{if(trigger?.isConnected&&trigger.getClientRects().length)trigger.focus();});
  }
  function update<K extends keyof PromptDraft>(key:K,value:PromptDraft[K]){setDraft(d=>d?{...d,[key]:value,...((key==='text'||key==='source'||key==='license')&&value!==d[key]?{status:'draft' as const}:{})}:d);}
  async function copy(entry:PromptEntry){
@@ -64,7 +78,7 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
  return <Panel aria-label="Nexus Prompts" className="nexus-prompts grid gap-4">
   <header className="grid gap-1"><h2 className="text-studio-page font-semibold">Nexus Prompts</h2><p className="text-studio-muted">Локальная библиотека текстов, общая для каналов. Промпты не выполняются автоматически.</p></header>
   <div className="flex flex-wrap gap-2">
-   <Button className={touch} variant="primary" disabled={!library||busy||!!draft} onClick={()=>edit()}>Добавить промпт</Button>
+   <Button className={touch} variant="primary" disabled={!library||busy||!!draft} onClick={e=>edit(e.currentTarget)}>Добавить промпт</Button>
    <Button className={touch} disabled={busy||!!draft} onClick={()=>void load()}>Обновить список</Button>
    <Button className={touch} disabled={!library||busy||!!draft} onClick={download}>Экспорт JSON</Button>
    <label className="grid gap-1 text-studio-body">Импорт JSON<input aria-label="Импорт промптов JSON" type="file" accept=".json,application/json" disabled={!library||busy||!!draft} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void importFile(f);}} className="max-w-full min-h-11"/></label>
@@ -79,13 +93,13 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
    <label htmlFor={textId} className="grid gap-1">Текст промпта<textarea id={textId} rows={9} value={draft.text} maxLength={20000} disabled={busy} className="w-full min-w-0 rounded-studio-control border border-studio-border bg-studio-bg p-3 text-studio-text" onChange={e=>update('text',e.target.value)}/></label>
    <Input label="Источник" value={draft.source} maxLength={500} className={touch} disabled={busy} onChange={e=>update('source',e.target.value)}/>
    <Input label="Лицензия / права" value={draft.license} maxLength={300} className={touch} disabled={busy} onChange={e=>update('license',e.target.value)}/>
-   <Select label="Статус проверки" value={draft.status} className={touch} disabled={busy} onChange={e=>update('status',e.target.value as PromptDraft['status'])}>{PROMPT_STATUS.map(s=><option key={s} value={s}>{statuses[s]}</option>)}</Select>
+   <Select label="Статус проверки" aria-label="Статус проверки" value={draft.status} className={touch} disabled={busy} onChange={e=>update('status',e.target.value as PromptDraft['status'])}>{PROMPT_STATUS.map(s=><option key={s} value={s}>{statuses[s]}</option>)}</Select>
    <Toggle label="В избранном" checked={draft.favorite} disabled={busy} onCheckedChange={v=>update('favorite',v)}/>
-   <div className="flex flex-wrap gap-2"><Button className={touch} variant="primary" disabled={busy||!draft.title.trim()||!draft.text.trim()} onClick={()=>void mutate({type:'save',draft,id:editingId},'Промпт сохранён.').then(ok=>{if(ok)setDraft(null);})}>Сохранить промпт</Button><Button className={touch} disabled={busy} onClick={()=>{setDraft(null);setError('');}}>Отмена</Button></div>
+   <div className="flex flex-wrap gap-2"><Button className={touch} variant="primary" disabled={busy||!draft.title.trim()||!draft.text.trim()} onClick={()=>void mutate({type:'save',draft,id:editingId},'Промпт сохранён.').then(ok=>{if(ok)closeEditor();})}>Сохранить промпт</Button><Button className={touch} disabled={busy} onClick={()=>{closeEditor();setError('');}}>Отмена</Button></div>
   </Panel>}
   <div className="grid gap-2 sm:grid-cols-2">
    <Input label="Поиск промптов" type="search" className={touch} value={query} onChange={e=>setQuery(e.target.value)}/>
-   <Select label="Фильтр категории" className={touch} value={category} onChange={e=>setCategory(e.target.value as PromptCategory|'all')}><option value="all">Все категории</option>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{categories[c]}</option>)}</Select>
+   <Select label="Фильтр категории" aria-label="Фильтр категории" className={touch} value={category} onChange={e=>setCategory(e.target.value as PromptCategory|'all')}><option value="all">Все категории</option>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{categories[c]}</option>)}</Select>
    <Toggle label="Только избранные" checked={favorites} onCheckedChange={setFavorites}/>
   </div>
   {library&&<p className="text-studio-muted" aria-live="polite">Найдено: {displayed.length} из {library.entries.length}</p>}
@@ -94,7 +108,7 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
    <p className="text-studio-muted break-words">{categories[entry.category]} · v{entry.version}.0</p>
    <p className="text-studio-muted break-words">Источник: {entry.source||'Не указан'} · Права: {entry.license||'Не указаны'}</p>
    <details><summary className="min-h-11 cursor-pointer">Текст промпта</summary><pre className="whitespace-pre-wrap break-words font-sans text-studio-body">{entry.text}</pre></details>
-   <div className="flex flex-wrap gap-2"><Button className={touch} onClick={()=>void copy(entry)}>Копировать</Button><Button className={touch} aria-pressed={entry.favorite} disabled={busy||!!draft} onClick={()=>void mutate({type:'favorite',id:entry.id},'Избранное обновлено.')}>{entry.favorite?'★ В избранном':'☆ В избранное'}</Button><Button className={touch} disabled={busy||!!draft} onClick={()=>edit(entry)}>Редактировать</Button><Button className={touch} disabled={busy||!!draft} variant="ghost" onClick={()=>setDeleting(entry)}>Удалить</Button></div>
+   <div className="flex flex-wrap gap-2"><Button className={touch} onClick={()=>void copy(entry)}>Копировать</Button><Button className={touch} aria-pressed={entry.favorite} disabled={busy||!!draft} onClick={()=>void mutate({type:'favorite',id:entry.id},'Избранное обновлено.')}>{entry.favorite?'★ В избранном':'☆ В избранное'}</Button><Button className={touch} disabled={busy||!!draft} onClick={e=>edit(e.currentTarget,entry)}>Редактировать</Button><Button className={touch} disabled={busy||!!draft} variant="ghost" onClick={()=>setDeleting(entry)}>Удалить</Button></div>
   </Panel>)}</div>
   {library&&!displayed.length&&<p>Нет промптов по выбранным условиям.</p>}
   {active&&deleting&&<NexusConfirmDialog title="Удалить промпт?" message={deleting.title+' — запись будет удалена только из локальной библиотеки.'} cancelLabel="Отмена" confirmLabel="Удалить" danger onCancel={()=>setDeleting(null)} onConfirm={()=>{const id=deleting.id;setDeleting(null);void mutate({type:'delete',id},'Промпт удалён.');}}/>}
