@@ -7,7 +7,10 @@ function Editor({scene,fps,save}:{scene:NarrativeSceneItem;fps:number;save:(reci
  const source=actualVisualName(scene as unknown as Record<string,unknown>);
  const [frames,setFrames]=useState(String(scene.hyperframes?.frames??Math.round(scene.duration*fps)));
  const [regions,setRegions]=useState(scene.hyperframes?.highlights.map(row=>row.join(',')).join('\n')??'');
- const [motionMode,setMotionMode]=useState(Boolean(scene.hyperframes?.motion));
+ const [mode,setMode]=useState(scene.hyperframes?.motion?'motion':scene.hyperframes?.evidence?'evidence':'highlights');
+ const motionMode=mode==='motion';
+ const [evidenceSource,setEvidenceSource]=useState(scene.hyperframes?.evidence?JSON.stringify(scene.hyperframes.evidence.source):'');
+ const [evidenceItems,setEvidenceItems]=useState(scene.hyperframes?.evidence?JSON.stringify(scene.hyperframes.evidence.items,null,2):'');
  const [layers,setLayers]=useState<(MotionAsset&{keys:string})[]>(()=>scene.hyperframes?.motion?.layers.map(l=>({file_name:l.file_name,sha256:l.sha256,keys:JSON.stringify(l.keyframes)}))??[]);
  const [layerInput,setLayerInput]=useState('');
  const [approved,setApproved]=useState(false);
@@ -23,15 +26,15 @@ function Editor({scene,fps,save}:{scene:NarrativeSceneItem;fps:number;save:(reci
  function apply(){
   try{
    if(!approved)throw new Error('Подтвердите происхождение и права на исходник');
-   const highlights=!motionMode&&regions.trim()?regions.trim().split(/\r?\n/).map(line=>line.split(',').map(v=>v.trim()===''?NaN:Number(v))):[];
-   const recipe=validateHyperFrames({version:HYPERFRAMES_VERSION,frames:Number(frames),highlights,...(motionMode?{motion:{version:1,layers:layers.map(({keys,...ref})=>({...ref,keyframes:JSON.parse(keys)}))}}:{})},source,scene.duration,fps);
+   const highlights=mode==='highlights'&&regions.trim()?regions.trim().split(/\r?\n/).map(line=>line.split(',').map(v=>v.trim()===''?NaN:Number(v))):[];
+   const recipe=validateHyperFrames({version:HYPERFRAMES_VERSION,frames:Number(frames),highlights,...(motionMode?{motion:{version:1,layers:layers.map(({keys,...ref})=>({...ref,keyframes:JSON.parse(keys)}))}}:{}),...(mode==='evidence'?{evidence:{version:1,source:JSON.parse(evidenceSource),items:JSON.parse(evidenceItems)}}:{})},source,scene.duration,fps);
    save(recipe);setError('');
   }catch(e){setError(e instanceof Error?e.message:String(e));}
  }
  return <div className="space-y-2">
   <p>Источник: {source||'не назначен'} · {scene.duration} с · {fps} FPS · {scene.hyperframes?'HyperFrames включён':'обычный FFmpeg'}</p>
   <label className="block">Утверждённое число кадров<input aria-label="HyperFrames frames" className="ml-2 bg-slate-900 border border-slate-600 rounded px-2" value={frames} onChange={e=>{setFrames(e.target.value);setApproved(false);}} type="number" min="1" step="1"/></label>
-  <label>Режим <select aria-label="HyperFrames mode" value={motionMode?'motion':'highlights'} onChange={e=>{setMotionMode(e.target.value==='motion');setApproved(false);}}><option value="highlights">Программная подсветка</option><option value="motion">Nexus Motion · 2.5D</option></select></label>
+  <label>Режим <select aria-label="HyperFrames mode" value={mode} onChange={e=>{setMode(e.target.value);setApproved(false);}}><option value="highlights">Программная подсветка</option><option value="motion">Nexus Motion · 2.5D</option><option value="evidence">Nexus Motion · Evidence</option></select></label>
  {motionMode?<div className="space-y-2">
   <p className="text-xs">В Nexus Art скопируйте ссылки двух или трёх проверенных слоёв. Первый — непрозрачный JPG/PNG, совпадающий с источником сцены; следующие — прозрачные PNG. Все 16:9, те же файлы в папке исходников проекта. Порядок — от дальнего к переднему. Подтверждение прав относится ко всем слоям.</p>
   <label className="block">Ссылка слоя из Art<input aria-label="Motion asset reference" className="block w-full bg-slate-900 border rounded" value={layerInput} onChange={e=>setLayerInput(e.target.value)}/></label>
@@ -42,6 +45,12 @@ function Editor({scene,fps,save}:{scene:NarrativeSceneItem;fps:number;save:(reci
    <button type="button" onClick={()=>{setLayers(layers.filter((_,j)=>j!==i));setApproved(false);}}>Удалить слой</button>
   </div>)}
   <p className="text-xs">Кадры от 0 до {Number(frames)-1}; x/y — доли ширины/высоты, масштаб 1–1.5. Фон должен полностью закрывать кадр. Режим не совмещается с прямоугольными выделениями.</p>
+ </div>:mode==='evidence'?<div className="space-y-2">
+  <p className="text-xs">Скопируйте источник Evidence из библиотеки Nexus Art. JPG/PNG любой пропорции, точный исходный файл сцены. До восьми фрагментов последовательно: выделение слева, увеличенный фрагмент и английское пояснение справа.</p>
+  <label className="block">Ссылка источника из Art<input aria-label="Evidence source reference" className="block w-full bg-slate-900 border rounded" value={evidenceSource} onChange={e=>{setEvidenceSource(e.target.value);setApproved(false);}}/></label>
+  <button type="button" disabled={Number(frames)<4} onClick={()=>{setEvidenceItems(JSON.stringify([{region:[.1,.1,.3,.3],start:0,end:Number(frames),caption:"Detail of the source"}],null,2));setApproved(false);}}>Пример структуры фрагмента</button>
+  <label className="block">Фрагменты JSON: region [x,y,w,h], start/end (кадры), caption (English, до 84 символов)<textarea aria-label="Evidence items" rows={7} className="block w-full bg-slate-900 border rounded font-mono" value={evidenceItems} onChange={e=>{setEvidenceItems(e.target.value);setApproved(false);}}/></label>
+  <p className="text-xs">Координаты долевые от оригинала, интервалы не пересекаются и не меняют длительность сцены. Между интервалами показывается полный оригинал. Проверяйте подписи и права.</p>
  </div>:<label className="block">Выделения (x,y,w,h,start_frame,end_frame), по одному на строку<textarea aria-label="HyperFrames highlights" rows={3} value={regions} onChange={e=>setRegions(e.target.value)} placeholder="0.1,0.2,0.3,0.4,5,28" className="block w-full bg-slate-900 border border-slate-600 rounded p-2 font-mono"/></label>}
   <label className="flex gap-2 items-center"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/>Исходник и права использования подтверждены</label>
   <div className="flex gap-2"><button type="button" disabled={!approved} onClick={apply} className="rounded border border-amber-500 px-3 py-1 disabled:opacity-50">Применить HyperFrames</button>
