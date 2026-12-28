@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="310" viewBox="0 0 1200 310" role="img" aria-labelledby="title desc">
+<title id="title">Story Nexus Studio</title>
+<desc id="desc">Интерфейс студии: от сценария к монтажной шкале.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101326"/><stop offset="1" stop-color="#080d16"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#38d9e7"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#26334a" opacity=".45"/></pattern>
+ <clipPath id="frame"><rect x="1" y="1" width="1198" height="308" rx="20"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1200" height="310" fill="url(#bg)"/>
+<rect x="640" width="560" height="310" fill="url(#grid)"/>
+<path d="M610 310L822 0H1200V310Z" fill="#a78bfa" opacity=".045"/>
+<rect x="27" y="26" width="5" height="258" rx="2.5" fill="url(#edge)"/>
+<g font-family="system-ui,DejaVu Sans,sans-serif">
+ <text x="57" y="62" fill="#a78bfa" font-size="16" font-weight="700" letter-spacing="3">STORY NEXUS</text>
+ <text x="54" y="143" fill="#f7f8ff" font-size="73" font-weight="750">Studio<tspan fill="#a78bfa">.</tspan></text>
+ <text x="57" y="186" fill="#d5dfef" font-size="24">Сценарий. Кадр. Монтаж.</text>
+ <text x="57" y="224" fill="#9aaac4" font-size="17">Рабочее пространство видеопроизводства</text>
+ <rect x="57" y="250" width="126" height="28" rx="5" fill="#1b2539" stroke="#40516c"/>
+ <text x="120" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#38d9e7">FREE ONLY</text>
+ <rect x="193" y="250" width="64" height="28" rx="5" fill="#1b2539" stroke="#40516c"/>
+ <text x="225" y="269" text-anchor="middle" font-size="13" font-weight="700" fill="#e8ecf7">CPU</text>
+</g>
+<g transform="translate(670 30)">
+ <rect width="472" height="250" rx="14" fill="#0b1221" stroke="#52617f" stroke-width="1.5"/>
+ <path d="M0 29H472" stroke="#34445d"/><circle cx="17" cy="15" r="3" fill="#a78bfa"/><circle cx="30" cy="15" r="3" fill="#38d9e7"/><circle cx="43" cy="15" r="3" fill="#f7ba57"/>
+ <rect x="17" y="44" width="78" height="114" rx="7" fill="#171f33"/>
+ <g fill="#495674"><rect x="27" y="56" width="56" height="7" rx="3"/><rect x="27" y="77" width="45" height="7" rx="3"/><rect x="27" y="119" width="52" height="7" rx="3"/><rect x="27" y="141" width="43" height="7" rx="3"/></g><rect x="23" y="94" width="65" height="18" rx="4" fill="#a78bfa" opacity=".55"/>
+ <rect x="105" y="44" width="223" height="114" rx="7" fill="#1d2840"/>
+ <path d="M105 125L172 68 225 115 254 91 328 154H105Z" fill="#6b5baa"/><path d="M105 155L199 101 264 147 328 107V158H105Z" fill="#2c817f"/><circle cx="273" cy="72" r="15" fill="#f7ba57"/>
+ <path d="M111 50H139M111 50V68M322 50H294M322 50V68M111 152H139M111 152V134M322 152H294M322 152V134" fill="none" stroke="#e4deff" stroke-width="1.5" opacity=".7"/>
+ <rect x="338" y="44" width="117" height="114" rx="7" fill="#171f33"/>
+ <g stroke="#65738c" stroke-width="2"><path d="M350 66H442M350 89H442M350 112H442M350 135H442"/></g><g fill="#38d9e7"><circle cx="378" cy="66" r="4"/><circle cx="418" cy="89" r="4"/><circle cx="366" cy="112" r="4"/><circle cx="401" cy="135" r="4"/></g>
+ <path d="M17 171H455" stroke="#43526c"/>
+ <g><rect x="17" y="180" width="100" height="18" rx="3" fill="#775ac8"/><rect x="121" y="180" width="141" height="18" rx="3" fill="#2c818a"/><rect x="266" y="180" width="78" height="18" rx="3" fill="#aa793d"/><rect x="348" y="180" width="107" height="18" rx="3" fill="#775ac8"/><rect x="17" y="205" width="438" height="29" rx="4" fill="#17263a"/>
+ <path d="M23 219l9-4 7 10 9-15 9 17 9-11 9 7 11-10 9 9 9-17 9 20 9-8 9 3 9-10 9 11 9-7 9 5 9-16 9 20 9-9 9 3 9-7 9 13 9-11 9 5 9-15 9 17 9-7 9 3 9-8 9 12 9-10 9 4 9-12 9 17 9-8 9 3 9-9 9 11 9-7 9 4 9-12 9 17 9-10 9 5 9-6" fill="none" stroke="#53e1d2" stroke-width="1.5"/>
+ <path d="M235 169V239" stroke="#ffe1a1" stroke-width="2"/><path d="M229 169h12l-6 7Z" fill="#ffe1a1"/></g>
+</g>
+</g><rect x="1" y="1" width="1198" height="308" rx="20" fill="none" stroke="url(#edge)" stroke-opacity=".65" stroke-width="2"/>
+</svg>
