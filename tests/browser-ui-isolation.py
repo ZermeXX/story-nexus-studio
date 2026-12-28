@@ -171,9 +171,21 @@ with sync_playwright() as p:
     shell.set_viewport_size({"width":1280,"height":900})
     shell.emulate_media(reduced_motion="no-preference")
     expect(studio_button(shell, "Montage Combine")).to_be_enabled()
-    assert motion_header.evaluate("""el => { const css=getComputedStyle(el), tokens=getComputedStyle(document.documentElement); return tokens.getPropertyValue('--studio-motion-fast').trim()==='150ms' && tokens.getPropertyValue('--studio-motion-normal').trim()==='220ms' && css.transitionDuration.split(',').every(v=>v.trim()==='0.15s'); }""")
+    # Compare durations semantically: production CSS minification can serialize
+    # 150ms as .15s. Wait for the actual media-query change before reading styles.
+    shell.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
+    def motion_values():
+        return motion_header.evaluate("""el => {
+          const ms=v=>{v=v.trim();return Math.round(parseFloat(v)*(v.endsWith('ms')?1:1000));};
+          const css=getComputedStyle(el), tokens=getComputedStyle(document.documentElement);
+          return {fast:ms(tokens.getPropertyValue('--studio-motion-fast')),normal:ms(tokens.getPropertyValue('--studio-motion-normal')),duration:css.transitionDuration.split(',').map(ms)};
+        }""")
+    normal_motion=motion_values()
+    assert normal_motion["fast"]==150 and normal_motion["normal"]==220 and all(v==150 for v in normal_motion["duration"]), normal_motion
     shell.emulate_media(reduced_motion="reduce")
-    assert motion_header.evaluate("el => getComputedStyle(el).transitionDuration==='0s'")
+    shell.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    reduced_motion=motion_values()
+    assert reduced_motion["fast"]==0 and reduced_motion["normal"]==0 and all(v==0 for v in reduced_motion["duration"]), reduced_motion
     print("NDQ_MOTION_TOKEN_SWITCH_PASS", flush=True)
     shell.emulate_media(reduced_motion="no-preference")
     shell.reload()
