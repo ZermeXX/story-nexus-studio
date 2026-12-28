@@ -75,7 +75,7 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
   {draft&&<Panel className="grid gap-3" aria-label="Редактор промпта">
    <h3 className="text-studio-section font-semibold">{editingId?'Редактировать промпт':'Новый промпт'}</h3>
    <div ref={titleRef}><Input label="Название промпта" value={draft.title} maxLength={160} className={touch} disabled={busy} onChange={e=>update('title',e.target.value)}/></div>
-   <Select label="Категория" value={draft.category} className={touch} disabled={busy} onChange={e=>update('category',e.target.value as PromptCategory)}>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{categories[c]}</option>)}</Select>
+   <Select label="Категория" aria-label="Категория" value={draft.category} className={touch} disabled={busy} onChange={e=>update('category',e.target.value as PromptCategory)}>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{categories[c]}</option>)}</Select>
    <label htmlFor={textId} className="grid gap-1">Текст промпта<textarea id={textId} rows={9} value={draft.text} maxLength={20000} disabled={busy} className="w-full min-w-0 rounded-studio-control border border-studio-border bg-studio-bg p-3 text-studio-text" onChange={e=>update('text',e.target.value)}/></label>
    <Input label="Источник" value={draft.source} maxLength={500} className={touch} disabled={busy} onChange={e=>update('source',e.target.value)}/>
    <Input label="Лицензия / права" value={draft.license} maxLength={300} className={touch} disabled={busy} onChange={e=>update('license',e.target.value)}/>
