@@ -853,11 +853,19 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   const [ambientShaderMode, setAmbientShaderMode] = useState<AmbientShaderMode>(() =>
     getInitialAmbientShaderMode()
   );
+  const [reduceMotion, setReduceMotion] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  // System accessibility takes precedence over a stored decorative preference.
+  // The stored preference itself is not changed.
+  const effectiveAmbientShaderMode = reduceMotion ? 'eco' : ambientShaderMode;
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleMotionChange = (e: MediaQueryListEvent) => {
+      setReduceMotion(e.matches);
       try {
         const stored = window.localStorage.getItem(AMBIENT_SHADER_STORAGE_KEY);
         if (!stored) {
@@ -867,6 +875,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
         setAmbientShaderMode(e.matches ? 'eco' : 'live');
       }
     };
+    setReduceMotion(mediaQuery.matches);
     mediaQuery.addEventListener('change', handleMotionChange);
     return () => mediaQuery.removeEventListener('change', handleMotionChange);
   }, []);
@@ -4120,7 +4129,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     return (
     <div className="relative isolate min-w-0 w-full flex flex-col selection:bg-amber-500/30 bg-[#080c14] text-[#f8fafc] rounded-2xl" data-production-root>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-full max-h-screen overflow-hidden rounded-2xl -z-10" style={{transform:'translateZ(0)'}}>
-        <AmbientShaderBackdrop mode={ambientShaderMode} />
+        <AmbientShaderBackdrop mode={effectiveAmbientShaderMode} />
       </div>
 
       {productionCopy&&onReturnCopy&&<button type="button" disabled={renderStatus.status==='running'} className="rounded-xl border border-indigo-400 px-4 py-2" onClick={()=>{
@@ -4214,19 +4223,20 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             <button
               type="button"
               onClick={toggleAmbientShaderMode}
-              aria-pressed={ambientShaderMode === 'live'}
+              disabled={reduceMotion}
+              aria-pressed={effectiveAmbientShaderMode === 'live'}
               title={
-                ambientShaderMode === 'live'
+                reduceMotion ? 'Движение фона отключено системной настройкой' : effectiveAmbientShaderMode === 'live'
                   ? 'Активен плавный шейдер 24fps. Нажмите для включения Экономного режима'
                   : 'Активен Экономный режим (0% нагрузки на GPU). Нажмите для включения Живого фона'
               }
               className={`min-h-[40px] sm:min-h-[44px] flex items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 py-2 text-xs font-bold cursor-pointer transition ${
-                ambientShaderMode === 'live'
+                effectiveAmbientShaderMode === 'live'
                   ? 'bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 border-cyan-400/45 text-cyan-200 shadow-[0_0_18px_rgba(14,116,144,0.28)]'
                   : 'bg-[#0f1623]/85 border-white/[0.08] text-amber-300 hover:border-amber-400/40'
               }`}
             >
-              {ambientShaderMode === 'live' ? (
+              {effectiveAmbientShaderMode === 'live' ? (
                 <>
                   <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
                   <span className="whitespace-nowrap hidden sm:inline">✨ Живой фон</span>
@@ -5259,7 +5269,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
                               const el = document.getElementById(
                                 `insert-card-${item.slotIdx}-${item.insIdx}`
                               );
-                              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                              if (el) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
                             }}
                             style={{ left: `${leftPct}%` }}
                             className="group/flag absolute top-0 bottom-1 -translate-x-1/2 z-20 flex flex-col items-center cursor-pointer focus:outline-none"

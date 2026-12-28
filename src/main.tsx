@@ -1,5 +1,6 @@
 import {useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
+import {MotionConfig} from 'motion/react';
 import App from './App.tsx';
 import './index.css';
 
@@ -11,6 +12,6 @@ function Startup(){
     const timer=window.setTimeout(()=>splash.remove(),350);
     return ()=>window.clearTimeout(timer);
   },[]);
-  return <App />;
+  return <MotionConfig reducedMotion="user"><App /></MotionConfig>;
 }
 createRoot(document.getElementById('root')!).render(<Startup />);

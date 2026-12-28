@@ -115,11 +115,13 @@ with sync_playwright() as p:
     ap.close()
     print("NEXUS_ACTIVE_ARCHIVE_PASS")
     # Dedicated shell acceptance in an independent browser context.
-    shell = browser.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
+    shell = browser.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True, reduced_motion="reduce")
     shell.goto("http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1")
     open_library(shell)
     expect(shell.get_by_label("New project name")).to_be_enabled()
     assert_ndq_shell_geometry(shell)
+    motion_header=library_button(shell)
+    assert motion_header.evaluate("el => matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(el).transitionDuration==='0s'")
     expect(shell.get_by_label("Project format").locator("option[value=ambient]")).to_have_count(0)
     expect(shell.get_by_role("button",name="Справка",exact=True).first).to_be_visible()
     help_button=shell.get_by_role("button",name="Справка",exact=True).first
@@ -153,6 +155,12 @@ with sync_playwright() as p:
     mobile_b.tap()
     expect(mobile_b).to_have_attribute("aria-pressed","true")
     expect(mobile_slots.locator('[aria-pressed="true"]')).to_have_count(1)
+    # Actual Motion layout highlight must not travel between selected variants.
+    highlight=mobile_b.locator(":scope > div").first
+    expect(highlight).to_be_visible()
+    assert highlight.evaluate("""el => new Promise(resolve => { let frames=0, ok=true; const sample=()=>{const t=getComputedStyle(el).transform;ok=ok && (t==='none'||new DOMMatrixReadOnly(t).isIdentity); if(++frames===8)resolve(ok);else requestAnimationFrame(sample);};sample(); })""")
+    assert mobile_b.evaluate("el => getComputedStyle(el).transitionDuration==='0s' && getComputedStyle(el).transform==='none'")
+    print("NDQ_REDUCED_MOTION_COVER_PASS", shell.viewport_size, flush=True)
     mobile_tools=mobile_cover.locator('[data-v10-tabs="cover"]')
     for control in mobile_tools.get_by_role("button").all():
         box=control.bounding_box()
@@ -161,7 +169,13 @@ with sync_playwright() as p:
     expect(mobile_tools.get_by_role("button",name="Типографика",exact=True)).to_have_attribute("aria-pressed","true")
     print("NDQ_TOUCH_COVER_PASS", shell.viewport_size, flush=True)
     shell.set_viewport_size({"width":1280,"height":900})
+    shell.emulate_media(reduced_motion="no-preference")
     expect(studio_button(shell, "Montage Combine")).to_be_enabled()
+    assert motion_header.evaluate("""el => { const css=getComputedStyle(el), tokens=getComputedStyle(document.documentElement); return tokens.getPropertyValue('--studio-motion-fast').trim()==='150ms' && tokens.getPropertyValue('--studio-motion-normal').trim()==='220ms' && css.transitionDuration.split(',').every(v=>v.trim()==='0.15s'); }""")
+    shell.emulate_media(reduced_motion="reduce")
+    assert motion_header.evaluate("el => getComputedStyle(el).transitionDuration==='0s'")
+    print("NDQ_MOTION_TOKEN_SWITCH_PASS", flush=True)
+    shell.emulate_media(reduced_motion="no-preference")
     shell.reload()
     open_library(shell)
     assert_ndq_shell_geometry(shell)
@@ -2281,7 +2295,7 @@ with sync_playwright() as p:
     print('ISOLATED_COLD_START_STORAGE_PASS')
     print('ISOLATED_PRODUCTION_STORAGE_ACCESS_PASS')
     # Independent legacy browser context, synthetic token only. No OAuth popup or external API calls.
-    legacy = browser.new_page()
+    legacy = browser.new_page(reduced_motion="reduce")
     legacy_errors = []
     legacy.on("pageerror", lambda error: legacy_errors.append(str(error).splitlines()[0][:160]))
     legacy.route("https://**/*", lambda route: route.abort())
@@ -2291,6 +2305,7 @@ with sync_playwright() as p:
     legacy.evaluate("""() => {
       sessionStorage.removeItem('aether_secrets_purged_v1');
       localStorage.setItem('ac_gh_token','synthetic-legacy-boot-token');
+      localStorage.setItem('aether_ambient_shader_mode','live');
     }""")
     assert legacy.evaluate("localStorage.getItem('ac_gh_token')==='synthetic-legacy-boot-token'")
     legacy.get_by_role("button",name="Производственный черновик",exact=True).click()
@@ -2307,6 +2322,16 @@ with sync_playwright() as p:
         })"""), "page_error_count",len(legacy_errors))
         raise
     print("LEGACY_BOOT_MIGRATION_PASS")
+    # Existing isolated production UI fixture: reduced motion overrides only the
+    # decorative backdrop, retaining explicit stored preference and gate behavior.
+    backdrop=legacy.locator("[data-production-root] > div[aria-hidden=true] canvas")
+    expect(backdrop).to_have_count(0)
+    legacy.emulate_media(reduced_motion="no-preference")
+    expect(backdrop).to_have_count(1)
+    legacy.emulate_media(reduced_motion="reduce")
+    expect(backdrop).to_have_count(0)
+    assert legacy.evaluate("localStorage.getItem('aether_ambient_shader_mode')==='live'")
+    print("NDQ_REDUCED_MOTION_BACKDROP_PASS", flush=True)
     legacy.close()
     # CI323: independent actual UI acceptance, no external API calls or existing project mutations.
     import json

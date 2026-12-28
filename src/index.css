@@ -17,10 +17,10 @@
   .spring-btn:not(:disabled),
   .spring-chip:not(:disabled),
   .scene-card-interactive {
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition: transform var(--studio-motion-normal) cubic-bezier(0.34, 1.56, 0.64, 1), background-color var(--studio-motion-fast) ease, border-color var(--studio-motion-fast) ease, box-shadow var(--studio-motion-fast) ease, opacity var(--studio-motion-fast) ease;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     button:not(:disabled):hover,
     .spring-btn:not(:disabled):hover,
     .spring-chip:not(:disabled):hover,
@@ -29,10 +29,12 @@
     }
   }
 
-  button:not(:disabled):active,
-  .spring-btn:not(:disabled):active,
-  .spring-chip:not(:disabled):active {
-    transform: scale(0.97);
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):active,
+    .spring-btn:not(:disabled):active,
+    .spring-chip:not(:disabled):active {
+      transform: scale(0.97);
+    }
   }
 
   /* Ergonomic Range Sliders with 44px touch zone */
@@ -245,7 +247,14 @@
  .nexus-brand img {width:40px;height:40px;}
 }
 @media(prefers-reduced-motion:reduce){
- .nexus-preview button {transition:none;transform:none;}
+ /* In addition to CSS motion, Motion gestures can write inline transforms.
+    Keep the existing static button state and preserve layout/content geometry. */
+ .nexus-preview button {transition:none!important;transform:none!important;}
+ .nexus-preview :is(.transition,.transition-all,.transition-transform,.transition-colors,.transition-opacity,.transition-shadow) {
+   transition-duration:var(--studio-motion-fast)!important;
+   transition-delay:0ms!important;
+ }
+ .nexus-preview :is(.animate-spin,.animate-pulse,.animate-bounce,.animate-ping) {animation:none!important;}
 }
 
 /* Grouped navigation; temporary symbols until approved raster assets are integrated. */
@@ -346,7 +355,7 @@
  max-width:100%;
  overflow-wrap:anywhere;
  cursor:pointer;
- transition:background-color .15s,border-color .15s,box-shadow .15s;
+ transition:background-color var(--studio-motion-fast),border-color var(--studio-motion-fast),box-shadow var(--studio-motion-fast);
 }
 .nexus-preview :is(.nexus-smart-header,.nexus-project-picker,.nexus-sidebar) button:disabled,
 .nexus-preview > button:disabled {opacity:.48;cursor:not-allowed;}
