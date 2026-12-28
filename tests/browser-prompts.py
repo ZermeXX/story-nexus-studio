@@ -82,7 +82,7 @@ with sync_playwright() as p:
     with page.expect_download() as download:
         panel.get_by_role("button",name="Экспорт JSON").click()
     exported=json.loads(Path(download.value.path()).read_text())
-    assert len(exported["entries"])==4 and exported["schema"]=="nexus-prompts"
+    assert len(exported["entries"])==7 and exported["version"]==2 and exported["schema"]=="nexus-prompts"
     orig=next(e for e in exported["entries"] if e["title"]=="Synthetic prompt")
     new={**orig,"title":"Imported prompt","text":"new text","status":"reviewed"}
     data={**exported,"entries":[orig,new,new]}
@@ -120,6 +120,45 @@ with sync_playwright() as p:
     dialog.get_by_role("button",name="Удалить",exact=True).click()
     expect(item).not_to_be_visible()
     expect(panel.get_by_text("Найдено: 4 из 4",exact=True)).to_be_visible()
+    assert page.evaluate(snapshot)==before
+    seed=panel.get_by_role("region",name="Проверка исторических источников",exact=True)
+    ru=seed.get_by_role("region",name="Русский (RU)",exact=True)
+    en=seed.get_by_role("region",name="English (EN)",exact=True)
+    expect(ru.get_by_text("Проверен",exact=True)).to_be_visible()
+    expect(en.get_by_text("Не проверен",exact=True)).to_be_visible()
+    en.get_by_role("button",name="Редактировать").click()
+    expect(editor.get_by_label("Язык промпта")).to_have_value("en")
+    editor.get_by_label("Текст промпта").fill("English independent revision")
+    editor.get_by_label("Статус проверки",exact=True).select_option("reviewed")
+    editor.get_by_role("button",name="Сохранить промпт").click()
+    expect(en.get_by_text("Исследования · v2.0",exact=True)).to_be_visible()
+    expect(ru.get_by_text("Исследования · v1.0",exact=True)).to_be_visible()
+    en.get_by_role("button",name="Копировать").click()
+    expect(panel.get_by_text("Промпт скопирован.",exact=True)).to_be_visible()
+    assert page.evaluate("navigator.clipboard.readText()")=="English independent revision"
+    panel.get_by_label("Поиск промптов").fill("English independent revision")
+    expect(panel.get_by_text("Найдено: 1 из 4",exact=True)).to_be_visible()
+    expect(ru).to_be_visible()
+    panel.get_by_label("Поиск промптов").fill("")
+    en.get_by_role("button",name="Удалить",exact=True).click()
+    page.get_by_role("dialog",name="Удалить промпт?").get_by_role("button",name="Удалить",exact=True).click()
+    expect(en).not_to_be_visible()
+    expect(ru).to_be_visible()
+    seed.get_by_role("button",name="Добавить English (EN)").click()
+    expect(editor.get_by_label("Язык промпта")).to_have_value("en")
+    editor.get_by_label("Название промпта").fill("English restored")
+    editor.get_by_label("Текст промпта").fill("A new English variant")
+    editor.get_by_role("button",name="Сохранить промпт").click()
+    expect(en.get_by_text("English restored",exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    page.locator("#crown-splash").wait_for(state="hidden",timeout=30000)
+    tab.click()
+    expect(en.get_by_text("English restored",exact=True)).to_be_visible()
+    expect(ru.get_by_text("Проверен",exact=True)).to_be_visible()
+    seed.get_by_role("button",name="Удалить карточку",exact=True).click()
+    page.get_by_role("dialog",name="Удалить карточку?").get_by_role("button",name="Удалить",exact=True).click()
+    expect(seed).not_to_be_visible()
     assert page.evaluate(snapshot)==before
     assert not errors,errors
     print("NEXUS_PROMPTS_BROWSER_PASS")

@@ -90,7 +90,7 @@ export class ProjectStorage {
     if(mutation&&expectedRevision!==current.revision)throw Error('Библиотека изменена в другой вкладке. Обновите список и повторите действие.');
     const result=mutation?changePrompts(current.entries,mutation):{entries:current.entries,added:0,skipped:0};
     const next={revision:current.revision+(mutation?1:0),...result};
-    if(empty||mutation)store.put({key:PROMPT_KEY,revision:next.revision,entries:next.entries});
+    if(empty||mutation||r.result.format===undefined)store.put({key:PROMPT_KEY,format:2,revision:next.revision,entries:next.entries});
     done(next);
    }catch(e){fail(e);}};
   });
