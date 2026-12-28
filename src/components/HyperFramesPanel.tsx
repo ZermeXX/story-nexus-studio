@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {motionAsset,type MotionAsset} from '../utils/nexusMotion';
 import type {NarrativeSceneItem} from './MontageCombineView';
 import {actualVisualName} from '../utils/narrativeRenderIntegrity';
 import {HYPERFRAMES_VERSION,validateHyperFrames,type HyperFramesRecipe} from '../utils/hyperframesRecipe';
@@ -6,20 +7,42 @@ function Editor({scene,fps,save}:{scene:NarrativeSceneItem;fps:number;save:(reci
  const source=actualVisualName(scene as unknown as Record<string,unknown>);
  const [frames,setFrames]=useState(String(scene.hyperframes?.frames??Math.round(scene.duration*fps)));
  const [regions,setRegions]=useState(scene.hyperframes?.highlights.map(row=>row.join(',')).join('\n')??'');
+ const [motionMode,setMotionMode]=useState(Boolean(scene.hyperframes?.motion));
+ const [layers,setLayers]=useState<(MotionAsset&{keys:string})[]>(()=>scene.hyperframes?.motion?.layers.map(l=>({file_name:l.file_name,sha256:l.sha256,keys:JSON.stringify(l.keyframes)}))??[]);
+ const [layerInput,setLayerInput]=useState('');
  const [approved,setApproved]=useState(false);
+ function addLayer(){
+  try{
+   const ref=motionAsset(JSON.parse(layerInput));const end=Number(frames)-1;
+   if(layers.length>=3||end<1||!Number.isInteger(end)||layers.some(l=>l.file_name.toLowerCase()===ref.file_name.toLowerCase()))throw new Error('Нужны 2–3 разных слоя и минимум 2 кадра');
+   const keys=layers.length===0?[[0,0,0,1.08,1],[end,.025,0,1.12,1]]:[[0,0,0,1,1],[end,layers.length===1?-.04:.08,0,1.08,1]];
+   setLayers([...layers,{...ref,keys:JSON.stringify(keys)}]);setApproved(false);setLayerInput('');setError('');
+  }catch(e){setError(e instanceof Error?e.message:String(e));}
+ }
  const [error,setError]=useState('');
  function apply(){
   try{
    if(!approved)throw new Error('Подтвердите происхождение и права на исходник');
-   const highlights=regions.trim()?regions.trim().split(/\r?\n/).map(line=>line.split(',').map(v=>v.trim()===''?NaN:Number(v))):[];
-   const recipe=validateHyperFrames({version:HYPERFRAMES_VERSION,frames:Number(frames),highlights},source,scene.duration,fps);
+   const highlights=!motionMode&&regions.trim()?regions.trim().split(/\r?\n/).map(line=>line.split(',').map(v=>v.trim()===''?NaN:Number(v))):[];
+   const recipe=validateHyperFrames({version:HYPERFRAMES_VERSION,frames:Number(frames),highlights,...(motionMode?{motion:{version:1,layers:layers.map(({keys,...ref})=>({...ref,keyframes:JSON.parse(keys)}))}}:{})},source,scene.duration,fps);
    save(recipe);setError('');
   }catch(e){setError(e instanceof Error?e.message:String(e));}
  }
  return <div className="space-y-2">
   <p>Источник: {source||'не назначен'} · {scene.duration} с · {fps} FPS · {scene.hyperframes?'HyperFrames включён':'обычный FFmpeg'}</p>
-  <label className="block">Утверждённое число кадров<input aria-label="HyperFrames frames" className="ml-2 bg-slate-900 border border-slate-600 rounded px-2" value={frames} onChange={e=>setFrames(e.target.value)} type="number" min="1" step="1"/></label>
-  <label className="block">Выделения (x,y,w,h,start_frame,end_frame), по одному на строку<textarea aria-label="HyperFrames highlights" rows={3} value={regions} onChange={e=>setRegions(e.target.value)} placeholder="0.1,0.2,0.3,0.4,5,28" className="block w-full bg-slate-900 border border-slate-600 rounded p-2 font-mono"/></label>
+  <label className="block">Утверждённое число кадров<input aria-label="HyperFrames frames" className="ml-2 bg-slate-900 border border-slate-600 rounded px-2" value={frames} onChange={e=>{setFrames(e.target.value);setApproved(false);}} type="number" min="1" step="1"/></label>
+  <label>Режим <select aria-label="HyperFrames mode" value={motionMode?'motion':'highlights'} onChange={e=>{setMotionMode(e.target.value==='motion');setApproved(false);}}><option value="highlights">Программная подсветка</option><option value="motion">Nexus Motion · 2.5D</option></select></label>
+ {motionMode?<div className="space-y-2">
+  <p className="text-xs">В Nexus Art скопируйте ссылки двух или трёх проверенных слоёв. Первый — непрозрачный JPG/PNG, совпадающий с источником сцены; следующие — прозрачные PNG. Все 16:9, те же файлы в папке исходников проекта. Порядок — от дальнего к переднему. Подтверждение прав относится ко всем слоям.</p>
+  <label className="block">Ссылка слоя из Art<input aria-label="Motion asset reference" className="block w-full bg-slate-900 border rounded" value={layerInput} onChange={e=>setLayerInput(e.target.value)}/></label>
+  <button type="button" disabled={layers.length>=3} onClick={addLayer}>Добавить слой</button>
+  {layers.map((l,i)=><div key={l.file_name} className="border rounded p-2 space-y-1">
+   <p className="break-all">{i===0?'Фон':`Слой ${i+1}`} · {l.file_name}</p>
+   <label>Ключевые кадры JSON [кадр, x, y, масштаб, прозрачность]<textarea aria-label={'Motion keyframes '+(i+1)} rows={2} className="block w-full bg-slate-900 font-mono" value={l.keys} onChange={e=>{setLayers(layers.map((a,j)=>j===i?{...a,keys:e.target.value}:a));setApproved(false);}}/></label>
+   <button type="button" onClick={()=>{setLayers(layers.filter((_,j)=>j!==i));setApproved(false);}}>Удалить слой</button>
+  </div>)}
+  <p className="text-xs">Кадры от 0 до {Number(frames)-1}; x/y — доли ширины/высоты, масштаб 1–1.5. Фон должен полностью закрывать кадр. Режим не совмещается с прямоугольными выделениями.</p>
+ </div>:<label className="block">Выделения (x,y,w,h,start_frame,end_frame), по одному на строку<textarea aria-label="HyperFrames highlights" rows={3} value={regions} onChange={e=>setRegions(e.target.value)} placeholder="0.1,0.2,0.3,0.4,5,28" className="block w-full bg-slate-900 border border-slate-600 rounded p-2 font-mono"/></label>}
   <label className="flex gap-2 items-center"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/>Исходник и права использования подтверждены</label>
   <div className="flex gap-2"><button type="button" disabled={!approved} onClick={apply} className="rounded border border-amber-500 px-3 py-1 disabled:opacity-50">Применить HyperFrames</button>
   <button type="button" disabled={!scene.hyperframes} onClick={()=>save(undefined)} className="rounded border border-slate-600 px-3 py-1 disabled:opacity-50">Отключить</button></div>
@@ -31,9 +54,9 @@ export function HyperFramesPanel({scenes,fps,onSave}:{scenes:NarrativeSceneItem[
  const index=scenes.findIndex(s=>s.scene_id===selected);
  const scene=index<0?undefined:scenes[index];
  return <details className="rounded-xl border border-amber-500/40 p-4 space-y-3">
-  <summary className="cursor-pointer font-semibold">HyperFrames · программная подсветка (CPU)</summary>
+  <summary className="cursor-pointer font-semibold">HyperFrames · подсветка / Nexus Motion (CPU)</summary>
   <p className="text-xs">Необязательная подготовка JPG/PNG перед FFmpeg. Мастер-WAV, длительность и переходы не меняются. Главный раннер main; защищённый кандидат preflight не поддерживает рецепт.</p>
   <label>Сцена<select className="ml-2 bg-slate-900 border border-slate-600 rounded" aria-label="HyperFrames scene" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Выбрать</option>{scenes.map((s,i)=><option key={i} value={s.scene_id}>{s.scene_id}{s.hyperframes?' · HF':''}</option>)}</select></label>
-  {scene&&<Editor key={JSON.stringify([scene.scene_id,scene.file_name,scene.duration,fps,scene.hyperframes])} scene={scene} fps={fps} save={recipe=>onSave(index,recipe)}/>}
+  {scene&&<Editor key={JSON.stringify([scene.scene_id,actualVisualName(scene as unknown as Record<string,unknown>),scene.duration,fps,scene.hyperframes])} scene={scene} fps={fps} save={recipe=>onSave(index,recipe)}/>}
  </details>;
 }

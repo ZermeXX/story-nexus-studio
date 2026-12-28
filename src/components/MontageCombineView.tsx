@@ -57,6 +57,7 @@ import {
 import type {ProjectStorage} from '../utils/projectStorage';
 import { NarrativeCloudPanel } from './NarrativeCloudPanel';
 import { HyperFramesPanel } from './HyperFramesPanel';
+import {applyVisualDna} from '../utils/nexusMotion';
 import { readHyperFrames, validateHyperFrames, type HyperFramesRecipe } from '../utils/hyperframesRecipe';
 import { serializeCompactDispatchJson } from '../utils/manifestDispatch';
 import { actualVisualName, validateScenarioInput, narrativeAssetIssues, redactManifestCredentials, validateManifestSubtitles, createRenderRequest } from '../utils/narrativeRenderIntegrity';
@@ -1464,28 +1465,6 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       /медлен|плавн|медитат|тягуч|спокойн|slow|ambient|calm|cinematic|долг/i.test(lower);
 
     const baseSec = explicitSec ?? (isFast ? 3.0 : isSlow ? 11.0 : 5.0);
-    const offsets = isFast
-      ? [0, -0.5, 0.5, -0.3, 0.7, -0.2]
-      : isSlow
-      ? [0, 2.0, -1.5, 3.0, -1.0, 1.5]
-      : [0, -1.0, 1.5, -0.5, 2.0, 0.5];
-
-    // Определяем тип переходов
-    const isHardCut = /резк|стык|cut|прям|без переход|жёстк|жестк|whip/i.test(lower);
-    const isFade = /затемнен|чёрн|черн|fade|нуар|noir|мрачн/i.test(lower);
-    const isDissolve = /раствор|dissolve|мягк|плавн|эмбиент/i.test(lower);
-
-    const targetTransitionType: NarrativeSceneItem['transition']['type'] = isHardCut
-      ? 'cut'
-      : isFade
-      ? 'fade'
-      : isDissolve
-      ? 'dissolve'
-      : 'crossfade';
-
-    const targetTransitionDur =
-      targetTransitionType === 'cut' ? 0 : isSlow ? 1.6 : isFast ? 0.4 : 0.8;
-
     // Определяем доминирующие векторы движения камеры
     const preferZoomIn = /наезд|зум|крупн|zoom\s*in|push\s*in|приближ/i.test(lower);
     const preferPan = /панорам|пролет|пролёт|pan|трекинг|горизонт/i.test(lower);
@@ -1510,36 +1489,14 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       ? 'Atmospheric Matte 4K'
       : 'Cinematic Documentary DNA';
 
-    setNarrativeScenes(prev =>
-      recalculateStartTimes(
-        prev.map((sc, idx) => {
-          const delta = offsets[idx % offsets.length];
-          const computedDur = Math.max(
-            1.5,
-            Math.round((baseSec + delta) * 10) / 10
-          );
-          return {
-            ...sc,
-            duration: computedDur,
-            camera_movement: vectorCycle[idx % vectorCycle.length],
-            visual_style: detectedStyle,
-            transition: {
-              type: targetTransitionType,
-              duration_sec: targetTransitionDur
-            }
-          };
-        })
-      )
-    );
-
+    // The reference pace is advisory. Never recalculate starts/durations or alter transitions.
+    setNarrativeScenes(prev => applyVisualDna(prev,vectorCycle,detectedStyle));
     setRhythmProfile('custom_dna');
-    const summary = `DNA: ~${baseSec}с • Камера: ${vectorCycle[0]}/${vectorCycle[1]} • Переход: ${targetTransitionType}${
-      targetTransitionDur ? ` (${targetTransitionDur}с)` : ''
-    } • Стиль: ${detectedStyle}`;
+    const summary = `DNA: ориентир ~${baseSec}с (без изменения таймингов) • Камера: ${vectorCycle[0]}/${vectorCycle[1]} • Стиль: ${detectedStyle}`;
     setLastAppliedDnaSummary(summary);
     setIsDnaModalOpen(false);
     onNotify(
-      `🧬 Ритм с референса применён ко всем ${narrativeScenes.length} сценам (${summary})!`,
+      `🧬 Стиль референса применён без изменения таймингов (HyperFrames-сцены сохранены) (${summary})!`,
       'success'
     );
   };
@@ -5286,8 +5243,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                 </button>
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                Опишите темп, характер склеек и атмосферу понравившегося видео-референса — студия автоматически пересчитает{' '}
-                <code className="text-amber-300">duration</code>, векторы камеры и переходы всех сцен:
+                Опишите темп и атмосферу видео-референса. Темп служит только ориентиром; меняются стиль и векторы камеры обычных сцен. Длительность, границы, звук и переходы сохраняются.
               </p>
               <textarea
                 rows={2}
@@ -5321,7 +5277,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                   onClick={() => applyReferenceDnaToTimeline()}
                   className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs cursor-pointer transition shadow-md shadow-amber-500/20"
                 >
-                  🧬 Применить ДНК ритма к {narrativeScenes.length} сценам
+                  🧬 Применить визуальный стиль без изменения таймингов
                 </button>
               </div>
             </div>

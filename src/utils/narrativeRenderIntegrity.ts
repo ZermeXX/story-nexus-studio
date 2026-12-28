@@ -1,3 +1,4 @@
+import {readHyperFrames} from './hyperframesRecipe';
 import { preserveSrt } from './subtitleIntegrity';
 type Obj=Record<string,unknown>;
 const obj=(v:unknown):Obj=>v&&typeof v==='object'&&!Array.isArray(v)?v as Obj:{};
@@ -44,6 +45,7 @@ export function narrativeAssetIssues(manifest:unknown,inventory?:ReadonlySet<str
   const s=obj(value),a=obj(s.assets),name=actualVisualName(s)||String(a.image_reference||s.image_reference||'').trim();
   if(!safeMediaName(name))errors.push('Scene '+(i+1)+': missing or unsafe visual reference');
   else if(inventory&&!inventory.has(name))errors.push('Scene '+(i+1)+': asset absent from inventory');
+  if(s.hyperframes!==undefined){try{const r=readHyperFrames(s.hyperframes);if(r.motion){if(r.motion.layers[0].file_name!==name)errors.push('Scene '+(i+1)+': Motion background must match scene source');for(const layer of r.motion.layers)if(inventory&&!inventory.has(layer.file_name))errors.push('Scene '+(i+1)+': Motion layer absent from inventory');}}catch{errors.push('Scene '+(i+1)+': invalid HyperFrames recipe');}}
   for(const key of ['voiceover_file','audio_file','image_reference','video_file']){
    const ref=a[key]??s[key];if(typeof ref==='string'&&ref.trim()&&(!safeMediaName(ref.trim())||(inventory&&!inventory.has(ref.trim()))))errors.push('Scene '+(i+1)+': invalid '+key);
   }
