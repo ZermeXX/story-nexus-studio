@@ -1340,6 +1340,8 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     Record<ThumbnailSlotId, { formatLabel: string; filename: string; sizeText: string } | null>
   >({ A: null, B: null, C: null });
   const [showCopyMenu, setShowCopyMenu] = useState<boolean>(false);
+  const copyMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const copyMenuId = React.useId();
 
   const [batchVariants, setBatchVariants] = useState<string[]>(() => [
     renderProcedural16x9ArtworkDataUrl('mystery_dark', 'initial_0', 0),
@@ -1517,6 +1519,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     }
     setShowCopyMenu(false);
     setActiveSlot(targetSlot);
+    copyMenuTriggerRef.current?.focus();
     onNotify(
       `📋 Настройки и фон слота ${activeSlot} скопированы в Вариант ${targetSlot}!`,
       'success'
@@ -2993,7 +2996,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
           </div>
 
           <div className="aether-card rounded-2xl p-3 space-y-2.5 border border-white/[0.1] bg-[#080c14]/75">
-            <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label="Слоты A/B/C тестирования">
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Слоты A/B/C тестирования">
               {(
                 [
                   { id: 'A', emoji: '🅰️', label: 'Вариант A', accent: 'amber' },
@@ -3007,8 +3010,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                   <button
                     key={`slot-tab-${tab.id}`}
                     type="button"
-                    role="tab"
-                    aria-selected={isSelected}
+                    aria-pressed={isSelected}
                     data-cover-slot={tab.id}
                     data-cover-source={hasOwnImage ? "own" : tab.id !== "A" && slotImages.A ? "shared" : "empty"}
                     onClick={() => {
@@ -3066,11 +3068,21 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                 Слот <strong className="text-[#f8fafc]">{activeSlot}</strong> •{' '}
                 <code className="text-amber-300">{slotFilenames[activeSlot]}</code>
               </span>
-              <div className="relative">
+              <div className="relative" onKeyDown={e => {
+                if (showCopyMenu && e.key === 'Escape') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowCopyMenu(false);
+                  copyMenuTriggerRef.current?.focus();
+                }
+              }}>
                 <button
+                  ref={copyMenuTriggerRef}
                   type="button"
+                  aria-expanded={showCopyMenu}
+                  aria-controls={showCopyMenu ? copyMenuId : undefined}
                   onClick={() => setShowCopyMenu(prev => !prev)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-[11px] font-semibold text-amber-300 flex items-center gap-1.5 cursor-pointer transition"
+                  className="min-h-[var(--studio-touch-height)] px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-[11px] font-semibold text-amber-300 flex items-center gap-1.5 cursor-pointer transition"
                 >
                   <Copy className="w-3.5 h-3.5 shrink-0" />
                   <span>📋 Скопировать настройки в...</span>
@@ -3079,7 +3091,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                   />
                 </button>
                 {showCopyMenu && (
-                  <div className="absolute right-0 mt-1.5 z-30 w-52 rounded-xl bg-[#0b0f19]/95 backdrop-blur-xl border border-white/[0.14] shadow-2xl p-1.5 space-y-1">
+                  <div id={copyMenuId} className="absolute right-0 mt-1.5 z-30 w-52 rounded-xl bg-[#0b0f19]/95 backdrop-blur-xl border border-white/[0.14] shadow-2xl p-1.5 space-y-1">
                     {(['A', 'B', 'C'] as const)
                       .filter(target => target !== activeSlot)
                       .map(target => (
@@ -3087,7 +3099,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
                           key={`copy-to-${target}`}
                           type="button"
                           onClick={() => handleCopySlotSettingsTo(target)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg text-left text-xs font-semibold text-[#f8fafc] hover:bg-white/[0.09] flex items-center justify-between cursor-pointer"
+                          className="w-full min-h-[var(--studio-touch-height)] px-3 py-1.5 rounded-lg text-left text-xs font-semibold text-[#f8fafc] hover:bg-white/[0.09] flex items-center justify-between cursor-pointer"
                         >
                           <span>Скопировать в Вариант {target}</span>
                           <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />

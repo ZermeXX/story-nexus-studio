@@ -144,6 +144,22 @@ with sync_playwright() as p:
     expect(shell.locator(".nexus-smart-header")).to_contain_text("Shell Shorts")
     expect(shell.locator(".nexus-smart-header")).to_contain_text("The Whisker Trio")
     expect(shell.locator(".nexus-header-actions").get_by_role("button",name="Библиотека проектов")).to_be_visible()
+    # NDQ-1.0: exercise the actual native Cover with touch, not synthetic DOM.
+    shell.route("https://**/*", lambda route: route.abort())
+    open_studio(shell, "Thumbnail Studio")
+    mobile_cover=shell.get_by_role("group",name="Native Thumbnail Studio")
+    mobile_slots=mobile_cover.get_by_role("group",name="Слоты A/B/C тестирования")
+    mobile_b=mobile_slots.locator('[data-cover-slot="B"]')
+    mobile_b.tap()
+    expect(mobile_b).to_have_attribute("aria-pressed","true")
+    expect(mobile_slots.locator('[aria-pressed="true"]')).to_have_count(1)
+    mobile_tools=mobile_cover.locator('[data-v10-tabs="cover"]')
+    for control in mobile_tools.get_by_role("button").all():
+        box=control.bounding_box()
+        assert box and box["height"]>=44, box
+    mobile_tools.get_by_role("button",name="Типографика",exact=True).tap()
+    expect(mobile_tools.get_by_role("button",name="Типографика",exact=True)).to_have_attribute("aria-pressed","true")
+    print("NDQ_TOUCH_COVER_PASS", shell.viewport_size, flush=True)
     shell.set_viewport_size({"width":1280,"height":900})
     expect(studio_button(shell, "Montage Combine")).to_be_enabled()
     shell.reload()
@@ -657,7 +673,21 @@ with sync_playwright() as p:
     production.fill('{"fps":24,"codec":"libx264","resolution":"4k","loopHours":6,"scenes":[]}')
     open_studio(page, "Loop settings")
     expect(page.get_by_label("Loop loopHours")).to_have_value("6")
-    page.get_by_role("button",name="Loop preset 10 hours").click()
+    preset10=page.get_by_role("button",name="Loop preset 10 hours")
+    expect(preset10).to_have_attribute("aria-pressed","false")
+    preset10.press("Space")
+    expect(preset10).to_have_attribute("aria-pressed","true")
+    expect(preset10).to_be_focused()
+    loop_viewport=page.viewport_size
+    try:
+        page.set_viewport_size({"width":390,"height":844})
+        exact_hours=page.get_by_label("Exact loop hours")
+        expect(exact_hours).to_be_visible()
+        box=exact_hours.bounding_box()
+        assert box and box["height"]>=44, box
+    finally:
+        if loop_viewport: page.set_viewport_size(loop_viewport)
+    print("NDQ_AMBIENT_KEYBOARD_TOUCH_PASS", flush=True)
     page.get_by_label("Render crf").fill("20")
     page.get_by_label("Render bitrate preset").select_option("cinema")
     switch_channel("histoviva")
@@ -673,7 +703,10 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Добавить слот таймлайна").click()
     page.get_by_label("Slot title 1").fill("Ambient slot")
     page.get_by_label("Slot filename 1").fill("scene.mp4")
-    page.get_by_role("button",name="Loop preset 5 hours").click()
+    preset5=page.get_by_role("button",name="Loop preset 5 hours")
+    preset5.click()
+    expect(preset5).to_have_attribute("aria-pressed","true")
+    expect(preset10).to_have_attribute("aria-pressed","false")
     expect(page.get_by_label("Slot duration 1")).to_have_value("18000")
     page.get_by_label("Slot source duration 1").fill("12")
     page.get_by_label("Slot loop seam 1").fill("2")
@@ -906,8 +939,21 @@ with sync_playwright() as p:
     expect(page.get_by_role("group",name="Native Thumbnail Studio")).to_be_visible()
     page.get_by_label("Native thumbnail background").set_input_files({"name":"native.png","mimeType":"image/png","buffer":png})
     expect(page.get_by_text("Изображение сохранено: A",exact=True)).to_be_visible()
-    page.get_by_role("button",name="📋 Скопировать настройки в...").click()
-    page.get_by_role("button",name="Скопировать в Вариант C").click()
+    copy_trigger=page.get_by_role("button",name="📋 Скопировать настройки в...")
+    expect(copy_trigger).to_have_attribute("aria-expanded","false")
+    copy_trigger.press("Enter")
+    expect(copy_trigger).to_have_attribute("aria-expanded","true")
+    copy_target=page.get_by_role("button",name="Скопировать в Вариант C")
+    expect(copy_target).to_be_visible()
+    assert copy_target.evaluate("el => el.parentElement.id")==copy_trigger.get_attribute("aria-controls")
+    copy_target.press("Escape")
+    expect(copy_trigger).to_have_attribute("aria-expanded","false")
+    expect(copy_trigger).to_be_focused()
+    copy_trigger.press("Space")
+    copy_target.press("Enter")
+    expect(copy_trigger).to_have_attribute("aria-expanded","false")
+    expect(copy_trigger).to_be_focused()
+    print("NDQ_COVER_COPY_KEYBOARD_PASS", flush=True)
     expect(page.get_by_text("Изображение сохранено: C",exact=True)).to_be_visible()
     expect(page.get_by_alt_text("Сохранённое изображение C")).to_be_visible()
     print("NATIVE_THUMBNAIL_COPY_PASS")
@@ -921,10 +967,11 @@ with sync_playwright() as p:
     for slot in ("A","B","C"):
         card=cover.locator('[data-cover-slot="'+slot+'"]')
         expect(card).to_have_attribute("data-cover-source","own")
-        card.click()
-        expect(card).to_have_attribute("aria-selected","true")
+        card.press("Space")
+        expect(card).to_be_focused()
+        expect(card).to_have_attribute("aria-pressed","true")
         expect(cover.locator("[data-cover-active]")).to_have_text("Вариант "+slot)
-        expect(cover.locator('[data-cover-slot][aria-selected="true"]')).to_have_count(1)
+        expect(cover.locator('[data-cover-slot][aria-pressed="true"]')).to_have_count(1)
     print("CI322_COVER_HEADER_BROWSER_PASS")
     def open_cover_all_tools():
         all_tools=cover.locator('[data-v10-tabs="cover"]').get_by_role("button",name="Все",exact=True)
@@ -963,7 +1010,7 @@ with sync_playwright() as p:
                 for card in preview.locator("[data-cover-feed-card]").all():
                     assert card.evaluate("""el=>{const r=el.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1;}"""), (width,mode)
             preview.locator('[data-cover-feed-card="desktop-B"]').click()
-            expect(cover.locator('[data-cover-slot="B"]')).to_have_attribute("aria-selected","true")
+            expect(cover.locator('[data-cover-slot="B"]')).to_have_attribute("aria-pressed","true")
             toggle.click()
             expect(canvas).to_be_visible()
             expect(preview.locator("[data-cover-canvas-mode]")).to_have_text("Вариант B")
@@ -1001,7 +1048,7 @@ with sync_playwright() as p:
     assert page.evaluate("""async urls=>{for(const url of Object.values(urls)){try{await fetch(url);return false;}catch{}}return true;}""",old_urls)
     print("CI322_COVER_BLOB_LIFECYCLE_PASS")
 
-    page.get_by_role("tab",name="Вариант C",exact=False).click()
+    cover.locator('[data-cover-slot="C"]').click()
     expect(page.get_by_role("button",name="Remove native thumbnail C")).to_be_visible()
     # Force only programmatically created images to fail decoding; stored DOM previews remain intact.
     page.evaluate("""() => {
@@ -1130,7 +1177,7 @@ with sync_playwright() as p:
         assert page.evaluate("window.ci322DetachedDownloads")==0
     finally:
         page.evaluate("window.ci322RestoreExport()")
-    page.get_by_role("tab",name="Вариант C",exact=False).click()
+    cover.locator('[data-cover-slot="C"]').click()
     expect(page.get_by_role("button",name="Remove native thumbnail C")).to_be_visible()
     with page.expect_download(timeout=60000) as fresh_export:
         page.get_by_role("button",name="4K PNG (3840×2160)",exact=True).click()

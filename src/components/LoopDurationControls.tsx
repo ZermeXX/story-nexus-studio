@@ -3,9 +3,9 @@ export interface LoopDurationControlsProps {loopHours:number;durationSummary:str
 export function LoopDurationControls({loopHours,durationSummary,onPreset,onExact}:LoopDurationControlsProps){
  return (<div className="space-y-3 pt-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="block text-xs font-semibold text-slate-400 uppercase">
+                <p className="block text-xs font-semibold text-slate-400 uppercase">
                   3. Быстрая синхронизация длительности проекта по слотам (от 3 до 10 часов)
-                </label>
+                </p>
                 <span className="text-xs text-amber-400 font-mono">
                   {durationSummary}
                 </span>
@@ -20,6 +20,7 @@ export function LoopDurationControls({loopHours,durationSummary,onPreset,onExact
                   <button
                     key={item.hours}
                     aria-label={`Loop preset ${item.hours} hours`}
+                    aria-pressed={loopHours === item.hours}
                     type="button"
                     onClick={() =>
                       onPreset(item.hours)
@@ -43,7 +44,7 @@ export function LoopDurationControls({loopHours,durationSummary,onPreset,onExact
                     step={1}
                     value={loopHours}
                     onChange={e => onExact(e.target.value)}
-                    className="w-16 bg-[#0b0f17] border border-amber-500/40 rounded-lg px-2 py-1 text-center text-xs font-bold text-amber-400 outline-none focus:border-amber-500"
+                    className="w-16 min-h-[var(--studio-touch-height)] bg-[#0b0f17] border border-amber-500/40 rounded-lg px-2 py-1 text-center text-xs font-bold text-amber-400 outline-none focus:border-amber-500"
                   />
                 </div>
               </div>
