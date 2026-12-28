@@ -46,3 +46,30 @@ def open_shared_fields(page):
 def script_field(page):
     # Native Script source is editable; the shared field is disabled in a native module.
     return page.get_by_label("Nexus Script source text", exact=True)
+
+def assert_ndq_shell_geometry(page):
+    """Verify the real compiled Premium Neon cascade, not CSS source strings."""
+    trigger = page.locator(".nexus-help-trigger:visible").first
+    field = page.get_by_label("Project format")
+    expect(trigger).to_be_visible()
+    expect(field).to_be_visible()
+    # The existing shared token must control both button dimensions and form height.
+    # Restore the temporary style even if an assertion fails.
+    def geometry():
+        return page.evaluate("""() => {
+          const help = [...document.querySelectorAll('.nexus-help-trigger')].find(e => e.getClientRects().length);
+          const select = document.querySelector('select[aria-label="Project format"]');
+          const picker = document.querySelector('.nexus-project-picker');
+          const hs = getComputedStyle(help), fs = getComputedStyle(select), ps = getComputedStyle(picker);
+          return {width:hs.width, height:hs.height, minHeight:fs.minHeight, radius:ps.borderTopLeftRadius};
+        }""")
+    baseline = geometry()
+    assert baseline == {"width":"44px","height":"44px","minHeight":"44px","radius":"12px"}, baseline
+    page.evaluate("document.documentElement.style.setProperty('--studio-touch-height', '46px')")
+    try:
+        changed = geometry()
+        assert changed == {"width":"46px","height":"46px","minHeight":"46px","radius":"12px"}, changed
+    finally:
+        page.evaluate("document.documentElement.style.removeProperty('--studio-touch-height')")
+    assert geometry() == baseline
+    print("NDQ_PREMIUM_NEON_CASCADE_PASS", page.viewport_size, flush=True)

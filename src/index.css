@@ -201,7 +201,7 @@
 .nexus-help-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .nexus-help-row > label { flex:1; min-width:150px; }
 .nexus-help { position:relative; }
-.nexus-help-trigger { color:#42d8ff; border:1px solid #405171; border-radius:50%; width:32px; height:32px; }
+.nexus-help-trigger { color:#42d8ff; border:1px solid #405171; border-radius:50%; width:var(--studio-touch-height); height:var(--studio-touch-height); }
 .nexus-help-hover,.nexus-help-panel { position:absolute; right:0; top:100%; width:min(300px,80vw); z-index:20; padding:12px; border:1px solid #7563aa; border-radius:10px; background:#182238; color:#edf2ff; box-shadow:0 8px 24px #0008; }
 .nexus-help-hover { display:none; pointer-events:none; }
 .nexus-help:hover .nexus-help-hover,.nexus-help:focus-within .nexus-help-hover { display:block; }
@@ -213,7 +213,8 @@
 .nexus-preview {
  --nx-base:#080c18; --nx-cyan:#00c8ff; --nx-blue:#245bff; --nx-violet:#9747ff; --nx-gold:#ffbd38;
  --nx-panel:#111a2b; --nx-raised:#182238; --nx-border:#354461; --nx-text:#edf2ff; --nx-muted:#a9b9da;
- --nx-radius:12px; --nx-gap:12px; --nx-control:44px;
+ /* Alias shared geometry; keep Premium Neon palette and channel accents independent. */
+ --nx-radius:var(--radius-studio-panel); --nx-gap:var(--studio-space-3); --nx-control:var(--studio-touch-height);
  color:var(--nx-text); background:radial-gradient(ellipse at 50% 0%,#20183b,var(--nx-base) 55%);
 }
 .nexus-preview :is(.nexus-brand,.nexus-project-picker,.nexus-module-nav) {
@@ -234,7 +235,6 @@
 }
 .nexus-module-nav > button {background:var(--nx-panel);border-color:var(--nx-border);}
 .nexus-module-nav > button[aria-pressed=true] {border-color:#a78bfa;background:#30234b;box-shadow:inset 3px 0 var(--nx-cyan);}
-.nexus-help-trigger {width:44px;height:44px;}
 .nexus-help-panel {max-height:min(65vh,420px);overflow:auto;}
 @media(max-width:600px){
  .nexus-preview {padding:12px;}

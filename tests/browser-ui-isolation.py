@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright, expect
-from premium_neon_browser import library_button, open_library, assert_isolated_preferences, open_studio, studio_button, script_field
+from premium_neon_browser import library_button, open_library, assert_isolated_preferences, open_studio, studio_button, script_field, assert_ndq_shell_geometry
 with sync_playwright() as p:
     browser = p.chromium.launch()
     main_context = browser.new_context()
@@ -119,6 +119,7 @@ with sync_playwright() as p:
     shell.goto("http://127.0.0.1:8765/story-nexus-studio/?v9-project-preview=1")
     open_library(shell)
     expect(shell.get_by_label("New project name")).to_be_enabled()
+    assert_ndq_shell_geometry(shell)
     expect(shell.get_by_label("Project format").locator("option[value=ambient]")).to_have_count(0)
     expect(shell.get_by_role("button",name="Справка",exact=True).first).to_be_visible()
     help_button=shell.get_by_role("button",name="Справка",exact=True).first
@@ -147,6 +148,7 @@ with sync_playwright() as p:
     expect(studio_button(shell, "Montage Combine")).to_be_enabled()
     shell.reload()
     open_library(shell)
+    assert_ndq_shell_geometry(shell)
     shell.get_by_label("Isolated workspace").select_option("the_whisker_trio")
     expect(shell.get_by_label("New project name")).to_be_enabled()
     shell.locator(".nexus-project-cards").get_by_role("button",name="Shell Shorts",exact=False).click()
