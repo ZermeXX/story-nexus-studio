@@ -1,83 +1,147 @@
 <div align="center">
 
-**English** · [Русский](README.ru.md)
+<img src="public/crown-studio-logo.png" alt="Логотип Story Nexus Studio" width="128">
 
-# STORY NEXUS STUDIO V1.0
+# Story Nexus Studio
+
+**Единая студия видеопроизводства — от сценария до мастер-файла 4K**
+
+Документальные фильмы · Многочасовые атмосферные видео · Вертикальные ролики
+
+**V1.0 — сохранена** · **HyperFrames 0.10.75 — принят** · **Nexus Reference 1.0 — принят**
+
+[Открыть студию](https://zermexx.github.io/story-nexus-studio/) · [Репозиторий рендера](https://github.com/ZermeXX/story-nexus-render) · [Развёртывание](deployment/README.md) · [Документы приёмки](#приёмка-и-статус)
+
 </div>
 
 ---
 
-## V1.0 · Production Workspace
+## Назначение
 
-**From script to cloud-rendered video.**
+Story Nexus Studio — браузерная среда для полного цикла видеопроизводства с отдельными рабочими пространствами и изолированными проектами. Она объединяет сценарии, дикторскую озвучку, визуальные материалы, обложки, монтаж, контроль качества и подготовку метаданных. Тяжёлые операции рендера выполняются отдельным CPU-раннером, а студия управляет конфигурацией, манифестами и заданиями.
 
-AI-assisted video production workspace for Histoviva and The Whisker Trio: Nexus Script, Voice, Art, Cover, Montage, Ambient, Growth and Shorts. V1.0 has been published and passed automated release acceptance.
+**Принципы:** FREE ONLY — без платных API, CPU, сохранение стандарта HCQS-1.0 и принятых производственных материалов, публикация только по отдельному разрешению.
 
-[![Release](https://img.shields.io/badge/Release-V1.0-2ea44f?style=for-the-badge)](docs/RELEASE_V1.0.md)
-[![Renderer](https://img.shields.io/badge/Renderer-V8.1-D4A64E?style=for-the-badge)](https://github.com/ZermeXX/aetherflow-render)
-[![Live](https://img.shields.io/badge/Live-Studio-00B8D9?style=for-the-badge)](https://zermexx.github.io/story-nexus-studio/)
+## Модули
 
-## Status
+| Студия | Назначение |
+| :--- | :--- |
+| 📝 **Nexus Script** | Подготовка сценария, вступлений, глав, дикторская нормализация текста и субтитры SRT. |
+| 🎙️ **Nexus Voice** | Озвучка, привязка текста к WAV, контроль целостности и подготовка к синхронизации. |
+| 🖼️ **Nexus Art** | Импорт и обработка графики, происхождение ресурсов, неразрушающее редактирование, инфографика и библиотека. |
+| 🎨 **Nexus Cover** | Независимые обложки A/B/C, оформление, предварительный просмотр в ленте и экспорт. |
+| 🎬 **Nexus Montage** | Многосценовый таймлайн, синхронизация, переходы, звуковой микшер, графические наложения, рендер и контроль качества. |
+| 🌙 **Nexus Ambient** | Многочасовые циклы, акты, плавные переходы и врезки, пресеты на 3, 5, 8 и 10 часов. |
+| 📈 **Nexus Growth** | Заголовки A/B/C, описание, главы, теги, карточка выпуска и анализ видеореференсов. |
+| 📱 **Nexus Shorts** | Подготовка коротких вертикальных роликов. |
 
-V1.0 was originally published on December 6, 2026. The stable Premium Neon V1.0 acceptance checkpoint dated December 7, 2026 is `e3a3eee606ac6cb6a581bc2b6bc58faec95920ba` on `hotfix/pages-production`. [Deploy](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496572) and both regressions ([1](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496487), [2](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777502783)) succeeded; each regression passed 184 tests with zero failures. Recovery branch: [restore/premium-neon-v1.0-2026-12-07](https://github.com/ZermeXX/story-nexus-studio/tree/restore/premium-neon-v1.0-2026-12-07). All seven studios passed the tested scenarios. Live Edge acceptance was skipped; external cloud/ElevenLabs browser tests used controlled fixtures, not real user credentials. The renderer retains its V8.1 contract. Real-account cloud rendering and exhaustive manual acceptance remain outside this checkpoint.
+### HyperFrames 0.10.75
 
-[Release record and limitations](docs/RELEASE_V1.0.md) · [Proposed V1.1 roadmap](docs/ROADMAP_V1.1.md) (Russian)
+Дополнительный, явно включаемый в Nexus Montage этап подготовки визуальных ресурсов на CPU. Работает с разрешёнными локальными PNG/JPEG, выделениями заданных областей кадра и передаёт немой H.264-сегмент в штатный FFmpeg. Основной путь FFmpeg остаётся стандартным.
 
-## Production modules
+- Сохраняет установленную длительность сцены и привязку озвучки.
+- Проверена совместимость сегментов 720p и UHD, включая смешанный монтаж.
+- Использование в реальном фильме требует отдельной проверки материалов и режиссёрской приёмки.
 
-| Studio module | Existing capabilities |
-|---|---|
-| Nexus Script | Scripts, chapters, narration normalization and multilingual SRT |
-| Nexus Montage | Scene timeline, hybrid synchronization, audio mixer, broadcast graphics |
-| Nexus Ambient | Multi-hour loops, act transitions and inserts |
-| Nexus Cover | A/B/C thumbnails and feed preview |
-| Nexus Art | Image editing, background removal, resizing and branding |
-| Nexus Growth | Titles, descriptions, chapters, tags and release cards |
-| Nexus Voice / Nexus Shorts | Voice and short-form production capabilities |
+[Отчёт о приёмке HyperFrames](docs/hyperframes-0.10.75-acceptance.md)
 
-HISTOVIVA and The Whisker Trio have separate project workspaces in V1.0. Ambient is reserved for The Whisker Trio.
+### Nexus Reference 1.0
 
-## Architecture
+Встроенный инструмент Nexus Growth для анализа доступных данных по ссылке YouTube и собственных либо разрешённых текстов.
+
+- Получение доступных публичных метаданных с явным сообщением об отсутствии данных.
+- Импорт SRT/TXT и измеримые текстовые показатели; для TXT не выдумываются таймкоды и скорость речи.
+- Структурированный аналитический отчёт, экспорт JSON и Markdown.
+- Изолированное сохранение отчёта без исходного текста расшифровки.
+- Рекомендательный анализ структуры и ритма без копирования видеоматериалов и изменения сценария, длительностей, субтитров или производственных ресурсов.
+
+[Отчёт о приёмке Nexus Reference](docs/nexus-reference-v1.0-acceptance.md)
+
+---
+
+## Архитектура
 
 ```mermaid
 flowchart LR
- S[Browser Studio] -->|Manifest| R[GitHub Actions renderer]
- S --> D[(Google Drive)]
- D --> R
- R -->|FFmpeg and QC| D
- R --> T[Telegram]
+    A["Студия в браузере"] --> B["Манифест и проверка"]
+    B --> C["GitHub Actions · CPU"]
+    C --> D["FFmpeg · рендер"]
+    D --> E["Мастер и отчёт качества"]
+    A <--> F[("Google Drive")]
+    E --> F
+    E --> G["Визуальная и слуховая приёмка"]
 ```
 
-The browser is the control center; heavy rendering runs in the separate renderer repository. Python mirrors in Studio are not the executable production pipeline.
+| Репозиторий | Роль |
+| :--- | :--- |
+| **[story-nexus-studio](https://github.com/ZermeXX/story-nexus-studio)** | Интерфейс, редакторы, управление проектами, конфигурация и развёртывание GitHub Pages. |
+| **[story-nexus-render](https://github.com/ZermeXX/story-nexus-render)** | Исполняемый раннер: Python, FFmpeg, обработка сцен и циклов, контроль качества и передача файлов. |
 
-## Quick start
+Python-зеркала старых компонентов в репозитории студии не являются исполняемым облачным раннером. Для облачной работы нужны настроенные подключения; локальный интерфейс не заменяет полноценный рендерер.
+
+## Производственный процесс
+
+1. Подготовить сценарий, материалы и принятый мастер-WAV.
+2. Создать и проверить манифест, синхронизировать сцены и субтитры.
+3. Настроить переходы, звук, оформление и экспортировать манифест.
+4. При разрешении запустить предварительный рендер 720p.
+5. Импортировать `qc_report.json`, проверить кадры, синхронизацию аудио и видео, LUFS и True Peak; просмотреть и прослушать видео.
+6. Только после приёмки запускать мастер 4K.
+
+Контракт раннера V8.1 предусматривает полное сохранение полей манифестов V8.0/V8.1 при импорте и экспорте, гибридную синхронизацию, адаптивный звуковой микшер и графические наложения. Миграция версии манифеста — отдельная операция. Автоматические показатели не заменяют физическую приёмку.
+
+## Приёмка и статус
+
+По состоянию на 28 декабря 2026 года:
+
+| Компонент | Подтверждённый результат | Доказательства |
+| :--- | :--- | :--- |
+| V1.0 · Premium Neon | Стабильная контрольная точка; две регрессии по 184 успешных теста, без ошибок | [Релиз](docs/RELEASE_V1.0.md) · [Регрессия 1](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777496487) · [Регрессия 2](https://github.com/ZermeXX/story-nexus-studio/actions/runs/47777502783) |
+| HyperFrames 0.10.75 | Интеграция принята в проверенном объёме; CPU, 720p/UHD; смешанный тест 90 кадров, A/V 0 мс | [Регрессия студии](https://github.com/ZermeXX/story-nexus-studio/actions/runs/52173175074) · [Регрессия раннера](https://github.com/ZermeXX/story-nexus-render/actions/runs/52172975148) |
+| Nexus Reference 1.0 | Интеграция принята; 191 успешный тест, 0 ошибок; проверены экспорт, повторная загрузка и изоляция | [Регрессия студии](https://github.com/ZermeXX/story-nexus-studio/actions/runs/52188935600) |
+
+Контрольная точка V1.0: [`e3a3eee`](https://github.com/ZermeXX/story-nexus-studio/commit/e3a3eee606ac6cb6a581bc2b6bc58faec95920ba). История сохранена; рабочая ветка — `main`.
+
+**Границы подтверждения:** приемка HyperFrames и Nexus Reference выполнена на синтетических и локальных данных. Реальный облачный фильм и успешное получение метаданных стороннего видео вживую не подтверждены этой приёмкой; пропущенные проверки не считаются пройденными. Результаты относятся к конкретным проверенным ревизиям, не к каждому последующему изменению документации.
+
+<details>
+<summary>Историческая контрольная проверка предварительного рендера №35</summary>
+
+34 сцены · 05:04.500 · 7308/7308 кадров · A/V 0 мс · −14.15 LUFS · −1.41 dBTP.
+
+Технический контроль пройден; финальная коррекция громкости призыва к действию и приёмка 4K-мастера в этом отчёте не подтверждены.
+
+</details>
+
+## Локальный запуск
 
 ```bash
-git clone --branch hotfix/pages-production https://github.com/ZermeXX/story-nexus-studio.git
+git clone --branch main https://github.com/ZermeXX/story-nexus-studio.git
 cd story-nexus-studio
-bun install
+bun install --frozen-lockfile
 bun run dev
-bun run typecheck
-bun test
-bun run build
 ```
 
-## Production workflow
+Сервер использует порт 3000. Для статического режима предусмотрена команда `bun run dev:static`.
 
-Import and validate the manifest, configure scenes, export JSON, run a 720p preview, inspect qc_report.json and review the actual video and audio before launching the 4K master. Lossless round-trip preserves the original manifest version; migration is a separate operation.
+Технический стек: React 19, TypeScript, Vite, Tailwind CSS, Bun; в раннере — Python, FFmpeg и rclone.
 
-## Security and configuration
+Подробности подключения, безопасности и ограничений публикации: [развёртывание и конфигурация](deployment/README.md).
 
-Google OAuth and GitHub PAT are session credentials; repository, branch and folder identifiers are configuration. Never commit tokens or service account private keys. Renderer secrets include RCLONE_CONFIG (or RCLONE_CONFIG_BASE64), GDRIVE_FOLDER_ID and optional Google OAuth and Telegram credentials. See the Russian technical reference for the original configuration tables, historical QC and repository layout.
+## Документация
 
-## Development and validation
+- [Стабильный релиз V1.0](docs/RELEASE_V1.0.md)
+- [Исторический план развития V1.1](docs/ROADMAP_V1.1.md) — не перечень обязательных текущих задач.
+- [Приёмка HyperFrames 0.10.75](docs/hyperframes-0.10.75-acceptance.md)
+- [Приёмка Nexus Reference 1.0](docs/nexus-reference-v1.0-acceptance.md)
+- [Все технические отчёты](docs/)
 
-React 19 · TypeScript · Vite · Bun · Canvas · Google Drive API · GitHub Actions.
+В исходниках используются обозначения `SPDX-License-Identifier: Apache-2.0`; отдельного корневого файла лицензии на данный момент нет.
 
-Use [Actions](https://github.com/ZermeXX/story-nexus-studio/actions) to inspect regression results. Passing CI does not establish production acceptance. Do not deploy a development branch as the live studio without review.
+---
 
-## License
+<div align="center">
 
-Apache 2.0. See [LICENSE](LICENSE).
+**Story Nexus Studio** · Качество, стабильность и контроль на каждом этапе производства
 
-[Full Russian technical reference](README.ru.md)
+</div>
