@@ -32,6 +32,7 @@ declare global {
 
 interface ThumbnailStudioViewProps {
   isolatedEditing?: boolean;
+  controlsDisabled?: boolean;
   productionStorageKey?: string;
   onProjectReleaseThumbnail?: (blob:Blob)=>void;
   onProjectImageRemove?: (slot:ThumbnailSlotId)=>void;
@@ -1156,6 +1157,7 @@ const computeEndScreenWindow = (durationSec: number): string => {
 
 export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   isolatedEditing = false,
+  controlsDisabled = false,
   productionStorageKey,
   onProjectImageRemove,
   onProjectReleaseThumbnail,
@@ -1342,6 +1344,15 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
   const [showCopyMenu, setShowCopyMenu] = useState<boolean>(false);
   const copyMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const copyMenuId = React.useId();
+  const restoreCopyFocus = useRef(false);
+  // The scoped parent disables its fieldset during the protected asset write.
+  // Restore focus after that lock is released, not before the button is disabled.
+  useEffect(() => {
+    if (!restoreCopyFocus.current || showCopyMenu || controlsDisabled) return;
+    restoreCopyFocus.current = false;
+    const trigger = copyMenuTriggerRef.current;
+    if (trigger && (document.activeElement === document.body || document.activeElement === trigger)) trigger.focus();
+  }, [showCopyMenu, controlsDisabled]);
 
   const [batchVariants, setBatchVariants] = useState<string[]>(() => [
     renderProcedural16x9ArtworkDataUrl('mystery_dark', 'initial_0', 0),
@@ -1519,7 +1530,7 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     }
     setShowCopyMenu(false);
     setActiveSlot(targetSlot);
-    copyMenuTriggerRef.current?.focus();
+    restoreCopyFocus.current = true;
     onNotify(
       `📋 Настройки и фон слота ${activeSlot} скопированы в Вариант ${targetSlot}!`,
       'success'
