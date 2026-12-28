@@ -22,7 +22,7 @@ test('Map persists, dispatches V8 and preserves scene, audio and DNA timing',()=
  expect(validateManifestV8(m).filter(x=>x.severity==='error')).toEqual([]);
 });
 test('Map rejects invalid fields, points, frame order, status, and unsafe source',()=>{
- for(const mutate of [(e:any)=>e.routes[0].points[0]=[-.1,.4],(e:any)=>e.routes[0].points[1]=e.routes[0].points[0],(e:any)=>e.routes[0].end=31,(e:any)=>e.routes[0].end=4,(e:any)=>e.markers[0].frame=true,(e:any)=>e.markers[0].label='a\\nb',(e:any)=>e.routes[0].status='unknown',(e:any)=>e.source.file_name='../map.png',(e:any)=>e.source.sha256='bad',(e:any)=>e.markers[0].html='script',(e:any)=>{e.routes=[];e.markers=[]},(e:any)=>e.markers=Array(13).fill(e.markers[0])]){
+ for(const mutate of [(e:any)=>e.routes[0].points[0]=[-.1,.4],(e:any)=>e.routes[0].points[1]=e.routes[0].points[0],(e:any)=>e.routes[0].end=31,(e:any)=>e.routes[0].end=4,(e:any)=>e.markers[0].frame=true,(e:any)=>e.markers[0].label='a\nb',(e:any)=>e.routes[0].status='unknown',(e:any)=>e.source.file_name='../map.png',(e:any)=>e.source.sha256='bad',(e:any)=>e.markers[0].html='script',(e:any)=>{e.routes=[];e.markers=[]},(e:any)=>e.markers=Array(13).fill(e.markers[0])]){
   const e=structuredClone(map);mutate(e);expect(()=>readMap(e,30)).toThrow();
  }
  expect(readMap({...map,routes:[]},30).markers).toEqual(map.markers);
