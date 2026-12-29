@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="../docs/readme-studio.svg" alt="Story Nexus Studio" width="100%">
-
 # Развёртывание и обслуживание
+
+**Практическая инструкция · Story Nexus Studio**
 
 [Главная студии](../README.md) &nbsp;·&nbsp; [Раннер](https://github.com/ZermeXX/story-nexus-render) &nbsp;·&nbsp; [Хранилища](https://github.com/ZermeXX/story-nexus-render/blob/main/docs/cloud-output.md)
 
@@ -24,12 +24,13 @@ flowchart LR
 
 ## Репозитории
 
-| Репозиторий | Ответственность |
-| :--- | :--- |
-| [story-nexus-studio](https://github.com/ZermeXX/story-nexus-studio) | Интерфейс React/TypeScript, сборка и развёртывание GitHub Pages. |
-| [story-nexus-render](https://github.com/ZermeXX/story-nexus-render) | Исполняемый CPU-раннер Python/FFmpeg, сборка сцен, циклов и роликов, контроль качества. |
+Распределение ролей и версии контрактов — [матрица совместимости](../README.md#матрица-совместимости). Старые Python-зеркала в Studio не заменяют основной раннер.
 
-Старые Python-зеркала в студии не используются вместо основного облачного раннера.
+## Библиотека проектов
+
+![Реальный экран пустой библиотеки: выбор канала, проекта, формата и импорт резервной копии](../docs/readme/library-pages-2026-12-29.jpg)
+
+Снимок реально открытой [страницы GitHub Pages](https://zermexx.github.io/story-nexus-studio/) от 29.12.2026, 1348×926. Отображалась V1.0 без активного производственного проекта. Версия развёртывания не сверена с HEAD `main`; снимок показывает интерфейс, но не подтверждает наличие новых функций в Pages. Данные производства не использованы. На снимке видна пустая библиотека; проекты не создавались и не импортировались.
 
 ## Локальная среда
 
@@ -111,12 +112,6 @@ story-nexus-studio/
 
 ## Контрольные точки
 
-- [Релиз V1.0](../docs/RELEASE_V1.0.md)
-- [Историческая приёмка Premium Neon / Crown](V10-CROWN-STABLE.md)
-- [HyperFrames 0.10.75](../docs/hyperframes-0.10.75-acceptance.md)
-- [Nexus Reference 1.0](../docs/nexus-reference-v1.0-acceptance.md)
-- [Nexus Motion 1.0](../docs/nexus-motion-acceptance.md)
-- [NDQ-1.0](../docs/nexus-design-quality-1.0.md)
-- [Nexus Prompts 1.1 RU/EN](../docs/nexus-prompts-v1-1.md)
+[Акты приёмки и стандарты](../README.md#стандарты-и-документация) · [Ограничения](../README.md#известные-ограничения)
 
-**FREE ONLY · CPU · HCQS-1.0 · Только main.** Не изменять принятые материалы, мастер-WAV и длительности сцен без отдельного согласования.
+**FREE ONLY · CPU · HCQS-1.0 · NDQ-1.0 · Legacy Gate · только main.** Не изменять принятые материалы, мастер-WAV и длительности сцен без отдельного согласования.
