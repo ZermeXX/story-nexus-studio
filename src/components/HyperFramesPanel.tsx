@@ -84,11 +84,11 @@ function Editor({scene,fps,save}:{scene:NarrativeSceneItem;fps:number;save:(reci
   <p role="status">{error}</p>
  </div>;
 }
-export function HyperFramesPanel({scenes,fps,onSave}:{scenes:NarrativeSceneItem[];fps:number;onSave:(index:number,recipe:HyperFramesRecipe|undefined)=>void}){
+export function HyperFramesPanel({scenes,fps,onSave,expanded}:{scenes:NarrativeSceneItem[];fps:number;expanded?:boolean;onSave:(index:number,recipe:HyperFramesRecipe|undefined)=>void}){
  const [selected,setSelected]=useState('');
  const index=scenes.findIndex(s=>s.scene_id===selected);
  const scene=index<0?undefined:scenes[index];
- return <details className="rounded-xl border border-amber-500/40 p-4 space-y-3">
+ return <details open={expanded||undefined} className="rounded-xl border border-amber-500/40 p-4 space-y-3">
   <summary className="cursor-pointer font-semibold">HyperFrames · подсветка / Nexus Motion (CPU)</summary>
   <p className="text-xs">Необязательная подготовка JPG/PNG перед FFmpeg. Мастер-WAV, длительность и переходы не меняются. Главный раннер main; защищённый кандидат preflight не поддерживает рецепт.</p>
   <label>Сцена<select className="ml-2 bg-slate-900 border border-slate-600 rounded" aria-label="HyperFrames scene" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Выбрать</option>{scenes.map((s,i)=><option key={i} value={s.scene_id}>{s.scene_id}{s.hyperframes?' · HF':''}</option>)}</select></label>

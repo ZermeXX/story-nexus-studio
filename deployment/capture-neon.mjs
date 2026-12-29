@@ -237,7 +237,7 @@ try {
     }
     if(key==='combine'){
       const tabs=panel.locator('[data-v10-tabs="montage"] button');
-      const ids=['all','media','audio','subtitles','style','timeline','render'];
+      const ids=['all','media','audio','subtitles','style','timeline','motion','render'];
       for(let i=0;i<ids.length;i++){
         await tabs.nth(i).click();
         const visible=await panel.locator('[data-v10-panel]:visible').evaluateAll(els=>els.map(el=>el.dataset.v10Panel));
@@ -249,7 +249,7 @@ try {
       const dialogChecks=[];
       for(const width of [390,768,1600]){
         await page.setViewportSize({width,height:900});
-        await workbench.locator('#gh-status-text').click();
+        await workbench.getByRole('button',{name:'Облачные хранилища',exact:true}).click();
         const dialog=page.locator('#gh-modal');
         await dialog.locator('#gh-token').waitFor({state:'visible'});
         await dialog.locator('#gdrive-folder-id').waitFor({state:'visible'});
@@ -287,7 +287,7 @@ try {
         return route.fulfill({status:400,headers:cors});
       });
       try{
-        await workbench.locator('#gh-status-text').click();
+        await workbench.getByRole('button',{name:'Облачные хранилища',exact:true}).click();
         const dialog=page.locator('#gh-modal');
         await dialog.locator('#gh-token').fill('ci-cloud-only');
         await dialog.locator('#gh-repo').fill('ZermeXX/story-nexus-render');

@@ -24,7 +24,7 @@ with sync_playwright() as p:
         open_studio(page,"YouTube SEO")
         view=page.get_by_role("group",name="Native YouTube SEO")
         nav=view.get_by_role("navigation",name="Nexus Growth tools")
-        for label,panel in (("Заголовки A/B/C","titles"),("Описание","description"),("Главы","chapters"),("Теги","tags"),("Карточка релиза","release"),("Экспорт","export"),("Shorts","shorts"),("Reference","reference")):
+        for label,panel in (("Заголовки A/B/C","titles"),("Описание","description"),("Главы","chapters"),("Теги","tags"),("Карточка релиза","release"),("Экспорт","export"),("Shorts","shorts"),("Анализ видео","reference")):
             tab=nav.get_by_role("button",name=label,exact=True)
             tab.click()
             expect(tab).to_have_attribute("aria-pressed","true")
@@ -41,7 +41,7 @@ with sync_playwright() as p:
         assert title in data and excluded not in data
         assert "SEO DESCRIPTION" in data and "YOUTUBE CHAPTERS" in data and "YOUTUBE TAGS" in data
     def reference(view):
-        view.get_by_role("navigation",name="Nexus Growth tools").get_by_role("button",name="Reference",exact=True).click()
+        view.get_by_role("navigation",name="Nexus Growth tools").get_by_role("button",name="Анализ видео",exact=True).click()
         return view.get_by_role("region",name="Nexus Reference")
     def export_reference(panel):
         with page.expect_download() as download:

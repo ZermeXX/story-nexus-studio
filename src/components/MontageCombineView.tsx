@@ -4306,7 +4306,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         </div>
       </div>
 
-      <div className="nexus-v10-tool-tabs" data-v10-tabs="montage" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["media","Медиа"],["audio","Звук и видео"],["subtitles","Субтитры"],["style","Стиль"],["timeline","Таймлайн"],["render","Рендер"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
+      <div className="nexus-v10-tool-tabs" data-v10-tabs="montage" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["media","Медиа"],["audio","Звук и видео"],["subtitles","Субтитры"],["style","Стиль"],["timeline","Таймлайн"],["motion","Nexus Motion"],["render","Рендер"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
       <section data-v10-montage-preview aria-label="Предпросмотр монтажа" className="rounded-xl border border-indigo-400/30 bg-slate-950 p-3 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1"><strong className="text-sm text-indigo-200">Предпросмотр структуры монтажа</strong><p className="text-xs text-slate-300">{narrativeScenes.length} сцен · {calcTotalDuration(narrativeScenes)}</p><div className="flex gap-1 mt-2" aria-hidden="true">{narrativeScenes.slice(0,24).map((_,i)=><span key={i} className="h-3 flex-1 rounded-sm bg-indigo-500/60"/>)}</div></div>
         <button type="button" onClick={()=>setV10Tool('render')} className="rounded-lg border border-indigo-400/40 px-3 py-2 text-xs">Fast Preview / Render</button>
@@ -5725,7 +5725,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         </div>
       </div>
 
-      <HyperFramesPanel scenes={narrativeScenes} fps={exportSettings.fps} onSave={(index,hyperframes)=>updateScene(index,{hyperframes})}/>
+      <div data-v10-panel="motion" style={{display:montageToolVisible('motion')?undefined:'none'}}>
+        <HyperFramesPanel scenes={narrativeScenes} fps={exportSettings.fps} expanded={v10Tool==='motion'} onSave={(index,hyperframes)=>updateScene(index,{hyperframes})}/>
+      </div>
       {isolatedEditing && projectScope && projectRevision && projectStorage && <NarrativeCloudPanel storage={projectStorage} key={projectScope.workspaceId+':'+projectScope.projectId+':'+projectRevision} scope={{...projectScope,revision:projectRevision}} prepare={folder=>{
         const manifest=prepareValidatedManifestForOutput();
         if(manifest.timeline.some(scene=>scene.hyperframes!==undefined))throw new Error('HyperFrames requires main renderer; export manifest for manual runner.');

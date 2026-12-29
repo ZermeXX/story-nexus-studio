@@ -4263,10 +4263,12 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             {(activeTab==='loop'||activeTab==='combine')&&<button
               type="button"
               onClick={openConfigModal}
-              className="min-h-[40px] sm:min-h-[44px] flex shrink-0 items-center gap-2 sm:gap-3 rounded-xl border border-white/[0.08] bg-[#0f1623]/85 hover:bg-[#0f1623] hover:border-amber-400/40 px-2.5 sm:px-4 py-2 text-xs cursor-pointer shadow-inner"
+              aria-label="Облачные хранилища"
+              aria-describedby="gh-status-text"
+              className="min-h-[44px] max-w-full flex items-center gap-2 rounded-xl border border-cyan-400/50 bg-cyan-950/60 hover:bg-cyan-900/50 hover:border-cyan-300 text-cyan-100 px-3 sm:px-4 py-2 text-xs font-bold cursor-pointer shadow-[0_0_12px_rgba(34,211,238,0.16)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
-              <Github className="w-4 h-4 shrink-0" />
-              <span>GitHub / Drive</span>
+              <CloudUpload className="w-5 h-5 text-cyan-300 shrink-0" aria-hidden="true" />
+              <span>Облачные хранилища</span>
               <span
                 id="gh-status-indicator"
                 className={`w-2 h-2 rounded-full shrink-0 ${
@@ -4277,7 +4279,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
               />
               <span
                 id="gh-status-text"
-                className="font-mono text-amber-300 truncate max-w-[100px] sm:max-w-[160px] xl:max-w-none"
+                className="hidden sm:inline font-mono font-normal text-amber-300 truncate max-w-[160px] xl:max-w-none"
               >
                 {ghRepo || 'ZermeXX/story-nexus-render'}
               </span>
@@ -6326,7 +6328,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
                       onClick={openConfigModal}
                       className="text-[11px] text-white/55 hover:text-amber-300 underline cursor-pointer"
                     >
-                      Настройки раннера (GitHub / Drive)
+                      Облачные хранилища и раннер
                     </button>
                   </div>
                   <input
