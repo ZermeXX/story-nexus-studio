@@ -631,5 +631,27 @@ dialog.nexus-config-dialog::backdrop {
 .nexus-prompts :is(button,input,select,summary){min-height:var(--studio-touch-height);max-width:100%; }
 .nexus-prompts :is(button,input,select,textarea,summary):focus-visible{outline:2px solid var(--studio-focus-ring);outline-offset:2px;}
 .nexus-prompts :is(pre,h3,p){overflow-wrap:anywhere;}
+/* Compact bilingual cards. Scoped to Prompts; reuse Premium Neon accents and touch tokens. */
+.nexus-prompts .nexus-prompt-card {padding:var(--studio-space-3);background:linear-gradient(145deg,var(--color-studio-surface),var(--color-studio-bg));}
+.nexus-prompt-card-header {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--studio-space-2);padding-bottom:var(--studio-space-2);border-bottom:1px solid var(--color-studio-border);}
+.nexus-prompt-tabs {display:inline-flex;flex-wrap:wrap;gap:3px;max-width:100%;padding:3px;border:1px solid var(--color-studio-border);border-radius:var(--radius-studio-panel);background:var(--color-studio-bg);}
+.nexus-prompts .nexus-prompt-tab {padding:0 12px;border:1px solid transparent;border-radius:var(--radius-studio-control);background:transparent;color:var(--color-studio-muted);white-space:nowrap;}
+.nexus-prompts .nexus-prompt-tab[aria-selected="true"] {border-color:var(--studio-accent,var(--color-studio-primary));color:var(--color-studio-text);background:linear-gradient(135deg,color-mix(in srgb,var(--studio-accent,var(--color-studio-primary)) 22%,var(--color-studio-surface)),var(--color-studio-elevated));box-shadow:inset 0 0 12px color-mix(in srgb,var(--studio-accent,var(--color-studio-primary)) 15%,transparent);}
+.nexus-prompts .nexus-prompt-language[hidden] {display:none!important;}
+.nexus-prompt-actions {display:flex;flex-wrap:wrap;gap:var(--studio-space-2);}
+.nexus-prompts .nexus-prompt-button {display:inline-flex;align-items:center;justify-content:center;min-height:var(--studio-touch-height);padding:6px 12px;border:1px solid var(--color-studio-border);border-radius:var(--radius-studio-control);background:linear-gradient(150deg,var(--color-studio-elevated),var(--color-studio-surface));color:var(--color-studio-text);font-size:var(--text-studio-body);line-height:1.25;font-weight:600;text-align:center;transition:border-color var(--studio-motion-fast),background-color var(--studio-motion-fast),box-shadow var(--studio-motion-fast);}
+.nexus-prompts .nexus-prompt-primary {border-color:var(--color-studio-primary);background:linear-gradient(145deg,color-mix(in srgb,var(--color-studio-primary) 25%,var(--color-studio-surface)),var(--color-studio-elevated));color:var(--color-studio-text);}
+.nexus-prompts .nexus-prompt-favorite[aria-pressed="true"] {border-color:var(--color-histoviva-gold);color:var(--color-histoviva-gold);}
+.nexus-prompts :is(.nexus-prompt-delete,.nexus-prompt-delete-card) {border-color:color-mix(in srgb,var(--color-studio-error) 60%,var(--color-studio-border));background:color-mix(in srgb,var(--color-studio-error) 9%,var(--color-studio-surface));color:color-mix(in srgb,var(--color-studio-error) 48%,var(--color-studio-text));}
+.nexus-prompts .nexus-prompt-delete-card {font-size:var(--text-studio-caption);}
+.nexus-prompts .nexus-prompt-import {position:relative;cursor:pointer;}
+.nexus-prompts .nexus-prompt-import:has(input:disabled) {opacity:.5;cursor:default;}
+.nexus-prompts .nexus-prompt-import:focus-within {outline:2px solid var(--studio-focus-ring);outline-offset:2px;}
+.nexus-prompt-details {border-top:1px solid var(--color-studio-border);border-bottom:1px solid var(--color-studio-border);}
+.nexus-prompt-details summary {padding:10px 0;color:var(--color-studio-text);font-weight:600;}
+.nexus-prompt-details pre {margin:0 0 var(--studio-space-2);padding:var(--studio-space-2);border-radius:var(--radius-studio-control);background:var(--color-studio-bg);}
+@media (hover:hover) { .nexus-prompts :is(.nexus-prompt-button,.nexus-prompt-tab):hover:not(:disabled),.nexus-prompts .nexus-prompt-import:hover:not(:has(input:disabled)) {border-color:var(--color-studio-primary);} .nexus-prompts :is(.nexus-prompt-delete,.nexus-prompt-delete-card):hover:not(:disabled) {border-color:var(--color-studio-error);} }
+@media(max-width:600px){.nexus-prompt-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;}.nexus-prompt-card-header>.nexus-prompt-button{width:100%;}.nexus-prompt-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.nexus-prompt-actions>.nexus-prompt-button{min-width:0;padding:6px;overflow-wrap:anywhere;white-space:normal;}.nexus-prompts-toolbar>.nexus-prompt-button{flex:1 1 130px;}}
+
 .neon-dashboard-nav button[title="Nexus Prompts"] .neon-symbol{width:56px;height:56px;}
 @media(max-width:800px){.neon-dashboard-nav button[title="Nexus Prompts"] .neon-symbol{width:36px;height:36px;}}

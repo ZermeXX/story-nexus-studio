@@ -7,12 +7,14 @@ import {blankPrompt,filterPrompts,groupPrompts,PROMPT_LANGUAGES,parsePromptBacku
 const categories:Record<PromptCategory,string>={research:'Исследования',script:'Сценарий',art:'Изображения и видео',voice:'Озвучивание',ambient:'Атмосфера',montage:'Монтаж',cover:'Обложки',growth:'Продвижение',development:'Разработка'};
 const statuses={draft:'Не проверен',reviewed:'Проверен',rejected:'Отклонён'} as const;
 const touch='min-h-11';
+const languageLabel=(language:PromptLanguage)=>language==='ru'?'Русский (RU)':'English (EN)';
 export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boolean}){
  const [library,setLibrary]=useState<PromptLibrary|null>(null);
  const [draft,setDraft]=useState<PromptDraft|null>(null);
  const [editingId,setEditingId]=useState<string|undefined>();
  const [editingGroup,setEditingGroup]=useState<string|undefined>();
  const [query,setQuery]=useState(''),[category,setCategory]=useState<PromptCategory|'all'>('all'),[favorites,setFavorites]=useState(false);
+ const [languageTabs,setLanguageTabs]=useState<Map<string,PromptLanguage>>(()=>new Map());
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const [deleting,setDeleting]=useState<{entry:PromptEntry;whole:boolean}|null>(null);
  const pending=useRef(false),mounted=useRef(false);
@@ -25,6 +27,8 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
   const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
   window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);
  },[dirty]);
+ function selectLanguage(groupId:string,language:PromptLanguage){setLanguageTabs(previous=>new Map(previous).set(groupId,language));}
+ function resetLanguageTabs(){setLanguageTabs(new Map());}
  function failure(e:unknown){setError(e instanceof Error?e.message:'Операция не выполнена.');}
  async function load(){
   if(pending.current)return;pending.current=true;setBusy(true);setError('');
@@ -76,16 +80,18 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
   }catch(e){failure(e);}
  }
  const allGroups=groupPrompts(library?.entries??[]);
- const matched=new Set(filterPrompts(library?.entries??[],query,category,favorites).map(e=>e.groupId));
+ const matchingEntries=filterPrompts(library?.entries??[],query,category,favorites);
+ const matched=new Set(matchingEntries.map(e=>e.groupId));
+ const matchedIds=new Set(matchingEntries.map(e=>e.id));
  const displayed=allGroups.filter(group=>matched.has(group[0].groupId));
  const availableLanguages=PROMPT_LANGUAGES.filter(lang=>!library?.entries.some(e=>e.groupId===editingGroup&&e.id!==editingId&&e.language===lang));
  return <Panel aria-label="Nexus Prompts" className="nexus-prompts grid gap-4">
   <header className="grid gap-1"><h2 className="text-studio-page font-semibold">Nexus Prompts</h2><p className="text-studio-muted">Локальная библиотека текстов, общая для каналов. Промпты не выполняются автоматически.</p></header>
-  <div className="flex flex-wrap gap-2">
-   <Button id="nexus-prompts-add" className={touch} variant="primary" disabled={!library||busy||!!draft} onClick={e=>edit(e.currentTarget)}>Добавить промпт</Button>
-   <Button className={touch} disabled={busy||!!draft} onClick={()=>void load()}>Обновить список</Button>
-   <Button className={touch} disabled={!library||busy||!!draft} onClick={download}>Экспорт JSON</Button>
-   <label className="grid gap-1 text-studio-body">Импорт JSON<input aria-label="Импорт промптов JSON" type="file" accept=".json,application/json" disabled={!library||busy||!!draft} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void importFile(f);}} className="max-w-full min-h-11"/></label>
+  <div className="nexus-prompts-toolbar flex flex-wrap gap-2">
+   <Button id="nexus-prompts-add" className={touch+" nexus-prompt-button nexus-prompt-primary"} variant="primary" disabled={!library||busy||!!draft} onClick={e=>edit(e.currentTarget)}>Добавить промпт</Button>
+   <Button className={touch+" nexus-prompt-button"} disabled={busy||!!draft} onClick={()=>void load()}>Обновить список</Button>
+   <Button className={touch+" nexus-prompt-button"} disabled={!library||busy||!!draft} onClick={download}>Экспорт JSON</Button>
+   <label className="nexus-prompt-import nexus-prompt-button">Импорт JSON<input aria-label="Импорт промптов JSON" type="file" accept=".json,application/json" disabled={!library||busy||!!draft} onChange={e=>{const f=e.currentTarget.files?.[0];e.currentTarget.value='';if(f)void importFile(f);}} className="sr-only"/></label>
   </div>
   {busy&&<p role="status">Работа с локальной библиотекой…</p>}
   {message&&<p role="status" className="text-studio-success">{message}</p>}
@@ -100,26 +106,41 @@ export function PromptsPanel({storage,active}:{storage:ProjectStorage;active:boo
    <Input label="Лицензия / права" value={draft.license} maxLength={300} className={touch} disabled={busy} onChange={e=>update('license',e.target.value)}/>
    <Select label="Статус проверки" aria-label="Статус проверки" value={draft.status} className={touch} disabled={busy} onChange={e=>update('status',e.target.value as PromptDraft['status'])}>{PROMPT_STATUS.map(s=><option key={s} value={s}>{statuses[s]}</option>)}</Select>
    <Toggle label="В избранном" checked={draft.favorite} disabled={busy} onCheckedChange={v=>update('favorite',v)}/>
-   <div className="flex flex-wrap gap-2"><Button className={touch} variant="primary" disabled={busy||!draft.title.trim()||!draft.text.trim()} onClick={()=>void mutate({type:'save',draft,id:editingId,groupId:editingGroup},'Промпт сохранён.').then(ok=>{if(ok)closeEditor();})}>Сохранить промпт</Button><Button className={touch} disabled={busy} onClick={()=>{closeEditor();setError('');}}>Отмена</Button></div>
+   <div className="flex flex-wrap gap-2"><Button className={touch+" nexus-prompt-button nexus-prompt-primary"} variant="primary" disabled={busy||!draft.title.trim()||!draft.text.trim()} onClick={()=>void mutate({type:'save',draft,id:editingId,groupId:editingGroup},'Промпт сохранён.').then(ok=>{if(ok){if(editingGroup)selectLanguage(editingGroup,draft.language);closeEditor();}})}>Сохранить промпт</Button><Button className={touch+" nexus-prompt-button"} disabled={busy} onClick={()=>{closeEditor();setError('');}}>Отмена</Button></div>
   </Panel>}
   <div className="grid gap-2 sm:grid-cols-2">
-   <Input label="Поиск промптов" type="search" className={touch} value={query} onChange={e=>setQuery(e.target.value)}/>
-   <Select label="Фильтр категории" aria-label="Фильтр категории" className={touch} value={category} onChange={e=>setCategory(e.target.value as PromptCategory|'all')}><option value="all">Все категории</option>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{categories[c]}</option>)}</Select>
-   <Toggle label="Только избранные" checked={favorites} onCheckedChange={setFavorites}/>
+   <Input label="Поиск промптов" type="search" className={touch} value={query} onChange={e=>{setQuery(e.target.value);resetLanguageTabs();}}/>
+   <Select label="Фильтр категории" aria-label="Фильтр категории" className={touch} value={category} onChange={e=>{setCategory(e.target.value as PromptCategory|'all');resetLanguageTabs();}}><option value="all">Все категории</option>{PROMPT_CATEGORIES.map(c=><option key={c} value={c}>{categories[c]}</option>)}</Select>
+   <Toggle label="Только избранные" checked={favorites} onCheckedChange={v=>{setFavorites(v);resetLanguageTabs();}}/>
   </div>
   {library&&<p className="text-studio-muted" aria-live="polite">Найдено: {displayed.length} из {allGroups.length}</p>}
-  <div className="grid gap-3">{displayed.map(group=><Panel key={group[0].groupId} className="grid gap-3 min-w-0" aria-label={group[0].title}>
-   {group.map(entry=><section key={entry.id} aria-label={entry.language==='ru'?'Русский (RU)':'English (EN)'} className="grid gap-2 min-w-0">
-   <p className="text-studio-muted font-semibold">{entry.language==='ru'?'Русский (RU)':'English (EN)'}</p>
-   <div className="flex flex-wrap items-start justify-between gap-2"><h3 className="min-w-0 break-words text-studio-section">{entry.title}</h3><StatusBadge status={entry.status==='reviewed'?'success':entry.status==='rejected'?'error':'warning'} label={statuses[entry.status]}/></div>
-   <p className="text-studio-muted break-words">{categories[entry.category]} · v{entry.version}.0</p>
-   <p className="text-studio-muted break-words">Источник: {entry.source||'Не указан'} · Права: {entry.license||'Не указаны'}</p>
-   <details><summary className="min-h-11 cursor-pointer">Текст промпта</summary><pre className="whitespace-pre-wrap break-words font-sans text-studio-body">{entry.text}</pre></details>
-   <div className="flex flex-wrap gap-2"><Button className={touch} onClick={()=>void copy(entry)}>Копировать</Button><Button className={touch} aria-pressed={entry.favorite} disabled={busy||!!draft} onClick={()=>void mutate({type:'favorite',id:entry.id},'Избранное обновлено.')}>{entry.favorite?'★ В избранном':'☆ В избранное'}</Button><Button className={touch} disabled={busy||!!draft} onClick={e=>edit(e.currentTarget,entry)}>Редактировать</Button><Button className={touch} disabled={busy||!!draft} variant="ghost" onClick={()=>setDeleting({entry,whole:false})}>Удалить</Button></div>
-   </section>)}
-   {group.length===1&&<Button className={touch} disabled={busy||!!draft} onClick={e=>edit(e.currentTarget,undefined,group[0].groupId,group[0].language==='ru'?'en':'ru')}>{group[0].language==='ru'?'Добавить English (EN)':'Добавить русский (RU)'}</Button>}
-   {group.length>1&&<Button className={touch} variant="ghost" disabled={busy||!!draft} onClick={()=>setDeleting({entry:group[0],whole:true})}>Удалить карточку</Button>}
-  </Panel>)}</div>
+  <div className="grid gap-3">{displayed.map(group=>{
+   const groupId=group[0].groupId;
+   const selected=group.find(entry=>entry.language===languageTabs.get(groupId))??group.find(entry=>matchedIds.has(entry.id))??group[0];
+   const tabId=(language:PromptLanguage)=>'nexus-prompt-'+groupId+'-tab-'+language;
+   const panelId=(language:PromptLanguage)=>'nexus-prompt-'+groupId+'-panel-'+language;
+   return <Panel key={groupId} className="nexus-prompt-card grid gap-2 min-w-0" aria-label={group[0].title}>
+    <div className="nexus-prompt-card-header">
+     <div role="tablist" aria-label="Язык промпта" className="nexus-prompt-tabs">
+      {group.map((entry,index)=><Button key={entry.id} id={tabId(entry.language)} role="tab" aria-selected={selected.language===entry.language} aria-controls={panelId(entry.language)} tabIndex={selected.language===entry.language?0:-1} className="nexus-prompt-tab" onClick={()=>selectLanguage(groupId,entry.language)} onKeyDown={event=>{
+       const nextIndex=event.key==='ArrowRight'?(index+1)%group.length:event.key==='ArrowLeft'?(index+group.length-1)%group.length:event.key==='Home'?0:event.key==='End'?group.length-1:-1;
+       if(nextIndex<0)return;
+       event.preventDefault();const next=group[nextIndex].language;selectLanguage(groupId,next);document.getElementById(tabId(next))?.focus();
+      }}>{languageLabel(entry.language)}</Button>)}
+     </div>
+     {group.length===1?<Button className="nexus-prompt-button nexus-prompt-add-language" disabled={busy||!!draft} onClick={e=>edit(e.currentTarget,undefined,groupId,group[0].language==='ru'?'en':'ru')}>{group[0].language==='ru'?'Добавить English (EN)':'Добавить русский (RU)'}</Button>:<Button className="nexus-prompt-button nexus-prompt-delete-card" disabled={busy||!!draft} variant="ghost" onClick={()=>setDeleting({entry:group[0],whole:true})}>Удалить карточку</Button>}
+    </div>
+    {group.map(entry=><div key={entry.id} id={panelId(entry.language)} role="tabpanel" aria-labelledby={tabId(entry.language)} hidden={selected.language!==entry.language} className="nexus-prompt-language">
+     <section aria-label={languageLabel(entry.language)} className="grid gap-2 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="min-w-0 break-words text-studio-section font-semibold">{entry.title}</h3><StatusBadge status={entry.status==='reviewed'?'success':entry.status==='rejected'?'error':'warning'} label={statuses[entry.status]}/></div>
+      <p className="text-studio-muted text-studio-caption break-words">{categories[entry.category]} · v{entry.version}.0</p>
+      <p className="text-studio-muted text-studio-caption break-words">Источник: {entry.source||'Не указан'} · Права: {entry.license||'Не указаны'}</p>
+      <details className="nexus-prompt-details"><summary className="min-h-11 cursor-pointer">Текст промпта</summary><pre className="whitespace-pre-wrap break-words font-sans text-studio-body">{entry.text}</pre></details>
+      <div className="nexus-prompt-actions"><Button className="nexus-prompt-button nexus-prompt-primary" onClick={()=>void copy(entry)}>Копировать</Button><Button className="nexus-prompt-button nexus-prompt-favorite" aria-pressed={entry.favorite} disabled={busy||!!draft} onClick={()=>void mutate({type:'favorite',id:entry.id},'Избранное обновлено.')}>{entry.favorite?'★ В избранном':'☆ В избранное'}</Button><Button className="nexus-prompt-button" disabled={busy||!!draft} onClick={e=>edit(e.currentTarget,entry)}>Редактировать</Button><Button className="nexus-prompt-button nexus-prompt-delete" disabled={busy||!!draft} variant="ghost" onClick={()=>setDeleting({entry,whole:false})}>Удалить</Button></div>
+     </section>
+    </div>)}
+   </Panel>;
+  })}</div>
   {library&&!displayed.length&&<p>Нет промптов по выбранным условиям.</p>}
   {active&&deleting&&<NexusConfirmDialog title={deleting.whole?'Удалить карточку?':'Удалить промпт?'} message={deleting.entry.title+(deleting.whole?' — оба языковых варианта будут удалены.':' — будет удалён только выбранный языковой вариант.')} cancelLabel="Отмена" confirmLabel="Удалить" danger onCancel={()=>setDeleting(null)} onConfirm={()=>{const target=deleting;setDeleting(null);void mutate(target.whole?{type:'deleteGroup',id:target.entry.groupId}:{type:'delete',id:target.entry.id},'Промпт удалён.');}}/>}
  </Panel>;
