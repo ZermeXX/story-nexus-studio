@@ -1,8 +1,6 @@
 name: Deploy Vite App to GitHub Pages
 
 on:
-  push:
-    branches: ['hotfix/pages-production']
   workflow_dispatch:
 
 permissions:
@@ -99,7 +97,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     needs: build
-    if: github.ref == 'refs/heads/hotfix/pages-production'
+    if: github.ref == 'refs/heads/main'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
