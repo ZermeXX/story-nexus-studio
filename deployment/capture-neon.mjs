@@ -47,7 +47,7 @@ try {
   await page.locator('.neon-dashboard').waitFor();
   await page.locator('.neon-hero-art').waitFor();
   await page.locator('.neon-hero-art').evaluate(img=>img.decode());
-  await page.waitForFunction(()=>document.querySelectorAll('.neon-dashboard-nav img.neon-symbol').length===7);
+  await page.waitForFunction(()=>document.querySelectorAll('.neon-dashboard-nav img.neon-symbol').length===8);
   await page.locator('.neon-dashboard-nav img.neon-symbol').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
   if(await page.locator('.neon-library').isVisible())throw Error('Library must be closed on first launch');
   if(await page.locator('.neon-actions button').count()!==4)throw Error('Expected four dashboard actions');

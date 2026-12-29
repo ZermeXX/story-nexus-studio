@@ -20,6 +20,10 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Создать независимый проект",exact=True).click()
     expect(page.locator(".nexus-project-card").filter(has_text="Nexus Prompts synthetic").locator(":scope > button")).to_have_attribute("aria-pressed","true")
     tab=page.get_by_title("Nexus Prompts",exact=True)
+    icon=tab.locator("img.neon-symbol")
+    expect(icon).to_be_visible()
+    expect(icon).to_have_attribute("alt","")
+    assert icon.evaluate("""async img => {await img.decode();return img.naturalWidth===512&&img.naturalHeight===512&&img.clientWidth===56&&img.clientHeight===56&&getComputedStyle(img).objectFit==="contain"&&img.src.endsWith("/premium-neon/approved/icon-prompts.png");}"""), "Nexus Prompts desktop icon mismatch"
     tab.click()
     panel=page.get_by_role("region",name="Nexus Prompts",exact=True)
     expect(panel).to_be_visible()
@@ -106,6 +110,7 @@ with sync_playwright() as p:
     expect(panel.get_by_text("Найдено: 5 из 5",exact=True)).to_be_visible()
     expect(item.get_by_role("button",name="★ В избранном")).to_have_attribute("aria-pressed","true")
     page.set_viewport_size({"width":390,"height":844})
+    assert icon.evaluate("img => img.clientWidth===36&&img.clientHeight===36"), "Nexus Prompts mobile icon mismatch"
     page.emulate_media(reduced_motion="reduce")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert panel.get_by_role("button",name="Добавить промпт").evaluate("(e)=>e.getBoundingClientRect().height")>=44
