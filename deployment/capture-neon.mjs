@@ -12,6 +12,8 @@ const dashboardBanners=[];
 const selectionChecks=[];
 const productionChecks=[];
 const migrationChecks=[];
+const expectedNav=['Script','Voice','Art','Montage','Ambient','Cover','Growth','Prompts'].map(name=>'Nexus '+name);
+const validNav=names=>names.length===expectedNav.length&&new Set(names).size===expectedNav.length&&expectedNav.every(name=>names.includes(name));
 async function assertSelection(name,stage){
   const states=await page.locator('.neon-dashboard-nav > button').evaluateAll(buttons=>buttons.map(b=>{
     const css=getComputedStyle(b);
@@ -19,7 +21,7 @@ async function assertSelection(name,stage){
   }));
   const active=states.filter(b=>b.pressed);
   const inactive=states.filter(b=>!b.pressed);
-  const passed=states.length===7&&active.length===1&&active[0].name==='Nexus '+name&&active[0].shadow!=='none'&&active[0].border!=='rgba(0, 0, 0, 0)'&&inactive.every(b=>b.shadow==='none'&&b.border==='rgba(0, 0, 0, 0)'&&b.background==='rgba(0, 0, 0, 0)')&&states.every(b=>b.transition.split(',').every(v=>parseFloat(v)===0)&&b.animation==='none');
+  const passed=validNav(states.map(b=>b.name))&&active.length===1&&active[0].name==='Nexus '+name&&active[0].shadow!=='none'&&active[0].border!=='rgba(0, 0, 0, 0)'&&inactive.every(b=>b.shadow==='none'&&b.border==='rgba(0, 0, 0, 0)'&&b.background==='rgba(0, 0, 0, 0)')&&states.every(b=>b.transition.split(',').every(v=>parseFloat(v)===0)&&b.animation==='none');
   selectionChecks.push({name,stage,passed,states});
   if(!passed)throw Error('Studio highlight mismatch: '+JSON.stringify({name,stage,states}));
 }
@@ -115,7 +117,7 @@ try {
       return {nav:rect(nav),hero:rect(hero),toolbar:rect(toolbar),navVisible:hit(nav.querySelector('button')),heroVisible:hit(hero)};
     });
     const names=await page.locator('.neon-dashboard-nav > button').evaluateAll(els=>els.map(el=>el.title));
-    if(names.length!==7||new Set(names).size!==7)throw Error('Duplicate or missing studio menu item: '+JSON.stringify(names));
+    if(!validNav(names))throw Error('Duplicate or missing studio menu item: '+JSON.stringify(names));
     if(!shell.navVisible||!shell.heroVisible||shell.toolbar.y-shell.hero.bottom>80||shell.toolbar.y<shell.hero.bottom-2)throw Error('Production shell visually obstructed: '+JSON.stringify(shell));
     const caretReport=await panel.evaluate(el=>{
       const editable='input:not([type]),input[type=text],input[type=password],input[type=search],input[type=email],input[type=url],input[type=tel],input[type=number],textarea,[contenteditable=true],[contenteditable=plaintext-only]';
@@ -674,7 +676,7 @@ try {
     for(const width of [390,768,1024,1600]){
       await page.setViewportSize({width,height:1000});
       const layout=await page.locator('.neon-dashboard').evaluate(el=>({width:el.clientWidth,overflow:document.documentElement.scrollWidth-innerWidth,fields:el.querySelectorAll('textarea').length,emptyWidth:el.querySelector('.neon-dashboard-main').getBoundingClientRect().width,nav:el.querySelectorAll('.neon-dashboard-nav button').length}));
-      if(layout.overflow>0||layout.fields||layout.emptyWidth<layout.width*.5||layout.nav!==7)throw new Error('Empty workspace layout: '+JSON.stringify(layout));
+      if(layout.overflow>0||layout.fields||layout.emptyWidth<layout.width*.5||layout.nav!==expectedNav.length)throw new Error('Empty workspace layout: '+JSON.stringify(layout));
       const headerMetrics=await page.locator('.nexus-smart-header').evaluate(header=>{
         const h=header.getBoundingClientRect(),context=header.querySelector('.nexus-header-context').getBoundingClientRect(),actions=header.querySelector('.nexus-header-actions').getBoundingClientRect();
         const buttons=[...header.querySelectorAll('.nexus-header-actions>button')].map(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height,top:r.top,left:r.left,right:r.right};});
