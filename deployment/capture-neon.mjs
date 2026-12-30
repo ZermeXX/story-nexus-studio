@@ -168,7 +168,7 @@ try {
 
     if(key==='seo'){
       const tabs=panel.getByRole('navigation',{name:'Nexus Growth tools'});
-      const ids=['titles','description','chapters','tags','release','export','shorts'];
+      const ids=['titles','description','chapters','tags','release','export','shorts','reference'];
       const before=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
       for(let i=0;i<ids.length;i++){
         await tabs.getByRole('button').nth(i).click();
@@ -178,7 +178,7 @@ try {
         await page.screenshot({path:'screenshots/production-growth-tab-'+ids[i]+'.png'});
       }
       await tabs.getByRole('button').last().click();
-      if(await panel.locator('[data-growth-panel]:visible').count()!==7)throw Error('Growth all-tools mode incomplete');
+      if(await panel.locator('[data-growth-panel]:visible').count()!==ids.length)throw Error('Growth all-tools mode incomplete');
       await tabs.getByRole('button').first().click();
       const after=await panel.locator('input:not([type=file]),textarea,select').evaluateAll(els=>els.map(el=>[el.value,el.checked]));
       if(JSON.stringify(before)!==JSON.stringify(after))throw Error('Growth tabs changed input state');

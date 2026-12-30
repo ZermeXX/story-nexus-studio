@@ -77,6 +77,7 @@ import {
   getInitialAmbientShaderMode
 } from './components/AmbientShaderBackdrop';
 import { YouTubeSeoView } from './components/YouTubeSeoView';
+import type {ReferenceReport} from './utils/referenceAnalysis';
 import {
   LiveTerminal,
   TerminalLogEntry,
@@ -529,6 +530,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
   const activeTab:TabId=studio==='art'?'editor':studio;
   const [workspace,setWorkspace] = useState<WorkspaceId>(()=>productionCopy?.workspaceId??readWorkspaceSelection());
   const outputScope=productionCopy?.key??'draft:'+workspace;
+  // Reference is advisory only: RAM per production scope, never part of a draft or project payload.
+  const referenceScope=outputScope+':reference:'+workspaceResetKey;
+  const [productionReferenceReports,setProductionReferenceReports]=useState<Record<string,ReferenceReport|undefined>>({});
   const [cloudOutputs,setCloudOutputs]=useState<Record<string,CloudOutput>>({});
   const cloudOutput=cloudOutputs[outputScope]??DEFAULT_CLOUD_OUTPUT;
   const [modalCloudOutput,setModalCloudOutput]=useState<CloudOutput>(DEFAULT_CLOUD_OUTPUT);
@@ -1921,6 +1925,7 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
     }
     suppressNextDraftSaveRef.current = true;
     clearWorkspaceDraft(productionCopy?.key);
+    setProductionReferenceReports({});
     combineDraftSliceRef.current = undefined;
     setInitialCombineDraft(null);
     setLoopProjectName('HistoViva Documentary 4K');
@@ -6690,6 +6695,9 @@ function ProductionWorkbench({studio,onSelect,productionCopy,onReturnCopy,onWork
             }}
             seoState={youtubeSeoState}
             onSeoStateChange={setYoutubeSeoState}
+            referenceSessionScope={referenceScope}
+            referenceReport={productionReferenceReports[referenceScope]}
+            onReferenceChange={report=>setProductionReferenceReports(previous=>({...previous,[referenceScope]:report}))}
             shortsExportConfig={shortsExportConfig}
             onShortsExportChange={setShortsExportConfig}
             renderSpecsSummary={renderSpecsSummary}

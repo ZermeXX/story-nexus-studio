@@ -101,5 +101,66 @@ with sync_playwright() as p:
         assert export_reference(panel)==(report_a if channel=="histoviva" else report_b)
     print("NEXUS_REFERENCE_EXPORT_RELOAD_ISOLATION_PASS")
     print("NEXUS_GROWTH_METADATA_EXPORT_RELOAD_ISOLATION_PASS")
+    # The explicitly opened production draft may use Reference without a project.
+    # It has its own in-memory reports, never the scoped IndexedDB record.
+    def production_reference():
+        page.locator('button[title="Nexus Growth"]').click()
+        production=page.locator("#view-seo")
+        expect(production).to_be_visible()
+        result=reference(production)
+        expect(result).to_be_visible()
+        expect(result.get_by_text("Отчёт временный",exact=False)).to_be_visible()
+        return result
+    page.get_by_role("button",name="Производственный черновик",exact=True).click()
+    channel=page.get_by_label("Канал производственного черновика")
+    channel.select_option("histoviva")
+    panel=production_reference()
+    expect(panel.get_by_label("Reference report")).to_have_count(0)
+    expect(panel.get_by_label("Ссылка YouTube")).to_have_value("")
+    panel.get_by_label("Ссылка YouTube").fill("https://youtu.be/zyxwvutsrqp?si=fixture")
+    panel.get_by_role("button",name="Анализ ссылки").click()
+    expect(panel.get_by_label("Reference report")).to_contain_text("недоступны")
+    panel.get_by_label("Импорт разрешённой расшифровки",exact=False).set_input_files({"name":"production.srt","mimeType":"application/x-subrip","buffer":b"1\n00:00:00,000 --> 00:00:10,000\nProduction fixture only.\n"})
+    expect(panel.get_by_label("Reference report")).to_contain_text("Слов: 3")
+    production_a=export_reference(panel)
+    assert production_a["source"]["videoId"]=="zyxwvutsrqp" and production_a["transcript"]["wordsPerMinute"]==18
+    assert "Production fixture only" not in json.dumps(production_a)
+    with page.expect_download() as download:
+        panel.get_by_role("button",name="Скачать Markdown").click()
+    assert download.value.suggested_filename=="reference-report.md"
+    assert "HCQS-1.0" in Path(download.value.path()).read_text()
+    channel.select_option("the_whisker_trio")
+    panel=production_reference()
+    expect(panel.get_by_label("Reference report")).to_have_count(0)
+    expect(panel.get_by_label("Ссылка YouTube")).to_have_value("")
+    panel.get_by_label("Импорт разрешённой расшифровки",exact=False).set_input_files({"name":"production.txt","mimeType":"text/plain","buffer":b"Separate production channel."})
+    expect(panel.get_by_label("Reference report")).to_contain_text("Слов: 3")
+    production_b=export_reference(panel)
+    assert production_b["source"] is None and production_b["transcript"]["wordsPerMinute"] is None
+    channel.select_option("histoviva")
+    panel=production_reference()
+    assert export_reference(panel)==production_a
+    assert "zyxwvutsrqp" not in page.evaluate("JSON.stringify(Object.entries(localStorage))")
+    assert "zyxwvutsrqp" not in page.evaluate("JSON.stringify(Object.entries(sessionStorage))")
+    # Switching back to each independent project must recover only that project's saved report.
+    for workspace,name,expected in (("histoviva","Growth fixture A",report_a),("the_whisker_trio","Growth fixture B",report_b)):
+        open_library(page)
+        page.get_by_label("Isolated workspace").select_option(workspace)
+        card=page.locator(".nexus-project-card").filter(has_text=name).locator(":scope > button")
+        expect(card).to_be_visible()
+        if card.get_attribute("aria-pressed")!="true": card.click()
+        open_studio(page,"YouTube SEO")
+        assert export_reference(reference(page.get_by_role("group",name="Native YouTube SEO")))==expected
+    page.reload()
+    page.get_by_role("button",name="Производственный черновик",exact=True).click()
+    page.get_by_label("Канал производственного черновика").select_option("histoviva")
+    page.set_viewport_size({"width":390,"height":844})
+    panel=production_reference()
+    expect(panel.get_by_label("Reference report")).to_have_count(0)
+    expect(panel.get_by_label("Ссылка YouTube")).to_have_value("")
+    reference_button=page.locator("#view-seo").get_by_role("button",name="Анализ видео",exact=True)
+    bounds=reference_button.bounding_box()
+    assert bounds and bounds["height"]>=44 and bounds["x"]>=0 and bounds["x"]+bounds["width"]<=391
+    print("NEXUS_REFERENCE_PRODUCTION_SESSION_CHANNEL_ISOLATION_PASS")
     context.close()
     browser.close()

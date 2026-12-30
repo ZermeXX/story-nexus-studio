@@ -2382,7 +2382,10 @@ with sync_playwright() as p:
         cloud_dialog.get_by_role("button",name="Закрыть",exact=True).click()
         expect(cloud_dialog).to_have_count(0)
     legacy.locator('button[title="Nexus Growth"]').click()
-    expect(legacy.get_by_role("button",name="Анализ видео",exact=True)).to_have_count(0)
+    reference_tab=legacy.get_by_role("button",name="Анализ видео",exact=True)
+    expect(reference_tab).to_be_visible()
+    reference_tab.click()
+    expect(legacy.get_by_role("region",name="Nexus Reference")).to_be_visible()
     print("NEXUS_CLOUD_NAVIGATION_LEGACY_GATE_PASS")
     legacy.close()
     # CI323: independent actual UI acceptance, no external API calls or existing project mutations.

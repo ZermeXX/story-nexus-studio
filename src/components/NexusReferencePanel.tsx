@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {MAX_SUBTITLE_BYTES} from '../utils/subtitleIntegrity';
 import {analyzeReferenceText,lookupReferenceMetadata,parseReferenceUrl,referenceMarkdown,validateReferenceReport,type ReferenceReport} from '../utils/referenceAnalysis';
 
-export function NexusReferencePanel({report,onChange}:{report?:ReferenceReport;onChange:(report:ReferenceReport|undefined)=>void}){
+export function NexusReferencePanel({report,onChange,sessionOnly=false}:{report?:ReferenceReport;onChange:(report:ReferenceReport|undefined)=>void;sessionOnly?:boolean}){
  const [url,setUrl]=useState(report?.source?.url??'');
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
@@ -49,6 +49,7 @@ export function NexusReferencePanel({report,onChange}:{report?:ReferenceReport;o
  return <section aria-label="Nexus Reference" className="rounded-2xl border border-emerald-500/40 bg-[#0b0f17] p-4 space-y-4 min-w-0">
   <h3 className="text-lg font-semibold text-emerald-200">Nexus Reference v1.0</h3>
   <p className="text-xs text-slate-300">Анализ только доступных данных. Без скачивания видео, копирования сценария, платных API и изменения таймлайна.</p>
+  {sessionOnly&&<p className="text-xs text-slate-300">Отчёт временный, только для текущего производственного канала и черновика. Для сохранения скачайте JSON или Markdown до перезагрузки страницы.</p>}
   <label className="block text-sm text-slate-200">Ссылка YouTube
    <input type="url" value={url} disabled={busy} onChange={e=>setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 p-2 text-slate-100"/>
   </label>
@@ -66,7 +67,7 @@ export function NexusReferencePanel({report,onChange}:{report?:ReferenceReport;o
     <button type="button" disabled={busy} onClick={()=>download('md')} className="rounded-lg border border-emerald-500 px-3 py-2 text-emerald-100">Скачать Markdown</button>
     <button type="button" disabled={busy} onClick={()=>{onChange(undefined);setError('');setUrl('');}} className="rounded-lg border border-slate-600 px-3 py-2 text-slate-200">Очистить отчёт</button>
    </div>
-   <p className="text-xs text-slate-400">Отчёт сохраняется через обычное сохранение текущего проекта. Исходная расшифровка не сохраняется.</p>
+   <p className="text-xs text-slate-400">{sessionOnly?'Отчёт не записывается в проект или черновик.':'Отчёт сохраняется через обычное сохранение текущего проекта.'} Исходная расшифровка не сохраняется.</p>
   </div>}
  </section>;
 }
