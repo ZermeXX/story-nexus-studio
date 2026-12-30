@@ -82,11 +82,131 @@ export interface ContinuousSceneTiming {
 }
 
 export interface ContinuousTimingSceneInput {
+  approved_boundary?: ApprovedSceneBoundary;
   duration?: number;
   duration_sec?: number;
   voiceover_duration_sec?: number;
   voice_start?: number;
   voice_end?: number;
+}
+
+/** Sample-exact, accepted production slots. Never infer these from generic hard_frame_lock. */
+export interface ApprovedSceneBoundary {
+  sampleRate: number;
+  startSample: number;
+  endSample: number;
+  spokenStartSample: number;
+  spokenEndSample: number;
+}
+
+const timingRecord = (v: unknown): Record<string, unknown> =>
+  v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
+const sampleInteger = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+
+/** Read the existing production registry, not rounded UI timecodes. Reject inconsistent
+ * approved manifests rather than giving damaged material an unlocked timeline. */
+export function readApprovedSceneBoundaries(raw: Record<string, unknown>): Map<string, ApprovedSceneBoundary> | null {
+  const notes = timingRecord(raw.production_notes);
+  const inv = timingRecord(notes.invariants);
+  if (inv.boundaries_unchanged !== true) return null;
+  const rate = inv.sample_rate, total = inv.master_samples, count = inv.shot_map_count;
+  const editorial = timingRecord(notes.editorial_by_scene);
+  const fail = () => { throw new Error('Approved timeline conflict: re-import the original accepted production manifest.'); };
+  if (!sampleInteger(rate) || !rate || !sampleInteger(total) || !total ||
+      !sampleInteger(count) || !count || Object.keys(editorial).length !== count) return fail();
+  const rows = Array.isArray(raw.timeline) ? raw.timeline : raw.scenes;
+  if (!Array.isArray(rows) || rows.length !== count) return fail();
+  const result = new Map<string, ApprovedSceneBoundary>();
+  let cursor = 0;
+  for (const row of rows) {
+    const id = timingRecord(row).scene_id;
+    if (typeof id !== 'string' || result.has(id) || !Object.prototype.hasOwnProperty.call(editorial, id)) return fail();
+    const b = timingRecord(timingRecord(editorial[id]).boundary);
+    const start = b.start_sample, end = b.end_sample, spokenStart = b.spoken_start_sample, spokenEnd = b.spoken_end_sample;
+    if (b.id !== id || !sampleInteger(start) || !sampleInteger(end) || !sampleInteger(spokenStart) ||
+        !sampleInteger(spokenEnd) || start !== cursor || end <= start || spokenEnd < spokenStart || spokenEnd > total) return fail();
+    result.set(id, {sampleRate:rate, startSample:start, endSample:end, spokenStartSample:spokenStart, spokenEndSample:spokenEnd});
+    cursor = end;
+  }
+  if (cursor !== total) return fail();
+  // Both V8.1 arrays must describe the same accepted sequence, and aliases cannot conflict.
+  const matches = (value: unknown, samples: number) =>
+    typeof value === 'number' && Number.isFinite(value) && Math.round(value * rate) === samples;
+  for (const arr of [raw.timeline, raw.scenes]) {
+    if (arr === undefined) continue;
+    if (!Array.isArray(arr) || arr.length !== count) return fail();
+    for (const [i, [id,b]] of [...result].entries()) {
+      const row = timingRecord(arr[i]);
+      if (row.scene_id !== id) return fail();
+      for (const [key, samples] of [['start_sec',b.startSample], ['end_sec',b.endSample],
+         ['duration_sec',b.endSample-b.startSample], ['duration',b.endSample-b.startSample],
+         ['start_time',b.startSample]] as const) {
+        if (row[key] !== undefined && !matches(row[key], samples)) return fail();
+      }
+      if (row.duration_sec === undefined && row.duration === undefined) return fail();
+    }
+  }
+  if (raw.total_duration_sec !== undefined && !matches(raw.total_duration_sec,total)) return fail();
+  const master = timingRecord(raw.master_audio);
+  if (master.duration_sec !== undefined && !matches(master.duration_sec,total)) return fail();
+  return result;
+}
+
+export function approvedSceneTiming(b: ApprovedSceneBoundary, index: number): ContinuousSceneTiming {
+  const r = b.sampleRate;
+  return {index, segStart:b.startSample/r, segEnd:b.endSample/r,
+    voiceStart:b.spokenStartSample/r, voiceEnd:b.spokenEndSample/r,
+    speechDuration:(b.spokenEndSample-b.spokenStartSample)/r,
+    pauseAfterSec:Math.max(0,b.endSample-b.spokenEndSample)/r};
+}
+
+/** Central mutation gate: only explicit import can replace the accepted sequence.
+ * Non-timing edits on the same sequence remain possible. */
+export function protectApprovedSceneEdits<T extends ContinuousTimingSceneInput & {scene_id: string; start_time: string | number; scene_index: number}>(
+  previous: T[], proposed: T[]
+): T[] {
+  if (!previous.some(s => s.approved_boundary)) return proposed;
+  if (previous.length !== proposed.length || previous.some((s,i) => s.scene_id !== proposed[i].scene_id)) return previous;
+  if (previous.some((s,i) => {
+    const n = proposed[i];
+    return !n.approved_boundary || JSON.stringify(s.approved_boundary) !== JSON.stringify(n.approved_boundary) ||
+      s.duration !== n.duration || s.start_time !== n.start_time || s.scene_index !== n.scene_index ||
+      s.voice_start !== n.voice_start || s.voice_end !== n.voice_end || s.voiceover_duration_sec !== n.voiceover_duration_sec;
+  })) return previous;
+  return proposed;
+}
+
+/** Canonical aliases are written after lossless merge, without quantizing samples.
+ * Master-audio slots must not export absolute voice_start as a per-clip audio delay. */
+export function exactApprovedManifestTiming(raw: Record<string, unknown>, boundaries: Map<string, ApprovedSceneBoundary>): Record<string, unknown> {
+  const result = {...raw};
+  const entries = [...boundaries];
+  if (!entries.length) throw new Error('Approved timeline is empty.');
+  for (const key of ['timeline','scenes']) {
+    const arr = raw[key];
+    if (!Array.isArray(arr) || arr.length !== boundaries.size) throw new Error('Approved timeline sequence changed.');
+    result[key] = arr.map((entry, i) => {
+      const row = {...timingRecord(entry)};
+      const [id,b] = entries[i];
+      if (row.scene_id !== id) throw new Error('Approved timeline order changed.');
+      const start = b.startSample/b.sampleRate, end = b.endSample/b.sampleRate, duration = (b.endSample-b.startSample)/b.sampleRate;
+      delete row.voice_start; delete row.voice_end; delete row.voiceover_duration_sec;
+      return {...row,start_time:start,start_sec:start,end_sec:end,duration,duration_sec:duration};
+    });
+  }
+  const last = entries[entries.length-1][1];
+  result.total_scenes = boundaries.size;
+  result.total_duration_sec = last.endSample/last.sampleRate;
+  const master = timingRecord(raw.master_audio);
+  if (typeof master.duration_sec === 'number') {
+    if (!Number.isFinite(master.duration_sec) || Math.round(master.duration_sec * last.sampleRate) !== last.endSample)
+      throw new Error('Approved master audio duration differs from the accepted sample count.');
+    result.drift_guard = {...timingRecord(raw.drift_guard),video_duration_sec:result.total_duration_sec,
+      audio_duration_sec:result.total_duration_sec,diff_sec:0,within_tolerance:true};
+  }
+  result.anti_desync_locks = {...timingRecord(raw.anti_desync_locks),voiceover_sentence_pad_sec:0};
+  return result;
 }
 
 /**
@@ -103,6 +223,12 @@ export function computeContinuousSceneTimings(
   let cursor = 0;
 
   scenes.forEach((sc, idx) => {
+    if (sc.approved_boundary) {
+      const exact = approvedSceneTiming(sc.approved_boundary, idx);
+      result.push(exact);
+      cursor = exact.segEnd;
+      return;
+    }
     const rawSceneDur = Math.max(0.5, Number(sc.duration_sec ?? sc.duration ?? 6) || 6);
     const hasExplicitBounds =
       typeof sc.voice_start === 'number' &&

@@ -69,6 +69,7 @@ export interface AetherCombineDraftSlice {
   selected_overlays?: string[];
   lower_third_style?: string;
   narrative_scenes?: unknown[];
+  approved_manifest_round_trip?: {original: Record<string,unknown>; baseline?: unknown};
   ambient_audio?: Record<string, unknown>;
   master_audio?: Record<string, unknown>;
   master_audio_duration_sec?: number;

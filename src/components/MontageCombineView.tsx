@@ -51,6 +51,10 @@ import {
   VOICEOVER_LEAD_IN_SEC,
   VOICEOVER_SENTENCE_PAD_SEC,
   computeContinuousSceneTimings,
+  readApprovedSceneBoundaries,
+  protectApprovedSceneEdits,
+  exactApprovedManifestTiming,
+  type ApprovedSceneBoundary,
   normalizeSceneSubtitlesMap,
   parseV21ManifestObject
 } from '../utils/manifestV21';
@@ -140,6 +144,7 @@ export interface ShortsExportManifestBlock {
 }
 
 export interface NarrativeSceneItem {
+  approved_boundary?: ApprovedSceneBoundary;
   hyperframes?: HyperFramesRecipe;
   scene_index: number;
   scene_id: string;
@@ -846,7 +851,7 @@ const DraggableSceneRow: React.FC<DraggableSceneRowProps> = ({
   const dragControls = useDragControls();
   const hasFile = Boolean(sc.file_name.trim());
   const isFlagged = Boolean(sc.needs_revision);
-  const frameCount = Math.max(1, Math.round((Number(sc.duration) || 6) * fps));
+  const frameCount = sc.approved_boundary ? Math.round(sc.approved_boundary.endSample * fps / sc.approved_boundary.sampleRate) - Math.round(sc.approved_boundary.startSample * fps / sc.approved_boundary.sampleRate) : Math.max(1, Math.round((Number(sc.duration) || 6) * fps));
   const isMuted = Boolean(sc.video_ambient_mute);
   const hasSfx = Boolean(sc.sfx || sc.sfx_gain_db !== undefined);
   const sfxDbLabel = typeof sc.sfx_gain_db === 'number' ? sc.sfx_gain_db.toFixed(1) : '-6.0';
@@ -959,6 +964,7 @@ const DraggableSceneRow: React.FC<DraggableSceneRowProps> = ({
           <input
             type="text"
             value={String(sc.start_time)}
+            readOnly={Boolean(sc.approved_boundary)}
             onChange={e => updateScene(idx, { start_time: e.target.value })}
             className="w-[38%] bg-slate-900 border border-slate-700/80 rounded px-1 py-0.5 text-[10px] font-mono text-sky-300 text-center outline-none"
             title="start_time"
@@ -969,6 +975,7 @@ const DraggableSceneRow: React.FC<DraggableSceneRowProps> = ({
             max={600}
             step={0.5}
             value={sc.duration}
+            readOnly={Boolean(sc.approved_boundary)}
             onChange={e =>
               updateScene(idx, {
                 duration: Math.max(0.5, Number(e.target.value) || 6)
@@ -1350,7 +1357,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   };
 
   // Динамический массив сцен любой длины (80, 120, 160, 200+ сцен без лимитов и без тестовых заглушек)
-  const [narrativeScenes, setNarrativeScenes] = useState<NarrativeSceneItem[]>(() => {
+  const [narrativeScenes, replaceNarrativeScenes] = useState<NarrativeSceneItem[]>(() => {
     if (
       Array.isArray(initialCombineDraft?.narrative_scenes) &&
       (isolatedEditing || initialCombineDraft.narrative_scenes.length > 0)
@@ -1375,11 +1382,21 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     }));
   });
 
+  const approvedTimeline = narrativeScenes.some(sc => Boolean(sc.approved_boundary));
+  const setNarrativeScenes: React.Dispatch<React.SetStateAction<NarrativeSceneItem[]>> = next =>
+    replaceNarrativeScenes(prev => protectApprovedSceneEdits(prev, typeof next === 'function' ? next(prev) : next));
+  const blockApprovedTimingEdit = () => {
+    if (!approvedTimeline) return false;
+    onNotify('Утверждённые границы защищены. Изменение ритма, количества или порядка сцен отключено.', 'info');
+    return true;
+  };
+
   // Применение 1-Click пресета Ритм-карты из шапки студии или блока Ритм-карты
   const applyRhythmProfileToScenes = (
     profile: 'historical_storytelling' | 'ambient_meditative',
     silent = false
   ) => {
+    if (blockApprovedTimingEdit()) return;
     setRhythmProfile(profile);
     if (profile === 'historical_storytelling') {
       const histDurations = [3.5, 5.0, 2.5, 6.5, 4.0, 7.5, 3.0, 5.5];
@@ -1446,6 +1463,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // 1. ГЕНЕРАТОР РИТМА ПО РЕФЕРЕНСУ (Style & Pacing DNA)
   const applyReferenceDnaToTimeline = (rawDnaText?: string) => {
+    if (blockApprovedTimingEdit()) return;
     const text = (rawDnaText ?? dnaReferenceInput).trim();
     if (!text) {
       onNotify('Введите описание ритма и стиля видео-референса!', 'error');
@@ -1504,6 +1522,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   // Прием сгенерированных сцен из VerbaFlow («🎬 Разбить на видео-промты»)
   useEffect(() => {
     if (externalScenes && externalScenes.length > 0) {
+      if (blockApprovedTimingEdit()) { onConsumeExternalScenes?.(); return; }
       setNarrativeScenes(externalScenes);
       setCustomScenesCountInput(externalScenes.length);
       const hasHistoricalTitles = externalScenes.some(sc =>
@@ -1572,6 +1591,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   // Авто-подстановка master_voiceover.mp3 из Дикторского цеха (Voice Studio)
   useEffect(() => {
     if (externalMasterAudioFile && externalMasterAudioFile.fileName) {
+      if (blockApprovedTimingEdit()) { onConsumeExternalMasterAudio?.(); return; }
       audioOperation.invalidate();
       setMasterAudio(prev => ({
         ...prev,
@@ -1669,9 +1689,18 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     ...((initialCombineDraft?.v21_locks as Partial<V21PipelineLocks>) || {})
   }));
 
+  const roundTripRef = useRef<{ original: Record<string, unknown>; baseline?: NarrativeMontageManifest } | null>(
+    initialCombineDraft?.approved_manifest_round_trip as {original:Record<string,unknown>;baseline?:NarrativeMontageManifest} | undefined ?? null
+  );
+
   // Передача актуального среза сцен (включая даты/локации), оверлеев и настроек рендера для автосохранения "aether_workspace_draft"
   useEffect(() => {
+    // Retain the lossless source and UI baseline across a draft reload for approved projects.
+    if (approvedTimeline && roundTripRef.current && !roundTripRef.current.baseline) {
+      roundTripRef.current.baseline = redactManifestCredentials(buildNormalizedManifestForScenes(narrativeScenes)) as NarrativeMontageManifest;
+    }
     onCombineDraftChange?.({
+      ...(approvedTimeline && roundTripRef.current ? {approved_manifest_round_trip: redactManifestCredentials(roundTripRef.current) as NonNullable<AetherCombineDraftSlice['approved_manifest_round_trip']>} : {}),
       project_name: projectName,
       rhythm_profile: rhythmProfile,
       dna_reference_input: dnaReferenceInput,
@@ -1717,7 +1746,6 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     v21Locks
   ]);
 
-  const roundTripRef = useRef<{ original: Record<string, unknown>; baseline?: NarrativeMontageManifest } | null>(null);
   const [importedScenarioName, setImportedScenarioName] = useState<string>('');
   const [isDispatching, setIsDispatching] = useState<boolean>(false);
   const activeRenderRequest = useRef<ReturnType<typeof createRenderRequest> | null>(null);
@@ -1732,6 +1760,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     list: NarrativeSceneItem[],
     renumberSequentialIds = false
   ): NarrativeSceneItem[] => {
+    if (list.some(sc => sc.approved_boundary)) return list;
     const timings = computeContinuousSceneTimings(list);
     return list.map((item, idx) => {
       const t = timings[idx];
@@ -1863,7 +1892,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       }
     });
 
-    if (audioFiles.length > 0) {
+    if (audioFiles.length > 0 && !approvedTimeline) {
       const chosenAudio = audioFiles[0];
       setMasterAudioFile(chosenAudio);
       setMasterAudio(prev => ({
@@ -1930,6 +1959,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     emitToApp = true
   ) => {
     validateScenarioInput(raw);
+    const approvedBoundaries = readApprovedSceneBoundaries(raw);
     audioOperation.invalidate();
     srtImportGeneration.current++;
     const timelineSub =
@@ -2126,12 +2156,14 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
             sc.scene_id || sc.slot_id || sc.id || `scene_${String(idx + 1).padStart(2, '0')}`
           );
 
+          const approvedBoundary = approvedBoundaries?.get(sceneIdNorm);
           const rawHistDate = String(sc.historical_date || '').trim();
           const rawHistLocation = String(sc.historical_location || '').trim();
 
           return {
             scene_index: idx + 1,
             scene_id: sceneIdNorm,
+            ...(approvedBoundary ? {approved_boundary:approvedBoundary} : {}),
             ...(sc.hyperframes === undefined ? {} : {hyperframes:readHyperFrames(sc.hyperframes)}),
             ...(rawSceneTitle ? { title: rawSceneTitle } : {}),
             file_name: rawFileName,
@@ -2149,15 +2181,16 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
               ...(rawImageReference ? { image_reference: rawImageReference } : {})
             },
             start_time:
+              approvedBoundary ? approvedBoundary.startSample/approvedBoundary.sampleRate :
               typeof sc.start_time === 'string' && sc.start_time.trim()
                 ? sc.start_time.trim()
                 : formatTimecode(startSec),
-            duration,
-            ...(typeof sc.voiceover_duration_sec === 'number'
+            duration: approvedBoundary ? (approvedBoundary.endSample-approvedBoundary.startSample)/approvedBoundary.sampleRate : duration,
+            ...(!approvedBoundary && typeof sc.voiceover_duration_sec === 'number'
               ? { voiceover_duration_sec: sc.voiceover_duration_sec }
               : {}),
-            ...(typeof sc.voice_start === 'number' ? { voice_start: sc.voice_start } : {}),
-            ...(typeof sc.voice_end === 'number' ? { voice_end: sc.voice_end } : {}),
+            ...(!approvedBoundary && typeof sc.voice_start === 'number' ? { voice_start: sc.voice_start } : {}),
+            ...(!approvedBoundary && typeof sc.voice_end === 'number' ? { voice_end: sc.voice_end } : {}),
             ...(cameraMovement ? { camera_movement: cameraMovement } : {}),
             camera_zoom: normalizeCameraZoom(sc.camera_zoom ?? scVideoProc?.camera_zoom),
             camera_policy: normalizeCameraPolicy(sc.camera_policy ?? scVideoProc?.camera_policy),
@@ -2206,8 +2239,8 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         });
 
       if (parsedScenes.length > 0) {
-        roundTripRef.current = isLosslessManifestImport(raw) ? { original: JSON.parse(JSON.stringify(raw)) } : null;
-        setNarrativeScenes(parsedScenes);
+        roundTripRef.current = approvedBoundaries || isLosslessManifestImport(raw) ? { original: JSON.parse(JSON.stringify(redactManifestCredentials(raw))) } : null;
+        replaceNarrativeScenes(parsedScenes);
         setCustomScenesCountInput(parsedScenes.length);
         if (scrollContainerRef.current) {
           scrollContainerRef.current.scrollTop = 0;
@@ -2307,9 +2340,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
       }
       if (Array.isArray(rmObj.overlays)) {
         const filtered = normalizeOverlayArray(rmObj.overlays);
-        if (filtered.length > 0) {
-          setSelectedOverlays(filtered);
-        }
+        setSelectedOverlays(filtered);
       }
     } else if (typeof raw.rhythm_profile === 'string' && raw.rhythm_profile.trim()) {
       const rp = raw.rhythm_profile.trim();
@@ -2320,9 +2351,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
     if (Array.isArray(raw.overlays)) {
       const filtered = normalizeOverlayArray(raw.overlays);
-      if (filtered.length > 0) {
-        setSelectedOverlays(filtered);
-      }
+      setSelectedOverlays(filtered);
     }
 
     const parsedLowerThirdsDetected =
@@ -2336,7 +2365,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                 String((s as Record<string, unknown>).historical_location || '').trim())
           )
       );
-    if (parsedLowerThirdsDetected) {
+    if (parsedLowerThirdsDetected && !Array.isArray(raw.overlays) && !Array.isArray((rawRhythmMap as Record<string,unknown> | undefined)?.overlays)) {
       setSelectedOverlays(prev =>
         prev.includes('lower_thirds') ? prev : [...prev, 'lower_thirds']
       );
@@ -2381,6 +2410,13 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         setBurnInSrtEnabled(false);
         setUploadSrtToDriveEnabled(true);
       }
+    }
+
+    // V8.1 exports these locks at the top level, not only in V2.1 presets.
+    const rawLocks = raw.anti_desync_locks as Record<string,unknown> | undefined;
+    if (approvedBoundaries || typeof rawLocks?.voiceover_sentence_pad_sec === 'number') {
+      setV21Locks(prev => ({...prev, voiceoverSentencePadSec: approvedBoundaries ? 0 :
+        Math.min(5, Math.max(0, Number(rawLocks?.voiceover_sentence_pad_sec) || 0))}));
     }
 
     // Маппинг ambient_audio
@@ -2676,6 +2712,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   const sceneKeys = useMemo(() => narrativeScenes.map(getSceneRowKey), [narrativeScenes]);
 
   const handleReorderScenesByKeys = (nextKeys: string[]) => {
+    if (blockApprovedTimingEdit()) return;
     didReorderRef.current = true;
     setNarrativeScenes(prev => {
       const keyToScene = new Map<string, NarrativeSceneItem>();
@@ -2695,6 +2732,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   };
 
   const updateScene = (idx: number, patch: Partial<NarrativeSceneItem>) => {
+    if (approvedTimeline && (patch.duration !== undefined || patch.start_time !== undefined || patch.voice_start !== undefined || patch.voice_end !== undefined)) {
+      blockApprovedTimingEdit(); return;
+    }
     setNarrativeScenes(prev => {
       const updated = prev.map((sc, i) =>
         i === idx ? transferSceneKey(sc, { ...sc, ...patch }) : sc
@@ -2707,6 +2747,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   };
 
   const addScene = () => {
+    if (blockApprovedTimingEdit()) return;
     setNarrativeScenes(prev => {
       const nextNum = prev.length + 1;
       const next = [
@@ -2730,6 +2771,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // Генерация произвольного числа сцен (80, 120, 160, 200+ сцен для роликов 8–16 минут)
   const generateNScenesTemplate = (targetCount: number) => {
+    if (blockApprovedTimingEdit()) return;
     const safeCount = Math.max(1, Math.floor(targetCount));
     setNarrativeScenes(prev => {
       const generated: NarrativeSceneItem[] = Array.from({ length: safeCount }, (_, idx) => {
@@ -2759,6 +2801,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   };
 
   const removeScene = (idx: number) => {
+    if (blockApprovedTimingEdit()) return;
     setNarrativeScenes(prev => {
       if (prev.length <= 1) return prev;
       const filtered = prev.filter((_, i) => i !== idx);
@@ -2785,7 +2828,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         if (!audioOperation.current(ticket)) return;
         const duration = audioEl.duration;
         audioOperation.invalidate();
-        if (Number.isFinite(duration) && duration > 0) setMasterAudioDurationSec(Math.round(duration * 10) / 10);
+        if (Number.isFinite(duration) && duration > 0) setMasterAudioDurationSec(approvedTimeline ? duration : Math.round(duration * 10) / 10);
       };
       audioEl.onerror = () => { if (audioOperation.current(ticket)) audioOperation.invalidate(); };
       audioEl.preload = 'metadata';
@@ -2799,11 +2842,12 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   const handleSelectMasterAudioFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (approvedTimeline && file.name !== masterAudio.file_name.split('/').at(-1)) { onNotify('Выберите исходный мастер-WAV утверждённого проекта.', 'error'); e.target.value = ''; return; }
     setMasterAudioFile(file);
     detectAudioFileDuration(file);
     setMasterAudio(prev => ({
       ...prev,
-      file_name: file.name
+      file_name: approvedTimeline ? prev.file_name : file.name
     }));
     setMasterAudioUploadProgress({
       uploading: false,
@@ -2816,6 +2860,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // Авто-синхронизация длительности всех сцен по непрерывной голосовой шкале (без Speech Overlap)
   const syncScenesDurationToMasterAudio = () => {
+    if (blockApprovedTimingEdit()) return;
     const targetAudioDuration = effectiveMasterAudioDurationSec;
     if (narrativeScenes.length === 0 || targetAudioDuration <= 0) return;
     const perScene = Math.max(
@@ -3009,10 +3054,10 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // Расчет расхождения между видео и мастер-аудио (Audio-to-Video Drift Guard)
   const driftDiffSec = useMemo(
-    () => Math.round((totalNarrativeDurationSec - effectiveMasterAudioDurationSec) * 10) / 10,
-    [totalNarrativeDurationSec, effectiveMasterAudioDurationSec]
+    () => approvedTimeline ? totalNarrativeDurationSec - effectiveMasterAudioDurationSec : Math.round((totalNarrativeDurationSec - effectiveMasterAudioDurationSec) * 10) / 10,
+    [approvedTimeline, totalNarrativeDurationSec, effectiveMasterAudioDurationSec]
   );
-  const isDriftWithinTolerance = Math.abs(driftDiffSec) <= 2;
+  const isDriftWithinTolerance = Math.abs(driftDiffSec) <= (approvedTimeline ? 0.5 / (narrativeScenes[0].approved_boundary?.sampleRate || 48000) : 2);
 
   const burnInFfmpegFilter = `subtitles=subtitles.srt:force_style='FontName=Inter,FontSize=26,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,MarginV=45'`;
 
@@ -3173,8 +3218,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     scenesInput: NarrativeSceneItem[]
   ): NarrativeMontageManifest => {
     const exportedScenes = scenesInput.map((sc, idx) => buildExportedSceneObject(sc, idx));
-    const computedDuration = Math.round(calcTotalDurationSec(scenesInput) * 10) / 10;
-    const computedDriftDiff =
+    const exactDuration = calcTotalDurationSec(scenesInput);
+    const computedDuration = scenesInput.some(sc => sc.approved_boundary) ? exactDuration : Math.round(exactDuration * 10) / 10;
+    const computedDriftDiff = approvedTimeline ? computedDuration - effectiveMasterAudioDurationSec :
       Math.round((computedDuration - effectiveMasterAudioDurationSec) * 10) / 10;
     const rhythmMapPayload =
       typeof importedRhythmMap === 'string'
@@ -3239,7 +3285,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         acrossfade_offset_compensation: false,
         auto_mute_flagged_video_clips: v21Locks.autoMuteFlaggedClips,
         voiceover_lead_in_sec: v21Locks.voiceoverLeadInSec,
-        voiceover_sentence_pad_sec: v21Locks.voiceoverSentencePadSec,
+        voiceover_sentence_pad_sec: approvedTimeline ? 0 : v21Locks.voiceoverSentencePadSec,
         loudnorm: {
           enabled: v21Locks.youtubeLoudnorm,
           integrated_lufs: v21Locks.integratedLufs,
@@ -3319,7 +3365,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         video_duration_sec: computedDuration,
         audio_duration_sec: effectiveMasterAudioDurationSec,
         diff_sec: computedDriftDiff,
-        within_tolerance: Math.abs(computedDriftDiff) <= 2
+        within_tolerance: Math.abs(computedDriftDiff) <= (approvedTimeline ? 0.5 / (scenesInput[0].approved_boundary?.sampleRate || 48000) : 2)
       },
       ...(youtubeSeo ? { youtube_seo: youtubeSeo } : {}),
       scenes: exportedScenes,
@@ -3333,7 +3379,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     if (imported && !imported.baseline) throw new Error('Imported manifest baseline is not ready; retry export.');
     const generated = buildNormalizedManifestForScenes(narrativeScenes);
     const merged = imported?.baseline ? mergeManifestRoundTrip(imported.original, imported.baseline, generated) : generated;
-    const clean = redactManifestCredentials(merged) as NarrativeMontageManifest;
+    const approved = new Map(narrativeScenes.flatMap(sc => sc.approved_boundary ? [[sc.scene_id,sc.approved_boundary] as const] : []));
+    const timed = approved.size ? exactApprovedManifestTiming(merged as Record<string,unknown>, approved) : merged;
+    const clean = redactManifestCredentials(timed) as NarrativeMontageManifest;
     validateManifestSubtitles(clean);
     for (const scene of clean.timeline) if (scene.hyperframes !== undefined) { const raw=scene as unknown as Record<string,unknown>; validateHyperFrames(scene.hyperframes, actualVisualName(raw), raw.duration_sec??raw.duration, clean.export_settings.fps); }
     return clean;
@@ -4417,7 +4465,8 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
             <label className="flex items-center gap-2 text-xs text-slate-300">
               Пауза после диктора (сек.)
               <input type="number" min={0} max={5} step={0.05}
-                value={v21Locks.voiceoverSentencePadSec}
+                value={approvedTimeline ? 0 : v21Locks.voiceoverSentencePadSec}
+                disabled={approvedTimeline}
                 onChange={e => setV21Locks(prev => ({ ...prev, voiceoverSentencePadSec: Math.min(5, Math.max(0, Number(e.target.value) || 0)) }))}
                 className="w-20 bg-slate-950 border border-slate-700 rounded px-2 py-1" />
             </label>
@@ -4430,6 +4479,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                 <input
                   type="text"
                   value={masterAudio.file_name}
+                  readOnly={approvedTimeline}
                   onChange={e => {
                     const nextName = e.target.value;
                     if (!nextName.trim()) {
@@ -4867,7 +4917,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                   }`}
                 >
                   {isDriftWithinTolerance
-                    ? `В пределах нормы (±2 сек)`
+                    ? (approvedTimeline ? `Совпадение до сэмпла` : `В пределах нормы (±2 сек)`)
                     : driftDiffSec > 0
                     ? `Видео длиннее аудио на ${Math.round(Math.abs(driftDiffSec))} сек`
                     : `Аудио длиннее видео на ${Math.round(Math.abs(driftDiffSec))} сек`}
@@ -4881,7 +4931,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                   Сумма видео-сцен:
                 </span>
                 <span className="text-sm font-bold font-mono text-indigo-300">
-                  {Math.round(totalNarrativeDurationSec * 10) / 10} сек ({formatTimecode(totalNarrativeDurationSec)})
+                  {approvedTimeline ? totalNarrativeDurationSec.toFixed(6) : Math.round(totalNarrativeDurationSec * 10) / 10} сек ({formatTimecode(totalNarrativeDurationSec)})
                 </span>
               </div>
 
@@ -4897,7 +4947,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                   max={36000}
                   step={0.1}
                   value={effectiveMasterAudioDurationSec}
-                  readOnly={isPerSceneVoiceMode}
+                  readOnly={isPerSceneVoiceMode || approvedTimeline}
                   onChange={e => {
                     if (isPerSceneVoiceMode) return;
                     audioOperation.invalidate();
@@ -4935,7 +4985,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                   ? `Посегментный режим: сумма ${perSceneVoiceStats.voiceScenesCount} сцен с паузами +${(
                       v21Locks.voiceoverSentencePadSec || VOICEOVER_SENTENCE_PAD_SEC
                     ).toFixed(2)}с = ${effectiveMasterAudioDurationSec} сек.`
-                  : 'Автоматический контроль длины 100–150+ сцен против хронометража дикторской озвучки.'}
+                  : approvedTimeline ? 'Утверждённые монтажные границы защищены (точность до сэмпла).' : 'Автоматический контроль длины 100–150+ сцен против хронометража дикторской озвучки.'}
               </span>
               <button
                 type="button"
@@ -5678,7 +5728,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
                         zeroSpeechOverlap={
                           v21Locks.continuousVoiceMaster && v21Locks.zeroSpeechOverlap
                         }
-                        canDrag={true}
+                        canDrag={!approvedTimeline}
                         updateScene={updateScene}
                         removeScene={removeScene}
                         onCopyPrompt={(sceneIdx, prompt) => {
