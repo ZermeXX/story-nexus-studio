@@ -153,6 +153,64 @@ export function readApprovedSceneBoundaries(raw: Record<string, unknown>): Map<s
   return result;
 }
 
+/** Static-source production is a protected, lossless review mode. Instructions are
+ * registry data, not HyperFrames recipes or inferred camera presets. */
+export function readProgrammaticProduction(raw: Record<string, unknown>) {
+  const notes = timingRecord(raw.production_notes);
+  const registry = timingRecord(notes.editorial_by_scene);
+  if (!('programmatic_policy' in notes) &&
+      !Object.values(registry).some(e => 'programmatic_instruction' in timingRecord(e))) return null;
+  const fail = (reason: string): never => { throw new Error('Static production: ' + reason); };
+  const policy = timingRecord(notes.programmatic_policy);
+  if (policy.mode !== 'static_sources_v1' || policy.hyperframes !== 'BLOCKED' ||
+      policy.fps !== 30 || JSON.stringify(policy.resolution) !== '[3840,2160]' ||
+      policy.cpu_only !== true || policy.free_only !== true) fail('invalid CPU/UHD policy');
+  const boundaries = readApprovedSceneBoundaries(raw);
+  if (!boundaries) return fail('approved boundaries required');
+  const exp = timingRecord(raw.export_settings);
+  if (exp.fps !== 30 || !['4k','3840x2160'].includes(String(exp.resolution)) ||
+      timingRecord(exp.brand_identity).enabled !== false ||
+      timingRecord(exp.lower_third_config).enabled !== false) fail('individual branding and UHD 30 FPS required');
+  const inv = timingRecord(notes.invariants);
+  const audio = timingRecord(raw.master_audio), wav = timingRecord(notes.master_wav);
+  if (wav.path !== audio.file_name || wav.sha256 !== inv.master_sha256 ||
+      wav.sample_rate !== inv.sample_rate || wav.samples !== inv.master_samples ||
+      audio.start_timecode !== '00:00:00' || audio.volume !== 1 ||
+      audio.fade_in_sec !== 0 || audio.fade_out_sec !== 0) fail('original master WAV required');
+  const rows = raw.timeline;
+  if (!Array.isArray(rows) || !Array.isArray(raw.scenes) ||
+      JSON.stringify(rows) !== JSON.stringify(raw.scenes)) return fail('timeline and scenes differ');
+  const jobs = [...boundaries].map(([id,b],i) => {
+    const job = timingRecord(timingRecord(registry[id]).programmatic_instruction);
+    const row = timingRecord(rows[i]);
+    const frames = Math.round(b.endSample * 30 / b.sampleRate) - Math.round(b.startSample * 30 / b.sampleRate);
+    if (job.scene_id !== id || job.start_sample !== b.startSample || job.end_sample !== b.endSample ||
+        job.frame_count !== frames || job.frame_required !== timingRecord(registry[id]).frame_required ||
+        timingRecord(job.source).path !== row.file_name ||
+        row.source_audio_enabled !== false || row.brand_identity_visible !== false ||
+        'hyperframes' in row) fail('instruction/source/boundary conflict: ' + id);
+    return {id, frames, job};
+  });
+  const last = [...boundaries.values()].at(-1)!;
+  const frames = Math.round(last.endSample * 30 / last.sampleRate);
+  if (inv['30fps_total_frames'] !== frames) fail('frame clock conflicts with registry');
+  const video = frames / 30, duration = last.endSample / last.sampleRate;
+  const drift = {video_duration_sec:video,audio_duration_sec:duration,
+    diff_sec:Math.abs(video-duration),within_tolerance:Math.abs(video-duration)<=1/60,
+    basis:'planned_approved_frame_clock_not_rendered',physical_render_verified:false};
+  return {jobs, frames, drift, audio, wav, brand:timingRecord(notes.brand),
+    ready:notes.production_ready === true,
+    blocked:jobs.filter(({job}) => job.status !== 'approved' || timingRecord(job.source).release_allowed !== true ||
+      !Array.isArray(job.blockers) || job.blockers.length !== 0).length};
+}
+
+/** Never strip the registry or merge generic editing defaults into static production. */
+export function exportProgrammaticProduction(raw: Record<string, unknown>): Record<string, unknown> {
+  const production = readProgrammaticProduction(raw);
+  if (!production) throw new Error('Static production manifest missing');
+  return {...raw, drift_guard:{...timingRecord(raw.drift_guard),...production.drift}};
+}
+
 export function approvedSceneTiming(b: ApprovedSceneBoundary, index: number): ContinuousSceneTiming {
   const r = b.sampleRate;
   return {index, segStart:b.startSample/r, segEnd:b.endSample/r,
@@ -202,8 +260,11 @@ export function exactApprovedManifestTiming(raw: Record<string, unknown>, bounda
   if (typeof master.duration_sec === 'number') {
     if (!Number.isFinite(master.duration_sec) || Math.round(master.duration_sec * last.sampleRate) !== last.endSample)
       throw new Error('Approved master audio duration differs from the accepted sample count.');
-    result.drift_guard = {...timingRecord(raw.drift_guard),video_duration_sec:result.total_duration_sec,
-      audio_duration_sec:result.total_duration_sec,diff_sec:0,within_tolerance:true};
+    const staticProduction = readProgrammaticProduction(raw);
+    result.drift_guard = staticProduction
+      ? {...timingRecord(raw.drift_guard),...staticProduction.drift}
+      : {...timingRecord(raw.drift_guard),video_duration_sec:result.total_duration_sec,
+        audio_duration_sec:result.total_duration_sec,diff_sec:0,within_tolerance:true};
   }
   result.anti_desync_locks = {...timingRecord(raw.anti_desync_locks),voiceover_sentence_pad_sec:0};
   return result;
@@ -942,3 +1003,4 @@ export function buildEnglishReleaseCardMarkdown(input: ReleaseCardExportInput): 
     ``
   ].join('\n');
 }
+

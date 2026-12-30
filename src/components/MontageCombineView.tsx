@@ -54,6 +54,8 @@ import {
   readApprovedSceneBoundaries,
   protectApprovedSceneEdits,
   exactApprovedManifestTiming,
+  readProgrammaticProduction,
+  exportProgrammaticProduction,
   type ApprovedSceneBoundary,
   normalizeSceneSubtitlesMap,
   parseV21ManifestObject
@@ -1382,9 +1384,18 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     }));
   });
 
+  const roundTripRef = useRef<{ original: Record<string, unknown>; baseline?: NarrativeMontageManifest } | null>(
+    initialCombineDraft?.approved_manifest_round_trip as {original:Record<string,unknown>;baseline?:NarrativeMontageManifest} | undefined ?? null
+  );
+  const originalManifest = roundTripRef.current?.original;
+  let programmaticProduction: ReturnType<typeof readProgrammaticProduction> = null;
+  let programmaticError = '';
+  try { if (originalManifest) programmaticProduction = readProgrammaticProduction(originalManifest); }
+  catch (err) { programmaticError = err instanceof Error ? err.message : String(err); }
+  const protectedProgrammatic = Boolean(programmaticProduction || programmaticError);
   const approvedTimeline = narrativeScenes.some(sc => Boolean(sc.approved_boundary));
   const setNarrativeScenes: React.Dispatch<React.SetStateAction<NarrativeSceneItem[]>> = next =>
-    replaceNarrativeScenes(prev => protectApprovedSceneEdits(prev, typeof next === 'function' ? next(prev) : next));
+    replaceNarrativeScenes(prev => protectedProgrammatic ? prev : protectApprovedSceneEdits(prev, typeof next === 'function' ? next(prev) : next));
   const blockApprovedTimingEdit = () => {
     if (!approvedTimeline) return false;
     onNotify('Утверждённые границы защищены. Изменение ритма, количества или порядка сцен отключено.', 'info');
@@ -1689,9 +1700,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
     ...((initialCombineDraft?.v21_locks as Partial<V21PipelineLocks>) || {})
   }));
 
-  const roundTripRef = useRef<{ original: Record<string, unknown>; baseline?: NarrativeMontageManifest } | null>(
-    initialCombineDraft?.approved_manifest_round_trip as {original:Record<string,unknown>;baseline?:NarrativeMontageManifest} | undefined ?? null
-  );
+
 
   // Передача актуального среза сцен (включая даты/локации), оверлеев и настроек рендера для автосохранения "aether_workspace_draft"
   useEffect(() => {
@@ -1960,6 +1969,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   ) => {
     validateScenarioInput(raw);
     const approvedBoundaries = readApprovedSceneBoundaries(raw);
+    readProgrammaticProduction(raw); // validate before any draft mutation
     audioOperation.invalidate();
     srtImportGeneration.current++;
     const timelineSub =
@@ -3376,6 +3386,9 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
   // Draft export is lossless and never invents asset filenames or mutates scene state.
   const prepareValidatedManifestForOutput = (): NarrativeMontageManifest => {
     const imported = roundTripRef.current;
+    if (protectedProgrammatic && imported) {
+      return redactManifestCredentials(exportProgrammaticProduction(imported.original)) as NarrativeMontageManifest;
+    }
     if (imported && !imported.baseline) throw new Error('Imported manifest baseline is not ready; retry export.');
     const generated = buildNormalizedManifestForScenes(narrativeScenes);
     const merged = imported?.baseline ? mergeManifestRoundTrip(imported.original, imported.baseline, generated) : generated;
@@ -3437,6 +3450,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // 4. Экспорт Patch-манифеста (только помеченные на пересборку сцены)
   const handleExportPatchManifest = () => {
+    if (protectedProgrammatic) { onNotify('Protected static production: export the full manifest.', 'error'); return; }
     if (flaggedRevisionScenes.length === 0) {
       onNotify(
         'Отметьте хотя бы одну сцену флажком «🔄 На пересборку», чтобы сформировать Patch-манифест!',
@@ -4118,6 +4132,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
 
   // Прямой и чистый запуск облачной сборки N-сцен: ровно один POST workflow_dispatch
   const startNarrativeScenesRender = async () => {
+    if (protectedProgrammatic) { onNotify('Legacy Gate: protected production requires the original full manifest and renderer preflight; no studio dispatch.', 'error'); return; }
     if (isolatedEditing) { onNotify('Это действие недоступно в изолированном редакторе.', 'info'); return; }
     if (isRunnerBusy || isDispatching || activeRenderRequest.current) {
       onNotify('Сборка уже выполняется в GitHub Actions! Дождитесь завершения или отмените текущий запуск.', 'info');
@@ -4308,6 +4323,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
             <input
               type="text"
               value={projectName}
+              readOnly={protectedProgrammatic}
               onChange={e => handleProjectNameUpdate(e.target.value)}
               placeholder="Narrative Movie 4K"
               className="bg-slate-900 border border-slate-700 focus:border-indigo-400 rounded-lg px-2.5 py-1.5 text-xs font-mono text-indigo-200 outline-none w-full sm:w-56"
@@ -4346,6 +4362,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
           <button
             type="button"
             onClick={handleExportInteractiveStoryboardHtml}
+            disabled={protectedProgrammatic}
             className="min-h-[40px] bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
             title="Скачать автономный однофайловый HTML для вычитки сценария, камер и сцен с телефона перед 4K-рендером"
           >
@@ -4354,6 +4371,38 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         </div>
       </div>
 
+      {protectedProgrammatic ? (
+        <section className="rounded-xl border border-indigo-400/30 bg-slate-950 p-4 space-y-4" aria-label="Nexus Motion 1.0 CPU">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <strong className="text-indigo-200">Nexus Motion 1.0 · CPU · FREE ONLY</strong>
+            <span className="text-amber-300">HyperFrames BLOCKED</span>
+            <span className="text-amber-300">Legacy Gate · {programmaticProduction?.ready ? 'ручной допуск рендерера' : 'production_ready=false'}</span>
+          </div>
+          {programmaticError ? <p role="alert" className="text-amber-300">{programmaticError}</p> : programmaticProduction && <>
+            <p className="text-xs text-slate-300">Защищённый производственный манифест. Просмотр индивидуальных инструкций; корректировки — только через импорт полной утверждённой версии. Глобальные эффекты, изменения границ, замена звука и Patch-экспорт отключены.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-200">
+              <div>Границы: {programmaticProduction.jobs.length} · {programmaticProduction.frames} кадров · UHD 30 FPS</div>
+              <div>Заблокировано инструкций: {programmaticProduction.blocked}</div>
+              <div>Аудиограницы: {programmaticProduction.drift.audio_duration_sec.toFixed(6)} с</div>
+              <div>Кадровая длительность: {programmaticProduction.drift.video_duration_sec.toFixed(6)} с</div>
+              <div>Drift Guard: {(programmaticProduction.drift.diff_sec * 1000).toFixed(2)} мс · {programmaticProduction.drift.within_tolerance ? 'PASS (расчёт)' : 'BLOCKED'} · не физический рендер</div>
+              <div>Master WAV: {String(programmaticProduction.wav.path)} · без обработки</div>
+              <div>Индивидуальный Brand Kit · глобальный брендинг выключен</div>
+            </div>
+            <div className="max-h-[65vh] overflow-y-auto space-y-1">
+              {programmaticProduction.jobs.map(({id,frames,job}) => (
+                <details key={id} className="border border-slate-800 rounded-lg p-2 text-xs text-slate-200">
+                  <summary className="cursor-pointer font-mono">{id} · {frames} кадров · {String(job.operation)} · {String(job.status)} · {job.frame_required ? 'Original Brand Frame' : 'без рамки'}</summary>
+                  <p className="mt-2">{String(job.camera_instruction ?? '')} · {String(job.transition_instruction ?? '')}</p>
+                  <p>{String(job.individual_instruction ?? '')}</p>
+                  <pre className="whitespace-pre-wrap break-words text-slate-400">{JSON.stringify(job,null,2)}</pre>
+                </details>
+              ))}
+            </div>
+          </>}
+          <button type="button" disabled className="rounded-lg border border-amber-500/40 px-4 py-2 text-xs text-amber-300 opacity-70 cursor-not-allowed">Master Render · Legacy Gate BLOCKED</button>
+        </section>
+      ) : <>
       <div className="nexus-v10-tool-tabs" data-v10-tabs="montage" data-selected={v10Tool} role="group" aria-label="Studio tools">{[["all","Все"],["media","Медиа"],["audio","Звук и видео"],["subtitles","Субтитры"],["style","Стиль"],["timeline","Таймлайн"],["motion","Nexus Motion"],["render","Рендер"]].map(([id,label])=><button key={id} type="button" aria-pressed={v10Tool===id} onClick={()=>setV10Tool(id)}>{label}</button>)}</div>
       <section data-v10-montage-preview aria-label="Предпросмотр монтажа" className="rounded-xl border border-indigo-400/30 bg-slate-950 p-3 flex flex-wrap items-center gap-4">
         <div className="min-w-0 flex-1"><strong className="text-sm text-indigo-200">Предпросмотр структуры монтажа</strong><p className="text-xs text-slate-300">{narrativeScenes.length} сцен · {calcTotalDuration(narrativeScenes)}</p><div className="flex gap-1 mt-2" aria-hidden="true">{narrativeScenes.slice(0,24).map((_,i)=><span key={i} className="h-3 flex-1 rounded-sm bg-indigo-500/60"/>)}</div></div>
@@ -5859,6 +5908,7 @@ export const MontageCombineView: React.FC<MontageCombineViewProps> = ({
         </div>
 
       </div>
+      </>}
     </div>
   );
 };

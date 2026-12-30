@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeContinuousSceneTimings, readApprovedSceneBoundaries, protectApprovedSceneEdits, exactApprovedManifestTiming } from '../src/utils/manifestV21';
+import { computeContinuousSceneTimings, readApprovedSceneBoundaries, protectApprovedSceneEdits, exactApprovedManifestTiming, readProgrammaticProduction, exportProgrammaticProduction } from '../src/utils/manifestV21';
 
 const rate=48000;
 const samples=[0,575520,1091040,1295861];
@@ -49,4 +49,58 @@ test('corrupt approved manifests fail closed, ordinary projects stay editable',(
   assert.equal(readApprovedSceneBoundaries({timeline:ordinary}),null);
   assert.equal(protectApprovedSceneEdits(ordinary,edited),edited);
   assert.equal(computeContinuousSceneTimings(edited).at(-1)!.segEnd,9);
+});
+
+
+function staticFixture(): Record<string, any> {
+  const raw: Record<string, any> = fixture();
+  const notes = raw.production_notes, inv = notes.invariants;
+  inv.master_sha256 = 'a'.repeat(64);
+  inv['30fps_total_frames'] = Math.round(inv.master_samples * 30 / rate);
+  notes.production_ready = false;
+  notes.programmatic_policy = {mode:'static_sources_v1',hyperframes:'BLOCKED',fps:30,resolution:[3840,2160],cpu_only:true,free_only:true};
+  notes.master_wav = {path:'Master/original.wav',sha256:inv.master_sha256,sample_rate:rate,samples:inv.master_samples};
+  notes.brand = {files:{frame:{path:'Brand/Histoviva_Master_Frame.png'}}};
+  raw.master_audio = {file_name:notes.master_wav.path,duration_sec:raw.total_duration_sec,start_timecode:'00:00:00',volume:1,fade_in_sec:0,fade_out_sec:0};
+  raw.export_settings = {resolution:'4k',fps:30,brand_identity:{enabled:false},lower_third_config:{enabled:false}};
+  raw.timeline.forEach((row: Record<string, any>,i: number) => {
+    row.file_name = row.scene_id+'.jpg';
+    row.source_audio_enabled = row.brand_identity_visible = false;
+    const ed = notes.editorial_by_scene[row.scene_id];
+    ed.frame_required = i!==0;
+    ed.programmatic_instruction = {scene_id:row.scene_id,start_sample:samples[i],end_sample:samples[i+1],
+      frame_count:Math.round(samples[i+1]*30/rate)-Math.round(samples[i]*30/rate),
+      frame_required:ed.frame_required,source:{path:row.file_name,release_allowed:false},
+      status:'blocked',operation:'framed_layers',camera_instruction:'editorial only',layers:null,blockers:['missing layer']};
+  });
+  raw.scenes = structuredClone(raw.timeline);
+  raw.drift_guard = {diff_sec:0,physical_render_verified:true};
+  return raw;
+}
+test('static production import and export preserve registry, master, both arrays and planned drift',()=>{
+  const raw = staticFixture(), before = structuredClone(raw);
+  const plan = readProgrammaticProduction(raw)!;
+  assert.equal(plan.jobs.length,3);
+  assert.equal(plan.blocked,3);
+  assert.equal(plan.ready,false);
+  assert.equal(plan.jobs[0].job.camera_instruction,'editorial only');
+  const out = exportProgrammaticProduction(raw);
+  assert.deepEqual(raw,before);
+  for(const key of Object.keys(raw).filter(k=>k!=='drift_guard')) assert.deepEqual(out[key],raw[key]);
+  assert.deepEqual(out.drift_guard,plan.drift);
+  assert.equal(plan.drift.physical_render_verified,false);
+  assert.ok(plan.drift.diff_sec>0 && plan.drift.within_tolerance);
+});
+test('static import rejects any conflict in policy, source, slots, master, or branding',()=>{
+  for(const change of [
+    (m: Record<string, any>)=>{m.production_notes.programmatic_policy.hyperframes='ON';},
+    (m: Record<string, any>)=>{delete m.production_notes.programmatic_policy;},
+    (m: Record<string, any>)=>{m.timeline[0].hyperframes={};m.scenes=structuredClone(m.timeline);},
+    (m: Record<string, any>)=>{m.master_audio.volume=.5;},
+    (m: Record<string, any>)=>{m.export_settings.brand_identity.enabled=true;},
+    (m: Record<string, any>)=>{m.timeline[0].file_name='replacement.jpg';m.scenes=structuredClone(m.timeline);},
+    (m: Record<string, any>)=>{m.production_notes.editorial_by_scene.A.programmatic_instruction.frame_count++;},
+    (m: Record<string, any>)=>{m.scenes.reverse();}
+  ]) { const raw=staticFixture(); change(raw); assert.throws(()=>readProgrammaticProduction(raw)); }
+  assert.equal(readProgrammaticProduction(fixture()),null);
 });
