@@ -1352,6 +1352,28 @@ with sync_playwright() as p:
     for slot in individual_profiles: check_individual_badges(slot,True)
     for slot in individual_profiles: check_individual_badges(slot)
     print("CI322_COVER_INDIVIDUAL_BADGE_ISOLATION_PASS")
+    # Shared paint must also override existing per-badge styles in this slot.
+    check_badge_fill("A")
+    shared=cover.locator("[data-cover-badge-fill]")
+    editor=cover.locator("[data-cover-individual-badge]")
+    picker=editor.get_by_label("Бейдж для оформления")
+    picker.select_option("history")
+    editor.get_by_label("Градиент бейджа",exact=True).check()
+    shared.get_by_role("button",name="Синяя",exact=True).click()
+    for badge in ("history","custom","documentary"):
+        picker.select_option(badge)
+        expect(editor.get_by_label(individual_labels[0],exact=True)).to_have_value("#1d4ed8")
+        expect(editor.get_by_label(individual_labels[1],exact=True)).to_have_value("#ffffff")
+        expect(editor.get_by_label(individual_labels[3],exact=True)).to_have_value("100")
+        expect(editor.get_by_label("Градиент бейджа",exact=True)).not_to_be_checked()
+        if badge in individual_profiles["A"]:
+            expect(editor.get_by_label(individual_labels[2],exact=True)).to_have_value(individual_profiles["A"][badge][2])
+    for other in ("B","C"):
+        check_badge_fill(other)
+        check_individual_badges(other)
+    check_badge_fill("A",True)
+    check_individual_badges("A",True)
+    print("COVER_SHARED_BADGE_FILL_PASS")
     badge_panel=cover.locator("[data-cover-badges]")
     badge_panel.get_by_label("Поиск бейджей",exact=True).fill("")
     editor=badge_panel.locator("[data-cover-individual-badge]")

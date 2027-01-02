@@ -2800,6 +2800,23 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
     updateSlotConfig(activeSlot,prev=>{const appearances={...prev.badgeAppearances};delete appearances[id];return {...prev,extraBadges:(prev.extraBadges??[]).filter(b=>b.id!==id),badgeAppearances:appearances};});
     setAppearanceBadgeId('history');
   };
+  const applyBadgeFill = (patch: Partial<Pick<ThumbnailSlotConfig, 'badgeFillColor' | 'badgeTextColor' | 'badgeFillOpacityPct'>>) => {
+    updateSlotConfig(activeSlot, prev => {
+      // A shared fill replaces local paint only. Keep labels, borders, typography and icons.
+      const badgeAppearances: ThumbnailSlotConfig['badgeAppearances'] = {};
+      for (const [id, appearance] of Object.entries(prev.badgeAppearances ?? {})) {
+        const next = { ...appearance };
+        delete next.fill;
+        delete next.text;
+        delete next.opacity;
+        delete next.gradient;
+        delete next.gradientEnd;
+        if (Object.keys(next).length) badgeAppearances[id] = next;
+      }
+      return { ...prev, ...patch, badgeAppearances };
+    });
+  };
+
   const updateBadgeAppearance = (patch: Partial<BadgeAppearance>) =>
     updateSlotConfig(activeSlot,prev=>({...prev,badgeAppearances:{...prev.badgeAppearances,[selectedBadgeId]:{...prev.badgeAppearances?.[selectedBadgeId],...patch}}}));
   const resetBadgeAppearance = () => updateSlotConfig(activeSlot,prev=>{
@@ -3890,17 +3907,17 @@ export const ThumbnailStudioView: React.FC<ThumbnailStudioViewProps> = ({
 
                   <div data-cover-badge-fill className="rounded-xl border border-white/10 bg-[#090D16] p-3 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-white">Заливка бейджей</span>
-                      <button type="button" onClick={()=>updateSlotConfig(activeSlot,prev=>({...prev,badgeFillColor:'#0A0E18',badgeFillOpacityPct:88,badgeTextColor:'#FACC15'}))} className="text-xs text-cyan-300 min-h-[36px]">Сбросить заливку</button>
+                      <span className="text-xs font-semibold text-white">Заливка всех бейджей ({activeSlot})</span>
+                      <button type="button" onClick={()=>applyBadgeFill({badgeFillColor:'#0A0E18',badgeFillOpacityPct:88,badgeTextColor:'#FACC15'})} className="text-xs text-cyan-300 min-h-[36px]">Сбросить заливку</button>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {([{label:'Тёмная',fill:'#0A0E18',text:'#FACC15'},{label:'Золотая',fill:'#F59E0B',text:'#0A0E18'},{label:'Красная',fill:'#991B1B',text:'#FFFFFF'},{label:'Белая',fill:'#FFFFFF',text:'#0A0E18'},{label:'Синяя',fill:'#1D4ED8',text:'#FFFFFF'}]).map(p=><button key={p.label} type="button" aria-pressed={activeConfig.badgeFillColor.toUpperCase()===p.fill&&activeConfig.badgeTextColor.toUpperCase()===p.text&&activeConfig.badgeFillOpacityPct===100} onClick={()=>updateSlotConfig(activeSlot,prev=>({...prev,badgeFillColor:p.fill,badgeTextColor:p.text,badgeFillOpacityPct:100}))} style={{background:p.fill,color:p.text}} className="rounded-lg border border-amber-500 px-3 py-2 min-h-[36px] text-xs font-bold">{p.label}</button>)}
+                      {([{label:'Тёмная',fill:'#0A0E18',text:'#FACC15'},{label:'Золотая',fill:'#F59E0B',text:'#0A0E18'},{label:'Красная',fill:'#991B1B',text:'#FFFFFF'},{label:'Белая',fill:'#FFFFFF',text:'#0A0E18'},{label:'Синяя',fill:'#1D4ED8',text:'#FFFFFF'}]).map(p=><button key={p.label} type="button" aria-pressed={activeConfig.badgeFillColor.toUpperCase()===p.fill&&activeConfig.badgeTextColor.toUpperCase()===p.text&&activeConfig.badgeFillOpacityPct===100} onClick={()=>applyBadgeFill({badgeFillColor:p.fill,badgeTextColor:p.text,badgeFillOpacityPct:100})} style={{background:p.fill,color:p.text}} className="rounded-lg border border-amber-500 px-3 py-2 min-h-[36px] text-xs font-bold">{p.label}</button>)}
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <label className="flex items-center gap-2 text-xs text-white/80">Цвет фона<input type="color" aria-label="Цвет заливки бейджей" value={activeConfig.badgeFillColor} onChange={e=>updateSlotConfig(activeSlot,prev=>({...prev,badgeFillColor:e.target.value}))}/></label>
-                      <label className="flex items-center gap-2 text-xs text-white/80">Цвет текста<input type="color" aria-label="Цвет текста бейджей" value={activeConfig.badgeTextColor} onChange={e=>updateSlotConfig(activeSlot,prev=>({...prev,badgeTextColor:e.target.value}))}/></label>
+                      <label className="flex items-center gap-2 text-xs text-white/80">Цвет фона<input type="color" aria-label="Цвет заливки бейджей" value={activeConfig.badgeFillColor} onChange={e=>applyBadgeFill({badgeFillColor:e.target.value})}/></label>
+                      <label className="flex items-center gap-2 text-xs text-white/80">Цвет текста<input type="color" aria-label="Цвет текста бейджей" value={activeConfig.badgeTextColor} onChange={e=>applyBadgeFill({badgeTextColor:e.target.value})}/></label>
                     </div>
-                    <label className="block text-xs text-white/80">Непрозрачность фона: {activeConfig.badgeFillOpacityPct}%<input type="range" aria-label="Непрозрачность заливки бейджей" min={0} max={100} step={1} value={activeConfig.badgeFillOpacityPct} onChange={e=>updateSlotConfig(activeSlot,prev=>({...prev,badgeFillOpacityPct:Number(e.target.value)}))} className="block w-full accent-amber-400"/></label>
+                    <label className="block text-xs text-white/80">Непрозрачность фона: {activeConfig.badgeFillOpacityPct}%<input type="range" aria-label="Непрозрачность заливки бейджей" min={0} max={100} step={1} value={activeConfig.badgeFillOpacityPct} onChange={e=>applyBadgeFill({badgeFillOpacityPct:Number(e.target.value)})} className="block w-full accent-amber-400"/></label>
                     <div className="rounded-lg p-3 bg-[#182333]"><span style={{backgroundColor:activeConfig.badgeFillColor+Math.round(activeConfig.badgeFillOpacityPct*2.55).toString(16).padStart(2,'0'),color:activeConfig.badgeTextColor}} className="inline-flex items-center gap-1.5 border border-[#F59E0B] rounded-md px-3 py-1 text-xs font-extrabold tracking-wider"><BadgeIcon id="history"/>HISTORY</span></div>
                   </div>
                   <section data-cover-individual-badge className="rounded-xl border border-cyan-400/25 bg-[#090D16] p-3 space-y-3">
